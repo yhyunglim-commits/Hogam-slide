@@ -9,7 +9,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.
   if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.statusCode=404;return r.end();}
   r.setHeader('content-type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png'})[path.extname(f)]||'application/octet-stream');r.end(fs.readFileSync(f));});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${srv.address().port}/index.html`;
-const ch=spawn(CHROME,[...(process.env.HEAD?[]:['--headless=new']),'--remote-debugging-port=0',`--user-data-dir=${tmp}`,'--no-first-run','--window-size=1440,900','about:blank'],{stdio:['ignore','ignore','pipe']});
+const ch=spawn(CHROME,[...(process.env.HEAD?[]:['--headless=new']),'--remote-debugging-port=0',`--user-data-dir=${tmp}`,'--no-first-run','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--window-size=1440,900','about:blank'],{stdio:['ignore','ignore','pipe']});
 const url=await new Promise(r=>{let b='';ch.stderr.on('data',d=>{b+=d;const m=b.match(/ws:\/\/\S+/);if(m)r(m[0]);});});
 const ws=new WebSocket(url);await new Promise(r=>ws.onopen=r);let n=0,wait={},errs=[];
 ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id){wait[d.id]?.(d);delete wait[d.id];}
@@ -123,7 +123,7 @@ try{
     const b=rs[0]&&rs[0].s.sp===40&&seg&&seg[2].sp===40&&Math.abs(segT(t,seg[2]).sp-t.size*.4)<.5;delete SLIDE_OV[edOf(bigCv).sc.ovKey].runs;lookRun=null;closeSlide();return a&&b`));
   // 방송 자막: 맡은 이·설교자도 한 덩어리 같은 굵기
   await prep('info:a2','cap',true);
-  is('방송 자막 이름표: 맡은 이는 한 덩어리·같은 굵기',await ev(`INFO.find(o=>o.id==='a2').body='특별찬양\\n옥수교회 윤광웅 장로';drawSlide();await W(250);const ts=edOf(bigCv).lay.texts.filter(t=>t.lines.join('').trim());const m=ts.find(t=>t.lines.join().includes('옥수교회 윤광웅 장로'));const ok=!!m&&!ts.some(t=>t.lines.join()==='옥수교회')&&+m.weight===400&&!(m.rl&&m.rl.flat().some(r=>r[2].weight&&r[2].weight!==400));INFO.find(o=>o.id==='a2').body='대표기도\\n홍길동 장로';closeSlide();return ok`));
+  is('방송 자막 이름표: 맡은 이는 한 덩어리·같은 굵기 (안내 글 굵기를 따름)',await ev(`INFO.find(o=>o.id==='a2').body='특별찬양\\n옥수교회 윤광웅 장로';drawSlide();await W(250);const ts=edOf(bigCv).lay.texts.filter(t=>t.lines.join('').trim());const m=ts.find(t=>t.lines.join().includes('옥수교회 윤광웅 장로'));const ok=!!m&&!ts.some(t=>t.lines.join()==='옥수교회')&&(rs=>rs.length===1&&rs[0][1]-rs[0][0]===[...'옥수교회 윤광웅 장로'].length&&+rs[0][2].weight===+lv(LOOK.info,'cWeight','info'))((m.rl||[]).flat().filter(r=>r[2].weight&&+r[2].weight!==+m.weight));INFO.find(o=>o.id==='a2').body='대표기도\\n홍길동 장로';closeSlide();return ok`));
   await prep('info:a4','cap',true);
   is('방송 자막 설교: 설교자는 한 덩어리',await ev(`INFO.find(o=>o.id==='a4').who='총회장 정동균 목사';drawSlide();await W(250);const ts=edOf(bigCv).lay.texts;const ok=ts.some(t=>t.lines.join()==='총회장 정동균 목사')&&!ts.some(t=>t.lines.join()==='총회장');closeSlide();return ok`));
   // 고치면 화면이 위로 튀지 않음 (미리보기를 다시 그려도 스크롤 그대로)

@@ -5879,8 +5879,8 @@ function drawInfoCap(x,W,H,sc,opt){
   const split1=t=>{const m=String(t||'').trim().match(/^(\S+)(\s[\s\S]*)?$/);return m?[m[1],m[2]||'']:['',''];};
   if(it.k==='notice'){
     const ls=String(it.body||'').split('\n').map(l=>l.replace(/\u2028/g,' ').trim()).filter(Boolean),fs=cs*1.1,padX=fs*2.4;if(!ls.length)ls.push(IKIND.notice.n);
-    if(ls.length===2&&[...ls[1]].length<=18){ // 이름표: 순서   맡은 이 (맡은 이는 한 덩어리·같은 굵기, 2026-11-28)
-      const segs=[[ls[0],400],['   ',400],[ls[1],400]];
+    if(ls.length===2&&[...ls[1]].length<=18){ // 이름표: 순서   맡은 이 (맡은 이는 한 덩어리·같은 굵기, 2026-11-28. 굵기는 '안내 글 굵기'를 따름)
+      const segs=[[ls[0],400],['   ',400],[ls[1],BW]];
       const w=run(segs,fs,M,0,0,0,false,L.cFont),bw=w+padX*2,bh=fs*2.9,bx=W/2-bw/2+ox,by=BOT-bh,lw=Math.max(2,H*.0024);
       box('cbox',bx,by,bw,bh,M,{c:'rgba(255,255,255,.92)',w:lw});
       run(segs,fs,mInk,bx+padX,by+bh/2,0,true,L.cFont);}
