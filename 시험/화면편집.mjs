@@ -171,6 +171,11 @@ try{
    const esc=await ev(`const o=INFO.find(o=>o.id==='a2'),rs=runParse((SLIDE_OV[edOf(bigCv).sc.ovKey]||{}).runs);return !RICH&&o.body.endsWith('부회장 석은옥 목사님')&&!rs.some(q=>q.t==='부회장')`);
    if(!typed||!esc)console.log('  한글',typed,'Esc',esc);is('꾸민 칸: 한글을 쳐도 꾸밈이 남아 저장되고, Esc는 고친 글·꾸밈을 다 버림',typed&&esc);
    await ev(`INFO.find(o=>o.id==='a2').body='대표기도\\n홍길동 장로';delete SLIDE_OV[edOf(bigCv).sc.ovKey];closeSlide();return 1`);}
+  // 고치기 칸 테두리: 찬양(예전 칸)과 순서(꾸민 칸)가 같은 규칙 · 1px 파란 점 (2026-11-29 호감)
+  {const look=`const t=document.activeElement,c=getComputedStyle(t);return JSON.stringify([c.outlineStyle,c.outlineWidth,c.outlineColor,c.outlineOffset,c.boxShadow,c.borderRadius])`;
+   const a=await ev(`await rs();openSlide(all().findIndex(s=>s.ed==='song'&&!s.blank));await W(400);startInline('lyrics');await W(200);${look}`);await ev(`endInline(false);closeSlide();return 1`);
+   const b=await ev(`await prep0('info:a2');startInline('ihead');await W(200);${look}`);await ev(`endInline(false);closeSlide();return 1`);
+   if(a!==b)console.log('  찬양',a,'순서',b);is('고치기 칸 테두리: 찬양·순서 같은 모양 (1px 파란 점, 번짐 없음)',a===b&&JSON.parse(a)[0]==='dotted'&&JSON.parse(a)[1]==='1px'&&JSON.parse(a)[4]==='none');}
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.stack);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

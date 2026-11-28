@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 · 글자 고치기 칸 테두리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  body{margin:0;padding:32px 40px 60px;background:#1c1c1e;color:#f5f5f7;font-family:Pretendard,"Noto Sans KR",sans-serif}
+  h1{font-size:22px;margin:0 0 6px}
+  .lead{color:#a1a1a6;font-size:14px;margin:0 0 28px;line-height:1.6}
+  .opt{margin:0 0 40px}
+  .opt h2{font-size:17px;margin:0 0 4px}
+  .opt h2 em{font-style:normal;font-size:12px;font-weight:700;color:#0a84ff;margin-left:6px}
+  .opt p{color:#a1a1a6;font-size:13px;margin:0 0 12px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .slide{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+  .dark{background:radial-gradient(120% 90% at 70% 30%,#6f7a8a 0%,#4a5260 45%,#2b3039 100%)}
+  .light{background:radial-gradient(120% 90% at 30% 30%,#ffffff 0%,#eef0f4 55%,#d9dde4 100%)}
+  .t{font-weight:800;font-size:clamp(26px,3.6vw,46px);letter-spacing:-.02em;line-height:1.25;text-align:center;padding:2px 10px}
+  .n{font-weight:500;font-size:clamp(15px,2vw,24px)}
+  .dark .t,.dark .n{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .light .t,.light .n{color:#1d1d1f}
+  .cap{position:absolute;left:12px;bottom:10px;font-size:11px;font-weight:700;color:rgba(255,255,255,.7)}
+  .light .cap{color:rgba(0,0,0,.45)}
+  /* 고치기 칸(지금 열린 칸) */
+  .ed{min-width:72%;border-radius:2px;outline-offset:5px;background:rgba(0,0,0,.06)}
+  .now .dark .ed{outline:2px dashed rgba(255,255,255,.85);outline-offset:6px;box-shadow:0 0 0 3.5px rgba(10,132,255,.45);border-radius:0}
+  .now .light .ed{outline:2px dashed rgba(0,0,0,.6);outline-offset:6px;box-shadow:0 0 0 3.5px rgba(10,132,255,.45);border-radius:0}
+  .a .dark .ed{outline:1px dashed rgba(255,255,255,.75)}
+  .a .light .ed{outline:1px dashed rgba(0,0,0,.55)}
+  .b .ed{outline:1px solid rgba(10,132,255,.9)}
+  .c .dark .ed{outline:1px dotted rgba(255,255,255,.85)}
+  .c .light .ed{outline:1px dotted rgba(0,0,0,.6)}
+  .caret{display:inline-block;width:1.5px;height:.95em;vertical-align:-.1em;margin-left:2px;background:currentColor;animation:bl 1s steps(1) infinite}
+  @keyframes bl{50%{opacity:0}}
+</style>
+</head>
+<body>
+<h1>글자 고치기 칸 테두리 시안</h1>
+<p class="lead">슬라이드 위 글자를 두 번 눌러 고칠 때 보이는 테두리예요. 고른 안을 찬양·말씀·순서 모든 고치기 칸에 똑같이 적용해요.<br>밝은 배경에서는 같은 모양을 어두운 색으로 바꿔 보여 줘요.</p>
+
+<section class="opt now">
+  <h2>지금 (순서 슬라이드)</h2>
+  <p>2px 굵은 흰 점선 + 파란 번짐 테두리. 찬양 쪽은 점선 없이 파란 번짐 + 둥근 모서리라 서로 달라요.</p>
+  <div class="row">
+    <div class="slide dark"><div class="t ed">특별기도1<span class="caret"></span></div><div class="n">부회장 석은옥 목사</div><span class="cap">어두운 배경</span></div>
+    <div class="slide light"><div class="t ed">특별기도1<span class="caret"></span></div><div class="n">부회장 석은옥 목사</div><span class="cap">밝은 배경</span></div>
+  </div>
+</section>
+
+<section class="opt a">
+  <h2>A안 · 가늘고 촘촘한 점선<em>추천</em></h2>
+  <p>1px 짧은 점선, 파란 번짐 없음. 파워포인트에서 글 상자를 고칠 때와 비슷해요.</p>
+  <div class="row">
+    <div class="slide dark"><div class="t ed">특별기도1<span class="caret"></span></div><div class="n">부회장 석은옥 목사</div><span class="cap">어두운 배경</span></div>
+    <div class="slide light"><div class="t ed">특별기도1<span class="caret"></span></div><div class="n">부회장 석은옥 목사</div><span class="cap">밝은 배경</span></div>
+  </div>
+</section>
+
+<section class="opt c">
+  <h2>C안 · 아주 촘촘한 점(도트)</h2>
+  <p>1px 둥근 점이 이어진 선. A안보다 더 촘촘하고 부드러워요.</p>
+  <div class="row">
+    <div class="slide dark"><div class="t ed">특별기도1<span class="caret"></span></div><div class="n">부회장 석은옥 목사</div><span class="cap">어두운 배경</span></div>
+    <div class="slide light"><div class="t ed">특별기도1<span class="caret"></span></div><div class="n">부회장 석은옥 목사</div><span class="cap">밝은 배경</span></div>
+  </div>
+</section>
+
+<section class="opt b">
+  <h2>B안 · 가는 파란 실선</h2>
+  <p>1px 실선, 점선 없음. 앱의 다른 입력칸과 같은 파란색이에요.</p>
+  <div class="row">
+    <div class="slide dark"><div class="t ed">특별기도1<span class="caret"></span></div><div class="n">부회장 석은옥 목사</div><span class="cap">어두운 배경</span></div>
+    <div class="slide light"><div class="t ed">특별기도1<span class="caret"></span></div><div class="n">부회장 석은옥 목사</div><span class="cap">밝은 배경</span></div>
+  </div>
+</section>
+</body>
+</html>
