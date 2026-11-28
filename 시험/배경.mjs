@@ -58,7 +58,15 @@ try{
   is('미리보기만 바뀌고 예배는 그대로',await ev(`const c=$('bgPv').getContext('2d').getImageData(500,300,1,1).data;return c[3]===255&&!Object.keys(SBG).length`)&&JSON.stringify(await ev(`return all()`))===JSON.stringify(org));
   await ev(`$('bgGo').click()`);await z(500);let now=await ev(`return all()`);
   is('이 곡만: 그 곡(빈 화면도)만 바뀜',now.every((v,i)=>(v!==org[i])===(meta[i].t==='곧 오소서')));
-  is('묶음 머리줄에 이번 예배 배경',await ev(`setPage('slides');await W(700);return $('shots').textContent.includes('이번 예배 배경')&&!$('shots').querySelector('.bgopen')`));await shot('3-slides.png',S);
+  // 사진이 있어도 색 동그라미가 보이고, '사진' 단추가 켜져 있음 (2026-11-29 호감: 예전엔 동그라미 대신 '이번 예배 배경' 글만)
+  is('묶음 머리줄: 사진을 써도 색 동그라미 + 사진 단추 켜짐',await ev(`setPage('slides');await W(700);const h=[...$('shots').querySelectorAll('.shead')].find(x=>x.querySelector('.swph.on'));return !!h&&h.querySelectorAll('[data-p]').length>=6&&!h.querySelector('[data-p].on')&&!$('shots').querySelector('.bgopen')`));await shot('3-slides.png',S);
+  // 사진 쓰는 묶음에서 색을 누르면 그 묶음만 색 · 다른 묶음 사진은 그대로 · '사진'을 누르면 다시 사진
+  {const r=await ev(`const g=[...$('shots').querySelectorAll('.sgroup')].filter(x=>x.querySelector('.swph.on'));if(!g.length)return 'no';const pick=g[0],other=g[1]||null,t=pick.querySelector('.shead b').textContent,px=c=>[...c.getContext('2d').getImageData(8,8,1,1).data].slice(0,3).join();
+     const a0=px(pick.querySelector('canvas')),o0=other&&px(other.querySelector('canvas'));pick.querySelector('[data-p=rose]').click();await W(500);
+     const P=()=>[...$('shots').querySelectorAll('.sgroup')].find(x=>x.querySelector('.shead b').textContent===t),a1=px(P().querySelector('canvas')),o1=other&&px([...$('shots').querySelectorAll('.sgroup')].find(x=>x.querySelector('.shead b').textContent===other.querySelector('.shead b').textContent).querySelector('canvas'));
+     const colored=a1!==a0&&!P().querySelector('.swph.on')&&!!P().querySelector('[data-p=rose].on')&&o0===o1;P().querySelector('.swph').click();await W(500);const back=px(P().querySelector('canvas'))===a0&&!!P().querySelector('.swph.on');
+     return JSON.stringify({colored,back})`);
+   is('사진 쓰는 묶음에서 색을 누르면 그 묶음만 색, 사진 단추로 다시 사진',r==='{"colored":true,"back":true}');if(r!=='{"colored":true,"back":true}')console.log('  ',r);}
   const pick=(id,scope,g='곧 오소서',d=0)=>ev(`await bgOpen(gr('${g}'));bgSel='${id}';bgDim=${d};bgScope='${scope}';await bgLoad('${id}');bgView();$('bgGo').click();await W(400);return all()`);
   now=await pick('sky-4','song');is('찬양 전체: 찬양만 바뀌고 따로 정한 곡도 같이',now.every((v,i)=>(v!==org[i])===(meta[i].k==='song'))&&await ev(`return Object.keys(SBG).join()==='song'`));
   const before=JSON.stringify(now);now=await pick('nature-1','all','만복의 근원 하나님',30);is('예배 전체: 모두 바뀜',now.every((v,i)=>v!==org[i]));

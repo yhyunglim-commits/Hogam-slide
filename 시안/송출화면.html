@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 · 송출 화면 (파워포인트 발표자 보기처럼)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<style>
+  :root{--bg:#141416;--panel:#1c1c1e;--line:#2c2c2e;--text:#f5f5f7;--sub:#9a9aa0;--pri:#0a84ff;--live:#ff3b30}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Pretendard,"Noto Sans KR",sans-serif;overflow:hidden}
+  .note{position:fixed;right:14px;bottom:6px;z-index:50;background:#ffd60a;color:#111;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px}
+  .app{height:100vh;display:grid;grid-template-rows:56px 1fr 168px}
+  /* 1) 맨 위 한 줄 */
+  .top{display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--line)}
+  .title{font-size:17px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}
+  .tool{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:9px;background:#2a2a2d;border:1px solid #3a3a3c;color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .tool i{font-size:16px}.tool.on{background:#1e4d2b;border-color:#2e7d43}
+  .sep{width:1px;height:22px;background:#3a3a3c;margin:0 4px}
+  .sp{flex:1}
+  .air{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:9px;background:var(--live);font-weight:900;letter-spacing:.12em;font-size:14px}
+  .air .dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:p 1.4s infinite}
+  @keyframes p{50%{opacity:.25}}
+  .end{background:transparent;border-color:#5a2a2a;color:#ff6b61}
+  /* 2) 가운데: 현재(왼쪽 크게) · 다음(오른쪽) */
+  .main{display:grid;grid-template-columns:1fr minmax(300px,30%);gap:22px;padding:14px 22px 10px;min-height:0}
+  .cur{display:flex;flex-direction:column;min-height:0}
+  .meta{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;margin-bottom:8px}
+  .timer{font-size:26px;font-weight:600;color:#e5e5ea}.meta .ib{font-size:20px;color:var(--sub);cursor:pointer}
+  .clock{margin-left:auto;font-size:22px;font-weight:500;color:#c7c7cc}
+  .stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .slide{position:relative;aspect-ratio:16/9;max-height:100%;width:100%;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2%;text-align:center;color:#fff;overflow:hidden}
+  .slide.big{outline:3px solid var(--live);outline-offset:3px}
+  .g1{background:radial-gradient(120% 90% at 70% 30%,#6f7a8a 0%,#4a5260 45%,#2b3039 100%)}
+  .g2{background:radial-gradient(120% 90% at 70% 30%,#6c93c8 0%,#3f68a8 50%,#2a4a86 100%)}
+  .g3{background:radial-gradient(120% 90% at 70% 30%,#8b6cc8 0%,#5b3fa8 50%,#3a2a86 100%)}
+  .slide b{font-weight:800;letter-spacing:-.02em;line-height:1.25}.slide small{font-weight:600}
+  .big b{font-size:clamp(22px,3.1vw,48px)}.big small{font-size:clamp(14px,1.7vw,26px)}
+  .foot{position:absolute;bottom:5%;font-size:clamp(6px,.6vw,10px);letter-spacing:.5em;font-weight:700;opacity:.85}
+  .nav{display:flex;align-items:center;justify-content:center;gap:18px;padding-top:10px}
+  .arrow{width:46px;height:46px;border-radius:12px;border:0;background:#2a2a2d;color:var(--text);font-size:22px;display:grid;place-items:center;cursor:pointer}
+  .arrow.next{background:var(--pri);width:120px;font-size:15px;font-weight:700;gap:6px;display:flex;justify-content:center;align-items:center}
+  .pos{min-width:150px;text-align:center}.pos b{font-size:16px;font-variant-numeric:tabular-nums}.pos .bar{height:4px;border-radius:2px;background:#3a3a3c;margin-top:6px;overflow:hidden}.pos .bar i{display:block;height:100%;width:90%;background:var(--live)}
+  .side{display:flex;flex-direction:column;gap:10px;min-height:0;border-left:1px solid var(--line);padding-left:22px}
+  .side h4{margin:4px 0 0;font-size:20px;font-weight:700;color:#d1d1d6}
+  .side .slide b{font-size:clamp(12px,1.15vw,19px)}.side .slide small{font-size:clamp(9px,.8vw,13px)}
+  .what{font-size:13px;color:var(--sub);line-height:1.7}
+  .what em{font-style:normal;color:var(--text);font-weight:700}
+  .order{margin-top:4px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:2px;overflow:auto;min-height:0}
+  .order div{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:7px;font-size:13px;color:#c7c7cc}
+  .order div.now{background:#3a1e1e;color:#fff;font-weight:700}.order div.now:before{content:'●';color:var(--live);font-size:9px}
+  .order div.nx{color:#fff}
+  .order .tg{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:#1f3b22;color:#5fd36a}.order .tg.s{background:#3a2a55;color:#c79bff}
+  .keys{margin-top:auto;font-size:11.5px;color:#6e6e73}
+  /* 3) 맨 아래 띠: 한 줄, 좌우로 */
+  .strip{border-top:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;overflow-x:auto;overflow-y:hidden;padding:12px 22px 0;scroll-behavior:smooth;scrollbar-width:thin}
+  .th{flex:none;width:210px;cursor:pointer}
+  .th .slide{border-radius:5px}.th .slide b{font-size:11px}.th .slide small{font-size:8px}
+  .th .n{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .th .n em{font-style:normal;font-size:10.5px;font-weight:700;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .th.on .slide{outline:3px solid var(--live);outline-offset:2px}.th.on .n{color:#fff;font-weight:700}
+  .th.gs{margin-left:10px;position:relative}.th.gs:before{content:'';position:absolute;left:-12px;top:4px;bottom:28px;width:2px;border-radius:1px;background:#3a3a3c}
+</style>
+</head>
+<body>
+<div class="note">시안 · 아래 띠를 좌우로 넘겨 보세요 · ← → 키로 넘기면 띠만 옆으로 움직여요</div>
+<div class="app">
+  <header class="top">
+    <span class="title">한국오순절100주년 기념대회 준비성회</span>
+    <span class="sep"></span>
+    <button class="tool"><i class="ph ph-rectangle"></i>초록 배경</button>
+    <button class="tool"><i class="ph ph-moon"></i>검은 화면 <span style="color:#8e8e93;font-weight:500">B</span></button>
+    <button class="tool"><i class="ph ph-text-t-slash"></i>자막만 지우기 <span style="color:#8e8e93;font-weight:500">C</span></button>
+    <span class="sp"></span>
+    <button class="tool"><i class="ph ph-pencil-simple"></i>편집으로 돌아가기</button>
+    <button class="tool end"><i class="ph ph-stop"></i>송출 끝내기</button>
+    <span class="air"><span class="dot"></span>ON AIR</span>
+  </header>
+
+  <section class="main">
+    <div class="cur">
+      <div class="meta"><span class="timer">04:55</span><i class="ph ph-pause ib" title="잠깐 멈춤"></i><i class="ph ph-arrow-counter-clockwise ib" title="처음부터"></i><span class="clock">오후 2:41</span></div>
+      <div class="stage"><div class="slide big g1" id="cur"><b>특별기도3<br>대표회장님 사역과 총회 임원들</b><small>총회증경회장 심덕원 목사</small><span class="foot">한국 오순절 100주년 기념대회를 위한 준비성회</span></div></div>
+      <div class="nav"><button class="arrow" id="prev"><i class="ph ph-caret-left"></i></button><div class="pos"><b id="pos">72 / 80</b><div class="bar"><i id="bar"></i></div></div><button class="arrow next" id="next">다음 <i class="ph ph-caret-right"></i></button></div>
+    </div>
+    <aside class="side">
+      <h4>다음 슬라이드</h4>
+      <div class="slide g1" id="nxt"><b>특별기도4<br>오순절 신앙 전래 100주년 기념대회를 위하여</b><small>예산위원장 김상배 목사</small><span class="foot">한국 오순절 100주년 기념대회를 위한 준비성회</span></div>
+      <div class="what">지금 <em>특별기도3</em> · 다음 <em>특별기도4</em></div>
+      <div class="order" id="order"></div>
+      <div class="keys">← → 스페이스로 넘기기 · B 검은 화면 · C 자막만 지우기 · 아래 띠를 누르면 바로 그 슬라이드로</div>
+    </aside>
+  </section>
+
+  <footer class="strip" id="strip"></footer>
+</div>
+<script>
+const S=[];const add=(g,cls,list,tag)=>list.forEach((t,i)=>S.push({g,cls,t,i,tag}));
+add('표지','g1',[['한국 오순절 100주년 기념대회를 위한<br>4차 준비성회','']],'안내');
+add('함께 지어져가네','g2',[['우리는 하나님의 자녀<br>주 사랑 안에 우리 거할 때',''],['주님 나를 사랑하신 것같이<br>우리도 서로 사랑할 수 있네',''],['우리는 주의 몸 된 교회<br>모든 지체가 하나 될 때',''],['예수님의 마음을 닮아가며<br>고통과 즐거움 함께 나누네',''],['하나님 안에서 우리 서로 이어져<br>주가 거하실 성전이 되네',''],['모퉁잇돌 되신 예수와<br>하나 되게 하신 성령 안에 함께 지어져가네','']],'찬양');
+add('주와 같이 길 가는 것','g3',[['주와 같이 길 가는 것 즐거운 일 아닌가<br>우리 주님 걸어가신 발자취를 밟겠네',''],['한 걸음 한 걸음 주 예수와 함께<br>날마다 날마다 우리 걷겠네','']],'찬양');
+add('대표기도','g1',[['대표기도','홍길동 장로']],'안내');
+add('특별기도1','g1',[['특별기도1<br>나라와 민족을 위하여','부회장 석은옥 목사']],'안내');
+add('특별기도2','g1',[['특별기도2<br>2만 교회 300만 성도를 위하여','총무 이영훈 목사']],'안내');
+add('특별기도3','g1',[['특별기도3<br>대표회장님 사역과 총회 임원들','총회증경회장 심덕원 목사']],'안내');
+add('특별기도4','g1',[['특별기도4<br>오순절 신앙 전래 100주년 기념대회를 위하여','예산위원장 김상배 목사']],'안내');
+add('축사 및 취지설명','g1',[['축사 및 취지설명','대표회장']],'안내');
+add('헌금기도','g1',[['헌금기도','김집사']],'안내');
+add('축도','g1',[['축도','담임목사']],'안내');
+let cur=S.findIndex(s=>s.g==='특별기도3');
+const slideHTML=s=>`<b>${s.t[0]}</b>${s.t[1]?`<small>${s.t[1]}</small>`:''}<span class="foot">한국 오순절 100주년 기념대회를 위한 준비성회</span>`;
+const strip=document.getElementById('strip');
+strip.innerHTML=S.map((s,k)=>`<div class="th${k&&S[k-1].g!==s.g?' gs':''}" data-k="${k}"><div class="slide ${s.cls}">${slideHTML(s)}</div><div class="n">${k+1}${s.i===0?` <em>${s.g}</em>`:''}</div></div>`).join('');
+const groups=[...new Set(S.map(s=>s.g))];
+function show(){const s=S[cur],n=S[cur+1];const c=document.getElementById('cur');c.className='slide big '+s.cls;c.innerHTML=slideHTML(s);
+  const x=document.getElementById('nxt');if(n){x.className='slide '+n.cls;x.innerHTML=slideHTML(n);}else{x.className='slide';x.style.background='#000';x.innerHTML='<small style="color:#8e8e93">마지막 슬라이드예요</small>';}
+  document.getElementById('pos').textContent=(cur+1)+' / '+S.length;document.getElementById('bar').style.width=((cur+1)/S.length*100)+'%';
+  document.querySelector('.what').innerHTML=`지금 <em>${s.g}</em>${n&&n.g!==s.g?` · 다음 <em>${n.g}</em>`:n?' · 다음도 같은 순서':''}`;
+  document.getElementById('order').innerHTML=groups.map(g=>{const t=S.find(q=>q.g===g).tag;return `<div class="${g===s.g?'now':n&&g===n.g&&n.g!==s.g?'nx':''}"><span class="tg${t==='찬양'?' s':''}">${t}</span>${g}</div>`;}).join('');
+  strip.querySelectorAll('.th').forEach(t=>t.classList.toggle('on',+t.dataset.k===cur));
+  const on=strip.querySelector('.th.on');strip.scrollLeft=on.offsetLeft-strip.clientWidth/2+on.clientWidth/2;}
+strip.addEventListener('click',e=>{const t=e.target.closest('.th');if(t){cur=+t.dataset.k;show();}});
+document.getElementById('next').onclick=()=>{if(cur<S.length-1){cur++;show();}};document.getElementById('prev').onclick=()=>{if(cur>0){cur--;show();}};
+addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();document.getElementById('next').click();}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();document.getElementById('prev').click();}});
+show();
+</script>
+</body>
+</html>

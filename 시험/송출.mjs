@@ -71,8 +71,9 @@ try{
   is('배경으로 돌아오면 첫 그림과 같음',await pix(P)===first);
   // 문구 · 배치
   is('ON AIR 표시등(편집 쪽과 같은 아이콘, 맨 위는 깜빡임) · 원본·전체 화면 단추는 없음',await ev(`return $('lvSt').textContent==='ON AIR'&&!!$('lvSt').querySelector('.ph-broadcast')&&getComputedStyle($('dlLive')).animationName==='onair'&&!$('lvPill')&&$('lvSt').classList.contains('on')&&$('dlLive').classList.contains('onair')&&$('lvNowT').textContent==='현재 슬라이드'&&!$('lvBgPic')&&!$('lvFull')&&!document.getElementById('lvOrd')`));
-  is('이전·다음이 정중앙',await ev(`const a=$('lvPrev').getBoundingClientRect(),b=$('lvGo').getBoundingClientRect(),p=$('livebox');return Math.abs((a.left+b.right)/2-p.clientWidth/2)<3`));
-  is('위 단추가 가운데',await ev(`const r=document.querySelector('.lvbtns').getBoundingClientRect();return Math.abs((r.left+r.right)/2-$('livebox').clientWidth/2)<3`));
+  // 파워포인트 발표자 보기처럼 (2026-11-29 호감): 이전·다음은 현재 슬라이드 아래 가운데 · ON AIR는 오른쪽 위 구석 · 아래 띠는 한 줄 · 현재가 다음보다 2배 넘게 큼 · 화면 전체는 안 밀림
+  is('이전·다음이 현재 슬라이드 아래 가운데',await ev(`const a=$('lvPrev').getBoundingClientRect(),b=$('lvGo').getBoundingClientRect(),c=$('lvNow').getBoundingClientRect();return Math.abs((a.left+b.right)/2-(c.left+c.right)/2)<6&&a.top>c.bottom`));
+  is('ON AIR는 오른쪽 위 구석 · 아래 띠는 한 줄 · 현재:다음 파워포인트처럼 2.5배 넘게(2026-11-29 호감)',await ev(`const o=$('lvSt').getBoundingClientRect(),W=$('livebox').clientWidth,g=$('lvGrid'),tops=new Set([...g.children].map(b=>Math.round(b.getBoundingClientRect().top))),n=$('lvNow').getBoundingClientRect().width,x=$('lvNext').getBoundingClientRect().width;return W-o.right<30&&o.top<20&&tops.size===1&&n>x*2.5&&$('livebox').scrollHeight<=$('livebox').clientHeight+1`));
   // 끌어서 순서 바꾸기 (첫 화면을 맨 뒤로)
   const ids=()=>ev(`return LIVE.slides.map(x=>x.id).join()`),o0=await ids();
   await ev(`const g=$('lvGrid').children,a=g[0],b=g[g.length-1],dt=new DataTransfer(),r=b.getBoundingClientRect();a.dispatchEvent(new DragEvent('dragstart',{dataTransfer:dt,bubbles:true}));for(const t of ['dragover','drop'])b.dispatchEvent(new DragEvent(t,{dataTransfer:dt,clientX:r.right-4,clientY:r.top+9,bubbles:true,cancelable:true}));a.dispatchEvent(new DragEvent('dragend',{dataTransfer:dt}))`);await z(500);

@@ -144,6 +144,15 @@ try{
   is('한 장에 한 절: 참고 구절은 따로',await ev(`setPage('word');$('quoteText').value='시편 23편\\n1 가\\n2 나';$('quoteText').dispatchEvent(new Event('input',{bubbles:true}));setWordTab('quote');await W(300);$('wOne').click();const n=songGroups().flatMap(g=>g.items).filter(s=>s.ed==='quote').length;const r=n===2&&LOOK.quote.oneVerse&&!LOOK.word.oneVerse;$('wOne').click();setWordTab('body');return r`));
   is('같은 곡을 또 넣으면 묻고, 취소하면 안 들어감',await ev(`LIB['시험곡']={title:'시험곡',saved:1,result:{title:'시험곡',sections:[{label:'',slides:[['가','나']]}]}};const n=songs.length;addFromLib('시험곡');const a=songs.length===n+1&&!$('againDlg').open;addFromLib('시험곡');const q=$('againDlg').open&&songs.length===n+1;$('againN').click();const c=songs.length===n+1;addFromLib('시험곡');$('againY').click();return a&&q&&c&&songs.length===n+2&&!$('againDlg').open`));
   is('초대: 누르는 순간 복사를 걸어 링크가 복사됨',await ev(`let got='',at=0;const r0=sb.rpc;at=performance.now();sb.rpc=async()=>{await W(400);return{data:{code:'AB3DEF7H',expires_at:'2026-12-02T00:00:00Z'}}};let called=0;Object.defineProperty(navigator.clipboard,'write',{configurable:true,value:async i=>{called=performance.now();got=await(await i[0].getType('text/plain')).text();}});await copyInvite();sb.rpc=r0;return called-at<200&&got.endsWith('?join=AB3DEF7H')&&$('toast').textContent.includes('복사했어요')`));
+  // 순서·광고 목록: 항목을 누른 뒤 ↑↓로 위아래 고르기 · 글 쓰는 칸 안에서는 안 움직임 (2026-11-29 호감)
+  {const arrow=async k=>{for(const type of ['rawKeyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:k,code:k,windowsVirtualKeyCode:k==='ArrowUp'?38:40},S);await z(200);};
+   await ev(`INFO=[{id:'a1',k:'cover',title:'표지'},{id:'a2',k:'notice',body:'대표기도\\n홍길동'},{id:'a3',k:'notice',body:'특별찬양\\n성가대'},{id:'a4',k:'ad',title:'광고',body:'소식'}];infoSel=0;setPage('info');renderInfoAll();await W(500);return 1`);
+   const li=JSON.parse(await ev(`const b=$('infoList').querySelector('li[data-i="1"]').getBoundingClientRect();return JSON.stringify([b.left+b.width/2,b.top+b.height/2])`));
+   for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,x:li[0],y:li[1],button:'left',buttons:type==='mousePressed'?1:0,clickCount:1},S);await z(300);
+   await arrow('ArrowDown');const d1=await ev(`return infoSel`);await arrow('ArrowDown');await arrow('ArrowDown');const d2=await ev(`return infoSel`);await arrow('ArrowUp');const u1=await ev(`return infoSel`);
+   const inField=await ev(`const f=$('infoEd').querySelector('input,textarea');if(!f)return 'no';f.focus();return 1`);await arrow('ArrowDown');const same=await ev(`return infoSel`);
+   is('순서·광고 목록: 누른 뒤 ↑↓로 위아래 고르기, 끝에서 멈춤, 글 칸 안에선 안 움직임',d1===2&&d2===3&&u1===2&&inField===1&&same===2);
+   if(!(d1===2&&d2===3&&u1===2&&same===2))console.log('  ',d1,d2,u1,inField,same);}
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,200)));
 }catch(e){bad++;console.log('멈춤',e.message);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

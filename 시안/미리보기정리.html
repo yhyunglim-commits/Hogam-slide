@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 · 슬라이드 미리보기 정리 (단추 줄 · 지우기)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--bg:#1c1c1e;--card:#2c2c2e;--line:#3a3a3c;--text:#f5f5f7;--sub:#a1a1a6;--pri:#0a84ff}
+  body{margin:0;padding:32px 40px 80px;background:#111;color:var(--text);font-family:Pretendard,"Noto Sans KR",sans-serif}
+  h1{font-size:22px;margin:0 0 6px}.lead{color:var(--sub);font-size:14px;margin:0 0 30px;line-height:1.6}
+  h2{font-size:18px;margin:44px 0 6px}h3{font-size:15px;margin:22px 0 4px}h3 em{font-style:normal;font-size:12px;font-weight:700;color:var(--pri);margin-left:6px}
+  p.d{color:var(--sub);font-size:13px;margin:0 0 10px;line-height:1.6}
+  .frame{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 10px 0 6px;border-radius:10px;background:var(--card);font-size:13.5px;font-weight:600;white-space:nowrap}
+  .chip .tg{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:7px}
+  .chip .n{color:var(--sub);font-weight:500}.chip .x{color:var(--sub);font-size:12px;margin-left:2px}
+  .chip.all{padding:0 12px;outline:2px solid #6e9cff;outline-offset:-2px}.chip.on{outline:2px solid #6e9cff;outline-offset:-2px}
+  .t-s{background:#3a2a55;color:#c79bff}.t-i{background:#1f3b22;color:#5fd36a}.t-w{background:#4a3016;color:#ff9f43}.t-c{background:#1f3b22;color:#5fd36a}
+  .hoverx .chip .x{visibility:hidden}.hoverx .chip:hover .x{visibility:visible}
+  .more{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:10px;border:1px dashed #5a5a5e;color:var(--text);font-size:13px;font-weight:600;background:transparent;cursor:pointer}
+  .row-lab{font-size:11.5px;font-weight:700;color:var(--sub);width:46px;flex:none;padding-top:9px}
+  .grp{display:flex;gap:8px;margin-top:6px}.grp .chips{flex:1}
+  .sel{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:10px;background:var(--card);font-size:14px;font-weight:600;border:1px solid var(--line)}
+  .drop{margin-top:6px;width:360px;background:#2a2a2d;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .drop div{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;font-size:13.5px}.drop div:hover{background:#3a3a3c}.drop .n{margin-left:auto;color:var(--sub)}
+  .side{display:flex;gap:24px;flex-wrap:wrap}.side>div{flex:1;min-width:420px}
+  .tag{font-size:11px;font-weight:700;color:var(--sub);margin-bottom:6px}
+  /* 슬라이드 미리보기 */
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  .shot{position:relative;aspect-ratio:16/9;border-radius:8px;background:radial-gradient(120% 90% at 70% 30%,#6f7a8a,#2b3039);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+  .shot.on{outline:3px solid #fff;outline-offset:-3px}
+  .shot .ck{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.2)}
+  .shot.on .ck{background:var(--pri);border-color:var(--pri)}
+  .shot .num{position:absolute;top:7px;left:8px;font-size:11px;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:5px}
+  .shot .trash{position:absolute;bottom:8px;right:8px;width:30px;height:30px;border-radius:8px;background:rgba(0,0,0,.6);display:grid;place-items:center;font-size:15px;opacity:0;transition:.15s}
+  .shot:hover .trash,.shot.hov .trash{opacity:1}
+  .float{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:14px;background:rgba(44,44,46,.96);border:1px solid #48484a;box-shadow:0 12px 30px rgba(0,0,0,.55);font-size:14px;font-weight:600}
+  .float button{height:32px;padding:0 12px;border-radius:9px;border:0;font:inherit;font-size:13px;cursor:pointer}
+  .float .del{background:#ff453a;color:#fff}.float .off{background:#3a3a3c;color:var(--text)}.float .k{color:var(--sub);font-size:12px;font-weight:500}
+  .tall{height:330px}
+  /* 묶음 머리 줄 색 동그라미 */
+  .shead{display:flex;align-items:center;gap:10px;padding:8px 4px;font-size:14px;font-weight:700}
+  .sw{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .sw i{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+  .sw i.on{outline:2px solid #fff;outline-offset:2px}
+  .ph{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:7px;background:#3a3a3c;font-size:12px;font-weight:600;color:var(--text)}
+  .ph.on{background:var(--pri)}
+</style>
+</head>
+<body>
+<h1>슬라이드 미리보기 정리 시안</h1>
+<p class="lead">2) 미리보기 위 단추 줄 · 3) 고른 슬라이드 지우기 · (덤) 사진이 있어도 색 동그라미 보이기.<br>보내 주신 예배(묶음 27개)를 그대로 넣었어요.</p>
+
+<h2>2) 미리보기 위 단추 줄</h2>
+<h3>지금</h3><p class="d">묶음 27개가 단추로 다 펼쳐져서 7줄을 차지해요. 단추마다 ×가 늘 보여요.</p>
+<div class="frame"><div class="chips" id="now"></div></div>
+
+<h3>A안 · 접고 펴기<em>추천</em></h3>
+<p class="d">평소엔 한 줄: '전체' · 지금 고른 묶음 · '모두 보기'. 펴면 찬양·말씀·순서로 줄을 나눠요. ×는 마우스를 올렸을 때만. 펴고 접은 상태는 기억해요.</p>
+<div class="side">
+  <div><div class="tag">접힘 (평소)</div><div class="frame"><div class="chips"><span class="chip all">전체 <span class="n">80</span></span><span class="chip on"><span class="tg t-i">안내</span>대표기도 <span class="n">1</span></span><button class="more">모두 보기 ▾ <span class="n" style="color:#a1a1a6">27</span></button></div></div></div>
+  <div><div class="tag">펼침</div><div class="frame hoverx"><div class="chips" style="margin-bottom:4px"><span class="chip all">전체 <span class="n">80</span></span><button class="more">접기 ▴</button></div><div id="aopen"></div></div></div>
+</div>
+
+<h3>B안 · 고르기 칸 하나</h3>
+<p class="d">단추 줄 대신 고르기 칸 하나. 누르면 목록이 펼쳐져요. 가장 깔끔하지만 한 번 더 눌러야 해요.</p>
+<div class="frame tall"><span class="sel">전체 80 ▾</span><div class="drop" id="drop"></div></div>
+
+<h2>3) 고른 슬라이드 지우기</h2>
+<h3>A안 · 아래에 떠 있는 막대<em>추천</em></h3>
+<p class="d">슬라이드를 고르면 화면 아래에 막대가 떠요. 스크롤해도 늘 보여요. Delete 키로도 지우고, 지운 뒤 '되돌리기'가 떠요.</p>
+<div class="frame tall"><div class="shots"><div class="shot"><span class="num">1</span>표지<span class="ck"></span></div><div class="shot on"><span class="num">2</span>대표기도<span class="ck"></span></div><div class="shot"><span class="num">3</span>특별찬양<span class="ck"></span></div></div>
+  <div class="float">1장 고름 <button class="del">지우기</button><button class="off">풀기</button><span class="k">Delete 키로도 돼요</span></div></div>
+
+<h3>B안 · 마우스를 올리면 휴지통</h3>
+<p class="d">슬라이드 오른쪽 아래에 휴지통이 나와요. 한 장씩 빠르게 지울 때 좋아요. 여러 장은 지금처럼 위로 가야 해요.</p>
+<div class="frame"><div class="shots"><div class="shot"><span class="num">1</span>표지<span class="ck"></span></div><div class="shot hov"><span class="num">2</span>대표기도<span class="ck"></span><span class="trash">🗑</span></div><div class="shot"><span class="num">3</span>특별찬양<span class="ck"></span></div></div></div>
+
+<h2>(덤) 사진이 있어도 색 동그라미</h2>
+<p class="d">지금은 사진이 깔리면 동그라미 대신 '이번 예배 배경' 글만 보여요. 바꾸면 늘 동그라미가 보이고, 옆 '사진' 단추로 지금 사진을 쓰는지 알 수 있어요. 색을 누르면 그 묶음만 사진을 빼고 색으로, '사진'을 누르면 다시 사진으로.</p>
+<div class="side">
+  <div><div class="tag">지금</div><div class="frame"><div class="shead"><span class="tg t-i" style="font-size:11.5px;padding:3px 8px;border-radius:7px">표지</span>한국 오순절 100주년 기념대회…<span class="sw" style="color:#a1a1a6;font-weight:500;font-size:13px">이번 예배 배경</span></div></div></div>
+  <div><div class="tag">바꾼 뒤 (사진 쓰는 중)</div><div class="frame"><div class="shead"><span class="tg t-i" style="font-size:11.5px;padding:3px 8px;border-radius:7px">표지</span>한국 오순절 100주년 기념대회…<span class="sw"><span class="ph on">🖼 사진</span><i style="background:linear-gradient(135deg,#5b6b8a,#2b3442)"></i><i style="background:linear-gradient(135deg,#2f7d5b,#173d2e)"></i><i style="background:linear-gradient(135deg,#8a4b6b,#3d1f2e)"></i><i style="background:linear-gradient(135deg,#355f9a,#16263f)"></i><i style="background:linear-gradient(135deg,#9a7a35,#3f3016)"></i><i style="background:#333;display:grid;place-items:center;font-style:normal;font-size:12px">+</i></span></div></div></div>
+</div>
+
+<script>
+const D=[['표지','i','한국 오순절 100주년 기념대회…',1],['찬양 1','s','함께 지어져가네',6],['찬양 2','s','주와 같이 길 가는 것',4],['찬양 3','s','태산을 넘어 험곡에 가도',12],['찬양 4','s','내 주 되신 주를 참 사랑하고',8],['찬양 5','s','오소서 진리의 성령님',8],['찬양 6','s','성령이 오셨네',8],['안내','i','신앙고백',1],['고백문','i','사도신경',2],['찬양 7','s','여기에 모인 우리',9],['안내','i','대표기도',1],['설교 본문','w','사도행전 1장 3-8절',6],['안내','i','특별찬양',1],['설교','i','사도행전에서 가르침 받는 오순…',1],['안내','i','통성기도',1],['안내','i','특별기도1 나라와 민족을 위하여',1],['안내','i','특별기도2 2만 교회 300만 성…',1],['안내','i','특별기도3 대표회장님 사역과 …',1],['안내','i','특별기도4 오순절 신앙 전래 10…',1],['안내','i','축사 및 취지설명',1],['안내','i','헌금기도',1],['안내','i','광고',1],['안내','i','축도',1],['광고','i','교회 소식',1],['설교','i','설교',1],['설교','i','설교',1]];
+const chip=(d,on)=>`<span class="chip${on?' on':''}"><span class="tg t-${d[1]}">${d[0]}</span>${d[2]} <span class="n">${d[3]}</span><span class="x">✕</span></span>`;
+document.getElementById('now').innerHTML='<span class="chip all">전체 <span class="n">80</span></span>'+D.map(d=>chip(d,d[2]==='대표기도')).join('');
+const G=[['찬양',D.filter(d=>d[1]==='s')],['말씀',D.filter(d=>d[1]==='w')],['순서',D.filter(d=>d[1]==='i')]];
+document.getElementById('aopen').innerHTML=G.map(([n,l])=>`<div class="grp"><span class="row-lab">${n}</span><div class="chips">${l.map(d=>chip(d,d[2]==='대표기도')).join('')}</div></div>`).join('');
+document.getElementById('drop').innerHTML=D.slice(0,9).map(d=>`<div><span class="tg t-${d[1]}" style="font-size:11px;padding:2px 7px;border-radius:6px">${d[0]}</span>${d[2]}<span class="n">${d[3]}</span></div>`).join('')+'<div style="color:#a1a1a6">… 18개 더</div>';
+</script>
+</body>
+</html>

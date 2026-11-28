@@ -176,6 +176,23 @@ try{
    const a=await ev(`await rs();openSlide(all().findIndex(s=>s.ed==='song'&&!s.blank));await W(400);startInline('lyrics');await W(200);${look}`);await ev(`endInline(false);closeSlide();return 1`);
    const b=await ev(`await prep0('info:a2');startInline('ihead');await W(200);${look}`);await ev(`endInline(false);closeSlide();return 1`);
    if(a!==b)console.log('  찬양',a,'순서',b);is('고치기 칸 테두리: 찬양·순서 같은 모양 (1px 파란 점, 번짐 없음)',a===b&&JSON.parse(a)[0]==='dotted'&&JSON.parse(a)[1]==='1px'&&JSON.parse(a)[4]==='none');}
+  // 고른 슬라이드: 아래쪽 떠 있는 막대로 지우기 (스크롤해도 보임) · Delete 키 · 되돌리기 (2026-11-29 호감)
+  {const keyD=async()=>{for(const type of ['rawKeyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'Delete',code:'Delete',windowsVirtualKeyCode:46},S);await z(300);};
+   await ev(`await rs();setPage('slides');await W(500);return 1`);const n0=await ev(`return allShots().length`);
+   const r1=await ev(`const w=[...document.querySelectorAll('#shots .shotw')];const i=w[0].querySelector('.shotck input');i.click();await W(200);window.scrollTo(0,document.body.scrollHeight);document.querySelector('.shotcol')?.scrollIntoView({block:'end'});await W(300);const f=$('selFloat'),b=f.getBoundingClientRect();return JSON.stringify({shown:!f.hidden,inView:b.bottom<=innerHeight+1&&b.top>=0,txt:$('selFloatN').textContent})`);
+   await ev(`$('selFloatDel').click();await W(400);return 1`);const n1=await ev(`return allShots().length`);const hid=await ev(`return $('selFloat').hidden`);
+   await ev(`document.querySelector('#toast button')?.click();await W(400);return 1`);const n2=await ev(`return allShots().length`);
+   await ev(`document.activeElement?.blur();const i=document.querySelector('#shots .shotw .shotck input');i.click();await W(200);i.blur();return 1`);await keyD();const n3=await ev(`return allShots().length`);
+   await ev(`document.querySelector('#toast button')?.click();await W(400);return 1`);
+   const R=JSON.parse(r1);const ok=R.shown&&R.inView&&R.txt==='1장 고름'&&n1===n0-1&&hid&&n2===n0&&n3===n0-1;if(!ok)console.log('  ',r1,n0,n1,hid,n2,n3);
+   is('고른 슬라이드: 아래 떠 있는 막대(스크롤해도 보임)로 지우고 되돌리기 · Delete 키로도 지움',ok);}
+  // 미리보기 위 단추 줄: 평소 한 줄로 접힘('전체' · 고른 묶음 · 모두 보기) · 펴면 예배 순서 그대로 다 · 상태 기억 (2026-11-29 호감)
+  {const r=await ev(`await rs();store.set('gtOpen',false);setPage('slides');await W(500);const vis=()=>[...$('gtabs').querySelectorAll('.gtw')].filter(w=>w.offsetParent).length,all=$('gtabs').querySelectorAll('.gtw').length;
+     const f0=vis(),h0=$('gtabs').getBoundingClientRect().height;$('gtMore').click();await W(300);const f1=vis(),open=store.get('gtOpen');$('gtMore').click();await W(300);
+     const g=$('gtabs').querySelector('.gtw .gtab');$('gtMore').click();await W(200);$('gtabs').querySelector('.gtw .gtab').click();await W(400);$('gtMore').click();await W(300);const f2=vis();
+     shotSel='all';store.set('gtOpen',false);renderShots();await W(200);return JSON.stringify({f0,h0:Math.round(h0),f1,all,open,f2})`);
+   const R=JSON.parse(r);const ok=R.f0===0&&R.h0<60&&R.f1===R.all&&R.all>1&&R.open===true&&R.f2===1;if(!ok)console.log('  ',r);
+   is('미리보기 단추 줄: 평소 한 줄로 접힘 · 모두 보기로 다 펼침 · 고른 묶음은 접어도 보임',ok);}
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.stack);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);
