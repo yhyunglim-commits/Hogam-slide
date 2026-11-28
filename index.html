@@ -6492,8 +6492,15 @@ function infoSelRun(el){const a=el.selectionStart,b=el.selectionEnd;if(b<=a)retu
 ['mouseup','keyup'].forEach(ev=>{$('outText').addEventListener(ev,e=>{if(ev==='keyup'&&!e.shiftKey)return;songSelRun();});$('wEd').addEventListener(ev,e=>{if(ev==='keyup'&&!e.shiftKey)return;wordSelRun();});
   $('infoEd').addEventListener(ev,e=>{const el=e.target.closest?.('[data-f]');if(!el||ev==='keyup'&&!e.shiftKey)return;infoSelRun(el);});});
 const selInfo=()=>{const ta=$('sbInl'),a=ta.selectionStart,b=ta.selectionEnd;if(!sbEditK||!inC||b<=a)return null;const v=ta.value,t=v.slice(a,b);if(!t.trim())return null;const q=t.replace(/\s+/g,''),pre=v.slice(0,a).replace(/\s+/g,'');let n=0,p=-1;while((p=(pre+q).indexOf(q,p+1))>=0&&p<pre.length)n++;return{k:sbEditK,ov:inC.sc.ovKey,t:t.trim(),n};};
-['select','keyup','mouseup'].forEach(ev=>$('sbInl').addEventListener(ev,()=>{sbSel=selInfo();}));
-$('sbInl').addEventListener('blur',e=>{const to=e.relatedTarget;lookRun=sbSel&&to&&to.closest&&to.closest('#lookBox')?sbSel:null;sbSel=null;endInline(true);if(lookRun){lookPickK=lookRun.k;lookPane='text';setTimeout(()=>{buildLookUI();const c=edCv()||($('slidebox').classList.contains('on')?bigCv:null);if(c)edSel(c,[lookRun.k]);},80);}});
+const sameRun=(a,b)=>!!a&&!!b&&a.k===b.k&&a.ov===b.ov&&a.t===b.t&&a.n===b.n;
+// 고르기를 마치는 순간 오른쪽을 '고른 글자만' 도구로 바꿔 둬요. 누를 때 바꾸면 그 누름이 바뀌기 전 '항목 전체' 단추에 먹어요 (2026-11-28)
+function sbSelDone(){const ta=$('sbInl');if(ta.hidden||document.activeElement!==ta)return;const s=selInfo();sbSel=s;
+  if(s){if(sameRun(s,lookRun))return;lookRun=s;lookPickK=s.k;lookPane='text';buildLookUI();}
+  else if(lookRun&&lookRun.k===sbEditK){lookRun=null;buildLookUI();}}
+$('sbInl').addEventListener('select',()=>{sbSel=selInfo();});$('sbInl').addEventListener('keyup',sbSelDone);addEventListener('mouseup',()=>setTimeout(sbSelDone,0)); // 끌다가 칸 밖에서 놓아도
+$('sbInl').addEventListener('blur',e=>{const to=e.relatedTarget,keep=sbSel&&to&&to.closest&&to.closest('#lookBox'),built=keep&&sameRun(sbSel,lookRun),was=!!lookRun;lookRun=keep?sbSel:null;sbSel=null;endInline(true);
+  if(built)return; // 도구가 이미 떠 있어요. 다시 그리면 누르던 단추가 사라져 누름이 안 먹어요
+  if(lookRun){lookPickK=lookRun.k;lookPane='text';setTimeout(()=>{buildLookUI();const c=edCv()||($('slidebox').classList.contains('on')?bigCv:null);if(c)edSel(c,[lookRun.k]);},80);}else if(was)buildLookUI();});
 // 곡 제목을 바꾸면 그 곡의 색·배경·슬라이드 설정도 새 제목으로
 function renameSong(sc,v){const ta=$('outText'),ls=ta.value.split('\n'),o=sc.tl>=0?sc:parseScreens().find(x=>x.ed==='song'&&x.chunk===sc.chunk&&x.tl>=0);if(!o){toast('제목 줄이 없는 곡이에요');return;}
   const old=sc.title,num=(ls[o.tl].match(/^\s*\d+\.\s*/)||[''])[0],end=FMT.endMark&&ls[o.tl].trimEnd().endsWith(FMT.endMark)?FMT.endMark:'';if(!v||v===old)return;

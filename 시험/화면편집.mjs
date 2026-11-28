@@ -138,6 +138,13 @@ try{
     const a=allShots(),k0=a.find(s=>shotKey(s)===ws[0].dataset.k).ovKey,k1=a.find(s=>shotKey(s)===ws[1].dataset.k).ovKey,lab=document.querySelector('.lkscope [data-sc=slide]').textContent;
     lookScope='slide';buildLookUI();const inp=[...document.querySelectorAll('#lookBox input[type=number]')].find(i=>!i.disabled&&i.offsetParent);const v0=+inp.value;inp.value=v0+3;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));await W(300);
     const o0=JSON.stringify(SLIDE_OV[k0]||{}),o1=JSON.stringify(SLIDE_OV[k1]||{});b(2).dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(300);return lab==='고른 2장'&&o0!=='{}'&&o0===o1&&selKeys.size===0`));
+  // 크게 보기 고치기 칸에서 글자를 끌어 고른 채 오른쪽 B: 고른 글자에만 먹고 항목 전체는 그대로 (2026-11-28, 누름이 바뀌기 전 '항목 전체' 단추에 먹던 것)
+  {await ev(`await prep0('info:a2');INFO.find(o=>o.id==='a2').body='특별기도1\\n부회장 석은옥 목사';drawSlide();await W(300);window.W0=JSON.stringify([LOOK.info.weight2,SLIDE_OV[edOf(bigCv).sc.ovKey]?.weight2]);return 1`);
+   const R=JSON.parse(await ev(`const r=edOf(bigCv).lay.regions.find(q=>q.k==='inotice'),b=bigCv.getBoundingClientRect(),zz=b.width/bigCv.width;return JSON.stringify({x:b.left+r.x*zz,y:b.top+r.y*zz,w:r.w*zz,h:r.h*zz})`)),y=R.y+R.h/2;
+   await dbl([R.x+R.w/2,y]);await z(300);await drag([R.x+3,y],[R.x+R.w*.33,y]);await z(200);
+   const sel=await ev(`const t=$('sbInl');return t.hidden?'':t.value.slice(t.selectionStart,t.selectionEnd)`);
+   const B=JSON.parse(await ev(`const b=document.querySelector('#lookCtl .tp-run')&&document.querySelector('#lookCtl .tp-sty button');if(!b)return 'null';const r=b.getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+r.height/2])`));if(B)await click(B);await z(400);
+   is('고치기 칸에서 고른 글자만 B: 그 글자에만 먹고 항목 전체는 그대로',!!B&&sel==='부회장'&&await ev(`const sc=edOf(bigCv).sc,r=runParse((SLIDE_OV[sc.ovKey]||{}).runs).find(q=>q.k==='inotice'&&q.t==='부회장');const ok=!!r&&r.s.weight>=600&&JSON.stringify([LOOK.info.weight2,SLIDE_OV[sc.ovKey]?.weight2])===W0;INFO.find(o=>o.id==='a2').body='대표기도\\n홍길동 장로';closeSlide();return ok`));}
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.stack);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);
