@@ -69,6 +69,12 @@ try{
     await ev(`closeSlide();await W(300);return 1`);}
   const keys=Object.keys(found);for(const l of keys)console.log('  '+l+'  ['+found[l].slice(0,6).join(', ')+(found[l].length>6?' …':'')+']');
   is(`겹치거나 넘치는 곳 없음 (${keys.length}곳)`,!keys.length);
+  // 옆 메뉴: 접혔을 때 아이콘이 모두 같은 세로줄 가운데 · 프로필 밑에 팀원 줄 없음 (2026-11-28 호감)
+  {await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false},S);await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:1300,y:500},S);
+   const r=await ev(`document.activeElement&&document.activeElement.blur();const b=$('churchBtn'),h=b.hidden;b.hidden=false;await W(300);const c=e=>{const q=e.getBoundingClientRect();return q.left+q.width/2},rail=c($('rail'));
+     const off=[...document.querySelectorAll('#churchBtn .ci, #railNew button, .rail .ricon, .rail .mebox .av, .rail .railmail')].filter(e=>e.offsetParent&&e.getClientRects().length).filter(e=>Math.abs(c(e)-rail)>1).map(e=>(e.id||e.className)+':'+Math.round(c(e)-rail));b.hidden=h;
+     return JSON.stringify(off)`);if(r!=='[]')console.log('  어긋남',r);is('옆 메뉴 접힘: 아이콘이 모두 같은 세로줄 가운데',r==='[]');
+   is('옆 메뉴 프로필 밑에는 팀원 줄이 없고, 설정 사용량에는 있음',await ev(`return !useBars({members:2,member_limit:5,bytes:1,mb_limit:20},true).includes('팀원')&&useBars({members:2,member_limit:5,bytes:1,mb_limit:20}).includes('팀원')`));}
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.stack);await z(5000);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);
