@@ -1591,6 +1591,8 @@ details.look>summary{position:sticky;top:0;z-index:23;background:var(--surface)}
 .sbsel .sbtag{background:transparent!important;padding:0!important}
 .sbinl{position:fixed;z-index:80;margin:0;padding:0;border:0;outline:2px dashed rgba(255,255,255,.85);outline-offset:6px;background:rgba(0,0,0,.08);resize:none;overflow:hidden;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;box-sizing:content-box;caret-color:#fff}
 .sbinl.dark{outline-color:rgba(0,0,0,.6);caret-color:#111}
+.sbrich{position:fixed;z-index:80;margin:0;padding:0;border:0;outline:2px dashed rgba(255,255,255,.85);outline-offset:6px;background:rgba(0,0,0,.08);overflow:visible;word-break:keep-all;overflow-wrap:anywhere;box-sizing:content-box;caret-color:#fff;cursor:text}
+.sbrich.dark{outline-color:rgba(0,0,0,.6);caret-color:#111}.sbrich:not(:focus) .rsel{background:rgba(10,132,255,.42)}.sbrich div{min-height:1px}
 
 /* 되돌리기 ⤺ */
 details.look>summary .lkundo{margin-left:8px;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:14px;line-height:1;cursor:pointer;display:inline-grid;place-items:center;vertical-align:middle}
@@ -3127,6 +3129,7 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(292px + 28px);to
 </div>
 <div id="lightbox" role="dialog" aria-label="악보 크게 보기"><img alt=""><div class="lbbar"><button id="lbPrev">이전 쪽</button><span id="lbNum"></span><button id="lbNext">다음 쪽</button><button id="lbClose">닫기</button></div></div>
 <textarea class="sbinl" id="sbInl" hidden spellcheck="false" aria-label="글자 고치기 (다른 곳을 누르면 저장 · Esc 취소)"></textarea>
+<div class="sbrich" id="sbRich" contenteditable="true" hidden spellcheck="false" role="textbox" aria-multiline="true" aria-label="글자 고치기 (꾸민 모양 그대로 · 다른 곳을 누르면 저장 · Esc 취소)"></div>
 <div id="slidebox" role="dialog" aria-label="화면 크게 보기"><aside class="sbset" id="sbSet" aria-label="슬라이드 설정"></aside><canvas width="1920" height="1080"></canvas>
   <div class="lbbar"><button id="sbPrev">이전 화면</button><span id="sbNum"></span><button id="sbNext">다음 화면</button><button id="sbGo">글에서 보기</button><button id="sbClose">닫기</button></div></div>
 <div class="tip" id="tip" role="tooltip"></div>
@@ -4691,11 +4694,11 @@ function itemPane(box,{grp,L,slideKey,ik,scope}){
   const row=(cls,...els)=>{const d=document.createElement('div');d.className=cls;els.forEach(e=>e&&d.appendChild(e));P.appendChild(d);return d;};
   const segB=(items,cls='tp-seg')=>{const d=document.createElement('div');d.className='seg2 '+cls;items.forEach(([html,tip,on,pressed,f])=>{const b=document.createElement('button');b.type='button';b.innerHTML=html;b.dataset.tip=tip;b.setAttribute('aria-label',tip);b.setAttribute('aria-pressed',!!pressed);if(!on)b.disabled=true;b.onclick=()=>{f();save();buildLookUI();};d.appendChild(b);});P.appendChild(d);return d;};
   const run=lookRun&&lookRun.k===k&&lookRun.ov===sc.ovKey?lookRun:null;
-  if(run&&paneOf==='text'){const ov=()=>SLIDE_OV[sc.ovKey]||(SLIDE_OV[sc.ovKey]={}),cur=()=>runParse(ov().runs).find(q=>q.k===run.k&&q.t===run.t&&q.n===run.n),S=()=>(cur()||{}).s||{},
-      rput=(p,v)=>{const a=runParse(ov().runs),i=a.findIndex(q=>q.k===run.k&&q.t===run.t&&q.n===run.n),s={...(i>=0?a[i].s:{})};if(v===undefined||v===null)delete s[p];else s[p]=v;const n={k:run.k,t:run.t,n:run.n,s};if(i>=0)a[i]=n;else a.push(n);const c=a.map(runClean).filter(Boolean);if(c.length)ov().runs=JSON.stringify(c);else delete ov().runs;};
+  if(run&&paneOf==='text'){const ov=()=>SLIDE_OV[sc.ovKey]||(SLIDE_OV[sc.ovKey]={}),cur=()=>runParse(ov().runs).find(q=>q.k===run.k&&q.t===run.t&&q.n===run.n),S=()=>run.rich?richSelStyle():(cur()||{}).s||{},
+      rput=(p,v)=>{if(run.rich)return richApply(p,v);const a=runParse(ov().runs),i=a.findIndex(q=>q.k===run.k&&q.t===run.t&&q.n===run.n),s={...(i>=0?a[i].s:{})};if(v===undefined||v===null)delete s[p];else s[p]=v;const n={k:run.k,t:run.t,n:run.n,s};if(i>=0)a[i]=n;else a.push(n);const c=a.map(runClean).filter(Boolean);if(c.length)ov().runs=JSON.stringify(c);else delete ov().runs;};
     const bar=document.createElement('div');bar.className='tp-run';bar.innerHTML=`<span>고른 글자만</span><b></b><button type="button" class="btn sm" data-tip="이 글자에 준 모양을 지워요">지우기</button><button type="button" class="tbtn" aria-label="고른 글자 풀기" data-tip="항목 전체로 돌아가요"><i class="ph ph-x" aria-hidden="true"></i></button>`;
     bar.querySelector('b').textContent='“'+(run.t.length>14?run.t.slice(0,14)+'…':run.t)+'”';const[clr,cls]=bar.querySelectorAll('button');
-    clr.onclick=()=>{const a=runParse(ov().runs).filter(q=>!(q.k===run.k&&q.t===run.t&&q.n===run.n));if(a.length)ov().runs=JSON.stringify(a);else delete ov().runs;save();buildLookUI();};cls.onclick=()=>{lookRun=null;buildLookUI();};P.appendChild(bar);
+    clr.onclick=()=>{if(run.rich){richApply(null,null,true);buildLookUI();return;}const a=runParse(ov().runs).filter(q=>!(q.k===run.k&&q.t===run.t&&q.n===run.n));if(a.length)ov().runs=JSON.stringify(a);else delete ov().runs;save();buildLookUI();};cls.onclick=()=>{lookRun=null;buildLookUI();};P.appendChild(bar);
     const base=tx||{},s=S(),font=s.font||base.family||'Noto Sans KR',wt=s.weight||+base.weight||400;
     {const w=document.createElement('label');w.className='tp-font';w.dataset.tip='고른 글자의 글꼴';const gs=[...new Set(FONTS.map(o=>o.g))];w.innerHTML=`<select id="tpFont" aria-label="고른 글자의 글꼴">${gs.map(g=>`<optgroup label="${g}">${FONTS.filter(o=>o.g===g).map(o=>`<option value="${o.f}"${o.f===font?' selected':''}>${o.n}</option>`).join('')}</optgroup>`).join('')}</select>`;
       const se=w.querySelector('select');se.onchange=()=>{const f=se.value,nw=nearW(f,wt);rput('font',f);rput('weight',nw);loadFont(f,nw).then(()=>{save();buildLookUI();});};P.appendChild(w);}
@@ -5553,7 +5556,7 @@ addEventListener('keydown',e=>{if(!edOn()&&!((e.metaKey||e.ctrlKey)&&e.code==='K
   else if(cmd&&e.code==='KeyD'&&!e.shiftKey){if(edCopy(c)){edPasteN=0;edPaste(c);}}
   else hit=false;
   if(hit){e.preventDefault();e.stopImmediatePropagation();}},true);
-addEventListener('pointerdown',e=>{if(edOn()&&!ED.big&&!e.target.closest('.shotw,#lookBox,#sbInl,.edfr,#toast'))edClear();},true);
+addEventListener('pointerdown',e=>{if(edOn()&&!ED.big&&!e.target.closest('.shotw,#lookBox,#sbInl,#sbRich,.edfr,#toast'))edClear();},true);
 // 미리보기에서 곡/본문을 고르면 자막 칸도 그 탭으로
 function syncEditorsTo(g){if(!g)return;holdShots++;try{syncEditorsTo0(g);}finally{holdShots--;}}
 function syncEditorsTo0(g){const k=kindOf(g);
@@ -6427,6 +6430,7 @@ function startInline(k){const big=$('slidebox').classList.contains('on'),o=big?e
   else if(k==='footer'){const f=lay.footer.st;st={x:f.al==='left'?r.x:f.al==='right'?r.x+r.w-W*.9:r.x+r.w/2-W*.45,y:r.y,w:W*.9,font:`${f.w||700} ${f.fs*z}px "${f.family}", "Noto Sans KR", sans-serif`,lh:r.h*z,sp:f.sp*z,color:f.color.startsWith('#')?f.color:'#ffffff',al:f.al||'center'};}
   else{const Lq={...LOOK.quote,...(SLIDE_OV[sc.ovKey]||{})},cs=W*(Lq.capSize||2.5)/100;const b2=Lq.quoteStyle==='box2';st=k==='cap'?{x:r.x,y:r.y,w:b2?W*.79:W*.87,font:`${lookW(Lq)} ${cs*z}px "${Lq.font}", "Noto Sans KR", serif`,lh:cs*(Lq.capLineH||1.6)*z,sp:cs*(Lq.spacing||0)/100*z,color:b2?inkOn(Lq.capMain):Lq.capColor||'#fff',al:'left'}
     :{x:r.x,y:r.y,w:Math.max(r.w,W*.3),font:`${r.st.w} ${r.st.fs*z}px "${r.st.family}", "Noto Sans KR", sans-serif`,lh:r.h*z,sp:r.st.sp*z,color:r.st.color,al:k==='capright'?'right':'left'};if(k==='capright')st.x=r.x+r.w-st.w;}
+  if(t&&richOK(sc,k)){const c0=String(st.color).replace('#','');richStart({k,sc,cv,z,st,t,one,dark:c0.length>=6&&parseInt(c0.slice(0,2),16)*.3+parseInt(c0.slice(2,4),16)*.59+parseInt(c0.slice(4,6),16)*.11<128});return;} // 꾸민 모양 그대로 칸
   ta._at=()=>{const c=inC&&inC.big?bigCv:edCv();if(!c)return;const q=c.getBoundingClientRect();ta.style.left=q.left+st.x*z+'px';ta.style.top=q.top+st.y*z+'px';};ta._at();Object.assign(ta.style,{width:(st.w*z)+'px',font:st.font,lineHeight:st.lh+'px',letterSpacing:st.sp+'px',color:st.color,textAlign:st.al,textShadow:st.sh?'0 2px 6px rgba(0,0,0,.35)':'none'});
   const c=String(st.color).replace('#','');ta.classList.toggle('dark',c.length>=6&&parseInt(c.slice(0,2),16)*.3+parseInt(c.slice(2,4),16)*.59+parseInt(c.slice(4,6),16)*.11<128);
   // 화면에 그려진 줄 그대로 넣어요 (누르기만 해도 줄이 달라지지 않게)
@@ -6452,8 +6456,8 @@ function sbLiveWrite(v){const S=sbLive;if(!S)return;const word=S.sc.type!=='song
   src.forEach((x,i)=>{if(x)nl.push(x);else if(word&&nl.length&&nl[nl.length-1]&&FMT.songGap>1){const nx=src.slice(i).find(Boolean);if(nx&&!(LL.verseGap&&/^\d{1,3} /.test(nx)))nl.push('');}});
   if(!nl.length)return;S.shown=v;if(S.em)nl[nl.length-1]+=FMT.endMark;sbLivePut(nl);}
 function sbRefresh(){const key=((sbList[sbI]||{}).s||{}).ovKey;sbList=songGroups().flatMap(g=>g.items.map(s=>({s,si:g.songIdx||0})));const j=sbList.findIndex(x=>x.s.ovKey===key);if(j>=0)sbI=j;sbI=Math.max(0,Math.min(sbI,sbList.length-1));drawSlide();if($('slidebox').classList.contains('on')&&lookSlideKey&&sbList[sbI]&&sbList[sbI].s.ovKey!==lookSlideKey)syncLookToSlide();}
-['scroll','resize'].forEach(ev=>addEventListener(ev,()=>{const ta=$('sbInl');if(!ta.hidden&&ta._at)ta._at();},true));
-function endInline(save){const ta=$('sbInl');if(ta.hidden)return;ta.hidden=true;const k=sbEditK,C=inC;sbEditK=null;clearTimeout(sbLiveT);clearTimeout(sbFitT);
+['scroll','resize'].forEach(ev=>addEventListener(ev,()=>{const ta=$('sbInl');if(!ta.hidden&&ta._at)ta._at();if(RICH)RICH.at();},true));
+function endInline(save){if(RICH){richEnd(save);return;}const ta=$('sbInl');if(ta.hidden)return;ta.hidden=true;const k=sbEditK,C=inC;sbEditK=null;clearTimeout(sbLiveT);clearTimeout(sbFitT);
   if(sbLive){if(save){if(ta.value!==sbLive.shown)sbLiveWrite(ta.value);}else if(sbLive.block!==sbLive.first)sbLivePut(sbLive.first);if(save)noteText({ta:sbLive.ta.id,at:sbLive.at,b:sbLive.first,a:sbLive.block});sbLive=null;inAfter(C);return;}
   if(save&&ta.value!==ta.dataset.orig)saveTextEdit(k,ta.value);else inAfter(C,true);}
 function inAfter(C,quick){if(C&&C.big){quick?drawSlide():sbRefresh();}else if(quick){for(const c of document.querySelectorAll('.shotw[data-k="'+CSS.escape(shotKey(C.sc))+'"] canvas'))c._draw?.();}else renderShots();setTimeout(edPlace,0);}
@@ -6503,6 +6507,91 @@ $('sbInl').addEventListener('select',()=>{sbSel=selInfo();});$('sbInl').addEvent
 $('sbInl').addEventListener('blur',e=>{const to=e.relatedTarget,keep=sbSel&&to&&to.closest&&to.closest('#lookBox'),built=keep&&sameRun(sbSel,lookRun),was=!!lookRun;lookRun=keep?sbSel:null;sbSel=null;endInline(true);
   if(built)return; // 도구가 이미 떠 있어요. 다시 그리면 누르던 단추가 사라져 누름이 안 먹어요
   if(lookRun){lookPickK=lookRun.k;lookPane='text';setTimeout(()=>{buildLookUI();const c=edCv()||($('slidebox').classList.contains('on')?bigCv:null);if(c)edSel(c,[lookRun.k]);},80);}else if(was)buildLookUI();});
+// ===== 꾸민 모양 그대로 고치기 칸 (파워포인트처럼 · 1단계: 순서 슬라이드, 2026-11-28) =====
+// 글자마다 모양을 들고(m: [{c:글자, s:고른 글자 모양}]) 화면과 같은 크기·굵기·색으로 보여 줘요.
+// 고르고 꾸며도 칸이 안 닫혀요. 저장할 땐 지금처럼 글 + '고른 글자만' 기록(runs)으로 나눠 넣어요 (옛 예배·송출·내려받기 그대로)
+let RICH=null;
+const richOK=(sc,k)=>!!sc&&sc.type==='info'&&(sc.item||{}).k==='notice'&&!infoCapSc(sc)&&['ihead','inotice','inote'].includes(k);
+const rbox=()=>$('sbRich'),rKey=s=>JSON.stringify(s||{});
+// 글 + runs → 글자마다 모양 (runsFor와 같은 규칙: 띄어쓰기·줄바꿈을 빼고 n번째로 나오는 그 글자)
+function richModel(text,runs,k){const m=[...String(text)].map(c=>({c,s:{}})),at=[];let F='';m.forEach((x,i)=>{if(!/\s/.test(x.c)){F+=x.c;at.push(i);}});
+  for(const r of runs.filter(r=>r.k===k)){const q=r.t.replace(/\s+/g,'');if(!q)continue;let p=-1;for(let n=0;n<=r.n;n++){p=F.indexOf(q,p+1);if(p<0)break;}if(p<0)continue;
+    for(let i=at[p];i<=at[p+q.length-1];i++)m[i].s={...m[i].s,...r.s};}
+  m.forEach(x=>{if(x.c==='\n')x.s={};});return m;}
+// 글자마다 모양 → runs (같은 모양이 이어진 토막마다 하나)
+function richRuns(m,k){const at=[];let F='';m.forEach((x,i)=>{if(!/\s/.test(x.c)){F+=x.c;at.push(i);}});const out=[];
+  for(let i=0;i<m.length;){const key=rKey(m[i].s);let j=i+1;while(j<m.length&&rKey(m[j].s)===key)j++;
+    if(key!=='{}'){const t=m.slice(i,j).map(x=>x.c).join(''),q=t.replace(/\s+/g,''),p=at.findIndex(a=>a>=i);if(q&&p>=0){let n=0,x=-1;while((x=F.indexOf(q,x+1))>=0&&x<p)n++;out.push({k,t:t.trim().slice(0,300),n,s:m[i].s});}}
+    i=j;}
+  return out;}
+function richCss(s,R){const T=segT(R.t,{...s,size:s.size?R.W*s.size/100:undefined}),z=R.z;
+  return 'font-family:'+T.css+';font-weight:'+T.weight+';font-size:'+(T.size*z)+'px;color:'+T.color+';letter-spacing:'+(T.sp*z)+'px;font-style:'+(T.it?'italic':'normal')+';text-decoration:'+([T.un&&'underline',T.st&&'line-through'].filter(Boolean).join(' ')||'none')+';line-height:'+R.lh+'px;vertical-align:top';}
+// 그리기: 줄마다 div, 같은 모양 토막마다 span. sel이 있으면 그 자리를 따로 칠해 둬요(칸 밖 도구를 쓰는 동안 보이게)
+function richRender(m,sel){const R=RICH,b=rbox();b.textContent='';let line=document.createElement('div');b.appendChild(line);const inS=i=>!!sel&&i>=sel[0]&&i<sel[1];
+  for(let i=0;i<m.length;){if(m[i].c==='\n'){if(!line.childNodes.length)line.appendChild(document.createElement('br'));line=document.createElement('div');b.appendChild(line);i++;continue;}
+    const key=rKey(m[i].s),on=inS(i);let j=i+1;while(j<m.length&&m[j].c!=='\n'&&rKey(m[j].s)===key&&inS(j)===on)j++;
+    const sp=document.createElement('span');sp.dataset.s=key;sp.style.cssText=richCss(m[i].s,R);if(on)sp.className='rsel';sp.textContent=m.slice(i,j).map(x=>x.c).join('');line.appendChild(sp);i=j;}
+  if(!line.childNodes.length)line.appendChild(document.createElement('br'));}
+// 읽기: 브라우저가 만든 모양(줄 div·br·떠도는 글)도 받아 줘요
+function richRead(){const b=rbox(),m=[],lines=[];let loose=null;
+  for(const n of b.childNodes){if(n.nodeType===1&&/^(DIV|P)$/.test(n.tagName)){lines.push([n]);loose=null;}else{if(!loose){loose=[];lines.push(loose);}loose.push(n);}}
+  lines.forEach((ns,li)=>{if(li)m.push({c:'\n',s:{}});const one=[];
+    for(const root of ns){if(root.nodeType===3){one.push([root,root.parentElement]);continue;}if(root.nodeType!==1)continue;if(root.tagName==='BR'){one.push(['br']);continue;}
+      const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n=root;do{if(n.nodeType===3)one.push([n,n.parentElement]);else if(n.tagName==='BR')one.push(['br']);}while((n=tw.nextNode()));}
+    while(one.length&&one[one.length-1][0]==='br')one.pop();
+    for(const[n,par]of one){if(n==='br'){m.push({c:'\n',s:{}});continue;}const sp=par&&par.closest('[data-s]');let s={};try{if(sp&&b.contains(sp))s=JSON.parse(sp.dataset.s);}catch(e){}
+      for(const c of n.data.replace(/ /g,' '))m.push({c,s:c==='\n'?{}:s});}});
+  return m;}
+// 고른 자리 ↔ 글자 번호 (줄 사이는 1칸)
+const rLen=l=>l.textContent.length;
+function richPos(node,off){const b=rbox(),ls=[...b.children];if(node===b){let p=0;for(let i=0;i<Math.min(off,ls.length);i++)p+=rLen(ls[i])+1;return off>=ls.length?Math.max(0,p-1):p;}
+  const ln=ls.find(l=>l.contains(node));if(!ln)return 0;let p=0;for(const l of ls){if(l===ln)break;p+=rLen(l)+1;}const r=document.createRange();r.setStart(ln,0);r.setEnd(node,off);return p+r.toString().length;}
+function richDomAt(pos){const ls=[...rbox().children];for(const l of ls){const n=rLen(l);if(pos<=n){const tw=document.createTreeWalker(l,NodeFilter.SHOW_TEXT);let t,a=0,last=null;while((t=tw.nextNode())){if(pos<=a+t.data.length)return[t,pos-a];a+=t.data.length;last=t;}return last?[last,last.data.length]:[l,0];}pos-=n+1;}
+  const l=ls[ls.length-1];return[l,l.childNodes.length];}
+function richSel(){const s=getSelection(),b=rbox();if(!s.rangeCount||!b.contains(s.anchorNode)||!b.contains(s.focusNode))return null;const a=richPos(s.anchorNode,s.anchorOffset),f=richPos(s.focusNode,s.focusOffset);return[Math.min(a,f),Math.max(a,f)];}
+function richSetSel(sel){const a=richDomAt(sel[0]),f=richDomAt(sel[1]);getSelection().setBaseAndExtent(a[0],a[1],f[0],f[1]);}
+function richSnap(){const R=RICH;if(!R)return;const j=JSON.stringify(richRead());if(R.hist[R.hist.length-1]===j)return;R.hist.push(j);R.fut=[];if(R.hist.length>100)R.hist.shift();}
+function richUndo(redo){const R=RICH;clearTimeout(R.snapT);richSnap();if(redo){if(!R.fut.length)return;R.hist.push(R.fut.pop());}else{if(R.hist.length<2)return;R.fut.push(R.hist.pop());}
+  const m=JSON.parse(R.hist[R.hist.length-1]);richRender(m);richSetSel([m.length,m.length]);}
+function richStart(o){const{k,sc,cv,z,st,t,one,dark}=o,b=rbox(),ov=SLIDE_OV[sc.ovKey]||{},text=editTextOf(k,sc),m=richModel(text,runParse(ov.runs),k);
+  RICH={k,sc,cv,z,t,W:cv.width,one,lh:t.lh*z,st,text0:text,m0:JSON.stringify(m),hist:[],fut:[],sel:null};
+  Object.assign(b.style,{whiteSpace:one?'pre':'pre-wrap',width:st.w*z+2+'px',textAlign:st.al==='justify'?'left':st.al,lineHeight:RICH.lh+'px',textShadow:st.sh?'0 2px 6px rgba(0,0,0,.35)':'none'});b.classList.toggle('dark',!!dark);
+  richRender(m);b.hidden=false;RICH.at=()=>{const c=inC&&inC.big?bigCv:edCv();if(!c)return;const q=c.getBoundingClientRect();b.style.left=q.left+st.x*z+'px';b.style.top=q.top+st.y*z+'px';};RICH.at();
+  b.focus();richSetSel([m.length,m.length]);RICH.hist.push(RICH.m0);}
+// 끝내기: save면 글과 꾸민 기록을 저장. ui=false면 오른쪽 도구를 다시 그리지 않아요(누르던 단추가 사라지지 않게)
+function richEnd(save,ui=true){const R=RICH;if(!R)return;let m=null;try{m=richRead();}catch(e){}RICH=null;const b=rbox();b.hidden=true;b.textContent='';sbEditK=null;const C=inC,k=R.k;if(lookRun&&lookRun.rich)lookRun=null;
+  if(save&&m&&JSON.stringify(m)!==R.m0){const text=m.map(x=>x.c).join(''),ov=SLIDE_OV[R.sc.ovKey]||(SLIDE_OV[R.sc.ovKey]={}),runs=[...runParse(ov.runs).filter(r=>r.k!==k),...richRuns(m,k)].map(runClean).filter(Boolean).slice(0,80);
+    const was=JSON.stringify(runParse(ov.runs));if(JSON.stringify(runs)!==was){if(runs.length)ov.runs=JSON.stringify(runs);else delete ov.runs;lookPrevT=0;saveLook();lookPrevT=0;} // 꾸밈이 바뀔 때만 (글만 고치면 되돌리기 한 번에)
+    if(text!==R.text0)saveTextEdit(k,text);else{toast('모양을 바꿨어요');inAfter(C);}}
+  else inAfter(C,true);
+  if(ui)buildLookUI();}
+// 고른 글자에 모양 주기 (clear면 고른 글자 모양 지우기). 칸 밖 입력칸·고르기 칸을 쓰는 중이면 그쪽에 머물러요
+function richApply(p,v,clear){const R=RICH;if(!R)return;const sel=R.sel;if(!sel||sel[0]>=sel[1])return;const m=richRead();
+  for(let i=sel[0];i<sel[1]&&i<m.length;i++){if(m[i].c==='\n')continue;if(clear){m[i].s={};continue;}const s={...m[i].s};if(v===undefined||v===null)delete s[p];else s[p]=v;m[i].s=s;}
+  const ae=document.activeElement,stay=!!(ae&&ae.closest&&ae.closest('#lookBox')&&ae.matches('input,select'));richRender(m,stay?sel:null);richSnap();if(!stay){rbox().focus();richSetSel(sel);}}
+function richSelStyle(){const R=RICH;if(!R||!R.sel)return{};const m=richRead();for(let i=R.sel[0];i<R.sel[1]&&i<m.length;i++)if(!/\s/.test(m[i].c))return m[i].s;return{};}
+function richInsert(tx){const sel=richSel()||[0,0],m=richRead(),pv=m[sel[0]-1],s0=(pv&&pv.c!=='\n'?pv.s:(m[sel[0]]||{}).s)||{},ins=[...tx].map(c=>({c,s:c==='\n'?{}:{...s0}}));
+  m.splice(sel[0],sel[1]-sel[0],...ins);richRender(m);const p=sel[0]+ins.length;richSetSel([p,p]);richSnap();}
+// 고르기를 마치면 오른쪽을 '고른 글자만' 도구로 (칸은 그대로 열려 있어요)
+function richSelDone(){const R=RICH;if(!R||document.activeElement!==rbox())return;const sel=richSel();R.sel=sel&&sel[0]<sel[1]?sel:null;
+  if(R.sel){const t=richRead().slice(R.sel[0],R.sel[1]).map(x=>x.c).join('').trim();if(t){if(lookRun&&lookRun.rich&&lookRun.s0===R.sel[0]&&lookRun.s1===R.sel[1])return;lookRun={k:R.k,ov:R.sc.ovKey,t,n:0,rich:true,s0:R.sel[0],s1:R.sel[1]};lookPickK=R.k;lookPane='text';buildLookUI();return;}R.sel=null;}
+  if(lookRun&&lookRun.rich){lookRun=null;buildLookUI();}}
+{const b=rbox(),fix=()=>{const R=RICH;if(!R)return;if([...b.childNodes].some(n=>n.nodeType!==1||!/^(DIV|P)$/.test(n.tagName))||b.querySelector('div br:not(:only-child)')||/\n/.test(b.textContent)){const sel=richSel();richRender(richRead());if(sel)richSetSel(sel);}clearTimeout(R.snapT);R.snapT=setTimeout(richSnap,500);};
+  b.addEventListener('input',e=>{if(!e.isComposing)fix();});b.addEventListener('compositionend',()=>setTimeout(fix,0));
+  b.addEventListener('keydown',e=>{e.stopPropagation();const R=RICH;if(!R||e.isComposing)return;const mod=e.metaKey||e.ctrlKey,key=e.key.toLowerCase();
+    if(e.key==='Escape'){e.preventDefault();richEnd(false);return;}
+    if(e.key==='Enter'){e.preventDefault();if(mod||R.one)richEnd(true);else richInsert('\n');return;}
+    if(mod&&key==='z'){e.preventDefault();richUndo(e.shiftKey);return;}
+    if(mod&&['b','i','u'].includes(key)){e.preventDefault();const sel=richSel();if(!sel||sel[0]>=sel[1])return;R.sel=sel;const s=richSelStyle(),base=R.t;
+      if(key==='b'){const f=s.font||base.family,w=s.weight||+base.weight||400;richApply('weight',nearW(f,w>=600?400:700));}else{const p=key==='i'?'it':'un';richApply(p,!(s[p]??!!base[p]));}
+      lookRun=null;richSelDone();}});
+  b.addEventListener('keyup',()=>richSelDone());
+  b.addEventListener('paste',e=>{e.preventDefault();richInsert((e.clipboardData.getData('text/plain')||'').replace(/\r/g,'').slice(0,2000));});
+  b.addEventListener('blur',()=>{const R=RICH;setTimeout(()=>{if(R&&RICH===R&&document.activeElement!==b)richRender(richRead(),R.sel);},0);});
+  document.addEventListener('selectionchange',()=>{const R=RICH;if(R&&document.activeElement===b){const s=richSel();R.sel=s&&s[0]<s[1]?s:null;}});
+  addEventListener('mouseup',()=>setTimeout(richSelDone,0));
+  // 칸 밖을 누르면 저장. 고른 글자 도구(오른쪽)를 누를 땐 그대로 열어 둬요
+  addEventListener('pointerdown',e=>{if(!RICH)return;const t=e.target;if(!t.closest||t.closest('#sbRich,#toast,#tip'))return;const inLook=!!t.closest('#lookBox');if(inLook&&lookRun&&lookRun.rich)return;richEnd(true,!inLook);},true);}
 // 곡 제목을 바꾸면 그 곡의 색·배경·슬라이드 설정도 새 제목으로
 function renameSong(sc,v){const ta=$('outText'),ls=ta.value.split('\n'),o=sc.tl>=0?sc:parseScreens().find(x=>x.ed==='song'&&x.chunk===sc.chunk&&x.tl>=0);if(!o){toast('제목 줄이 없는 곡이에요');return;}
   const old=sc.title,num=(ls[o.tl].match(/^\s*\d+\.\s*/)||[''])[0],end=FMT.endMark&&ls[o.tl].trimEnd().endsWith(FMT.endMark)?FMT.endMark:'';if(!v||v===old)return;

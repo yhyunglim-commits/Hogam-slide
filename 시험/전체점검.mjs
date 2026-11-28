@@ -1,4 +1,4 @@
-// 편집 전체 점검: node 시험/전체점검.mjs  (5분 안팎. 크롬만 있으면 돼요)
+// 편집 전체 점검: node 시험/전체점검.mjs  (15분 안팎. 크롬만 있으면 돼요. PART=2면 2차만, ONLY=안내 처럼 한 종류만)
 // 슬라이드 14종 × 작게·크게 × 글 항목마다: 고치기 칸이 화면과 같은 줄로 열림 · Enter(한 줄 칸은 저장, 여러 줄 칸은 줄바꿈) · Esc는 버림 · 고른 글자 꾸미기가 먹음 (2026-11-28)
 // 바로편집.mjs(고르기·크기·끌기·되돌리기)와 짝이에요
 import http from 'http';import fs from 'fs';import os from 'os';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
@@ -53,9 +53,10 @@ try{
     window.at=(cv,k)=>{const c=edOf(cv),r=c.lay.regions.find(q=>q.k===k);if(!r)return null;const b=cv.getBoundingClientRect(),zz=b.width/cv.width;for(const pass of [0,1])for(let i=1;i<12;i++)for(let j=1;j<12;j++){const e={clientX:b.left+(r.x+r.w*j/12)*zz,clientY:b.top+(r.y+r.h*i/12)*zz},h=edHit(cv,e),t=document.elementFromPoint(e.clientX,e.clientY);if(h&&h.k===k&&t&&(t===cv||pass&&t.closest('.edfr'))){const ok=[[-1,-1],[1,1]].every(([dx,dy])=>edHit(cv,{clientX:e.clientX+dx,clientY:e.clientY+dy})?.k===k);if(ok)return[e.clientX,e.clientY];}}return null;};
     window.handle=h=>{const b=document.querySelector('.edfr i[data-h='+h+']').getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2];};
     window.regs=cv=>Object.fromEntries(edOf(cv).lay.regions.map(r=>[r.k,[r.x/cv.width,r.y/cv.height,r.w/cv.width,r.h/cv.height]]));return 1`);
-  const KIND=[['song','','찬양'],['word','','본문'],['quote','body','참고 본문'],['quote','caption','참고 자막'],['quote','box2','두 색 상자'],['info:a1','full','표지'],['info:a2','full','안내'],['info:a3','full','광고'],['info:a4','full','설교'],['info:a5','full','고백문'],['info:a2','cap','안내 자막'],['info:a3','cap','광고 자막'],['info:a4','cap','설교 자막'],['info:a5','cap','고백문 자막']];
+  const KIND=[['song','','찬양'],['word','','본문'],['quote','body','참고 본문'],['quote','caption','참고 자막'],['quote','box2','두 색 상자'],['info:a1','full','표지'],['info:a2','full','안내'],['info:a3','full','광고'],['info:a4','full','설교'],['info:a5','full','고백문'],['info:a2','cap','안내 자막'],['info:a3','cap','광고 자막'],['info:a4','cap','설교 자막'],['info:a5','cap','고백문 자막']];if(process.env.ONLY)KIND.splice(0,KIND.length,...KIND.filter(q=>q[2]===process.env.ONLY)); // ONLY=안내 처럼 한 종류만
   const prep=async(p,st,big)=>{await ev(`await rs();look('${p}','${st}');renderShots();await W(350);${big?`openSlide(all().findIndex(s=>shotKey(s)===shotKey(find('${p}'))));await W(250);window.CV=bigCv;`:`window.CV=cvOf('${p}');CV.scrollIntoView({block:'center'});await W(120);`}return 1`);return ev(`return edOf(CV).lay.regions.filter(r=>r.k!=='logo').map(r=>r.k)`);};
-  await ev(`window.prep1=async(p,st,big)=>{if(!$('sbInl').hidden)endInline(false);await rs();look(p,st);renderShots();await W(300);if(big){openSlide(all().findIndex(s=>shotKey(s)===shotKey(find(p))));await W(250);window.CV=bigCv;}else{window.CV=cvOf(p);CV.scrollIntoView({block:'center'});await W(100);}return 1};return 1`);
+  await ev(`window.EDB=()=>RICH?$('sbRich'):$('sbInl');window.EDV=()=>RICH?richRead().map(x=>x.c).join(''):$('sbInl').value;window.EDCS=()=>RICH?getComputedStyle($('sbRich').querySelector('span')||$('sbRich')):getComputedStyle($('sbInl'));window.EDEND=()=>{const b=EDB();b.focus();if(RICH){const n=richRead().length;richSetSel([n,n]);}else b.setSelectionRange(b.value.length,b.value.length);};return 1`);
+  await ev(`window.prep1=async(p,st,big)=>{if(!$('sbInl').hidden||RICH)endInline(false);await rs();look(p,st);renderShots();await W(300);if(big){openSlide(all().findIndex(s=>shotKey(s)===shotKey(find(p))));await W(250);window.CV=bigCv;}else{window.CV=cvOf(p);CV.scrollIntoView({block:'center'});await W(100);}return 1};return 1`);
   const enter=async()=>{for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'Enter',code:'Enter',windowsVirtualKeyCode:13,...(type==='keyDown'?{text:'\r'}:{})},S);await z(200);};
   const esc=async()=>{for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27},S);await z(200);};
   const B={wrap:[],enter:[],esc:[],run:[]};const NAMES={wrap:'줄 깨짐',enter:'Enter',esc:'Esc',run:'블록 꾸미기',pos:'고치기 칸 자리·모양',save:'저장',undo:'되돌리기',dup:'같은 글자'};const live=()=>{for(const k in B)if(!B[k].live){B[k].live=1;B[k].push=(...a)=>{console.log('[오류 발견] '+NAMES[k]+': '+a.join(' '));return Array.prototype.push.apply(B[k],a);};}};live();let n=0;
@@ -66,19 +67,19 @@ try{
       const txt=await ev(`await prep1('${p}','${st}',${big});const c=edOf(CV);if(!c||!edEditable(CV,'${k}')||isShape('${k}'))return null;return editTextOf('${k}',c.sc)`);
       if(txt==null||!String(txt).trim())continue;n++;
       // 1) 고치기 칸: 화면 줄 수보다 더 많은 줄로 깨지지 않음
-      const w=await ev(`edSel(CV,['${k}']);startInline('${k}');await W(150);const ta=$('sbInl');if(ta.hidden)return 'closed';const c=edOf(CV),ts=c.lay.texts.filter(t=>(t.el||t.kind)==='${k}'),drawn=ts.reduce((a,t)=>Math.max(a,t.lines.length),0)||1,lh=parseFloat(ta.style.lineHeight)||parseFloat(getComputedStyle(ta).lineHeight),vis=Math.round((ta.scrollHeight-parseFloat(getComputedStyle(ta).paddingTop)-parseFloat(getComputedStyle(ta).paddingBottom))/lh),own=ta.value.split('\\n').length;return vis>Math.max(drawn,own)?('보임 '+vis+'줄 · 화면 '+drawn+'줄 · '+JSON.stringify(ta.value).slice(0,40)):''`);
+      const w=await ev(`edSel(CV,['${k}']);startInline('${k}');await W(150);const ta=EDB();if(ta.hidden)return 'closed';const c=edOf(CV),ts=c.lay.texts.filter(t=>(t.el||t.kind)==='${k}'),drawn=ts.reduce((a,t)=>Math.max(a,t.lines.length),0)||1,lh=parseFloat(ta.style.lineHeight)||parseFloat(getComputedStyle(ta).lineHeight),vis=Math.round((ta.scrollHeight-parseFloat(getComputedStyle(ta).paddingTop)-parseFloat(getComputedStyle(ta).paddingBottom))/lh),own=EDV().split('\\n').length;return vis>Math.max(drawn,own)?('보임 '+vis+'줄 · 화면 '+drawn+'줄 · '+JSON.stringify(EDV()).slice(0,40)):''`);
       if(w)B.wrap.push(tag+' '+w);
       // 2) Enter
       const ml=await ev(`return !ONE_LINE.includes('${k}')||mlTitle(inC&&inC.sc,'${k}')`);
-      await ev(`const t=$('sbInl');t.focus();t.setSelectionRange(t.value.length,t.value.length);return 1`);await enter();
-      const e=await ev(`const t=$('sbInl'),open=!t.hidden;return ${ml}?(open&&t.value.endsWith('\\n')?'':'여러 줄 칸인데 Enter로 닫힘/줄 안 바뀜'):(open?'한 줄 칸인데 Enter로 안 닫힘':'')`);
+      await ev(`EDEND();return 1`);await enter();
+      const e=await ev(`const t=EDB(),open=!t.hidden;return ${ml}?(open&&EDV().endsWith('\\n')?'':'여러 줄 칸인데 Enter로 닫힘/줄 안 바뀜'):(open?'한 줄 칸인데 Enter로 안 닫힘':'')`);
       if(e)B.enter.push(tag+' '+e);
-      await ev(`if(!$('sbInl').hidden)endInline(false);await W(150);return 1`);
+      await ev(`if(!EDB().hidden)endInline(false);await W(150);return 1`);
       const after=await ev(`await prep1('${p}','${st}',${big});return editTextOf('${k}',edOf(CV).sc)`);
       if(after!==txt)B.enter.push(tag+' Enter 뒤 글이 바뀜 '+JSON.stringify([txt,after]).slice(0,120));
       // 3) Esc는 고친 것을 버림
-      await ev(`edSel(CV,['${k}']);startInline('${k}');await W(150);const t=$('sbInl');t.focus();t.setSelectionRange(t.value.length,t.value.length);return 1`);await send('Input.insertText',{text:'갸'},S);await z(80);await esc();
-      const x=await ev(`await prep1('${p}','${st}',${big});return JSON.stringify([$('sbInl').hidden,editTextOf('${k}',edOf(CV).sc)])`);const[hid,t3]=JSON.parse(x);
+      await ev(`edSel(CV,['${k}']);startInline('${k}');await W(150);EDEND();return 1`);await send('Input.insertText',{text:'갸'},S);await z(80);await esc();
+      const x=await ev(`await prep1('${p}','${st}',${big});return JSON.stringify([EDB().hidden,editTextOf('${k}',edOf(CV).sc)])`);const[hid,t3]=JSON.parse(x);
       if(!hid||t3!==txt)B.esc.push(tag+' '+JSON.stringify([hid,t3]).slice(0,120));
       // 4) 고른 글자 꾸미기가 먹음 (항목 글의 처음 두 글자)
       const r=await ev(`const c=edOf(CV),ts=c.lay.texts.filter(t=>(t.el||t.kind)==='${k}');const first=ts.flatMap(t=>t.lines).join('').replace(/\\s+/g,'').slice(0,2);if(!first)return '';const ov=SLIDE_OV[c.sc.ovKey]||(SLIDE_OV[c.sc.ovKey]={});ov.runs=JSON.stringify([{k:'${k}',t:first,n:0,s:{color:'#ff0000'}}]);${big?'drawSlide()':'renderShots()'};await W(300);${big?'':`window.CV=cvOf('${p}');`}const t2=edOf(CV).lay.texts.filter(t=>(t.el||t.kind)==='${k}');const ok=t2.some(t=>t.rl&&t.rl.some(l=>l&&l.some(s=>s[2].color==='#ff0000')));delete ov.runs;return ok?'':'안 먹음 ('+first+')'`);
@@ -92,7 +93,7 @@ try{
       const txt=await ev(`await prep1('${p}','${st}',${big});const c=edOf(CV);if(!c||!edEditable(CV,'${k}')||isShape('${k}'))return null;return editTextOf('${k}',c.sc)`);
       if(txt==null||!String(txt).trim())continue;
       // 5) 자리·모양: 글 기준점(왼·가운데·오른)이 6px 안, 글자 크기 1px 안, 색·정렬이 같음
-      const ps=await ev(`edSel(CV,['${k}']);const c=edOf(CV),t=c.lay.texts.find(t=>(t.el||t.kind)==='${k}'),r=c.lay.regions.find(q=>q.k==='${k}');startInline('${k}');await W(150);const ta=$('sbInl');if(ta.hidden||!t||!r)return '';const b=CV.getBoundingClientRect(),z=b.width/CV.width,q=ta.getBoundingClientRect(),cs=getComputedStyle(ta);
+      const ps=await ev(`edSel(CV,['${k}']);const c=edOf(CV),t=c.lay.texts.find(t=>(t.el||t.kind)==='${k}'),r=c.lay.regions.find(q=>q.k==='${k}');startInline('${k}');await W(150);const ta=EDB();if(ta.hidden||!t||!r)return '';const b=CV.getBoundingClientRect(),z=b.width/CV.width,q=ta.getBoundingClientRect(),cs=EDCS();
         const al=cs.textAlign==='start'?'left':cs.textAlign==='end'?'right':cs.textAlign,ra=t.align==='justify'?'left':t.align,X=al==='left'?q.left+parseFloat(cs.paddingLeft):al==='right'?q.right-parseFloat(cs.paddingRight):(q.left+q.right)/2,RX=b.left+(ra==='left'?r.x:ra==='right'?r.x+r.w:r.x+r.w/2)*z;
         const out=[];if(Math.abs(X-RX)>6)out.push('가로 '+Math.round(X-RX)+'px');if(Math.abs(q.top+parseFloat(cs.paddingTop)-(b.top+r.y*z))>8)out.push('세로 '+Math.round(q.top+parseFloat(cs.paddingTop)-(b.top+r.y*z))+'px');
         if(Math.abs(parseFloat(cs.fontSize)-t.size*z)>1.2)out.push('크기 '+parseFloat(cs.fontSize).toFixed(1)+'/'+(t.size*z).toFixed(1));if(al!==(t.align==='justify'?al:t.align))out.push('정렬 '+al+'/'+t.align);
@@ -101,7 +102,7 @@ try{
       if(ps)B.pos.push(tag+' '+ps);
       // 6) 고친 글이 그 항목 칸에만 (다른 항목 글은 그대로) · 7) ⌘Z 한 번에 되돌림
       const others=await ev(`await prep1('${p}','${st}',${big});const c=edOf(CV);return JSON.stringify(Object.fromEntries(c.lay.regions.map(r=>r.k).filter(q=>q!=='${k}'&&edEditable(CV,q)&&!isShape(q)).map(q=>[q,editTextOf(q,c.sc)])))`);
-      await ev(`edSel(CV,['${k}']);startInline('${k}');await W(150);const t=$('sbInl');t.focus();t.setSelectionRange(t.value.length,t.value.length);return 1`);await send('Input.insertText',{text:'갸'},S);await z(80);
+      await ev(`edSel(CV,['${k}']);startInline('${k}');await W(150);EDEND();return 1`);await send('Input.insertText',{text:'갸'},S);await z(80);
       const sv=await ev(`endInline(true);await W(400);${big?'':`window.CV=cvOf('${p}');`}const c=edOf(CV),me=editTextOf('${k}',c.sc),o=${others},bad=Object.keys(o).filter(q=>editTextOf(q,c.sc)!==o[q]);return JSON.stringify({ok:me.includes('갸'),bad})`);
       const S6=JSON.parse(sv);if(!S6.ok||S6.bad.length)B.save.push(tag+(S6.ok?'':' 저장 안 됨')+(S6.bad.length?' 같이 바뀐 항목: '+S6.bad:''));
       await ev(`undoLook();await W(400);return 1`);

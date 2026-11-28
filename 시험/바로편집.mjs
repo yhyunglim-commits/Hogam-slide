@@ -39,6 +39,7 @@ try{
   const dbl=async p=>{await click(p);await z(260);await click(p,{n:2});await z(120);};
   const drag=async(a,b)=>{await mouse('mouseMoved',a[0],a[1]);await mouse('mousePressed',a[0],a[1]);for(let i=1;i<=4;i++)await mouse('mouseMoved',a[0]+(b[0]-a[0])*i/4,a[1]+(b[1]-a[1])*i/4,{down:true});await mouse('mouseReleased',b[0],b[1]);await z(250);};
   const keys=async(k,mod)=>{const vk=k==='Escape'?27:k==='Enter'?13:k.toUpperCase().charCodeAt(0);for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:k,code:k.length===1?'Key'+k.toUpperCase():k,windowsVirtualKeyCode:vk,modifiers:mod||0},S);await z(250);};
+  await ev(`window.EDB=()=>RICH?$('sbRich'):$('sbInl');window.EDV=()=>RICH?richRead().map(x=>x.c).join(''):$('sbInl').value;window.EDEND=()=>{const b=EDB();b.focus();if(RICH){const n=richRead().length;richSetSel([n,n]);}else b.setSelectionRange(b.value.length,b.value.length);};return 1`);
   await ev(`window.W=ms=>new Promise(r=>setTimeout(r,ms));for(const k of ['song','word','info'])LOOK[k].footer='호감교회 HOGAM';LOOK.info.tag1='주일예배';LOOK.quote.capRight='설교 제목';
     $('outText').value='만복의 근원 하나님\\n\\n온 백성 찬송 드리고\\n저 천사여 찬송하세\\n\\n아멘 아멘 할렐루야';$('outText').dispatchEvent(new Event('input',{bubbles:true}));
     $('wordText').value='요한복음 3:16\\n1 하나님이 세상을 이처럼 사랑하사\\n2 독생자를 주셨으니 이는 저를 믿는 자마다\\n3 멸망치 않고 영생을 얻게 하려 하심이라\\n4 하나님이 그 아들을 세상에 보내신 것은\\n5 세상을 심판하려 하심이 아니요\\n6 저로 말미암아 세상이 구원을 받게 하려 하심이라\\n7 저를 믿는 자는 심판을 받지 아니하는 것이요';$('wordText').dispatchEvent(new Event('input',{bubbles:true}));
@@ -58,7 +59,7 @@ try{
   {const res=[];for(const[p,st,k,from]of [['quote','body','body','w'],['word','','body','q'],['song','','lyrics','q']]){await prep(p,st,false);
     await ev(`wTab={k:'${from}',i:0};WMODE='${from}';songTab=-1;window.C0=CV`);const q=await ev(`return at(CV,'${k}')`);await click(q);
     const one=await ev(`return document.contains(C0)&&ED&&ED.keys.join()==='${k}'`);await z(260);await click(q,{n:2});await z(150);
-    res.push(one&&await ev(`return !$('sbInl').hidden&&sbEditK==='${k}'`)?'':p+(one?' 두 번 누르기 안 열림':' 첫 클릭에 그림이 바뀜'));await ev(`endInline(false)`);}
+    res.push(one&&await ev(`return !EDB().hidden&&sbEditK==='${k}'`)?'':p+(one?' 두 번 누르기 안 열림':' 첫 클릭에 그림이 바뀜'));await ev(`endInline(false)`);}
    const b=res.filter(Boolean);if(b.length)console.log('  '+b.join(', '));is('다른 탭 슬라이드도 처음 누르면 골라지고 두 번 누르면 열림',!b.length);}
   // 0-2) Shift로 글씨와 작은 상자를 같이 골라 작은 상자를 끌어도 같이 옮겨짐 (옆 항목의 크기 점이 상자를 덮어 튀던 것)
   {const res=[];for(const big of [false,true]){await prep('info:a1','full',big);const pa=await ev(`return at(CV,'ititle')`),pb=await ev(`return at(CV,'bandr')`);
@@ -74,7 +75,7 @@ try{
     for(const k of ks){nItem++;const tag=`${nm}${big?' 크게':''} · ${k}`;
       await prep(p,st,big);const pt=await ev(`return at(CV,'${k}')`);if(!pt){noReach.push(tag);continue;}
       await click(pt);
-      if(!await ev(`return ED&&ED.keys.join()==='${k}'&&$('sbInl').hidden&&document.querySelectorAll('.edfr').length===1&&document.querySelectorAll('.edfr i').length===8`)){badSel.push(tag);continue;}
+      if(!await ev(`return ED&&ED.keys.join()==='${k}'&&EDB().hidden&&document.querySelectorAll('.edfr').length===1&&document.querySelectorAll('.edfr i').length===8`)){badSel.push(tag);continue;}
       // 크기
       const before=await ev(`return regs(CV)`),a=await ev(`return handle('se')`),sz=await ev(`return edSizes(edOf(CV).sc,'${k}').map(x=>edVal(edOf(CV).sc,x))`);
       const bw=await ev(`const b=CV.getBoundingClientRect();return[b.width,b.height]`),r0=before[k];
@@ -92,9 +93,9 @@ try{
       // 두 번 누르기
       if(await ev(`return isShape('${k}')`))continue;
       await prep(p,st,big);const q=await ev(`return at(CV,'${k}')`);await dbl(q);
-      if(!await ev(`return !$('sbInl').hidden&&sbEditK==='${k}'`)){badEdit.push(tag+' 안 열림');continue;}
-      const orig=await ev(`return $('sbInl').value`);
-      await ev(`const t=$('sbInl');t.setSelectionRange(t.value.length,t.value.length)`);await send('Input.insertText',{text:'갸'},S);await z(80);
+      if(!await ev(`return !EDB().hidden&&sbEditK==='${k}'`)){badEdit.push(tag+' 안 열림');continue;}
+      const orig=await ev(`return EDV()`);
+      await ev(`EDEND()`);await send('Input.insertText',{text:'갸'},S);await z(80);
       await ev(`endInline(true)`);await z(350);if(!big)await ev(`window.CV=cvOf('${p}')`);
       const r=await ev(`const l=CV&&edOf(CV).lay,t=l?[...l.texts.filter(t=>(t.el||t.kind)==='${k}').flatMap(t=>t.lines),...(l.footer&&'${k}'==='footer'?[l.footer.text]:[])].join(''):'';const sc=CV&&edOf(CV).sc;return t.includes('갸')||['cap','capref','capright'].includes('${k}')&&[editTextOf('${k}',sc)].join().includes('갸')`);
       if(!r)badEdit.push(tag+' 저장 안 됨 ('+orig+')');
@@ -107,7 +108,7 @@ try{
   is(`모든 항목을 누르면 골라짐 (항목 ${nItem}개)`,!badSel.length);is('모든 항목을 누를 수 있음',!noReach.length);is('모서리를 끌면 커지고 맞은편 모서리는 제자리',!badSize.length);is('두 번 누르면 글을 고치고 되돌릴 수 있음',!badEdit.length);is('끌면 그 항목만 움직임',!badMove.length);is('크기를 바꿔도 다른 항목은 제자리',!badRest.length);
   // 글을 안 고치고 빈 곳을 눌러 나가도 글자가 그대로 보임
   {const gone=[];for(const[p,st,k]of [['song','','lyrics'],['word','','ref'],['quote','body','body'],['info:a1','full','ititle'],['info:a3','full','ihead']]){await prep(p,st,false);await ev(`window.RG=edOf(CV).lay.regions.find(r=>r.k==='${k}');window.px=c=>c.getContext('2d').getImageData(RG.x,RG.y,RG.w,RG.h).data;window.far=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>90)n++;return n;};px(CV);CV._draw();window.p0=px(CV)`);await dbl(await ev(`return at(CV,'${k}')`));await z(150);
-    const opened=await ev(`return !$('sbInl').hidden&&(window.p1=px(cvOf('${p}')),window.nHid=far(p0,p1))>20`);const e=await ev(`const b=cvOf('${p}').closest('.sgroup').getBoundingClientRect();return[b.right-30,Math.min(innerHeight-20,b.bottom-5)]`);await click(e);await z(500);
+    const opened=await ev(`return !EDB().hidden&&(window.p1=px(cvOf('${p}')),window.nHid=far(p0,p1))>20`);const e=await ev(`const b=cvOf('${p}').closest('.sgroup').getBoundingClientRect();return[b.right-30,Math.min(innerHeight-20,b.bottom-5)]`);await click(e);await z(500);
     if(!opened||await ev(`return far(px(cvOf('${p}')),p1)<nHid*.8`))gone.push(p+' '+k+(opened?'':' 안 열림'));}if(gone.length)console.log('  '+gone.join(', '));is('고치지 않고 빈 곳을 눌러 나가도 글자가 보임',!gone.length);}
   // 단축키
   await prep('info:a1','full',false);{await click(await ev(`return at(CV,'bandr')`));is('띠 도형을 글자와 따로 고름',await ev(`return ED.keys.join()==='bandr'`));
@@ -118,7 +119,7 @@ try{
     is('화살표로 그 항목만 옮김',await ev(`const n=regs(cvOf('info:a1'));return Object.keys(n).filter(q=>Math.abs(n[q][0]-b3[q][0])>.0005).join()==='ititle'`));
     for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'Tab',code:'Tab',windowsVirtualKeyCode:9},S);await z(200);is('Tab으로 다음 항목',await ev(`return ED&&ED.keys.length===1&&ED.keys[0]!=='ititle'`));
     await keys('a',4);is('⌘A로 모두 고름',await ev(`return ED.keys.length===edCtx().lay.regions.length`));await keys('Escape');
-    await ev(`window.CV=cvOf('info:a1');CV.scrollIntoView({block:'center'});await W(150)`);await click(await ev(`return at(CV,'iband')`));await keys('Enter');is('Enter로 글 고치기',await ev(`return !$('sbInl').hidden&&sbEditK==='iband'`));await keys('Escape');}
+    await ev(`window.CV=cvOf('info:a1');CV.scrollIntoView({block:'center'});await W(150)`);await click(await ev(`return at(CV,'iband')`));await keys('Enter');is('Enter로 글 고치기',await ev(`return !EDB().hidden&&sbEditK==='iband'`));await keys('Escape');}
   // 복사·붙여넣기는 항목 자체 · 새 글상자·도형 · 도형 8점 · 가이드 · 말풍선 · 숫자 위아래
   await prep('song','',false);{await click(await ev(`return at(CV,'lyrics')`));await keys('c',4);await keys('v',4);await z(400);
     is('⌘C·⌘V로 항목 자체를 복사 (이 장에만)',await ev(`window.CV=cvOf('song');const s=find('song'),o=objsOf(s);return o.length===1&&o[0].t==='text'&&o[0].text.includes('온 백성')&&ED.keys[0]==='o:'+o[0].id&&!objParse(LOOK.song.objsAll).length&&!!SLIDE_OV[s.ovKey].objs`));
@@ -201,7 +202,7 @@ try{
   // 작은 미리보기 글 고치기 · 확대 단추
   await prep('song','',false);{await dbl(await ev(`return at(CV,'lyrics')`));await z(200);is('미리보기에서 고치는 칸이 글자 위에 놓임',await ev(`const b=CV.getBoundingClientRect(),t=$('sbInl').getBoundingClientRect();return t.width>20&&t.left>=b.left-2&&t.top>=b.top-2&&t.right<=b.right+4`));await shot('미리보기고치기.png',S);await keys('Escape');
     await ev(`window.CV=cvOf('song')`);await click(await ev(`return at(CV,'lyrics')`));await z(300);await ev(`window.CV=cvOf('song')`);await shot('미리보기고르기.png',S);const g=await ev(`const b=CV.closest('.shotw').querySelector('.shotbig').getBoundingClientRect();return[b.left+9,b.top+9]`);await click(g);await z(300);is('확대 단추로 크게 보기',await ev(`return $('slidebox').classList.contains('on')`));await click(await ev(`return at(bigCv,'lyrics')`));await shot('크게보기.png',S);await keys('Escape');is('크게 보기: Esc 한 번은 고르기만 풀림',await ev(`return $('slidebox').classList.contains('on')&&!ED`));await keys('Escape');is('크게 보기: 한 번 더는 닫기',await ev(`return !$('slidebox').classList.contains('on')`));}
-  for(const pg of ['song','word','info']){await ev(`await rs();setPage('${pg}');await W(900);window.CV=[...document.querySelectorAll('.pvbody canvas')].find(c=>c.offsetParent);CV.scrollIntoView({block:'center'});await W(150)`);const k=await ev(`return ['lyrics','body','ititle','inotice','ibody'].find(k=>at(CV,k))`);await dbl(await ev(`return at(CV,'${k}')`));await z(250);is(`${pg} 탭 미리보기에서도 바로 고치기`,await ev(`return !$('sbInl').hidden&&sbEditK==='${k}'`));await keys('Escape');}
+  for(const pg of ['song','word','info']){await ev(`await rs();setPage('${pg}');await W(900);window.CV=[...document.querySelectorAll('.pvbody canvas')].find(c=>c.offsetParent);CV.scrollIntoView({block:'center'});await W(150)`);const k=await ev(`return ['lyrics','body','ititle','inotice','ibody'].find(k=>at(CV,k))`);await dbl(await ev(`return at(CV,'${k}')`));await z(250);is(`${pg} 탭 미리보기에서도 바로 고치기`,await ev(`return !EDB().hidden&&sbEditK==='${k}'`));await keys('Escape');}
   // 파워포인트·송출도 같은 그림을 쓰는지
   is('내려받기·송출과 같은 그리기',await ev(`await rs();setPage('slides');LOOK.song.ox_lyrics=7;LOOK.song.size=6;saveLook();await W(300);const s=find('song'),b=await shotJpg(s,0),a=liveSig();LOOK.song.size=5;return b.size>1000&&a!==liveSig()`));
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
