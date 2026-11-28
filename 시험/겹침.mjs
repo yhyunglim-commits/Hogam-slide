@@ -1,0 +1,74 @@
+// 화면 겹침 시험: node 시험/겹침.mjs  (2분 안팎. 크롬만 있으면 돼요)
+// 찬양·말씀·순서·미리보기를 창 크기 여러 개로 열고, 나란한 칸끼리 겹치거나 칸이 눌려 글이 넘치는 곳을 찾아요 (2026-11-28)
+// 찾은 곳이 일부러 겹친 것이면 아래 OK 목록에 이유와 함께 적어요
+import http from 'http';import fs from 'fs';import os from 'os';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
+const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const SHOT=process.env.SHOT,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hogam-direct-')),z=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));
+  if(q.url.startsWith('/config.js'))return r.end('window.HOGAM_CONFIG={SUPABASE_URL:"https://example.invalid",SUPABASE_ANON_KEY:"x"};');
+  if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.statusCode=404;return r.end();}
+  r.setHeader('content-type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png'})[path.extname(f)]||'application/octet-stream');r.end(fs.readFileSync(f));});
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${srv.address().port}/index.html`;
+const ch=spawn(CHROME,[...(process.env.HEAD?[]:['--headless=new']),'--remote-debugging-port=0',`--user-data-dir=${tmp}`,'--no-first-run','--window-size=1440,900','about:blank'],{stdio:['ignore','ignore','pipe']});
+const url=await new Promise(r=>{let b='';ch.stderr.on('data',d=>{b+=d;const m=b.match(/ws:\/\/\S+/);if(m)r(m[0]);});});
+const ws=new WebSocket(url);await new Promise(r=>ws.onopen=r);let n=0,wait={},errs=[];
+ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id){wait[d.id]?.(d);delete wait[d.id];}
+  if(d.method==='Runtime.exceptionThrown'){const t=d.params.exceptionDetails;errs.push(t.exception?.description||t.text);}
+  if(d.method==='Page.javascriptDialogOpening')send('Page.handleJavaScriptDialog',{accept:true},d.sessionId);};
+// 크롬이 답을 안 하면 끝없이 기다리지 않고 어디서 걸렸는지 알리고 멈춤
+const send=(method,params={},sessionId)=>new Promise((r,j)=>{const id=++n,t=setTimeout(()=>{delete wait[id];j(new Error('60초 동안 답 없음: '+method+' '+JSON.stringify(params).slice(0,300)));},60000);wait[id]=d=>{clearTimeout(t);r(d);};ws.send(JSON.stringify({id,method,params,sessionId}));});
+const attach=async id=>{const s=(await send('Target.attachToTarget',{targetId:id,flatten:true})).result.sessionId;for(const m of ['Runtime.enable','Page.enable','Network.enable'])await send(m,{},s);await send('Emulation.setFocusEmulationEnabled',{enabled:true},s);return s;};
+const pages=async()=>(await send('Target.getTargets')).result.targetInfos.filter(t=>t.type==='page');
+let S=await attach((await pages())[0].targetId);const main=(await pages())[0].targetId;
+const ev=async(e,s=S)=>{const r=await send('Runtime.evaluate',{expression:`(async()=>{${e}})()`,awaitPromise:true,returnByValue:true,userGesture:true},s);if(r.result?.exceptionDetails)throw new Error(r.result.exceptionDetails.exception?.description||'eval');return r.result?.result?.value;};
+const until=async(e,ms=40000,s=S)=>{const t=Date.now();while(Date.now()-t<ms){if(await ev(`return !!(${e})`,s).catch(()=>0))return true;await z(150);}return false;};
+let ok=0,bad=0;const is=(name,v)=>{v?ok++:bad++;console.log(v?'통과':'실패',name);};
+const key=async(k,code,s=S)=>{const vk={ArrowRight:39,ArrowLeft:37,Enter:13,' ':32}[k]||k.toUpperCase().charCodeAt(0);if(process.env.HEAD){await send('Page.bringToFront',{},s);await z(250);}for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:k,code:code||k,windowsVirtualKeyCode:vk},s);await z(350);};
+const open=async()=>{await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof liveRestore==='function'&&LOOK`);await z(1500);await ev(`$('gate').classList.remove('on')`);};
+// 송출 창 그림의 지문 (실제로 보이는 픽셀)
+const pix=s=>ev(`const c=document.getElementById('c'),d=c.getContext('2d').getImageData(0,0,1920,1080).data;let h=0;for(let i=0;i<d.length;i+=404)h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)|0;return h+':'+[...d.slice(0,3)]`,s);
+const shot=async(f,s)=>{if(SHOT)fs.writeFileSync(path.join(SHOT,f),Buffer.from((await send('Page.captureScreenshot',{format:'png'},s)).result.data,'base64'));};
+try{
+  await ev(`localStorage`).catch(()=>{});await send('Page.navigate',{url:base},S);await z(2500);
+  await ev(`sessionStorage.setItem('cj_church','test-church')`);await open();
+  await ev(`for(const [id,v] of [['outText','만복의 근원 하나님\\n온 백성 찬송 드리고\\n\\n저 천사여 찬송하세\\n찬송 성부 성자 성령\\n\\n아멘 아멘\\n아멘'],['wordText','요한복음 3:16\\n하나님이 세상을 이처럼 사랑하사\\n독생자를 주셨으니\\n\\n이는 저를 믿는 자마다\\n멸망치 않고 영생을 얻게'],['quoteText','시편 23:1\\n여호와는 나의 목자시니\\n내가 부족함이 없으리로다']]){const e=$(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}
+    LOOK.quote.quoteStyle='caption';setPage('slides')`);await z(1500);
+  await ev(`window.W=ms=>new Promise(r=>setTimeout(r,ms));const K=['notice','sermon','ad','text','cover','notice','notice','notice','notice','notice','notice','notice','notice','notice','notice','notice','notice'];INFO=K.map((k,i)=>({id:'z'+i,k,title:'아주 긴 제목이 들어간 순서 '+i+' 사도행전에서 가르침 받는 오순절 신앙',body:k==='notice'?'특별기도'+i+'\\n총회증경회장 심덕원 목사':'긴 본문 '+i+'\\n둘째 줄',who:'총회장 정동균 목사',ref:'사도행전 1장 3-8절'}));infoSel=0;saveInfo();return 1`);
+  // 일부러 겹친 것 (선택자 쌍): 이유
+  const OK={'span.stp ':'숫자 칸의 −/+ 단추 묶음: 테두리 안에 단추가 딱 붙는 모양',' span.stp2 ':'글자 수 −/+ 단추 묶음: 같은 모양',
+    'span.chipw':'곡·본문 탭 칩: 테두리 안 단추가 딱 붙는 모양'};
+  const scan=`const vis=e=>{if(!(e instanceof Element))return false;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return r.width>1&&r.height>1&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0&&e.getClientRects().length>0;};
+    const nm=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+[...e.classList].slice(0,2).map(c=>'.'+c).join('');const path=e=>{const a=[];for(let x=e;x&&x!==document.body&&a.length<4;x=x.parentElement)a.unshift(nm(x));return a.join(' > ');};
+    const flow=e=>{const p=getComputedStyle(e).position;return p==='static'||p==='relative';};const out=new Set();
+    for(const el of document.querySelectorAll('body *')){if(!vis(el)||el.closest('svg,canvas,#gate,.toast,#tip'))continue;const cs=getComputedStyle(el);
+      // 칸이 눌려 안의 것이 넘침 (스크롤 칸이 아닌데)
+      if(cs.overflowY==='visible'&&el.children.length&&el.scrollHeight>el.clientHeight+3&&el.clientHeight>0&&!['INPUT','TEXTAREA','SELECT','BUTTON'].includes(el.tagName)){const last=[...el.children].filter(vis).pop();if(last&&last.getBoundingClientRect().bottom>el.getBoundingClientRect().bottom+3)out.add('넘침: '+path(el)+' ('+el.clientHeight+' < '+el.scrollHeight+')');}
+      const ks=[...el.children].filter(k=>vis(k)&&flow(k)&&!k.closest('svg'));
+      for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const a=ks[i].getBoundingClientRect(),b=ks[j].getBoundingClientRect(),w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(w>3&&h>3)out.add('겹침: '+path(ks[i])+'  ↔  '+nm(ks[j])+' ('+Math.round(w)+'×'+Math.round(h)+')');}
+      // 줄(테두리)이 위 칸의 단추·입력칸에 바짝 붙음: 테두리 윗줄과 바로 앞 칸 안 마지막 조작 칸 사이가 6px 미만
+      if(parseFloat(cs.borderTopWidth)>0&&flow(el)){const pv=el.previousElementSibling;if(pv&&vis(pv)){const ctl=[...pv.querySelectorAll('input,select,button,textarea,label')].filter(vis);if(ctl.length){const bot=Math.max(...ctl.map(c=>c.getBoundingClientRect().bottom)),gap=el.getBoundingClientRect().top-bot;if(gap>-1&&gap<6)out.add('붙음: '+path(pv)+'  ↔  '+nm(el)+' 윗줄 ('+gap.toFixed(1)+'px)');}}}
+      if(parseFloat(cs.borderTopWidth)>0&&el.children.length){const f=[...el.children].find(vis);if(f&&flow(f)){const ctl=[f,...f.querySelectorAll('input,select,button,textarea')].filter(vis),top=Math.min(...ctl.map(c=>c.getBoundingClientRect().top)),gap=top-el.getBoundingClientRect().top-parseFloat(cs.borderTopWidth);if(gap>-1&&gap<4&&f.matches('input,select,button,textarea,div,label'))out.add('붙음(안쪽 위): '+path(el)+' ('+gap.toFixed(1)+'px)');}}}
+    return [...out];`;
+  const found={};
+  for(const [w,h] of [[1440,900],[1920,1080],[1280,800],[1024,768],[390,844]]){
+    await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<500},S);await z(600);
+    for(const pg of ['song','word','info','slides']){
+      await ev(`setPage('${pg}');await W(900);document.querySelectorAll('*').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});window.scrollTo(0,0);await W(200);return 1`);
+      const r=await ev(`${scan}`);for(const l of r){if(Object.keys(OK).some(k=>l.includes(k)))continue;(found[l]=found[l]||[]).push(pg+' '+w);}}}
+  // 오른쪽 편집 도구: 슬라이드 종류마다 크게 보기에서 항목을 하나씩 골라 (항목 도구 · 고른 글자만 도구)
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false},S);await ev(`setPage('slides');await W(800);return 1`);
+  const shots=await ev(`return allShots().map((s,i)=>i).filter((i,_,a)=>true).slice(0,40)`);
+  const seen=new Set();
+  for(const i of shots){const kind=await ev(`const s=allShots()[${i}];return tabOf(s)+':'+(s.ik||'')+(isCaption(s)||infoCapSc(s)?':cap':'')`);if(seen.has(kind))continue;seen.add(kind);
+    const ks=await ev(`openSlide(${i});await W(500);return edOf(bigCv).lay.regions.map(r=>r.k)`);
+    for(const k of ks){for(const mode of ['item','run']){
+      const okk=await ev(`edSel(bigCv,['${k}']);lookRun=null;${mode==='run'?`const t=(edOf(bigCv).lay.texts.find(t=>(t.el||t.kind)==='${k}')||{}).lines;if(!t||!t.join('').trim())return 0;const w=t.join('').trim().slice(0,2);lookRun={k:'${k}',ov:edOf(bigCv).sc.ovKey,t:w,n:0};lookPickK='${k}';lookPane='text';`:''}buildLookUI();await W(250);document.querySelectorAll('#lookBox, #lookBox *').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});return 1`);
+      if(!okk)continue;
+      for(const pane of ['text','box','lay']){const has=await ev(`const b=[...document.querySelectorAll('#lookCtl .tp-tabs button')];const x=b[${['text','box','lay'].indexOf(pane)}];if(!x)return ${pane==='text'?1:0};x.click();await W(200);return 1`);if(!has)continue;
+        const r=await ev(`${scan.replace("document.querySelectorAll('body *')","document.querySelectorAll('#lookBox *')")}`);for(const l of r){if(Object.keys(OK).some(q=>l.includes(q)))continue;(found[l]=found[l]||[]).push(kind+' '+k+' '+mode+' '+pane);}}}}
+    await ev(`closeSlide();await W(300);return 1`);}
+  const keys=Object.keys(found);for(const l of keys)console.log('  '+l+'  ['+found[l].slice(0,6).join(', ')+(found[l].length>6?' …':'')+']');
+  is(`겹치거나 넘치는 곳 없음 (${keys.length}곳)`,!keys.length);
+  is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
+}catch(e){bad++;console.log('멈춤',e.stack);}
+console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

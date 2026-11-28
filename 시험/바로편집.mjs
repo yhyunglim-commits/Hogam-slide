@@ -161,7 +161,7 @@ try{
     is('고른 글자 풀기',await ev(`document.querySelector('.tp-run .tbtn').click();return !lookRun&&!document.querySelector('.tp-run')`));}
   // 여러 개
   await prep('word','',false);{const a=await ev(`return at(CV,'head')`);await click(a);const b=await ev(`return at(CV,'ref')`);await click(b,{shift:true});await z(300);await ev(`window.CV=cvOf('word');window.b0=regs(CV)`);
-    is('Shift로 여러 개 고르기',await ev(`return ED.keys.join()==='head,ref'&&document.querySelectorAll('.edfr').length===2`));await shot('여러개.png',S);
+    is('Shift로 여러 개 고르기 (항목 테두리 2개 + 크기 점 8개는 바깥 틀에만)',await ev(`return ED.keys.join()==='head,ref'&&document.querySelectorAll('.edfr').length===3&&document.querySelectorAll('.edfr i').length===8`));await shot('여러개.png',S);
     const p=await ev(`return at(CV,'head')`);await drag(p,[p[0]+30,p[1]+12]);await z(250);
     is('같이 옮겨짐',await ev(`window.CV=cvOf('word');const n=regs(CV),d=k=>n[k][0]-b0[k][0];window.b1=n;return d('head')>.02&&Math.abs(d('head')-d('ref'))<.002&&Math.abs(d('body'))<.0001&&ED.keys.length===2`));
     const h=await ev(`return handle('se')`);await drag(h,[h[0]+40,h[1]+6]);await z(250);
@@ -174,7 +174,7 @@ try{
     const h=await ev(`return handle('sw')`);await drag(h,[h[0]+120,h[1]-40]);await z(700);
     is('본문 상자만 줄이면 글자 크기 그대로, 줄과 장이 다시 나뉨',await ev(`window.CV=cvOf('word');const l=edOf(CV).lay,t=l.texts.find(t=>t.kind==='body'),b=l.regions.find(r=>r.k==='box'),y=l.regions.find(r=>r.k==='body'),n=regs(CV).box;return LOOK.word.size===s0&&t.lines.join('|')!==l0&&all().filter(s=>s.ed==='word').length>=n0&&y.x+y.w<=b.x+b.w&&y.y+y.h<=b.y+b.h&&Math.abs(n[0]+n[2]-x0[0]-x0[2])<.004`));
     is('상자를 바꿔도 편집 칸과 슬라이드 줄이 같음',await ev(`setPage('word');setWordTab('body');await W(900);const d=all().filter(s=>s.ed==='word').flatMap(s=>{const c=document.createElement('canvas');c.width=1920;c.height=1080;return drawScreen(c,s,0).texts.find(t=>t.kind==='body').lines;}).filter(Boolean).join('|');const r=$('wEd').value.split('\\n').filter(Boolean).join('|')===d;setPage('slides');await W(600);return r`));}
-  await prep('word','',false);{await click(await ev(`return at(CV,'box')`));await z(300);await ev(`window.CV=cvOf('word')`);await click(await ev(`return at(CV,'body')`),{shift:true});await z(200);const h=await ev(`const f=[...document.querySelectorAll('.edfr')].find(x=>x.textContent.includes('상자'));const b=f.querySelector('[data-h=se]').getBoundingClientRect();return[b.left+6,b.top+6]`);await drag(h,[h[0]-60,h[1]-24]);await z(400);
+  await prep('word','',false);{await click(await ev(`return at(CV,'box')`));await z(300);await ev(`window.CV=cvOf('word')`);await click(await ev(`return at(CV,'body')`),{shift:true});await z(200);const h=await ev(`const f=[...document.querySelectorAll('.edfr')].find(x=>x.querySelector('[data-h=se]'));const b=f.querySelector('[data-h=se]').getBoundingClientRect();return[b.left+6,b.top+6]`);await drag(h,[h[0]-60,h[1]-24]);await z(400);
     is('상자와 본문을 같이 고르면 글자도 같이',await ev(`return LOOK.word.size<2.95&&LOOK.word.bxW<71&&Math.abs(LOOK.word.size/3-LOOK.word.bxW/71.9)<.01`));}
   // 이 슬라이드만
   await prep('word','',false);{await click(await ev(`return at(CV,'ref')`));is('모든 슬라이드가 기본',await ev(`return lookScope==='all'`));await ev(`$('lookCtl').querySelector('[data-sc=slide]').click();window.CV=cvOf('word')`);await click(await ev(`return at(CV,'head')`));is('같은 장의 다른 항목을 눌러도 범위가 그대로',await ev(`return lookScope==='slide'`));
