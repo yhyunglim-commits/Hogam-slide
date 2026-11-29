@@ -227,6 +227,14 @@ try{
    const ok=!pre.hint&&pre.g1&&pre.g2&&mid.ghost&&mid.line&&mid.faded&&keys2[0]===pre.keys[1]&&keys2[1]===pre.keys[0];if(!ok)console.log('  ',JSON.stringify({pre,mid,keys2}));
    await ev(`store.set(ordKey(),null);renderShots();return 1`).catch(()=>{});
    is('예배 순서 끌기: 설명 글 없음 · 점 손잡이 · 머리줄을 끌면 옅게 따라오고 놓으면 순서 바뀜',ok);}
+  // 편집 2단계: 광고 본문도 꾸민 모양 그대로 칸 · 회색 바탕 없음 · '2. 분가식'만 골라 ⌘B → 그 글자만 굵게 저장 (2026-11-29 호감)
+  {await ev(`INFO.push({id:'ad9',k:'ad',title:'교회소식',body:'1. 새가족 환영\\n환영합니다\\n\\n2. 분가식\\n돌아오는 주일 2부 예배 시\\n- 청소년 목자 임명: 이시우'});renderInfoList();setPage('slides');renderShots();await W(500);const sc=slideItems().find(s=>s.iid==='ad9'&&(s.lines||[]).join().includes('분가식'));openSlide(allShots().findIndex(s=>s.ovKey===sc.ovKey));await W(500);startInline('ibody');await W(300);
+     if(RICH){$('sbRich').focus();richSetSel([0,6]);document.dispatchEvent(new Event('selectionchange'));}return 1`);
+   const open1=await ev(`const a=[!!RICH,$('sbInl').hidden,getComputedStyle($('sbRich')).backgroundColor,RICH&&richRead().slice(0,6).map(x=>x.c).join('')];return a[0]&&a[1]&&a[2]==='rgba(0, 0, 0, 0)'&&a[3]==='2. 분가식'||JSON.stringify(a)`);
+   for(const type of ['rawKeyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'b',code:'KeyB',windowsVirtualKeyCode:66,modifiers:4},S);await z(300);
+   const r=await ev(`endInline(true);await W(400);const sc=edOf(bigCv).sc,rs=runParse((SLIDE_OV[sc.ovKey]||{}).runs),t=edOf(bigCv).lay.texts.find(t=>t.kind==='ibody');const ok=rs.length===1&&rs[0].k==='ibody'&&rs[0].t==='2. 분가식'&&rs[0].s.weight>=600&&!!(t.rl&&t.rl[0]&&t.rl[0].length)&&!(t.rl[1]&&t.rl[1].length);
+     delete SLIDE_OV[sc.ovKey];closeSlide();INFO=INFO.filter(o=>o.id!=='ad9');renderInfoList();return ok||JSON.stringify({rs,rl:t.rl})`);
+   if(!(open1===true&&r===true))console.log('  ',open1,r);is('광고 본문: 꾸민 모양 그대로 칸(회색 없음) · 한 줄만 골라 ⌘B → 그 글자만 굵게',open1===true&&r===true);}
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.stack);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

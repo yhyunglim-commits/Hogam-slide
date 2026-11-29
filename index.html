@@ -1602,9 +1602,9 @@ details.look>summary{position:sticky;top:0;z-index:23;background:var(--surface)}
 .sbsel .sbedit{border:0;background:#fff;color:#111;font:inherit;font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .sbsel>span:not(.sbtag){display:none}
 .sbsel .sbtag{background:transparent!important;padding:0!important}
-.sbinl{position:fixed;z-index:80;margin:0;padding:0;border:0;background:rgba(0,0,0,.08);resize:none;overflow:hidden;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;box-sizing:content-box;caret-color:#fff}
+.sbinl{position:fixed;z-index:80;margin:0;padding:0;border:0;background:transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;box-sizing:content-box;caret-color:#fff}
 .sbinl.dark{caret-color:#111}
-.sbrich{position:fixed;z-index:80;margin:0;padding:0;border:0;background:rgba(0,0,0,.08);overflow:visible;word-break:keep-all;overflow-wrap:anywhere;box-sizing:content-box;caret-color:#fff;cursor:text}
+.sbrich{position:fixed;z-index:80;margin:0;padding:0;border:0;background:transparent;overflow:visible;word-break:keep-all;overflow-wrap:anywhere;box-sizing:content-box;caret-color:#fff;cursor:text}
 .sbrich.dark{caret-color:#111}
 /* 고치기 칸 테두리: 찬양·말씀·순서 모두 같은 규칙 하나 (가는 파란 점, 시안/편집테두리.html C안 파란색 · 2026-11-29 호감). 입력칸 공통 파란 번짐·둥근 모서리는 안 받아요 */
 .sbinl,.sbinl:focus,.sbinl:focus-visible,.sbrich,.sbrich:focus,.sbrich:focus-visible{outline:1px dotted rgba(10,132,255,.95)!important;outline-offset:5px!important;box-shadow:none!important;border:0!important;border-radius:2px!important}.sbrich:not(:focus) .rsel{background:rgba(10,132,255,.42)}.sbrich div{min-height:1px}
@@ -6632,7 +6632,8 @@ $('sbInl').addEventListener('blur',e=>{const to=e.relatedTarget,keep=sbSel&&to&&
 // 글자마다 모양을 들고(m: [{c:글자, s:고른 글자 모양}]) 화면과 같은 크기·굵기·색으로 보여 줘요.
 // 고르고 꾸며도 칸이 안 닫혀요. 저장할 땐 지금처럼 글 + '고른 글자만' 기록(runs)으로 나눠 넣어요 (옛 예배·송출·내려받기 그대로)
 let RICH=null;
-const richOK=(sc,k)=>!!sc&&sc.type==='info'&&(sc.item||{}).k==='notice'&&!infoCapSc(sc)&&['ihead','inotice','inote'].includes(k);
+// 편집 2단계 (2026-11-29 호감): 순서만이 아니라 슬라이드 글 전부를 꾸민 모양 그대로 칸으로 (방송 자막·새 글상자·아래 문구는 빼요)
+const richOK=(sc,k)=>!!sc&&!k.startsWith('o:')&&k!=='footer'&&!isCaption(sc)&&!(sc.type==='info'&&infoCapSc(sc))&&!(SBLIVE.includes(k)&&sc.type!=='info'); // 찬양 가사·말씀 본문은 '쓰는 동안 바로 반영'을 붙일 때까지 원래 칸
 const rbox=()=>$('sbRich'),rKey=s=>JSON.stringify(s||{});
 // 글 + runs → 글자마다 모양 (runsFor와 같은 규칙: 띄어쓰기·줄바꿈을 빼고 n번째로 나오는 그 글자)
 function richModel(text,runs,k){const m=[...String(text)].map(c=>({c,s:{}})),at=[];let F='';m.forEach((x,i)=>{if(!/\s/.test(x.c)){F+=x.c;at.push(i);}});
@@ -6681,9 +6682,10 @@ function richStart(o){const{k,sc,cv,z,st,t,one,dark}=o,b=rbox(),ov=SLIDE_OV[sc.o
   b.focus();richSetSel([m.length,m.length]);RICH.hist.push(RICH.m0);}
 // 끝내기: save면 글과 꾸민 기록을 저장. ui=false면 오른쪽 도구를 다시 그리지 않아요(누르던 단추가 사라지지 않게)
 function richEnd(save,ui=true){const R=RICH;if(!R)return;let m=null;try{m=richRead();}catch(e){}RICH=null;const b=rbox();b.hidden=true;b.textContent='';sbEditK=null;const C=inC,k=R.k;if(lookRun&&lookRun.rich)lookRun=null;
-  if(save&&m&&JSON.stringify(m)!==R.m0){const text=m.map(x=>x.c).join(''),ov=SLIDE_OV[R.sc.ovKey]||(SLIDE_OV[R.sc.ovKey]={}),runs=[...runParse(ov.runs).filter(r=>r.k!==k),...richRuns(m,k)].map(runClean).filter(Boolean).slice(0,80);
-    const was=JSON.stringify(runParse(ov.runs));if(JSON.stringify(runs)!==was){if(runs.length)ov.runs=JSON.stringify(runs);else delete ov.runs;lookPrevT=0;saveLook();lookPrevT=0;} // 꾸밈이 바뀔 때만 (글만 고치면 되돌리기 한 번에)
-    if(text!==R.text0)saveTextEdit(k,text);else{toast('모양을 바꿨어요');inAfter(C);}}
+  if(save&&m&&JSON.stringify(m)!==R.m0){const text=m.map(x=>x.c).join(''),ov=SLIDE_OV[R.sc.ovKey]||{},runs=[...runParse(ov.runs).filter(r=>r.k!==k),...richRuns(m,k)].map(runClean).filter(Boolean).slice(0,80);
+    const was=JSON.stringify(runParse(ov.runs));if(JSON.stringify(runs)!==was){if(runs.length){ov.runs=JSON.stringify(runs);SLIDE_OV[R.sc.ovKey]=ov;}else delete ov.runs;lookPrevT=0;saveLook();lookPrevT=0;} // 꾸밈이 바뀔 때만 (글만 고치면 되돌리기 한 번에)
+    if(text!==R.text0){const S=SBLIVE.includes(k)&&R.sc.type!=='info'?sbLiveStart(R.sc):null; // 찬양 가사·말씀 본문은 원래 칸과 같은 '실시간 쓰기' 길로 저장해요 (2026-11-29)
+      if(S){sbLive=S;sbLiveWrite(text);noteText({ta:S.ta.id,at:S.at,b:S.first,a:S.block});sbLive=null;inAfter(C);}else saveTextEdit(k,text);}else{toast('모양을 바꿨어요');inAfter(C);}}
   else inAfter(C,true);
   if(ui)buildLookUI();}
 // 고른 글자에 모양 주기 (clear면 고른 글자 모양 지우기). 칸 밖 입력칸·고르기 칸을 쓰는 중이면 그쪽에 머물러요
