@@ -54,8 +54,8 @@ try{
     window.handle=h=>{const b=document.querySelector('.edfr i[data-h='+h+']').getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2];};
     window.regs=cv=>Object.fromEntries(edOf(cv).lay.regions.map(r=>[r.k,[r.x/cv.width,r.y/cv.height,r.w/cv.width,r.h/cv.height]]));return 1`);
   const KIND=[['song','','찬양'],['word','','본문'],['quote','body','참고 본문'],['quote','caption','참고 자막'],['quote','box2','두 색 상자'],['info:a1','full','표지'],['info:a2','full','안내'],['info:a3','full','광고'],['info:a4','full','설교'],['info:a5','full','고백문'],['info:a2','cap','안내 자막'],['info:a3','cap','광고 자막'],['info:a4','cap','설교 자막'],['info:a5','cap','고백문 자막']];
-  const prep=async(p,st,big)=>{await ev(`await rs();look('${p}','${st}');renderShots();await W(350);${big?`openSlide(all().findIndex(s=>shotKey(s)===shotKey(find('${p}'))));await W(250);window.CV=bigCv;`:`window.CV=cvOf('${p}');CV.scrollIntoView({block:'center'});await W(120);`}return 1`);return ev(`return edOf(CV).lay.regions.filter(r=>r.k!=='logo').map(r=>r.k)`);};
-  await ev(`window.prep0=async p=>{await rs();look(p,'full');renderShots();await W(350);openSlide(all().findIndex(s=>shotKey(s)===shotKey(find(p))));await W(300);return 1};return 1`);
+  const prep=async(p,st,big)=>{await ev(`if(window.rs)await rs();look('${p}','${st}');renderShots();await W(350);${big?`openSlide(all().findIndex(s=>shotKey(s)===shotKey(find('${p}'))));await W(250);window.CV=bigCv;`:`window.CV=cvOf('${p}');CV.scrollIntoView({block:'center'});await W(120);`}return 1`);return ev(`return edOf(CV).lay.regions.filter(r=>r.k!=='logo').map(r=>r.k)`);};
+  await ev(`window.prep0=async p=>{if(window.rs)await rs();look(p,'full');renderShots();await W(350);openSlide(all().findIndex(s=>shotKey(s)===shotKey(find(p))));await W(300);return 1};return 1`);
   const sermonSet=`const o=INFO.find(o=>o.id==='a4');o.title='너는 복의 근원이 될지라';o.sub='';o.who='최기순 목사';o.ref='창세기 12:1-9';$('docTitle').value='1월 25일 주일예배';const c=SESS.find(x=>x.id===curSess);if(c)c.created=Date.parse('2026-01-20');`;
   // 1) 설교 전체 화면
   await prep('info:a4','full',true);await ev(`${sermonSet}drawSlide();await W(300);return 1`);
@@ -89,7 +89,7 @@ try{
   await ev(`closeSlide();return 1`);
   // 3) 편집 칸에서 글자 고르기 → 고른 글자만 도구
   const pick=async(js)=>{await ev(js);await z(500);return ev(`return JSON.stringify({run:lookRun,bar:$('lookCtl').textContent.includes('고른 글자만')})`);};
-  let r=JSON.parse(await pick(`await rs();setPage('song');await W(400);const ta=$('outText'),i=ta.value.indexOf('온 백성');ta.focus();ta.setSelectionRange(i,i+4);ta.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));return 1`));
+  let r=JSON.parse(await pick(`if(window.rs)await rs();setPage('song');await W(400);const ta=$('outText'),i=ta.value.indexOf('온 백성');ta.focus();ta.setSelectionRange(i,i+4);ta.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));return 1`));
   is('찬양 자막 칸: 고르면 그 슬라이드 가사의 "고른 글자만" 도구',r.bar&&r.run.k==='lyrics'&&r.run.t==='온 백성'&&r.run.ov.startsWith('s:'));
   is('색을 바꾸면 그 슬라이드의 그 글자에만',await ev(`const c=$('lookCtl').querySelector('.tp-run')?.parentElement?.querySelector('input[type=color]');c.value='#ff0000';c.dispatchEvent(new Event('input',{bubbles:true}));await W(200);const rs=runParse(SLIDE_OV[lookRun.ov].runs);return rs.length===1&&rs[0].t==='온 백성'&&rs[0].s.color==='#ff0000'&&Object.keys(SLIDE_OV).filter(k=>SLIDE_OV[k].runs).length===1`));
   r=JSON.parse(await pick(`const ta=$('outText'),i=ta.value.indexOf('만복');ta.focus();ta.setSelectionRange(i,i+2);ta.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));return 1`));
@@ -121,10 +121,10 @@ try{
   {await prep('info:a4','full',true);await ev(`startInline('itime');await W(200);const t=$('sbInl');t.focus();return 1`);await enter();
    is('설교자(한 줄 칸): Enter는 저장하고 닫힘',await ev(`return $('sbInl').hidden&&!String(INFO.find(o=>o.id==='a4').who).includes('\\n')`));await ev(`closeSlide();return 1`);}
   // 고른 글자만 도구: 항목 도구와 같은 배치 (자간 열림 · 줄간격·정렬은 흐리게)
-  is('고른 글자만 도구: 크기·자간·줄간격·정렬 칸이 항목 도구와 같은 자리, 줄간격·정렬은 흐림',await ev(`await prep0('info:a2');const sc=edOf(bigCv).sc;INFO.find(o=>o.id==='a2').body='대표기도\\n홍길동 장로';drawSlide();await W(200);lookRun={k:'inotice',ov:edOf(bigCv).sc.ovKey,t:'홍길동',n:0};lookPickK='inotice';lookPane='text';edSel(bigCv,['inotice']);buildLookUI();await W(250);
-    const g=id=>$(id);const a=!!g('tpSize')&&!g('tpSize').disabled&&!!g('tpSp')&&!g('tpSp').disabled&&!!g('tpLh')&&g('tpLh').disabled&&[...document.querySelectorAll('#lookCtl .tp-al button')].length===4&&[...document.querySelectorAll('#lookCtl .tp-al button')].every(b=>b.disabled);
+  is('고른 글자만 도구: 크기·자간·줄간격·정렬 칸이 항목 도구와 같은 자리, 줄간격·정렬은 문단 전체에 적용 (2026-11-29)',await ev(`await prep0('info:a2');const sc=edOf(bigCv).sc;INFO.find(o=>o.id==='a2').body='대표기도\\n홍길동 장로';drawSlide();await W(200);lookRun={k:'inotice',ov:edOf(bigCv).sc.ovKey,t:'홍길동',n:0};lookPickK='inotice';lookPane='text';edSel(bigCv,['inotice']);buildLookUI();await W(250);
+    const g=id=>$(id);const a=!!g('tpSize')&&!g('tpSize').disabled&&!!g('tpSp')&&!g('tpSp').disabled&&!!g('tpLh')&&!g('tpLh').disabled&&[...document.querySelectorAll('#lookCtl .tp-al button')].length===4&&[...document.querySelectorAll('#lookCtl .tp-al button')].slice(0,3).every(b=>!b.disabled);document.querySelectorAll('#lookCtl .tp-al button')[2].click();await W(250);const al=edOf(bigCv).lay.texts.find(t=>t.kind==='inotice').align==='right'&&!!lookRun;
     {const t0=edOf(bigCv).lay.texts.find(t=>t.kind==='inotice');g('tpSp').value=t0.size/2*.4;}g('tpSp').dispatchEvent(new Event('input',{bubbles:true}));g('tpSp').dispatchEvent(new Event('change',{bubbles:true}));await W(250);const rs=runParse(SLIDE_OV[edOf(bigCv).sc.ovKey].runs),t=edOf(bigCv).lay.texts.find(t=>t.kind==='inotice'),seg=t.rl&&t.rl[0]&&t.rl[0][0];
-    const b=rs[0]&&Math.abs(rs[0].s.sp-40)<.1&&seg&&Math.abs(seg[2].sp-40)<.1&&Math.abs(segT(t,seg[2]).sp-t.size*.4)<.5;delete SLIDE_OV[edOf(bigCv).sc.ovKey].runs;lookRun=null;closeSlide();return a&&b`));
+    const b=rs[0]&&Math.abs(rs[0].s.sp-40)<.1&&seg&&Math.abs(seg[2].sp-40)<.1&&Math.abs(segT(t,seg[2]).sp-t.size*.4)<.5;delete SLIDE_OV[edOf(bigCv).sc.ovKey].runs;lookRun=null;closeSlide();return a&&b&&al||JSON.stringify({a,b,al})`)===true);
   // 파워포인트 단위 (2026-11-29 호감): 크기 pt · 자간 pt · 줄간격 배수(1.0=글자 크기 1.2배) · 위치 cm. 저장 값은 그대로
   is('편집 도구 숫자는 파워포인트 단위: 자간 pt · 줄간격 배수 · 위치 cm, 고치면 같은 비율로 저장',await ev(`await prep0('info:a2');edSel(bigCv,['inotice']);lookRun=null;lookPickK='inotice';lookPane='text';buildLookUI();await W(250);const sc=edOf(bigCv).sc,t=edOf(bigCv).lay.texts.find(t=>t.kind==='inotice'),u=id=>$(id).closest('label').textContent;
      const lh=+$('tpLh').value,okLh=Math.abs(lh-t.lh/t.size/1.2)<.02&&u('tpLh').includes('배수'),okSp=u('tpSp').includes('pt')&&Math.abs(+$('tpSp').value-t.sp/2)<.06;
@@ -137,11 +137,11 @@ try{
   await prep('info:a4','cap',true);
   is('방송 자막 설교: 설교자는 한 덩어리',await ev(`INFO.find(o=>o.id==='a4').who='총회장 정동균 목사';drawSlide();await W(250);const ts=edOf(bigCv).lay.texts;const ok=ts.some(t=>t.lines.join()==='총회장 정동균 목사')&&!ts.some(t=>t.lines.join()==='총회장');closeSlide();return ok`));
   // 고치면 화면이 위로 튀지 않음 (미리보기를 다시 그려도 스크롤 그대로)
-  is('미리보기: 아래로 내려 둔 채 설정을 바꿔도 스크롤 그대로',await ev(`await rs();setPage('slides');shotSel='all';renderShots();await W(700);const se=document.scrollingElement;se.scrollTop=Math.min(700,se.scrollHeight-innerHeight-10);await W(200);const y0=se.scrollTop;LOOK.info.footer='바꿈 '+Date.now();saveLook();renderShots();await W(700);const y1=se.scrollTop;return y0>200&&Math.abs(y1-y0)<3`));
+  is('미리보기: 아래로 내려 둔 채 설정을 바꿔도 스크롤 그대로',await ev(`if(window.rs)await rs();setPage('slides');shotSel='all';renderShots();await W(700);const se=document.scrollingElement;se.scrollTop=Math.min(700,se.scrollHeight-innerHeight-10);await W(200);const y0=se.scrollTop;LOOK.info.footer='바꿈 '+Date.now();saveLook();renderShots();await W(700);const y1=se.scrollTop;return y0>200&&Math.abs(y1-y0)<3`));
   is('오른쪽 미리보기: 안에서 내려 둔 스크롤이 다시 그려도 그대로',await ev(`setPage('word');await W(700);const b=document.querySelector('#pvWord [data-pvbody]');b.scrollTop=Math.min(300,b.scrollHeight-b.clientHeight);await W(150);const y0=b.scrollTop;renderPv();await W(300);return Math.abs(b.scrollTop-y0)<3&&(y0>0||b.scrollHeight<=b.clientHeight+2)`));
   await ev(`setPage('slides');await W(300);return 1`);
   // 4) 미리보기 Shift 여러 개 고르기
-  await ev(`await rs();closeSlide?.();setPage('slides');shotSel='all';renderShots();await W(600);return 1`);
+  await ev(`if(window.rs)await rs();closeSlide?.();setPage('slides');shotSel='all';renderShots();await W(600);return 1`);
   is('위쪽 탭: Shift로 두 묶음을 고르면 두 묶음 슬라이드만',await ev(`const tabs=[...document.querySelectorAll('#gtabs .gtab')];tabs[0].click();await W(400);tabs[1]=document.querySelectorAll('#gtabs .gtab')[1];tabs[1].dispatchEvent(new MouseEvent('click',{bubbles:true,shiftKey:true}));await W(500);const g=songGroups(),want=g[0].items.length+g[1].items.length,n=document.querySelectorAll('#shots .shotw').length,on=document.querySelectorAll('#gtabs .gtw.on').length;
     document.querySelectorAll('#gtabs .gtab')[1].dispatchEvent(new MouseEvent('click',{bubbles:true,shiftKey:true}));await W(500);const n2=document.querySelectorAll('#shots .shotw').length;$('gtAll').click();await W(500);return Array.isArray(shotSel)===false&&on===2&&n===want&&n2===g[0].items.length`));
   is('슬라이드: Shift로 여러 장 고르면 "고른 N장"으로 한 번에 바꿈',await ev(`const all0=[...document.querySelectorAll('#shots .shotw')],ws=[...all0.filter(w=>w.dataset.k.startsWith('word:')).slice(0,2),all0[0]];const b=i=>ws[i].querySelector('.shot');b(0).dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(300);b(1).dispatchEvent(new MouseEvent('click',{bubbles:true,shiftKey:true}));await W(300);
@@ -183,12 +183,12 @@ try{
    await ev(`INFO.find(o=>o.id==='a2').body='대표기도\\n홍길동 장로';delete SLIDE_OV[edOf(bigCv).sc.ovKey];closeSlide();return 1`);}
   // 고치기 칸 테두리: 찬양(예전 칸)과 순서(꾸민 칸)가 같은 규칙 · 1px 파란 점 (2026-11-29 호감)
   {const look=`const t=document.activeElement,c=getComputedStyle(t);return JSON.stringify([c.outlineStyle,c.outlineWidth,c.outlineColor,c.outlineOffset,c.boxShadow,c.borderRadius])`;
-   const a=await ev(`await rs();openSlide(all().findIndex(s=>s.ed==='song'&&!s.blank));await W(400);startInline('lyrics');await W(200);${look}`);await ev(`endInline(false);closeSlide();return 1`);
+   const a=await ev(`if(window.rs)await rs();openSlide(all().findIndex(s=>s.ed==='song'&&!s.blank));await W(400);startInline('lyrics');await W(200);${look}`);await ev(`endInline(false);closeSlide();return 1`);
    const b=await ev(`await prep0('info:a2');startInline('ihead');await W(200);${look}`);await ev(`endInline(false);closeSlide();return 1`);
    if(a!==b)console.log('  찬양',a,'순서',b);is('고치기 칸 테두리: 찬양·순서 같은 모양 (1px 파란 점, 번짐 없음)',a===b&&JSON.parse(a)[0]==='dotted'&&JSON.parse(a)[1]==='1px'&&JSON.parse(a)[4]==='none');}
   // 고른 슬라이드: 아래쪽 떠 있는 막대로 지우기 (스크롤해도 보임) · Delete 키 · 되돌리기 (2026-11-29 호감)
   {const keyD=async()=>{for(const type of ['rawKeyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'Delete',code:'Delete',windowsVirtualKeyCode:46},S);await z(300);};
-   await ev(`await rs();setPage('slides');await W(500);return 1`);const n0=await ev(`return allShots().length`);
+   await ev(`if(window.rs)await rs();setPage('slides');await W(500);return 1`);const n0=await ev(`return allShots().length`);
    const r1=await ev(`const w=[...document.querySelectorAll('#shots .shotw')];const i=w[0].querySelector('.shotck input');i.click();await W(200);window.scrollTo(0,document.body.scrollHeight);document.querySelector('.shotcol')?.scrollIntoView({block:'end'});await W(300);const f=$('selFloat'),b=f.getBoundingClientRect();return JSON.stringify({shown:!f.hidden,inView:b.bottom<=innerHeight+1&&b.top>=0,txt:$('selFloatN').textContent,btns:[...$('selFloat').children].map(e=>e.textContent).join('|')})`);
    await ev(`$('selFloatDel').click();await W(400);return 1`);const n1=await ev(`return allShots().length`);const hid=await ev(`return $('selFloat').hidden`);
    await ev(`document.querySelector('#toast button')?.click();await W(400);return 1`);const n2=await ev(`return allShots().length`);
@@ -197,7 +197,7 @@ try{
    const R=JSON.parse(r1);const ok=R.shown&&R.inView&&R.txt==='1장 선택'&&R.btns==='1장 선택|선택해제|삭제'&&n1===n0-1&&hid&&n2===n0&&n3===n0-1;if(!ok)console.log('  ',r1,n0,n1,hid,n2,n3);
    is('고른 슬라이드: 아래 떠 있는 막대(스크롤해도 보임)로 지우고 되돌리기 · Delete 키로도 지움',ok);}
   // 미리보기 위 단추 줄 (2026-11-29 호감 A안): 맨 위에선 여러 줄로 다 보이고, 내리면 화면 위에 한 줄 띠(좌우로 넘김) · 지금 묶음 강조 · 띠 단추로 그 묶음으로 · 접기 단추 없음
-  {const r=await ev(`await rs();shotSel='all';store.set('shotSel','all');setPage('slides');renderShots();await W(500);scrollTo(0,0);await W(300);
+  {const r=await ev(`if(window.rs)await rs();shotSel='all';store.set('shotSel','all');setPage('slides');renderShots();await W(500);scrollTo(0,0);await W(300);
      const all=$('gtabs').querySelectorAll('.gtw').length,vis0=[...$('gtabs').querySelectorAll('.gtw')].filter(w=>w.offsetParent).length,noBtn=!document.getElementById('gtMore'),strip0=$('gtBar').classList.contains('strip');
      const top0=$('shots').getBoundingClientRect().top+scrollY;const gs=[...$('shots').children].filter(x=>x.dataset.k);const tgt=gs[Math.min(2,gs.length-1)];scrollTo(0,scrollY+tgt.getBoundingClientRect().top-100);await W(400);
      const strip1=$('gtBar').classList.contains('strip'),b=$('gtBar').getBoundingClientRect(),oneLine=new Set([...$('gtabs').querySelectorAll('.gtw')].map(w=>Math.round(w.getBoundingClientRect().top))).size===1,noShift=Math.abs($('shots').getBoundingClientRect().top+scrollY-top0)<1,cur=$('gtBar').querySelector('.gtw.cur')?.dataset.k;
@@ -237,6 +237,26 @@ try{
    const r=await ev(`endInline(true);await W(400);const sc=edOf(bigCv).sc,rs=runParse((SLIDE_OV[sc.ovKey]||{}).runs),t=edOf(bigCv).lay.texts.find(t=>t.kind==='ibody');const ok=rs.length===1&&rs[0].k==='ibody'&&rs[0].t==='2. 분가식'&&rs[0].s.weight>=600&&!!(t.rl&&t.rl[0]&&t.rl[0].length)&&!(t.rl[1]&&t.rl[1].length);
      delete SLIDE_OV[sc.ovKey];closeSlide();INFO=INFO.filter(o=>o.id!=='ad9');renderInfoList();return ok||JSON.stringify({rs,rl:t.rl})`);
    if(!(open1===true&&r===true))console.log('  ',open1,r);is('광고 본문: 꾸민 모양 그대로 칸(회색 없음) · 한 줄만 골라 ⌘B → 그 글자만 굵게',open1===true&&r===true);}
+  // 편집 네 가지 (2026-11-29 호감): 설교 제목 정렬·줄간격 · 순서 이름 줄간격 · 항목 전체로 크기를 바꾸면 고른 글자 크기도 맞춰짐 · 고른 글자만이면 범위 단추 흐림
+  {const r=await ev(`if(window.rs)await rs();INFO.push({id:'sm9',k:'sermon',title:'사도행전에서 가르침 받는\\n오순절 신앙',sub:'',ref:'요 3:16',who:'정목사'});INFO.push({id:'nt9',k:'notice',body:'특별기도3\\u2028대표회장님 사역과 총회 임원들\\n심덕원 목사'});renderInfoList();setPage('slides');renderShots();await W(500);
+     const open=async id=>{const sc=slideItems().find(s=>s.iid===id);closeSlide();await W(100);openSlide(allShots().findIndex(s=>s.ovKey===sc.ovKey));await W(500);return edOf(bigCv).sc;};
+     const pick=async k=>{edSel(bigCv,[k]);lookPickK=k;lookPane='text';lookRun=null;buildLookUI();await W(250);};const T=k=>edOf(bigCv).lay.texts.find(t=>(t.el||t.kind)===k);const setN=async(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}));await W(300);};
+     await open('sm9');await pick('ititle');const al0=T('ititle').align,alOn=!document.querySelectorAll('#lookCtl .tp-al button')[2].disabled;document.querySelectorAll('#lookCtl .tp-al button')[2].click();await W(300);const alR=T('ititle').align==='right';
+     const lh0=+$('tpLh').value;await setN('tpLh',1.5);const lhS=Math.abs(T('ititle').lh/T('ititle').size-1.8)<.02;
+     const sc2=await open('nt9');await pick('ihead');const h0=+$('tpLh').value;await setN('tpLh',1.25);const hS=Math.abs(T('ihead').lh/T('ihead').size-1.5)<.02;
+     SLIDE_OV[sc2.ovKey]={...(SLIDE_OV[sc2.ovKey]||{}),runs:JSON.stringify([{k:'ihead',t:'대표회장님',n:0,s:{size:4.5833,weight:800}}])};lookScope='slide';lookSlideKey=sc2.ovKey;await pick('ihead');await setN('tpSize',60);
+     const rs2=runParse((SLIDE_OV[sc2.ovKey]||{}).runs),stripped=rs2.length===1&&!('size' in rs2[0].s)&&rs2[0].s.weight===800;
+     lookRun={k:'ihead',ov:sc2.ovKey,t:'대표회장님',n:0};buildLookUI();await W(250);const dim=[...document.querySelectorAll('#lookCtl .lkscope [data-sc]')].every(b=>b.disabled)&&document.querySelector('#lookCtl .lkscope').textContent.includes('이 슬라이드에만');
+     lookRun=null;closeSlide();INFO=INFO.filter(o=>o.id!=='sm9'&&o.id!=='nt9');renderInfoList();if(window.rs)await rs();
+     return JSON.stringify({al0,alOn,alR,lh0,lhS,h0,hS,stripped,dim})`);
+   const R=JSON.parse(r),ok=R.al0==='center'&&R.alOn&&R.alR&&Math.abs(R.lh0-1)<.01&&R.lhS&&Math.abs(R.h0-1)<.01&&R.hS&&R.stripped&&R.dim;if(!ok)console.log('  ',r);
+   is('설교 제목 정렬·줄간격 · 순서 이름 줄간격(기본 1.0배수) · 항목 크기를 바꾸면 고른 글자 크기만 지움 · 고른 글자만이면 범위 단추 흐림',ok);}
+  // ⌘Z: 꾸민 모양 칸이 열린 채 도구(색)에 포커스가 있어도 그 칸의 되돌리기
+  {const r=await ev(`if(window.rs)await rs();await prep0('info:a2');startInline('inotice');await W(300);if(!RICH)return 'rich 없음';$('sbRich').focus();const n=richRead().length;richSetSel([0,n]);richSelDone();await W(300);
+     const c=$('tpColor');c.focus();c.value='#ff0000';c.dispatchEvent(new Event('input',{bubbles:true}));await W(300);const red=richRead().some(x=>x.s.color==='#ff0000');return JSON.stringify({red})`);
+   for(const type of ['rawKeyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'z',code:'KeyZ',windowsVirtualKeyCode:90,modifiers:4},S);await z(300);
+   const r2=await ev(`const back=!!RICH&&!richRead().some(x=>x.s.color==='#ff0000');endInline(false);closeSlide();if(window.rs)await rs();return back`);
+   is('꾸민 모양 칸: 색을 바꾼 뒤 도구에 포커스가 있어도 ⌘Z로 되돌림',JSON.parse(r).red&&r2===true);if(!(JSON.parse(r).red&&r2===true))console.log('  ',r,r2);}
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.stack);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

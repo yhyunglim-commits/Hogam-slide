@@ -62,7 +62,8 @@ try{
   is('맥이 TGA를 열고, 투명한 자리가 PNG와 같음',same===tga.length);
   // 창
   await ev(`MEDIA.song=MEDIA.info=null;setPage('slides')`);await z(700);
-  is('폭 1440에서 단추가 다 보임',await ev(`const r=$('dlMore').getBoundingClientRect();return r.width>0&&r.right<=innerWidth`));await shot('0-bar.png',S);
+  // 내보내기 단추 하나 · 누르면 형식들이 펼쳐지고 바깥을 누르거나 고르면 닫힘 (2026-11-29 호감)
+  is('내보내기 단추 하나 → 누르면 형식 6개가 펼쳐짐 · 화면 안 · 바깥 누르면 닫힘',await ev(`const b=$('expBtn'),h0=$('expMenu').hidden&&!$('dlPdf').offsetParent;b.click();await new Promise(r=>setTimeout(r,200));const m=$('expMenu'),r=m.getBoundingClientRect(),n=m.querySelectorAll('button').length,open=!m.hidden&&r.right<=innerWidth&&r.left>=0;document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await new Promise(r=>setTimeout(r,100));return h0&&open&&n===6&&m.hidden&&b.textContent.includes('내보내기')`));await shot('0-bar.png',S);
   await ev(`Object.assign(DM,{k:'txt',enc:'cp949',sep:'blank',n:'0',title:true,blank:false});$('dlMore').click()`);await z(400);await shot('1-txt.png',S);
   is('없는 글자를 알려 주고 바꿔 줌',await ev(`const w=document.querySelector('#dmOut .dmwarn'),r=w.textContent.includes('🙏');w.querySelector('button').click();return r&&DM.enc==='utf8'&&!document.querySelector('#dmOut .dmwarn')`));
   for(const k of ['png','tga','green','csv']){await ev(`document.querySelector('#dmKinds [data-k=${k}]').click()`);await z(400);await shot('2-'+k+'.png',S);}
