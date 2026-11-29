@@ -1391,9 +1391,10 @@ details.look summary{font-size:13px;font-weight:600;color:var(--text)}
 .gtall em,.gtab em{font-style:normal;font-weight:500;color:var(--text3);font-size:12px;margin-left:4px}
 .gtall.on em{color:inherit;opacity:.7}
 .gtabs{display:flex;gap:6px;align-items:center;flex:none}
-#gtabs.fold .gtw:not(.on){display:none}
-.gtabs .gtmore{flex:none!important;width:auto}
-.gtmore{flex:none;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:10px;border:1px dashed var(--line2);background:none;font:inherit;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;white-space:nowrap}.gtmore:hover{color:var(--text);border-color:var(--text3)}.gtmore em{font-style:normal;font-weight:500;color:var(--text3);font-size:12px}
+.gtwrap{display:flow-root} /* 단추 줄 아래 여백까지 감싸서 띠로 바뀌어도 슬라이드가 안 밀려요 */
+.gtbar.strip{position:fixed;z-index:37;margin:0!important;padding:8px 14px!important;flex-wrap:nowrap!important;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 8px 18px -12px rgba(0,0,0,.45);box-sizing:border-box}
+.gtbar.strip .selbar{display:none}.gtbar.strip .gtabs{flex:1 1 auto!important;min-width:0;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:0}.gtbar.strip .gtabs::-webkit-scrollbar{display:none}.gtbar.strip .gtw{flex:none}
+.gtbar.strip .gtw.cur .gtab{box-shadow:inset 0 0 0 1.5px var(--accent,#0a84ff)}
 .gtw:not(:hover):not(:focus-within) .gtx{opacity:0} /* ×는 마우스를 올렸을 때만 */
 .gtw{display:inline-flex;align-items:center;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface);flex:none}
 .gtw.on{border-color:var(--blue,#007AFF);box-shadow:0 0 0 1px var(--blue,#007AFF)}
@@ -3051,7 +3052,7 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
         <div class="acts"><button class="btn" id="dlTxt" title="찬양·말씀·순서 글을 TXT 파일로"><span class="bico txt" aria-hidden="true"><i class="ph-fill ph-file-text"></i></span><span class="bt">TXT</span></button><button class="btn" id="dlPdf" title="슬라이드를 PDF 파일로"><span class="bico pdf" aria-hidden="true"><i class="ph-fill ph-file-pdf"></i></span><span class="bt">PDF</span></button><button class="btn" id="dlJpg" title="슬라이드를 JPG 이미지로 (용량이 작아요)"><span class="bico img" aria-hidden="true"><i class="ph-fill ph-image"></i></span><span class="bt">JPG</span></button><button class="btn" id="dlShots" title="슬라이드를 PNG 이미지로 (가장 또렷해요)"><span class="bico img" aria-hidden="true"><i class="ph-fill ph-image"></i></span><span class="bt">PNG</span></button><button class="btn pri" id="dlPptx"><span class="bico ppt" aria-hidden="true"><i class="ph-fill ph-presentation-chart"></i></span><span class="bt">PowerPoint</span></button><button class="btn" id="dlMore" title="TXT 고르기 · 투명 그림 · 초록 배경 · CSV" aria-haspopup="dialog"><span class="bt">다른 형식…</span></button></div></div>
       <div class="shotbody">
       <div class="shotcol">
-        <div class="gtbar"><span class="selbar" id="selBar"><label class="ck"><input type="checkbox" id="selAllCk"><span id="selAllTx">전체 선택</span></label><button class="btn sm danger hidden" id="selDel">고른 화면 지우기</button></span><div class="gtabs" id="gtabs" role="tablist" aria-label="예배 순서"></div></div>
+        <div class="gtwrap" id="gtWrap"><div class="gtbar" id="gtBar"><span class="selbar" id="selBar"><label class="ck"><input type="checkbox" id="selAllCk"><span id="selAllTx">전체 선택</span></label><button class="btn sm danger hidden" id="selDel">고른 화면 지우기</button></span><div class="gtabs" id="gtabs" role="tablist" aria-label="예배 순서"></div></div></div>
         <div class="shots" id="shots"></div>
         <div class="pvstatus" id="pvStatus" role="status"><span id="pvStN"></span><div class="shotzoom"><button type="button" id="zoomOut" aria-label="미리보기 작게">−</button><input type="range" id="shotZoom" min="1" max="6" step="1" aria-label="미리보기 크기"><button type="button" id="zoomIn" aria-label="미리보기 크게">+</button><b id="zoomPct"></b></div></div>
         <div class="selfloat" id="selFloat" role="toolbar" aria-label="고른 슬라이드" hidden><b id="selFloatN"></b><button type="button" class="btn sm" id="selFloatOff">선택해제</button><button type="button" class="btn sm danger" id="selFloatDel">삭제</button></div>
@@ -5873,13 +5874,11 @@ function renderGroupTabs(groups,total){const bar=$('gtabs');if(!bar)return;
   bar.innerHTML=`<button type="button" class="gtall${shotSel==='all'?' on':''}" id="gtAll" role="tab" aria-selected="${shotSel==='all'}">전체 <em>${total||0}</em></button>`+groups.map(g=>`<span class="gtw${isOn(g)?' on':''}" data-k="${gKey(g)}"><button type="button" class="gtab" role="tab" aria-selected="${isOn(g)}" title="눌러서 보기 · Shift를 누르고 누르면 여러 개 같이 보기 · 끌어서 순서 바꾸기">${GRIP8}<i class="stag ${kindOf(g)}">${tagOf(g,groups)}</i><span>${esc(g.title)}</span><em>${g.items.length}</em></button><button type="button" class="gtx" aria-label="${esc(g.title)} 지우기" title="이 ${kindOf(g)==='s'?'곡':kindOf(g)==='i'?'화면':'구절'} 지우기">×</button></span>`).join('');
   $('gtAll').onclick=()=>{shotSel='all';store.set('shotSel','all');lookSlideKey=null;buildLookUI();renderShots();};
   bar.querySelectorAll('.gtw').forEach((w,i)=>{const g=groups[i];w.querySelector('.gtab').onclick=e=>{if(e.shiftKey&&shotSel!=='all'){const k=gKey(g),ks=shotSels(),n=ks.includes(k)?ks.filter(x=>x!==k):[...ks,k];if(!n.length)return;shotSel=n.length>1?n:n[0];store.set('shotSel',shotSel);renderShots();return;}
+    if(gtStrip.on&&shotSel==='all'){const el=[...$('shots').children].find(x=>x.dataset.k===gKey(g));if(el){scrollTo({top:scrollY+el.getBoundingClientRect().top-gtStrip.top()-gtStrip.h()-8,behavior:'smooth'});return;}}
     shotSel=gKey(g);store.set('shotSel',shotSel);lookSlideKey=null;lookTab=tabOf(g.items[0]);store.set('lookTab',lookTab);buildLookUI();syncEditorsTo(g);renderShots();};
     w.querySelector('.gtx').onclick=e=>{e.stopPropagation();const k=kindOf(g);
       if(k==='s')removeChunk(g.chunk);else if(k==='i')removeInfo(g.chunk-IBASE);else if(k==='w')removeTextChunk('wordText',g.chunk-10000,'설교 본문');else removeQuoteChunk(g.chunk-20000);};});
-  // 접고 펴기: 평소엔 '전체' · 지금 고른 묶음 · '모두 보기' 한 줄. 펴면 예배 순서 그대로 (끌어서 순서 바꾸기가 그대로 돼요, 2026-11-29 호감)
-  const open=!!store.get('gtOpen',false),mb=document.createElement('button');mb.type='button';mb.className='gtmore';mb.id='gtMore';mb.setAttribute('aria-expanded',open);
-  mb.innerHTML=open?'접기 <i class="ph ph-caret-up" aria-hidden="true"></i>':`모두 보기 <i class="ph ph-caret-down" aria-hidden="true"></i><em>${groups.length}</em>`;mb.onclick=()=>{store.set('gtOpen',!open);renderGroupTabs(groups,total);};
-  bar.classList.toggle('fold',!open);if(groups.length)open?bar.insertBefore(mb,bar.children[1]||null):bar.appendChild(mb);}
+  if(window.gtStrip)gtStrip.sync();}
 
 /* ======================== 순서·광고: 표지 · 안내 · 광고 · 고백문 ======================== */
 const INFO_PRESET=[['예배 전','예배가 곧 시작됩니다\n기도로 예배를 준비해 주세요'],['대표기도','대표기도\n○○○ 장로'],['성경봉독','성경봉독'],['봉헌','봉헌'],['축도','축도\n○○○ 목사'],['파송','이번 한 주도\n주님과 함께 승리하세요']];
@@ -6361,6 +6360,19 @@ function applyOrder(groups){const p=store.get(ordKey(),null);if(!Array.isArray(p
 function reorderWordChunks(order){const ch=wordChunks();if(order.length!==ch.length)return;const ta=$('wordText');
   ta.value=order.map(i=>ch[i]).join(gapStr());ta.dispatchEvent(new Event('input',{bubbles:true}));toast('말씀 순서를 바꿨어요');}
 let shownGroups=[];
+// 미리보기 단추 줄 (2026-11-29 호감 A안): 맨 위에선 여러 줄로 다 보이고, 그 줄이 화면 위로 다 지나가면 한 줄 띠가 위에 붙어요(좌우로 넘김).
+// 띠는 자리를 차지하지 않고 떠 있어서 슬라이드가 밀리거나 떨리지 않아요. 지금 보는 묶음을 강조하고 가운데로 옮겨요
+var gtStrip={on:false,top:()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--doch'))||60,h:()=>gtStrip.on?$('gtBar').offsetHeight:0,
+  sync(){const w=$('gtWrap'),b=$('gtBar');if(!w||!b)return;if(!w.offsetParent){if(gtStrip.on){gtStrip.on=false;b.classList.remove('strip');w.style.height='';}return;}
+    const T=gtStrip.top(),r=w.getBoundingClientRect(),on=r.bottom<T+4;
+    if(on!==gtStrip.on){if(on){w.style.height=r.height+'px';b.classList.add('strip');}else{b.classList.remove('strip');w.style.height='';}gtStrip.on=on;}
+    if(on){const c=w.closest('.shotcol').getBoundingClientRect();b.style.left=c.left+'px';b.style.width=c.width+'px';b.style.top=T+'px';
+      const line=T+b.offsetHeight+12;let cur=null;for(const g of $('shots').children){if(!g.dataset.k)continue;if(g.getBoundingClientRect().top<=line)cur=g.dataset.k;else break;}
+      if(!cur){const f=[...$('shots').children].find(x=>x.dataset.k);cur=f&&f.dataset.k;}
+      if(cur!==gtStrip.cur){gtStrip.cur=cur;b.querySelectorAll('.gtw').forEach(x=>x.classList.toggle('cur',x.dataset.k===cur));const el=b.querySelector('.gtw.cur'),bx=$('gtabs');
+        if(el&&bx){const t=el.offsetLeft-(bx.clientWidth-el.offsetWidth)/2;bx.scrollTo({left:Math.max(0,t),behavior:'smooth'});}}}
+    else if(gtStrip.cur){gtStrip.cur=null;b.querySelectorAll('.gtw.cur').forEach(x=>x.classList.remove('cur'));}}};
+{let raf=0;const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>gtStrip.sync());};addEventListener('scroll',q,{passive:true});addEventListener('resize',q);}
 // 끌 수 있다는 표시: 점 가로 2 · 세로 4 (2026-11-29 호감)
 const GRIP8='<svg class="grip8" viewBox="0 0 6 12" width="6" height="12" aria-hidden="true">'+[1.5,4.5].flatMap(x=>[1.5,4.5,7.5,10.5].map(y=>`<circle cx="${x}" cy="${y}" r="1.05"/>`)).join('')+'</svg>';
 function onGroupDrag(order){const ng=order.map(i=>shownGroups[i]);if(ng.some(g=>!g))return;

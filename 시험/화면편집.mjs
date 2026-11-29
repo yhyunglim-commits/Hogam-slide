@@ -196,13 +196,15 @@ try{
    await ev(`document.querySelector('#toast button')?.click();await W(400);return 1`);
    const R=JSON.parse(r1);const ok=R.shown&&R.inView&&R.txt==='1장 선택'&&R.btns==='1장 선택|선택해제|삭제'&&n1===n0-1&&hid&&n2===n0&&n3===n0-1;if(!ok)console.log('  ',r1,n0,n1,hid,n2,n3);
    is('고른 슬라이드: 아래 떠 있는 막대(스크롤해도 보임)로 지우고 되돌리기 · Delete 키로도 지움',ok);}
-  // 미리보기 위 단추 줄: 평소 한 줄로 접힘('전체' · 고른 묶음 · 모두 보기) · 펴면 예배 순서 그대로 다 · 상태 기억 (2026-11-29 호감)
-  {const r=await ev(`await rs();store.set('gtOpen',false);setPage('slides');await W(500);const vis=()=>[...$('gtabs').querySelectorAll('.gtw')].filter(w=>w.offsetParent).length,all=$('gtabs').querySelectorAll('.gtw').length;
-     const f0=vis(),h0=$('gtabs').getBoundingClientRect().height;$('gtMore').click();await W(300);const f1=vis(),open=store.get('gtOpen');$('gtMore').click();await W(300);
-     const g=$('gtabs').querySelector('.gtw .gtab');$('gtMore').click();await W(200);$('gtabs').querySelector('.gtw .gtab').click();await W(400);$('gtMore').click();await W(300);const f2=vis();
-     shotSel='all';store.set('gtOpen',false);renderShots();await W(200);return JSON.stringify({f0,h0:Math.round(h0),f1,all,open,f2})`);
-   const R=JSON.parse(r);const ok=R.f0===0&&R.h0<60&&R.f1===R.all&&R.all>1&&R.open===true&&R.f2===1;if(!ok)console.log('  ',r);
-   is('미리보기 단추 줄: 평소 한 줄로 접힘 · 모두 보기로 다 펼침 · 고른 묶음은 접어도 보임',ok);}
+  // 미리보기 위 단추 줄 (2026-11-29 호감 A안): 맨 위에선 여러 줄로 다 보이고, 내리면 화면 위에 한 줄 띠(좌우로 넘김) · 지금 묶음 강조 · 띠 단추로 그 묶음으로 · 접기 단추 없음
+  {const r=await ev(`await rs();shotSel='all';store.set('shotSel','all');setPage('slides');renderShots();await W(500);scrollTo(0,0);await W(300);
+     const all=$('gtabs').querySelectorAll('.gtw').length,vis0=[...$('gtabs').querySelectorAll('.gtw')].filter(w=>w.offsetParent).length,noBtn=!document.getElementById('gtMore'),strip0=$('gtBar').classList.contains('strip');
+     const top0=$('shots').getBoundingClientRect().top+scrollY;const gs=[...$('shots').children].filter(x=>x.dataset.k);const tgt=gs[Math.min(2,gs.length-1)];scrollTo(0,scrollY+tgt.getBoundingClientRect().top-100);await W(400);
+     const strip1=$('gtBar').classList.contains('strip'),b=$('gtBar').getBoundingClientRect(),oneLine=new Set([...$('gtabs').querySelectorAll('.gtw')].map(w=>Math.round(w.getBoundingClientRect().top))).size===1,noShift=Math.abs($('shots').getBoundingClientRect().top+scrollY-top0)<1,cur=$('gtBar').querySelector('.gtw.cur')?.dataset.k;
+     const k4=gs[Math.min(4,gs.length-1)].dataset.k;$('gtabs').querySelector('.gtw[data-k="'+k4+'"] .gtab').click();await W(900);const jumped=Math.abs(gs[Math.min(4,gs.length-1)].getBoundingClientRect().top-(b.bottom+8))<40&&shotSel==='all';
+     scrollTo(0,0);await W(400);const back=!$('gtBar').classList.contains('strip');return JSON.stringify({all,vis0,noBtn,strip0,strip1,top:Math.round(b.top),oneLine,noShift,cur:cur===tgt.dataset.k,jumped,back})`);
+   const R=JSON.parse(r);const ok=R.all>2&&R.vis0===R.all&&R.noBtn&&!R.strip0&&R.strip1&&R.oneLine&&R.noShift&&R.cur&&R.jumped&&R.back;if(!ok)console.log('  ',r);
+   is('미리보기 단추 줄: 맨 위에선 다 보임 · 내리면 위에 한 줄 띠(슬라이드 안 밀림) · 지금 묶음 강조 · 띠 단추로 그 묶음으로 내려감 · 올리면 다시 펼침',ok);}
   // 오른쪽 편집 칸 폭: 왼쪽 가장자리를 끌어 조절(260~480px) · 기억 · 두 번 누르면 원래 292px (2026-11-29 호감)
   {await ev(`setPage('slides');await W(300);return 1`);const G=async()=>JSON.parse(await ev(`const r=$('lkGrip').getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+200,Math.round($('pbar').getBoundingClientRect().width)])`));
    const g0=await G();await drag([g0[0],g0[1]],[g0[0]-100,g0[1]]);const g1=await G();await drag([g1[0],g1[1]],[g1[0]-600,g1[1]]);const g2=await G();await drag([g2[0],g2[1]],[g2[0]+600,g2[1]]);const g3=await G();
