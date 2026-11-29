@@ -52,6 +52,12 @@ try{
   is('내 이름에 카카오 닉네임이 미리 들어감',await ev(`return $('gfName').value==='카카오닉'`));
   is('약관 링크 두 개는 새 창으로',await ev(`const a=[...$('gfAgree').querySelectorAll('a')];return a.length===2&&a[0].getAttribute('href')==='terms.html'&&a[1].getAttribute('href')==='privacy.html'&&a.every(x=>x.target==='_blank')`));
   for(const f of ['terms.html','privacy.html'])is(f+' 이 열림',(await fetch(host+'/'+f)).status===200);
+  // 약관 2판 예고 (2026-11-29 알림 → 12-30 시행). 시행일이 지나면 띠는 안 떠야 해요
+  {const t2=await (await fetch(host+'/terms2.html')).text(),p2=await (await fetch(host+'/privacy2.html')).text();
+   is('약관·개인정보 2판: 시행일 12월 30일 · 운영자가 연 기록은 관리자가 요청하면 알림 · 용량 신청·연 기록 보관',t2.includes('시행일 2026년 12월 30일')&&p2.includes('시행일 2026년 12월 30일')&&!/관리자는 이 기록을 볼|관리자가 볼 수 있어요/.test(t2+p2)&&t2.includes('요청하면 언제 열었는지 알려')&&p2.includes('용량 추가를 신청할 때')&&p2.includes('읽기 전용으로 연 기록: 1년')&&!t2.includes('○')&&!p2.includes('○')&&!t2.includes('현금영수증'));
+   const before=await ev(`return Date.now()<Date.parse('2026-12-30T00:00:00+09:00')`);
+   is('2판 예고 띠: 시행일 전엔 뜨고 2판 두 문서로 이어짐',await ev(`const b=$('termsBar'),a=[...b.querySelectorAll('a')].map(x=>x.getAttribute('href'));return b.hidden===!${before}&&a.join()==='terms2.html,privacy2.html'&&b.textContent.includes('12월 30일')`));
+   is('2판 예고 띠: 닫으면 사라지고 이 기기에선 다시 안 뜸',await ev(`$('termsBarX').click();return $('termsBar').hidden&&localStorage.getItem('hogam_terms2Seen')==='1'`));}
   await ev(`$('gfChurch').value='호감교회';$('gfGo').click();await new Promise(r=>setTimeout(r,300))`);
   is('주소를 안 고르면 막고 서버를 안 부름',await ev(`return $('gfErr').textContent.includes('주소')`)&&(await calls())==='');
   is('주소 칸은 처음엔 단추만 (검색 칸 닫힘)',await ev(`return !$('gfAddr').querySelector('[data-pick]').getClientRects().length&&$('gfAddr').querySelector('[data-find]').textContent==='주소 찾기'`));
@@ -127,6 +133,7 @@ try{
     is(nm,await ev(`return !$('agDlg').open&&CALLS[0][0]==='agreed'`));}
   // 내 이름 바꾸기 (설정)
   await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof openSet==='function'`);await z(800);
+  is('2판 예고 띠: 닫은 뒤 다시 열어도 안 뜸',await ev(`return $('termsBar').hidden`));
   await ev(`window.CALLS=[];sb.rpc=async(f,a)=>{CALLS.push([f,a]);return a.p_name==='겹침이름'?{data:{ok:false,error:'이 교회에 같은 이름이 있어요'},error:null}:{data:{ok:true,name:a.p_name},error:null};};
     me={id:'u1',name:'옛이름',church:'c1',role:'member'};CHURCHES=[{id:'c1',name:'호감교회',my:'옛이름'}];$('meName').textContent='옛이름';$('meAv').textContent='옛';hideGate();openSet();$('setNameEd').click()`);
   await shot('7-name.png');

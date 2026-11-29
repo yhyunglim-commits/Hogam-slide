@@ -2414,7 +2414,7 @@ body[data-wmode=w] #wordPanel .qstyle{display:none!important}
 .chdlg .hint2{margin:0;font-size:13px;color:var(--text3)}
 /* 호감 읽기 전용 보기 (18단계) */
 .viewbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 10px 8px 16px;border-radius:14px;background:var(--warn-soft);color:var(--warn-ink);border:1px solid var(--warn-line);box-shadow:0 10px 30px -12px rgba(0,0,0,.35);font-size:14px}
-.viewbar[hidden]{display:none}.viewbar .btn{height:34px;padding:0 12px;font-size:13px}
+.viewbar[hidden]{display:none}.tbar{z-index:70;background:var(--blue-soft);color:var(--text);border-color:var(--blue)}.tbar a.btn{text-decoration:none;display:inline-flex;align-items:center}.viewbar .btn{height:34px;padding:0 12px;font-size:13px}
 body.viewonly .toast{bottom:76px}
 @media (max-width:560px){.viewbar{left:10px;right:10px;transform:none;max-width:none;flex-wrap:nowrap;justify-content:space-between;font-size:12.5px;padding:6px 6px 6px 12px}.viewbar>i,.viewbar .vlong{display:none}.viewbar>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.viewonly .toast{bottom:64px}}
 body.viewonly #rgLive,body.viewonly #dlLive,body.viewonly #convertBtn,body.viewonly [data-read],body.viewonly .aimore,body.viewonly .aileft,body.viewonly #railUse,body.viewonly #invite,body.viewonly #churchBtn{display:none!important}
@@ -2873,6 +2873,7 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 </head>
 <body>
 <div class="viewbar" id="viewBar" role="status" hidden><i class="ph ph-eye" aria-hidden="true"></i><span><b>읽기 전용</b><span class="vlong">으로 보는 중</span> · <span id="viewName"></span><span class="vlong"> · 고쳐도 저장되지 않아요</span> · <span id="viewLeft"></span></span><button type="button" class="btn" id="viewOut">나가기<span class="vlong">(관리 홈으로)</span></button></div>
+<div class="viewbar tbar" id="termsBar" role="status" hidden><i class="ph ph-megaphone" aria-hidden="true"></i><span><b>12월 30일</b>부터 약관이 바뀌어요<span class="vlong"> · AI 충전·용량 추가, 운영자 읽기 전용 보기</span></span><a class="btn" href="terms2.html" target="_blank" rel="noopener">이용약관</a><a class="btn" href="privacy2.html" target="_blank" rel="noopener">개인정보</a><button type="button" class="btn" id="termsBarX" aria-label="알림 닫기">닫기</button></div>
 <div class="shell">
   <aside class="rail" id="rail">
     <div class="brand"><div class="mk" aria-hidden="true"><img src="brand/logo.svg" alt=""></div><div><b class="brandtx"><span>호감 슬라이드</span><span lang="en" aria-hidden="true">HOGAM SLIDE</span></b></div></div>
@@ -7741,6 +7742,9 @@ function showGate(kind){$('gate').classList.add('on');$('gate').dataset.asked=1;
   const f={join:()=>$('jCode').value?$('jName'):$('jCode'),free:()=>$('gfChurch'),pick:()=>$('pkFree')}[kind];if(f)setTimeout(()=>f().focus(),50);}
 // ---- 이용약관·개인정보 동의 (14단계). 약관 글을 바꿔 다시 동의를 받으려면 schema.sql의 terms_ver()와 같이 올려요 ----
 const TERMS_VER=1;
+// 2판 예고 띠 (2026-11-29 알림 → 12-30 시행). 시행일에 TERMS_VER·terms_ver()를 2로, terms2·privacy2를 본 파일로 옮기고 이 띠를 지워요
+{const b=$('termsBar'),k='hogam_terms2Seen';if(Date.now()<Date.parse('2026-12-30T00:00:00+09:00')&&!localStorage.getItem(k)&&!document.body.classList.contains('viewonly'))b.hidden=false;
+  $('termsBarX').onclick=()=>{b.hidden=true;try{localStorage.setItem(k,'1');}catch(e){}};}
 function agreeBox(el){el.innerHTML='<legend>약관 동의</legend><label class="ga-all"><input type="checkbox" data-all>모두 동의해요</label><div class="ga-line"></div>'
   +'<div class="ga-row"><label><input type="checkbox" data-one>(필수) 이용약관</label><a href="terms.html" target="_blank" rel="noopener">보기</a></div>'
   +'<div class="ga-row"><label><input type="checkbox" data-one><span>(필수) 개인정보 수집·이용<small>카카오 닉네임과 교회에서 쓸 이름만 받아요</small></span></label><a href="privacy.html" target="_blank" rel="noopener">보기</a></div>';
@@ -8210,7 +8214,7 @@ $('admSide').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>admGo(b.datas
 function hideAdm(){$('adm').hidden=true;}
 async function enterView(u){if(!(VIEW.until>Date.now())){viewEnd('읽기 전용 보기 2시간이 끝났어요',true);return;}
   CHURCHES=[{id:VIEW.id,name:VIEW.name,my:''}];canMake=false;me={id:u.id,name:'호감 (읽기 전용)',church:VIEW.id,role:'viewer'};
-  document.body.classList.add('viewonly');$('viewName').textContent=VIEW.name;$('viewBar').hidden=false;viewTick();setInterval(viewTick,30000);
+  document.body.classList.add('viewonly');$('viewName').textContent=VIEW.name;$('viewBar').hidden=false;$('termsBar').hidden=true;viewTick();setInterval(viewTick,30000);
   $('meName').textContent=me.name;$('meAv').textContent='호';renderChurch();hideAdm();hideGate();await bootRemote();
   const last=SESS.filter(x=>x.ver!=null).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];if(last)loadSession(last.id);} // 보기에서는 서버의 가장 최근 예배부터
 function viewTick(){const m=Math.ceil((VIEW.until-Date.now())/60000);if(m<=0){viewEnd('읽기 전용 보기 2시간이 끝났어요',true);return;}$('viewLeft').textContent=`${m}분 남음`;}
