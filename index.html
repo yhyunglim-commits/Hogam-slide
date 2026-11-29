@@ -823,12 +823,17 @@ body.sorting,body.sorting *{user-select:none!important;cursor:grabbing!important
 .shotbody .sgrid,#shots .sgrid{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
 .shotcol{min-width:0}
 .shotw .shot{width:100%}
-.shotzoom{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:0 24px 6px 20px;color:var(--text3)}
+.shotzoom{display:flex;align-items:center;justify-content:flex-end;gap:6px;color:var(--text3)}
+.pvstatus{position:fixed;left:var(--mainL,72px);right:0;bottom:0;z-index:38;height:34px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;background:var(--surface);border-top:1px solid var(--line);font-size:12.5px;color:var(--text2)}
+.pvstatus #zoomPct{min-width:40px;text-align:right;font-weight:500;color:var(--text2);font-variant-numeric:tabular-nums}
+.pvstatus .shotzoom button{width:22px!important;height:22px!important;border:0;background:none;box-shadow:none;font-size:16px;color:var(--text2)}.pvstatus .shotzoom button:hover{color:var(--text);background:var(--btn)}.pvstatus .shotzoom input[type=range]{width:140px}
+#slidePanel{margin-bottom:40px}.selfloat{bottom:48px!important}
+@media (min-width:1101px){#v-home .pvstatus{right:var(--lkw,292px)}}
 .shotzoom svg{width:15px;height:15px;margin-right:2px}
-.shotzoom button{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text2);font-size:15px;line-height:1;cursor:pointer;padding:0;display:grid;place-items:center}
+.shotzoom button{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text2);font-size:15px;line-height:1;cursor:pointer;padding:0;display:grid;place-items:center}
 .shotzoom button:hover{color:var(--text);border-color:var(--line2)}
 .shotzoom input[type=range]{width:110px;accent-color:var(--pri)}
-@media (max-width:1100px){.shotzoom{padding:0 24px 6px}}
+
 
 /* 접힌 옆 메뉴: 아이콘을 정확히 가운데 한 줄로 */
 @media (min-width:1101px){
@@ -1714,13 +1719,17 @@ input[type=checkbox]{width:18px!important;height:18px!important;flex:none}
 }
 
 /* ===== 오른쪽 편집 칸 (넓은 화면은 화면 오른쪽에 붙고, 크게 보기에서는 옆 칸) ===== */
+#lkGrip{display:none}
 @media (min-width:1101px){
-  #v-home .pbar{position:fixed;top:var(--doch,60px);right:0;bottom:0;width:292px;margin:0;padding:12px 14px 28px;border:0;border-left:1px solid var(--line);background:var(--surface);overflow-y:auto;z-index:40;scrollbar-width:thin}
-  #v-home>.page,#v-home>.banner{margin-right:292px}
+  #v-home .pbar{position:fixed;top:var(--doch,60px);right:0;bottom:0;width:var(--lkw,292px);margin:0;padding:12px 14px 28px;border:0;border-left:1px solid var(--line);background:var(--surface);overflow-y:auto;z-index:40;scrollbar-width:thin}
+  #v-home>.page,#v-home>.banner{margin-right:var(--lkw,292px)}
+  #lkGrip{display:block;position:fixed;top:var(--doch,60px);bottom:0;right:calc(var(--lkw,292px) - 4px);width:8px;cursor:col-resize;z-index:41;touch-action:none}#lkGrip::after{content:'';position:absolute;left:3px;top:0;bottom:0;width:2px;background:transparent;transition:background .15s}#lkGrip:hover::after,#lkGrip.on::after{background:var(--accent,#0a84ff)}
+  body:not(:has(#v-home.on)) #lkGrip{display:none}
   #v-home .ribbon{display:block;margin:0;padding:0;border:0;overflow:visible;contain:none;background:transparent}
 }
 #lookBox.vert #lookCtl{display:flex;flex-direction:column;gap:10px}
 #lookBox.vert .lktabs{padding-bottom:14px!important;margin-bottom:4px;border-bottom:1px solid var(--line)!important}#lookBox.vert .lkscope{padding-bottom:14px!important;margin-bottom:4px;border-bottom:1px solid var(--line)!important}
+#lookBox.vert :is(.lktabs,.lkscope)+:is(.lksec,.rg){border-top:0!important} /* 위 칸 밑줄과 겹쳐 두 줄로 보이지 않게 (2026-11-29) */
 #lookBox.vert #lookCtl{gap:12px!important}
 #lookBox.vert .tp-pick{margin-top:2px}
 .tp-add{display:flex;justify-content:space-between;gap:2px;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -2031,7 +2040,14 @@ body:not([data-page]) .page:not(#pgSong){display:none}
 .pvcol .pvzoom .tbtn:disabled{opacity:.35;cursor:default}
 .pvbody{flex:1;min-height:120px;overflow:auto;padding:4px 16px 16px;overscroll-behavior:contain}
 .pvbody .sgroup{margin:0}
-.pvbody .shead{flex-wrap:wrap;row-gap:6px;padding:4px 0 10px}
+.pvbody .shead{padding:4px 0 10px}
+/* 묶음 머리줄은 늘 한 줄: 긴 이름은 …으로 줄이고 색 고르기는 오른쪽 같은 자리 (2026-11-29 호감) */
+.sgroup .shead{flex-wrap:nowrap!important;cursor:grab}.sgroup .shead :is(button,input,label){cursor:pointer}
+.grip8{flex:none;fill:currentColor;opacity:.45;margin-right:2px}.gtab .grip8{margin-right:6px}.sgroup .shead>.grip8{color:var(--text3)}.sgroup .shead:hover>.grip8,.gtab:hover .grip8{opacity:.85}
+.sghost{position:fixed;left:0;top:0;z-index:300;display:flex;align-items:center;gap:8px;max-width:420px;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:600;color:var(--text);border:1px solid var(--line2);margin:0!important;padding:7px 12px!important;border-radius:10px;background:var(--surface);box-shadow:0 12px 30px -10px rgba(0,0,0,.5);opacity:.75;pointer-events:none;cursor:grabbing}.sgroup.sgdrag{opacity:.35}.pvbody .shead>.grip8{display:none}.pvbody .sgroup .shead{cursor:default}.sgline{height:3px;border-radius:2px;background:var(--accent,#0a84ff);margin:4px 0}body.sorting,body.sorting *{cursor:grabbing!important}.sgroup .shead>b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sgroup .shead>.sw,.sgroup .shead>.stag{flex:none}
+.sgroup .shead>b{min-width:4.5em}
+/* 좁은 미리보기: 같은 한 줄에 두려고 색 동그라미를 조금 작게, 사진 단추는 아이콘만 */
+.pvbody .sgroup .shead{gap:6px}.pvbody .sw{gap:3px}.pvbody .sw button:not(.swph){width:16px!important;height:16px!important}.pvbody .sw .swph{padding:0 6px!important;margin-right:2px!important}.pvbody .sw .swph .swt{display:none}
 .pvbody{position:relative}
 .pvbody .sgrid{display:grid;grid-template-columns:repeat(var(--pvc,1),minmax(0,1fr))!important;gap:10px}
 .pvbody .shotw.follow .shot{box-shadow:0 0 0 3px var(--blue,#007AFF)}
@@ -2742,7 +2758,7 @@ body.szing,body.szing *{user-select:none!important;-webkit-user-select:none!impo
 .lvclk{font:500 14px ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
 /* 넓은 화면: ON AIR는 편집 화면의 송출 단추와 같은 자리·크기, 예배 이름과 시계는 왼쪽에 크게 */
 @media (min-width:99999px){
-  #livebox .lvst.on{position:fixed;left:auto;right:calc(292px + 28px);top:calc(var(--barH,60px)/2);transform:translateY(-50%);z-index:2;height:36px;box-sizing:border-box;padding:0 16px;gap:7px;font-size:14px;letter-spacing:.12em;border-radius:10px;animation:onair 1.2s ease-in-out infinite}
+  #livebox .lvst.on{position:fixed;left:auto;right:calc(var(--lkw,292px) + 28px);top:calc(var(--barH,60px)/2);transform:translateY(-50%);z-index:2;height:36px;box-sizing:border-box;padding:0 16px;gap:7px;font-size:14px;letter-spacing:.12em;border-radius:10px;animation:onair 1.2s ease-in-out infinite}
   #livebox .lvst.on i{font-size:19px}
   #livebox .lvtop>.lvrow:first-child{gap:14px;align-items:baseline}
   #livebox #lvName{font-size:24px;font-weight:800;letter-spacing:-.01em}
@@ -2790,7 +2806,7 @@ body.szing,body.szing *{user-select:none!important;-webkit-user-select:none!impo
 .lvscreens{display:grid;gap:6px;margin:10px 0}#lvDlg .lvrow{margin-top:16px}
 #lookBox #lookCtl>.rglive{position:sticky;right:-28px;z-index:3;justify-content:center;padding:0 14px;background:var(--ribbg,var(--surface))}
 body:not([data-page=slides]) .rglive:not(.live),#sbSet .rglive:not(.live){display:none!important}
-header.doc>.rglive.intop{position:absolute;left:auto;right:calc(292px + 28px);top:50%;transform:translateY(-50%);padding:0;margin:0;border:0;background:none;z-index:2}header.doc>.rglive.intop #dlLive{flex-direction:row;height:36px;min-width:0;padding:0 16px;gap:7px;font-size:14px}header.doc>.rglive.intop #dlLive i{font-size:19px}
+header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px) + 28px);top:50%;transform:translateY(-50%);padding:0;margin:0;border:0;background:none;z-index:2}header.doc>.rglive.intop #dlLive{flex-direction:row;height:36px;min-width:0;padding:0 16px;gap:7px;font-size:14px}header.doc>.rglive.intop #dlLive i{font-size:19px}
 #lookBox.vert #lookCtl>.rglive{position:static;padding:0 0 4px!important;border:0!important;background:none}#lookBox.vert #dlLive{flex-direction:row;width:100%;height:40px;gap:8px;font-size:14px}#lookBox.vert #dlLive i{font-size:20px}
 #dlLive{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;height:54px;border:0;border-radius:10px;background:var(--bad-soft);color:var(--bad);font:700 13px var(--sans);cursor:pointer;white-space:nowrap}
 #dlLive i{font-size:24px;color:var(--bad)}#dlLive:hover:not(:disabled){filter:brightness(.96)}#dlLive:disabled{opacity:.4;cursor:default}
@@ -2892,6 +2908,7 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(292px + 28px);to
       <span class="row"><button class="btn sm" id="clashCopy">내 글 복사</button><button class="btn sm" id="clashLoad">최신 글 불러오기</button><button class="btn sm pri" id="clashKeep">내 글로 저장</button></span>
     </div>
 
+    <div class="lkgrip" id="lkGrip" role="separator" aria-orientation="vertical" aria-label="편집 칸 폭 (끌어서 조절, 두 번 누르면 원래대로)" title="끌어서 폭 조절 · 두 번 누르면 원래대로" tabindex="0"></div>
     <div class="pbar" id="pbar">
       <div class="look ribbon" id="lookBox"><div id="lookCtl"></div></div>
     </div>
@@ -3030,14 +3047,14 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(292px + 28px);to
 
     <div class="page" id="pgSlides">
       <section class="panel shots-panel" id="slidePanel">
-      <div class="ph2"><span class="pico c4" aria-hidden="true"><i class="ph-fill ph-presentation" aria-hidden="true"></i></span><h2>슬라이드 미리보기</h2><span class="hint" style="margin:0 0 0 4px">탭을 끌어 예배 순서대로 놓고, ×로 지워요</span><span class="meta" id="shotCount"></span>
+      <div class="ph2"><span class="pico c4" aria-hidden="true"><i class="ph-fill ph-presentation" aria-hidden="true"></i></span><h2>슬라이드 미리보기</h2><span class="meta" id="shotCount"></span>
         <div class="acts"><button class="btn" id="dlTxt" title="찬양·말씀·순서 글을 TXT 파일로"><span class="bico txt" aria-hidden="true"><i class="ph-fill ph-file-text"></i></span><span class="bt">TXT</span></button><button class="btn" id="dlPdf" title="슬라이드를 PDF 파일로"><span class="bico pdf" aria-hidden="true"><i class="ph-fill ph-file-pdf"></i></span><span class="bt">PDF</span></button><button class="btn" id="dlJpg" title="슬라이드를 JPG 이미지로 (용량이 작아요)"><span class="bico img" aria-hidden="true"><i class="ph-fill ph-image"></i></span><span class="bt">JPG</span></button><button class="btn" id="dlShots" title="슬라이드를 PNG 이미지로 (가장 또렷해요)"><span class="bico img" aria-hidden="true"><i class="ph-fill ph-image"></i></span><span class="bt">PNG</span></button><button class="btn pri" id="dlPptx"><span class="bico ppt" aria-hidden="true"><i class="ph-fill ph-presentation-chart"></i></span><span class="bt">PowerPoint</span></button><button class="btn" id="dlMore" title="TXT 고르기 · 투명 그림 · 초록 배경 · CSV" aria-haspopup="dialog"><span class="bt">다른 형식…</span></button></div></div>
       <div class="shotbody">
       <div class="shotcol">
-        <div class="shotzoom"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><button type="button" id="zoomOut" aria-label="미리보기 작게">−</button><input type="range" id="shotZoom" min="1" max="6" step="1" aria-label="미리보기 크기"><button type="button" id="zoomIn" aria-label="미리보기 크게">+</button></div>
         <div class="gtbar"><span class="selbar" id="selBar"><label class="ck"><input type="checkbox" id="selAllCk"><span id="selAllTx">전체 선택</span></label><button class="btn sm danger hidden" id="selDel">고른 화면 지우기</button></span><div class="gtabs" id="gtabs" role="tablist" aria-label="예배 순서"></div></div>
         <div class="shots" id="shots"></div>
-        <div class="selfloat" id="selFloat" role="toolbar" aria-label="고른 슬라이드" hidden><b id="selFloatN"></b><button type="button" class="btn sm danger" id="selFloatDel">지우기</button><button type="button" class="btn sm" id="selFloatOff">풀기</button><span class="k">Delete 키로도 돼요</span></div>
+        <div class="pvstatus" id="pvStatus" role="status"><span id="pvStN"></span><div class="shotzoom"><button type="button" id="zoomOut" aria-label="미리보기 작게">−</button><input type="range" id="shotZoom" min="1" max="6" step="1" aria-label="미리보기 크기"><button type="button" id="zoomIn" aria-label="미리보기 크게">+</button><b id="zoomPct"></b></div></div>
+        <div class="selfloat" id="selFloat" role="toolbar" aria-label="고른 슬라이드" hidden><b id="selFloatN"></b><button type="button" class="btn sm" id="selFloatOff">선택해제</button><button type="button" class="btn sm danger" id="selFloatDel">삭제</button></div>
       </div>
       </div>
     </section>
@@ -3764,6 +3781,16 @@ function sizer(h,{axis,start,move,end,reset}){let o=null;const at=e=>axis==='x'?
   h.onpointerdown=e=>{if(e.button)return;e.preventDefault();h.setPointerCapture(e.pointerId);o=at(e);start();h.classList.add('drag');document.body.classList.add('szing');};
   h.onpointermove=e=>{if(o!=null)move(at(e)-o);};h.onpointerup=h.onpointercancel=h.onlostpointercapture=fin;h.ondblclick=reset;
   h.onkeydown=e=>{const d={x:{ArrowLeft:-20,ArrowRight:20},y:{ArrowUp:-20,ArrowDown:20}}[axis][e.key];if(d){e.preventDefault();start();move(d);end();}else if(e.key==='Enter'){e.preventDefault();reset();}};}
+// 오른쪽 편집 칸 폭: 왼쪽 가장자리를 끌어 260~480px, 두 번 누르면 원래(292px), 폭은 기억 (2026-11-29 호감)
+const LKW={min:260,max:480,def:292},lkwSet=(w,keep)=>{const v=w==null?null:Math.round(Math.min(LKW.max,Math.max(LKW.min,w)));if(v==null||v===LKW.def)document.documentElement.style.removeProperty('--lkw');else document.documentElement.style.setProperty('--lkw',v+'px');if(keep)store.set('lkw',v);};
+lkwSet(store.get('lkw',null));
+{const g=$('lkGrip');let on=false;const done=()=>{if(!on)return;on=false;g.classList.remove('on');document.body.style.userSelect='';store.set('lkw',parseInt(getComputedStyle(document.documentElement).getPropertyValue('--lkw'))||null);dispatchEvent(new Event('resize'));};
+  g.addEventListener('pointerdown',e=>{if(e.button)return;on=true;g.setPointerCapture(e.pointerId);g.classList.add('on');document.body.style.userSelect='none';e.preventDefault();});
+  g.addEventListener('pointermove',e=>{if(on)lkwSet(innerWidth-e.clientX);});g.addEventListener('pointerup',done);g.addEventListener('pointercancel',done);
+  g.addEventListener('dblclick',()=>{lkwSet(null,true);dispatchEvent(new Event('resize'));});
+  g.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const c=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--lkw'))||LKW.def;lkwSet(c+(e.key==='ArrowLeft'?16:-16),true);dispatchEvent(new Event('resize'));});}
+// 파워포인트 단위로 보여 주기 (저장 값은 그대로, 2026-11-29 호감): 와이드 슬라이드 33.867×19.05cm · 1920px=960pt · 줄간격 '배수'는 1.0=글자 크기의 1.2배
+const PP={W:33.867,H:19.05,LH:1.2},r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
 const COLS=store.get('cols',{}),TRI_MIN=230;
 document.querySelectorAll('.tri').forEach(tri=>{const ps=[...tri.querySelectorAll(':scope>.panel')],duo=ps.length===2,id=duo?tri.id+'2':tri.id,two=()=>!duo&&matchMedia('(max-width:1280px)').matches;
   const put=()=>{const c=COLS[id]||{};['c1','c2','c3','d1','d2'].forEach(k=>c[k]?tri.style.setProperty('--'+k,c[k]+'fr'):tri.style.removeProperty('--'+k));};
@@ -4742,7 +4769,10 @@ function itemPane(box,{grp,L,slideKey,ik,scope}){
   const row=(cls,...els)=>{const d=document.createElement('div');d.className=cls;els.forEach(e=>e&&d.appendChild(e));P.appendChild(d);return d;};
   const segB=(items,cls='tp-seg')=>{const d=document.createElement('div');d.className='seg2 '+cls;items.forEach(([html,tip,on,pressed,f])=>{const b=document.createElement('button');b.type='button';b.innerHTML=html;b.dataset.tip=tip;b.setAttribute('aria-label',tip);b.setAttribute('aria-pressed',!!pressed);if(!on)b.disabled=true;b.onclick=()=>{f();save();buildLookUI();};d.appendChild(b);});P.appendChild(d);return d;};
   const run=lookRun&&lookRun.k===k&&lookRun.ov===sc.ovKey?lookRun:null;
-  if(run&&paneOf==='text'){const ov=()=>SLIDE_OV[sc.ovKey]||(SLIDE_OV[sc.ovKey]={}),cur=()=>runParse(ov().runs).find(q=>q.k===run.k&&q.t===run.t&&q.n===run.n),S=()=>run.rich?richSelStyle():(cur()||{}).s||{},
+  if(run&&paneOf==='text'){const ov=()=>SLIDE_OV[sc.ovKey]||(SLIDE_OV[sc.ovKey]={}),cur=()=>runParse(ov().runs).find(q=>q.k===run.k&&q.t===run.t&&q.n===run.n),S=()=>run.rich?richSelStyle():eff()||(cur()||{}).s||{},
+      // 고른 글자가 앞서 꾸민 토막과 딱 맞지 않아도(일부만·더 넓게) 화면에 실제로 그려진 첫 글자의 모양을 보여 줘요 (2026-11-29: 44pt로 그려진 글이 기본 58pt로 보이던 것)
+      eff=()=>{const cv=[...document.querySelectorAll('.shotw canvas')].find(c=>c._sc&&c._sc.ovKey===sc.ovKey),t=cv&&edOf(cv)?.lay?.texts?.find(q=>(q.el||q.kind)===run.k);if(!t)return null;
+        const m=richModel(t.lines.join('\n'),runParse(ov().runs),run.k),at=[];let f='';m.forEach((x,i)=>{if(!/\s/.test(x.c)){f+=x.c;at.push(i);}});const q=run.t.replace(/\s+/g,'');let p=-1;for(let n=0;n<=run.n;n++){p=f.indexOf(q,p+1);if(p<0)return null;}const ss=at.slice(p,p+q.length).map(i=>m[i].s.size||0);return ss.some(v=>v!==ss[0])?{...m[at[p]].s,_mix:1}:m[at[p]].s;},
       rput=(p,v)=>{if(run.rich)return richApply(p,v);const a=runParse(ov().runs),i=a.findIndex(q=>q.k===run.k&&q.t===run.t&&q.n===run.n),s={...(i>=0?a[i].s:{})};if(v===undefined||v===null)delete s[p];else s[p]=v;const n={k:run.k,t:run.t,n:run.n,s};if(i>=0)a[i]=n;else a.push(n);const c=a.map(runClean).filter(Boolean);if(c.length)ov().runs=JSON.stringify(c);else delete ov().runs;};
     const bar=document.createElement('div');bar.className='tp-run';bar.innerHTML=`<span>고른 글자만</span><b></b><button type="button" class="btn sm" data-tip="이 글자에 준 모양을 지워요">지우기</button><button type="button" class="tbtn" aria-label="고른 글자 풀기" data-tip="항목 전체로 돌아가요"><i class="ph ph-x" aria-hidden="true"></i></button>`;
     bar.querySelector('b').textContent='“'+(run.t.length>14?run.t.slice(0,14)+'…':run.t)+'”';const[clr,cls]=bar.querySelectorAll('button');
@@ -4755,8 +4785,9 @@ function itemPane(box,{grp,L,slideKey,ik,scope}){
     {const on=q=>s[q]??!!base[q];segB([['<b>B</b>','굵게',true,wt>=600,()=>rput('weight',nearW(font,wt>=600?400:700))],['<i>I</i>','기울임',true,on('it'),()=>rput('it',!on('it'))],['<u>U</u>','밑줄',true,on('un'),()=>rput('un',!on('un'))],['<s>S</s>','취소선',true,on('st'),()=>rput('st',!on('st'))]],'tp-seg tp-sty');}
     // 항목 도구와 같은 배치: 크기·자간은 고른 글자에, 줄간격·정렬은 항목 전체에만 돼서 흐리게 (2026-11-28)
     const sp0=s.sp??(base.size?Math.round(base.sp/base.size*100):0),lh0=base.lh&&base.size?+(base.lh/base.size).toFixed(2):null;
-    row('tp-3',num('tpSize','크기',Math.round((s.size||(base.size||28.8)/19.2)*9.6),3,280,1,'pt','고른 글자의 크기',true,v=>rput('size',+(v/9.6).toFixed(4))),
-      num('tpSp','자간',sp0,-30,120,1,'%','고른 글자의 자간',true,v=>rput('sp',v)),num('tpLh','줄간격',lh0,.6,4,.05,'','줄간격은 항목 전체에만 줄 수 있어요. 위 ×를 눌러 항목 전체로 돌아가요',false,()=>{}));
+    const ptS=s._mix?null:(s.size?s.size*9.6:(base.size||28.8)/2);
+    row('tp-3',num('tpSize','크기',s._mix?'':Math.round((s.size||(base.size||28.8)/19.2)*9.6),3,280,1,'pt','고른 글자의 크기',true,v=>rput('size',+(v/9.6).toFixed(4))),
+      num('tpSp','자간',ptS?r1(ptS*sp0/100):'',-100,300,.1,'pt','고른 글자의 자간 (파워포인트 문자 간격)',!!ptS,v=>rput('sp',+Math.min(120,Math.max(-30,v/ptS*100)).toFixed(2))),num('tpLh','줄간격',lh0==null?null:r2(lh0/PP.LH),.5,3.4,.05,'배수','줄간격은 항목 전체에만 줄 수 있어요. 위 ×를 눌러 항목 전체로 돌아가요',false,()=>{}));
     segB(['left','center','right','justify'].map(a=>[svgP(ALI[a]),'정렬은 항목 전체에만 줄 수 있어요',false,base.align===a,()=>{}]),'tp-seg tp-al');
     P.insertAdjacentHTML('beforeend','<p class="tp-none">줄간격·정렬은 항목 전체에만 돼요. 위 ×를 누르면 항목 전체 도구로 돌아가요.</p>');return true;}
   if(paneOf==='text'){
@@ -4772,8 +4803,8 @@ function itemPane(box,{grp,L,slideKey,ik,scope}){
     {const dec=obj||!!tx&&k!=='footer',g=s=>obj?!!op(s.toLowerCase()):!!V(ek(s)),t=s=>obj?oput(s.toLowerCase(),!op(s.toLowerCase())||undefined):put(ek(s),!V(ek(s))||'');
       segB([['<b>B</b>','굵게',!!(obj||wK),wt>=600,()=>{const v=nearW(font,wt>=600?400:700);obj?oput('weight',v):put(wK,v);}],['<i>I</i>','기울임',dec,g('It'),()=>t('It')],['<u>U</u>','밑줄',dec,g('Un'),()=>t('Un')],['<s>S</s>','취소선',dec,g('St'),()=>t('St')]],'tp-seg tp-sty');}
     {const sK=obj?null:E&&E.size,base=sK&&sK.replace(/^k_[a-z]+_/,''),[mn,mx]=sK?sizeRange(grp,base):[3,280],pt=obj?Math.round((op('s')||3)*19.2*.5*10)/10:sK?Math.round(V(sK)*9.6):null;
-      const spK=obj?null:E&&E.spacing,lhK=obj?null:E&&E.lineH;
-      row('tp-3',num('tpSize','크기','',0,0,1,'pt','글자 크기',!!(obj||sK),()=>{}),num('tpSp','자간',obj?op('sp')||0:spK?V(spK)||0:null,-30,120,1,'%','글자와 글자 사이',!!(obj||spK),v=>obj?oput('sp',v):put(spK,v)),num('tpLh','줄간격',obj?op('lh')||1.25:lhK?V(lhK):null,.6,4,.05,'','줄과 줄 사이',!!(obj||lhK),v=>obj?oput('lh',v):put(lhK,v)));
+      const spK=obj?null:E&&E.spacing,lhK=obj?null:E&&E.lineH,ptB=pt||(tx&&tx.size?tx.size/2:null),spP=obj?op('sp')||0:spK?V(spK)||0:null,lhP=obj?op('lh')||1.25:lhK?V(lhK):null;
+      row('tp-3',num('tpSize','크기','',0,0,1,'pt','글자 크기',!!(obj||sK),()=>{}),num('tpSp','자간',spP==null||!ptB?null:r1(ptB*spP/100),-100,300,.1,'pt','글자와 글자 사이 (파워포인트 문자 간격)',!!(obj||spK)&&!!ptB,v=>{const q=+Math.min(120,Math.max(-30,v/ptB*100)).toFixed(2);obj?oput('sp',q):put(spK,q);}),num('tpLh','줄간격',lhP==null?null:r2(lhP/PP.LH),.5,3.4,.05,'배수','줄과 줄 사이 (파워포인트 줄 간격 배수: 1.0 = 한 줄)',!!(obj||lhK),v=>{const q=+(v*PP.LH).toFixed(3);obj?oput('lh',q):put(lhK,q);}));
       const si=P.querySelector('#tpSize');si.value=pt??'';si.min=obj?3:Math.ceil(mn*9.6);si.max=obj?280:Math.floor(mx*9.6);si.onchange=()=>{if(si.value==='')return;const v=Math.min(+si.max,Math.max(+si.min,+si.value));si.value=v;obj?oput('s',+(v/9.6).toFixed(4)):put(sK,+(v/9.6).toFixed(4));save();};}
     {const aK=obj?null:E&&E.align,cur=obj?op('al')||'left':k==='footer'?lay.footer?.st?.al||'center':tx?tx.align:'left',multi=obj||['lyrics','body','inotice'].includes(k);
       segB(['left','center','right','justify'].map(a=>[svgP(ALI[a]),ALN[a]+' 정렬'+(a==='justify'?'. 줄 양 끝을 맞춰요':''),!!(obj||aK)&&(a!=='justify'||multi),cur===a,()=>obj?oput('al',a):put(aK,a)]),'tp-seg tp-al');}
@@ -4784,7 +4815,7 @@ function itemPane(box,{grp,L,slideKey,ik,scope}){
       const lab=t=>Object.assign(document.createElement('span'),{className:'tp-lab',textContent:t});
       row('tp-line',lab('채우기'),col('tpFill',obj?op('fill')||'#0a84ff':cK?V(cK):'#22455f','채우기 색',!!(obj||cK),v=>obj?oput('fill',v):put(cK,v)),num('tpFillA','','',0,100,1,'%','채우기 진하기. 0이면 채우지 않아요',!!(obj||aK),v=>obj?oput('a',v):put(aK,v)));
       P.querySelector('#tpFillA').value=obj?op('a')??100:aK?+V(aK):'';
-      row('tp-line',lab('테두리'),col('tpLc',g('lc')||'#ffffff','테두리 색',true,v=>s('lc',v)),num('tpLw','',g('lw')||0,0,30,1,'','테두리 두께. 0이면 없어요',true,v=>s('lw',v)));
+      row('tp-line',lab('테두리'),col('tpLc',g('lc')||'#ffffff','테두리 색',true,v=>s('lc',v)),num('tpLw','',r2((g('lw')||0)*.96),0,28.8,.25,'pt','테두리 두께. 0이면 없어요',true,v=>s('lw',+(v/.96).toFixed(3))));
       row('tp-pair',lab('그림자'),num('tpSh','',g('sh')||0,0,50,1,'','그림자 진하기. 0이면 없어요',true,v=>s('sh',v)),lab('둥글기'),num('tpR','',g('r')||0,0,100,1,'%','모서리 둥글기',true,v=>s('r',v)));
       return true;}
     if(!isTxt){P.innerHTML='<p class="tp-none">로고는 배경·로고 칸에서 바꿔요.</p>';return true;}
@@ -4792,16 +4823,16 @@ function itemPane(box,{grp,L,slideKey,ik,scope}){
     const fx=['lyrics','body'].includes(k)||grp==='info'&&['ititle','inotice'].includes(k)?'':k==='inote'?'note':null,FK=n=>{const b=fx==='note'?{shadowOn:'noteShadowOn',shadowAmt:'noteShadowAmt',strokeOn:'noteStrokeOn',strokeColor:'noteStrokeColor',strokeW:'noteStrokeW'}[n]:n;return grp==='info'?kk(ik,b):b;},on=fx!==null;
     const shOn=on&&(tx?!!tx.shadow:!!V(FK('shadowOn'))),stOn=on&&(tx?!!tx.stroke:!!V(FK('strokeOn')));
     row('tp-line',swi('tpShOn','그림자',shOn,'글자 그림자',on,v=>put(FK('shadowOn'),v)),num('tpShA','',on?V(FK('shadowAmt'))??18:null,0,100,1,'%','그림자 진하기',on&&shOn,v=>put(FK('shadowAmt'),v)));
-    row('tp-line',swi('tpStOn','외곽선',stOn,'글자 외곽선',on,v=>put(FK('strokeOn'),v)),col('tpStC',on?V(FK('strokeColor'))||'#000000':'#000000','외곽선 색',on&&stOn,v=>put(FK('strokeColor'),v)),num('tpStW','',on?V(FK('strokeW'))??4:null,1,20,1,'','외곽선 두께',on&&stOn,v=>put(FK('strokeW'),v)));
+    row('tp-line',swi('tpStOn','외곽선',stOn,'글자 외곽선',on,v=>put(FK('strokeOn'),v)),col('tpStC',on?V(FK('strokeColor'))||'#000000':'#000000','외곽선 색',on&&stOn,v=>put(FK('strokeColor'),v)),num('tpStW','',on?(tx&&tx.size?r2((V(FK('strokeW'))??4)*tx.size/100):V(FK('strokeW'))??4):null,tx&&tx.size?r2(tx.size/100):1,tx&&tx.size?r2(tx.size*.2):20,tx&&tx.size?.25:1,tx&&tx.size?'pt':'','외곽선 두께',on&&stOn,v=>put(FK('strokeW'),tx&&tx.size?+(v/tx.size*100).toFixed(3):v)));
     if(!on)P.insertAdjacentHTML('beforeend','<p class="tp-none">이 글자는 그림자·외곽선이 없어요.</p>');
     return true;}
   // 배치
   const W=1920,H=1080,lock=obj?!!op('lock'):!!edVal(sc,'lock_'+k),mvTo=(nx,ny)=>{const dx=(nx-r.x)/W*100,dy=(ny-r.y)/H*100;if(lock)return toast('잠겨 있어요');edNudge(sc,[k],dx,dy);save();buildLookUI();};
   {const d=document.createElement('div');d.className='tp-pl';PANE_PL.forEach(([n,x,y],i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=pic(x,y)+n;b.dataset.tip='슬라이드 '+n+'에 맞춰요';b.setAttribute('aria-label','슬라이드 '+n+'에 맞추기');
     b.onclick=()=>{if(i<3)mvTo([W*.04,(W-r.w)/2,W*.96-r.w][i],r.y);else mvTo(r.x,[H*.06,(H-r.h)/2,H*.94-r.h][i-3]);};d.appendChild(b);});P.appendChild(d);}
-  row('tp-2',num('tpX','가로 위치',r.x/W*100,-50,150,.5,'%','슬라이드 왼쪽 끝에서 떨어진 거리',!lock,v=>{edNudge(sc,[k],v-r.x/W*100,0);}),num('tpY','세로 위치',r.y/H*100,-50,150,.5,'%','슬라이드 위쪽 끝에서 떨어진 거리',!lock,v=>{edNudge(sc,[k],0,v-r.y/H*100);}));
+  row('tp-2',num('tpX','가로 위치',r2(r.x/W*PP.W),-17,51,.1,'cm','슬라이드 왼쪽 끝에서 떨어진 거리',!lock,v=>{edNudge(sc,[k],v/PP.W*100-r.x/W*100,0);}),num('tpY','세로 위치',r2(r.y/H*PP.H),-9.5,28.6,.1,'cm','슬라이드 위쪽 끝에서 떨어진 거리',!lock,v=>{edNudge(sc,[k],0,v/PP.H*100-r.y/H*100);}));
   {const sz=obj?(obj.t==='shape'?['w','h']:null):isShp?edSizes(sc,k):null,gw=i=>obj?op(sz[i]):(+edVal(sc,sz[i])||(i?r.h/H:r.w/W)*100),pw=(i,v)=>obj?oput(sz[i],v):edPut(sc,sz[i],v);
-    row('tp-2',num('tpW','너비',sz?gw(0):null,.3,100,.5,'%','도형 너비',!!sz&&!lock,v=>pw(0,v)),num('tpH','높이',sz?gw(1):null,.3,100,.5,'%','도형 높이',!!sz&&!lock,v=>pw(1,v)));}
+    row('tp-2',num('tpW','너비',sz?r2(gw(0)*PP.W/100):null,.1,PP.W,.1,'cm','도형 너비',!!sz&&!lock,v=>pw(0,+(v/PP.W*100).toFixed(3))),num('tpH','높이',sz?r2(gw(1)*PP.H/100):null,.1,PP.H,.1,'cm','도형 높이',!!sz&&!lock,v=>pw(1,+(v/PP.H*100).toFixed(3))));}
   {const zs=obj?objsOf(sc):[],d=document.createElement('div');d.className='tp-z';
     [['top','맨 앞으로','다른 것보다 맨 앞으로',1],['bot','맨 뒤로','새로 넣은 것 중 맨 뒤로',0],['up','앞으로','한 칸 앞으로',1],['dn','뒤로','한 칸 뒤로',0]].forEach(([v,n,t,f])=>{const b=document.createElement('button');b.type='button';b.className='btn sm';b.innerHTML=zic(f)+n;b.dataset.tip=obj?t:'새로 넣은 글상자·도형만 앞뒤를 바꿀 수 있어요';if(!obj)b.disabled=true;
       b.onclick=()=>{const a=[...zs],i=a.findIndex(q=>q.id===obj.id);a.splice(i,1);a.splice(v==='top'?a.length:v==='bot'?0:v==='up'?Math.min(a.length,i+1):Math.max(0,i-1),0,obj);a.forEach((q,n)=>objEdit(sc,q.id,o=>({...o,z:n+1})));save();buildLookUI();};d.appendChild(b);});P.appendChild(d);}
@@ -5348,14 +5379,19 @@ function shotGroupEl(g,groups,n0,{cw=480}={}){
   const gw=document.createElement('div');gw.className='sgroup';gw.dataset.t=g.type;
   const head=document.createElement('div');head.className='shead';
   const s0=g.items[0],gk=bgKeyOf(s0),raw=SBG[gk],off=!!(raw&&raw.off),photoSrc=(raw&&!off?raw:null)||SBG[bgKind(s0)]||MEDIA[g.type==='word'?'word':g.type==='info'?'info':'song'],usesPhoto=!!photoSrc&&!off,isCustom=!usesPhoto&&cur&&cur[0]==='#';
-  head.innerHTML=`<b></b><span class="sw">${photoSrc||off?`<button type="button" class="swph${usesPhoto?' on':''}" data-tip="${usesPhoto?'지금 사진을 쓰고 있어요. 색을 누르면 이 묶음만 색으로 바꿔요':'이 묶음을 다시 사진으로'}" aria-pressed="${usesPhoto}"><i class="ph ph-image" aria-hidden="true"></i>사진</button>`:''}${PALS.map(p=>`<button data-p="${p.id}" title="${p.name}" aria-label="${p.name} 배경" style="background:linear-gradient(135deg,${p.c[0]},${p.c[2]})" class="${!usesPhoto&&p.id===cur?'on':''}"></button>`).join('')}<label class="plus${isCustom?' on':''}" title="색 직접 고르기" ${isCustom?`style="background:${cur}"`:''}>+<input type="color" value="${isCustom?cur:'#3b6ea5'}" aria-label="배경색 직접 고르기"></label></span>`;
+  head.innerHTML=`<b></b><span class="sw">${photoSrc||off?`<button type="button" class="swph${usesPhoto?' on':''}" data-tip="${usesPhoto?'지금 사진을 쓰고 있어요. 색을 누르면 이 묶음만 색으로 바꿔요':'이 묶음을 다시 사진으로'}" aria-pressed="${usesPhoto}"><i class="ph ph-image" aria-hidden="true"></i><span class="swt">사진</span></button>`:''}${PALS.map(p=>`<button data-p="${p.id}" title="${p.name}" aria-label="${p.name} 배경" style="background:linear-gradient(135deg,${p.c[0]},${p.c[2]})" class="${!usesPhoto&&p.id===cur?'on':''}"></button>`).join('')}<label class="plus${isCustom?' on':''}" title="색 직접 고르기" ${isCustom?`style="background:${cur}"`:''}>+<input type="color" value="${isCustom?cur:'#3b6ea5'}" aria-label="배경색 직접 고르기"></label></span>`;
   // 사진을 쓰는 묶음에서 색을 고르면 이 묶음만 사진을 빼요. '사진'을 누르면 다시 사진으로 (2026-11-29 호감)
-  const toColor=()=>{if(!usesPhoto)return;const old=SBG,sess=curSess;SBG={...SBG,[gk]:{off:1,...(raw&&!off?{was:raw}:{})}};saveSession();bgChanged();toastUndo('이 묶음만 사진 대신 색으로 바꿨어요',()=>{if(curSess!==sess)return;SBG=old;saveSession();bgChanged();});};
+  // 순서·광고는 오른쪽 '바꿀 범위'를 따라요: '이 슬라이드만'이 아니면 모든 순서·광고 묶음에 같이 (2026-11-29 호감: 전체로 해도 한 장만 바뀌던 것)
+  const allInfo=g.type==='info'&&!(lookScope==='slide'&&lookSlideKey&&g.items.some(it=>it.ovKey===lookSlideKey)),tg=allInfo?groups.filter(x=>x.type==='info'):[g];
+  const toColor=()=>{const old=SBG,sess=curSess,n={...SBG};let any=false;
+    for(const x of tg){const k2=bgKeyOf(x.items[0]),r2=SBG[k2],o2=!!(r2&&r2.off),ph=(r2&&!o2?r2:null)||SBG[bgKind(x.items[0])]||MEDIA[x.type==='word'?'word':x.type==='info'?'info':'song'];if(!ph||o2)continue;n[k2]={off:1,...(r2&&!o2?{was:r2}:{})};any=true;}
+    if(!any)return false;SBG=n;saveSession();bgChanged();toastUndo(allInfo&&tg.length>1?'모든 순서·광고를 사진 대신 색으로 바꿨어요':'이 묶음만 사진 대신 색으로 바꿨어요',()=>{if(curSess!==sess)return;SBG=old;saveSession();bgChanged();});return true;};
+  const setCol=v=>{if(g.type==='info')for(const x of tg)songColors['ℹ'+x.items[0].iid]=v;else songColors[key]=v;store.set('songColors',songColors);teamSet('songColors');};
   head.querySelector('.swph')?.addEventListener('click',()=>{if(usesPhoto)return toColor();const n={...SBG};if(raw&&raw.was)n[gk]=raw.was;else delete n[gk];SBG=n;saveSession();bgChanged();});
-  head.querySelector('input[type=color]')?.addEventListener('input',e=>{toColor();songColors[key]=e.target.value;store.set('songColors',songColors);teamSet('songColors');clearTimeout(window._ct);window._ct=setTimeout(renderShots,120);});
-  head.querySelector('b').textContent=g.title;
-  head.insertAdjacentHTML('afterbegin',`<span class="stag ${kindOf(g)}">${tagOf(g,groups)}</span>`);
-  head.querySelectorAll('[data-p]').forEach(bn=>bn.onclick=()=>{toColor();songColors[key]=bn.dataset.p;store.set('songColors',songColors);teamSet('songColors');renderShots();});
+  head.querySelector('input[type=color]')?.addEventListener('input',e=>{toColor();setCol(e.target.value);clearTimeout(window._ct);window._ct=setTimeout(renderShots,120);});
+  head.querySelector('b').textContent=g.title;head.querySelector('b').title=g.title;gw.dataset.k=gKey(g);
+  head.insertAdjacentHTML('afterbegin',GRIP8+`<span class="stag ${kindOf(g)}">${tagOf(g,groups)}</span>`);
+  head.querySelectorAll('[data-p]').forEach(bn=>bn.onclick=()=>{const ph=toColor();setCol(bn.dataset.p);renderShots();if(!ph&&allInfo&&tg.length>1)toast('모든 순서·광고 슬라이드에 적용했어요');});
   gw.appendChild(head);
   const grid=document.createElement('div');grid.className='sgrid';const dpr=Math.min(2,devicePixelRatio||1);let n=n0;
   g.items.forEach(s=>{n++;
@@ -5402,7 +5438,7 @@ function renderShots(){if(holdShots)return;
   ensureGlyphs();clearTimeout(shotT);shotT=setTimeout(()=>{
     const box=$('shots'),groups=songGroups();box.style.minHeight=box.offsetHeight+'px';box.innerHTML='';shownGroups=groups; // 다시 그리는 동안 높이를 붙잡아 스크롤이 맨 위로 안 튀게 (아래에서 풀어요)
     const total=groups.reduce((a,g)=>a+g.items.length,0);renderTabCounts(total);renderGroupTabs(groups,total);
-    $('shotCount').textContent=total?`${total}장`:'';$('ptCount').textContent=total||'';['dlTxt','dlPdf','dlJpg','dlShots','dlPptx','dlMore','dlLive'].forEach(id=>$(id).disabled=!total);
+    $('shotCount').textContent=total?`${total}장`:'';$('pvStN').textContent=total?`슬라이드 ${total}장`:'';$('ptCount').textContent=total||'';['dlTxt','dlPdf','dlJpg','dlShots','dlPptx','dlMore','dlLive'].forEach(id=>$(id).disabled=!total);
     renderPv(groups);syncWEd();queueMicrotask(edPlace);
     if(!total){box.style.minHeight='';box.innerHTML='<div class="empty">자막 결과가 생기면 화면마다 미리보기가 나와요.</div>';return;}
     if(curPage!=='slides'){box.style.minHeight='';box.dataset.stale='1';return;}delete box.dataset.stale;
@@ -5834,7 +5870,7 @@ const shotSels=()=>shotSel==='all'?[]:[].concat(shotSel);
 function renderGroupTabs(groups,total){const bar=$('gtabs');if(!bar)return;
   if(shotSel!=='all'){const ks=shotSels().filter(k=>groups.some(g=>gKey(g)===k));shotSel=ks.length>1?ks:ks.length?ks[0]:groups[0]?gKey(groups[0]):'all';}
   const isOn=g=>shotSels().includes(gKey(g));
-  bar.innerHTML=`<button type="button" class="gtall${shotSel==='all'?' on':''}" id="gtAll" role="tab" aria-selected="${shotSel==='all'}">전체 <em>${total||0}</em></button>`+groups.map(g=>`<span class="gtw${isOn(g)?' on':''}" data-k="${gKey(g)}"><button type="button" class="gtab" role="tab" aria-selected="${isOn(g)}" title="눌러서 보기 · Shift를 누르고 누르면 여러 개 같이 보기 · 끌어서 순서 바꾸기"><i class="stag ${kindOf(g)}">${tagOf(g,groups)}</i><span>${esc(g.title)}</span><em>${g.items.length}</em></button><button type="button" class="gtx" aria-label="${esc(g.title)} 지우기" title="이 ${kindOf(g)==='s'?'곡':kindOf(g)==='i'?'화면':'구절'} 지우기">×</button></span>`).join('');
+  bar.innerHTML=`<button type="button" class="gtall${shotSel==='all'?' on':''}" id="gtAll" role="tab" aria-selected="${shotSel==='all'}">전체 <em>${total||0}</em></button>`+groups.map(g=>`<span class="gtw${isOn(g)?' on':''}" data-k="${gKey(g)}"><button type="button" class="gtab" role="tab" aria-selected="${isOn(g)}" title="눌러서 보기 · Shift를 누르고 누르면 여러 개 같이 보기 · 끌어서 순서 바꾸기">${GRIP8}<i class="stag ${kindOf(g)}">${tagOf(g,groups)}</i><span>${esc(g.title)}</span><em>${g.items.length}</em></button><button type="button" class="gtx" aria-label="${esc(g.title)} 지우기" title="이 ${kindOf(g)==='s'?'곡':kindOf(g)==='i'?'화면':'구절'} 지우기">×</button></span>`).join('');
   $('gtAll').onclick=()=>{shotSel='all';store.set('shotSel','all');lookSlideKey=null;buildLookUI();renderShots();};
   bar.querySelectorAll('.gtw').forEach((w,i)=>{const g=groups[i];w.querySelector('.gtab').onclick=e=>{if(e.shiftKey&&shotSel!=='all'){const k=gKey(g),ks=shotSels(),n=ks.includes(k)?ks.filter(x=>x!==k):[...ks,k];if(!n.length)return;shotSel=n.length>1?n:n[0];store.set('shotSel',shotSel);renderShots();return;}
     shotSel=gKey(g);store.set('shotSel',shotSel);lookSlideKey=null;lookTab=tabOf(g.items[0]);store.set('lookTab',lookTab);buildLookUI();syncEditorsTo(g);renderShots();};
@@ -6325,6 +6361,8 @@ function applyOrder(groups){const p=store.get(ordKey(),null);if(!Array.isArray(p
 function reorderWordChunks(order){const ch=wordChunks();if(order.length!==ch.length)return;const ta=$('wordText');
   ta.value=order.map(i=>ch[i]).join(gapStr());ta.dispatchEvent(new Event('input',{bubbles:true}));toast('말씀 순서를 바꿨어요');}
 let shownGroups=[];
+// 끌 수 있다는 표시: 점 가로 2 · 세로 4 (2026-11-29 호감)
+const GRIP8='<svg class="grip8" viewBox="0 0 6 12" width="6" height="12" aria-hidden="true">'+[1.5,4.5].flatMap(x=>[1.5,4.5,7.5,10.5].map(y=>`<circle cx="${x}" cy="${y}" r="1.05"/>`)).join('')+'</svg>';
 function onGroupDrag(order){const ng=order.map(i=>shownGroups[i]);if(ng.some(g=>!g))return;
   store.set(ordKey(),ng.map(kindOf));
   const so=ng.filter(g=>kindOf(g)==='s').map(g=>g.chunk),wo=ng.filter(g=>kindOf(g)==='w').map(g=>g.chunk-10000),qo=ng.filter(g=>kindOf(g)==='q').map(g=>g.chunk-20000);
@@ -6353,6 +6391,24 @@ $('wordText').addEventListener('input',()=>{clearTimeout(window._wc);window._wc=
 function renderTabCounts(){}
 setTimeout(()=>{syncQStyle();renderWTabs();},0);
 sortable($('gtabs'),{item:'.gtw',handle:'.gtab',axis:'xy',onEnd:onGroupDrag});
+$('shots').addEventListener('pointerdown',e=>{if(e.button>0)return;const h=e.target.closest('.sgroup>.shead');if(!h||e.target.closest('button,input,label,a,.sw'))return;
+  const box=$('shots'),gw=h.parentElement,sx=e.clientX,sy=e.clientY,r0=h.getBoundingClientRect(),dx=sx-r0.left,dy=sy-r0.top;let on=false,ghost=null,line=null,at=null,raf=0,py=sy;
+  const sc=box.closest('.shots-top'),scroller=sc&&sc.scrollHeight>sc.clientHeight?sc:null;
+  const pick=()=>{const gs=[...box.children].filter(x=>x.classList.contains('sgroup')&&x!==gw);for(const x of gs){const r=x.getBoundingClientRect();if(py<r.top+r.height/2)return x;}return null;};
+  const show=()=>{at=pick();const ref=at||null;if(line.nextElementSibling!==ref||line.parentElement!==box)box.insertBefore(line,ref);};
+  const move=ev=>{py=ev.clientY;if(!on){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;on=true;
+      ghost=h.cloneNode(true);ghost.className='sghost';ghost.querySelector('.sw')?.remove();document.body.appendChild(ghost);gw.classList.add('sgdrag');document.body.classList.add('sorting');line=document.createElement('div');line.className='sgline';}
+    ev.preventDefault();ghost.style.transform=`translate(${ev.clientX-dx}px,${ev.clientY-dy}px)`;show();
+    cancelAnimationFrame(raf);const auto=()=>{const top=scroller?scroller.getBoundingClientRect().top:0,bot=scroller?scroller.getBoundingClientRect().bottom:innerHeight,d=py<top+60?-14:py>bot-60?14:0;if(d&&on){(scroller||window).scrollBy(0,d);show();raf=requestAnimationFrame(auto);}};auto();};
+  const end=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);cancelAnimationFrame(raf);if(!on)return;
+    ghost.remove();gw.classList.remove('sgdrag');document.body.classList.remove('sorting');box._noclick=Date.now();
+    const shown=[...box.children].filter(x=>x.classList.contains('sgroup')).map(x=>x.dataset.k),from=shown.indexOf(gw.dataset.k);line.remove();
+    const nw=shown.filter(k=>k!==gw.dataset.k),to=at?nw.indexOf(at.dataset.k):nw.length;nw.splice(to,0,gw.dataset.k);if(nw.join()===shown.join())return;
+    // 보이는 묶음끼리 바꾼 순서를 전체 순서의 같은 자리들에 채워요 (몇 개만 골라 보고 있어도 나머지 순서는 그대로)
+    const keys=shownGroups.map(gKey),slots=keys.map((k,i)=>nw.includes(k)?i:-1).filter(i=>i>=0),full=[...keys];slots.forEach((i,n)=>full[i]=nw[n]);
+    onGroupDrag(full.map(k=>keys.indexOf(k)));};
+  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);});
+$('shots').addEventListener('click',ev=>{if(Date.now()-($('shots')._noclick||0)<350){ev.stopPropagation();ev.preventDefault();}},true);
 /* ---- 슬라이드 지우기 (찬양·말씀 자막에서 그 부분을 지운다) ---- */
 function killLines(sc,ls,others){
   const blank=i=>i>=0&&i<ls.length&&!ls[i].trim();
@@ -6417,10 +6473,10 @@ function renderSelBar(){
   const all=allShots(),keys=new Set(all.map(shotKey));[...selKeys].forEach(k=>{if(!keys.has(k))selKeys.delete(k);});
   const n=selKeys.size,ca=$('selAllCk');
   ca.checked=!!all.length&&n===all.length;ca.indeterminate=n>0&&n<all.length;ca.disabled=!all.length;
-  $('selAllTx').textContent=n?`${n}장 고름`:'전체 선택';
+  $('selAllTx').textContent=n?`${n}장 선택`:'전체 선택';
   $('selDel').classList.toggle('hidden',!n);$('selDel').textContent=`삭제`;
   [['dlTxt','TXT'],['dlPdf','PDF'],['dlJpg','JPG'],['dlShots','PNG'],['dlPptx','PowerPoint'],['dlMore','다른 형식…']].forEach(([id,t])=>$(id).querySelector('.bt').textContent=n?`${n}장 ${t}`:t);
-  $('shots').classList.toggle('selecting',n>0);$('selFloat').hidden=!n;$('selFloatN').textContent=`${n}장 고름`;
+  $('shots').classList.toggle('selecting',n>0);$('selFloat').hidden=!n;$('selFloatN').textContent=`${n}장 선택`;
   $('shots').querySelectorAll('.shotw').forEach(w=>{const on=selKeys.has(w.dataset.k);w.classList.toggle('sel',on);const i=w.querySelector('.shotck input');if(i)i.checked=on;});
 }
 $('selAllCk').onchange=()=>{const all=allShots();if($('selAllCk').checked)all.forEach(s=>selKeys.add(shotKey(s)));else selKeys.clear();renderSelBar();};
@@ -6429,8 +6485,10 @@ $('selFloatDel').onclick=()=>$('selDel').onclick();$('selFloatOff').onclick=()=>
 // Delete·Backspace: 고른 슬라이드 지우기 (글 쓰는 중 · 슬라이드 안 항목을 고른 때 · 송출 중엔 안 해요)
 addEventListener('keydown',e=>{if(!['Delete','Backspace'].includes(e.key)||e.metaKey||e.ctrlKey||e.altKey||!selKeys.size||curPage!=='slides'||$('livebox').classList.contains('on')||$('slidebox').classList.contains('on'))return;
   const t=e.target;if(t&&(t.closest?.('input,textarea,select,[contenteditable=true],dialog[open]')))return;if(ED&&ED.keys&&ED.keys.length)return;e.preventDefault();$('selDel').onclick();});
-{const z=$('shotZoom'),apply=v=>{v=Math.min(6,Math.max(1,+v||4));z.value=v;const old=$('shots').style.getPropertyValue('--cols');$('shots').style.setProperty('--cols',7-v);store.set('shotZoom',v);if(old&&+old!==7-v&&(7-v<3||+old<3))renderShots();};
+{const z=$('shotZoom'),apply=v=>{v=Math.min(6,Math.max(1,+v||4));z.value=v;const old=$('shots').style.getPropertyValue('--cols');$('shots').style.setProperty('--cols',7-v);store.set('shotZoom',v);$('zoomPct').textContent=Math.round(100/(7-v))+'%';if(old&&+old!==7-v&&(7-v<3||+old<3))renderShots();};
   apply(store.get('shotZoom',4));z.oninput=()=>apply(z.value);$('zoomOut').onclick=()=>apply(+z.value-1);$('zoomIn').onclick=()=>apply(+z.value+1);}
+// 아래 상태 줄은 본문 왼쪽 끝(옆 메뉴 폭)부터 오른쪽 편집 칸 앞까지 (2026-11-29 호감, 파워포인트 아래 줄처럼)
+{const m=document.querySelector('main'),put=()=>document.documentElement.style.setProperty('--mainL',Math.round(m.getBoundingClientRect().left)+'px');put();addEventListener('resize',put);new MutationObserver(put).observe(document.body,{attributes:true,attributeFilter:['class']});}
 // 내보낼 화면: 고른 게 있으면 고른 것만
 function exportGroups(){const g=songGroups();if(!selKeys.size)return g;
   return g.map(x=>({...x,items:x.items.filter(s=>selKeys.has(shotKey(s)))})).filter(x=>x.items.length);}
@@ -6632,7 +6690,7 @@ function richEnd(save,ui=true){const R=RICH;if(!R)return;let m=null;try{m=richRe
 function richApply(p,v,clear){const R=RICH;if(!R)return;const sel=R.sel;if(!sel||sel[0]>=sel[1])return;const m=richRead();
   for(let i=sel[0];i<sel[1]&&i<m.length;i++){if(m[i].c==='\n')continue;if(clear){m[i].s={};continue;}const s={...m[i].s};if(v===undefined||v===null)delete s[p];else s[p]=v;m[i].s=s;}
   const ae=document.activeElement,stay=!!(ae&&ae.closest&&ae.closest('#lookBox')&&ae.matches('input,select'));richRender(m,stay?sel:null);richSnap();if(!stay){rbox().focus();richSetSel(sel);}}
-function richSelStyle(){const R=RICH;if(!R||!R.sel)return{};const m=richRead();for(let i=R.sel[0];i<R.sel[1]&&i<m.length;i++)if(!/\s/.test(m[i].c))return m[i].s;return{};}
+function richSelStyle(){const R=RICH;if(!R||!R.sel)return{};const m=richRead().slice(R.sel[0],R.sel[1]).filter(x=>!/\s/.test(x.c));if(!m.length)return{};return m.some(x=>(x.s.size||0)!==(m[0].s.size||0))?{...m[0].s,_mix:1}:m[0].s;} // 크기가 섞이면 파워포인트처럼 빈칸
 function richInsert(tx){const sel=richSel()||[0,0],m=richRead(),pv=m[sel[0]-1],s0=(pv&&pv.c!=='\n'?pv.s:(m[sel[0]]||{}).s)||{},ins=[...tx].map(c=>({c,s:c==='\n'?{}:{...s0}}));
   m.splice(sel[0],sel[1]-sel[0],...ins);richRender(m);const p=sel[0]+ins.length;richSetSel([p,p]);richSnap();}
 // 고르기를 마치면 오른쪽을 '고른 글자만' 도구로 (칸은 그대로 열려 있어요)
@@ -6734,7 +6792,7 @@ $('dlPptx').onclick=async()=>{
       const sl=pptx.addSlide();if(infoCapSc(s))sl.addImage({data:cv.toDataURL('image/png'),x:0,y:0,w:13.333,h:7.5});else sl.background={data:cv.toDataURL('image/jpeg',.9)}; // 방송 자막은 배경이 비치게
       for(const tx of lay.texts){
         const bold=tx.weight>=600,boxH=tx.lh*tx.lines.length,opts={fontFace:tx.family,fontSize:Math.max(6,tx.size*PT),bold,italic:!!tx.it,...(tx.un?{underline:{style:'sng'}}:{}),...(tx.st?{strike:'sngStrike'}:{}),color:tx.hex,charSpacing:tx.sp*PT,margin:0,valign:'middle',
-          lineSpacingMultiple:+(tx.lh/tx.size).toFixed(2)};
+          lineSpacingMultiple:+(tx.lh/tx.size/PP.LH).toFixed(2)};
         if(tx.shadow)opts.shadow={type:'outer',angle:90,blur:Math.max(1,Math.round(tx.size*.15*PT)),offset:Math.max(1,+(tx.size*.04*PT).toFixed(1)),color:'000000',opacity:(tx.shAmt??18)/100};
         if(tx.stroke)opts.outline={size:+(tx.size*tx.stroke.w/100*PT).toFixed(1),color:String(tx.stroke.c).replace('#','').toUpperCase()};
         const body=tx.rl?tx.lines.flatMap((l,i)=>{const sg=tx.rl[i]&&tx.rl[i].length?runSegs(tx,l,i):[{tx:l,s:{}}];return sg.map((g,j)=>{const T=segT(tx,g.s);return{text:g.tx,options:{fontFace:T.family,fontSize:Math.max(6,T.size*PT),bold:+T.weight>=600,italic:!!T.it,...(T.un?{underline:{style:'sng'}}:{}),...(T.st?{strike:'sngStrike'}:{}),color:String(T.color).replace('#','').toUpperCase().slice(0,6),...(j===sg.length-1&&i<tx.lines.length-1?{breakLine:true}:{})}};});}):tx.lines.join('\n');

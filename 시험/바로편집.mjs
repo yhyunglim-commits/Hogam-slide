@@ -134,7 +134,7 @@ try{
     await ev(`window.CV=cvOf('info:a1');window.g0=null;const o=MutationObserver;window.GL=[];new o(()=>{const n=document.querySelectorAll('.edgd');if(n.length)GL.push(n.length);}).observe(document.body,{subtree:true,childList:true})`);
     const p=await ev(`return at(CV,ED.keys[0])`);await drag(p,[p[0]+25,p[1]+12]);is('끌면 십자 가이드가 나오고 놓으면 사라짐',await ev(`return GL.some(n=>n>=2)&&!document.querySelector('.edgd')`));
     await ev(`window.CV=cvOf('info:a1');CV.scrollIntoView({block:'center'});await W(150)`);await click(await ev(`return at(CV,ED.keys[0])`));await ev(`lookPane='place';buildLookUI()`);const b=await ev(`const r=$('tpW').closest('.tp-num').querySelector('.tp-ud button').getBoundingClientRect();window.w0=+$('tpW').value;return[r.left+r.width/2,r.top+r.height/2]`);await click(b);await z(300);
-    is('숫자 칸 위 단추로 올림',await ev(`return Math.abs(+$('tpW').value-(w0+.5))<.01&&Math.abs(objsOf(find('info:a1')).find(q=>q.t==='shape').w-(w0+.5))<.01`));
+    is('숫자 칸 위 단추로 올림',await ev(`return Math.abs(+$('tpW').value-(w0+.1))<.01&&Math.abs(objsOf(find('info:a1')).find(q=>q.t==='shape').w-(w0+.1)/PP.W*100)<.05`));
     await ev(`window.CV=cvOf('info:a1');CV.scrollIntoView({block:'center'});await W(150)`);const q=await ev(`return at(CV,'ititle')`);await mouse('mouseMoved',q[0],q[1]);await z(700);
     is('커서를 올리면 이름이 그 아래 나옴',await ev(`const t=document.querySelector('.edtip');if(!t)return false;const r=t.getBoundingClientRect();return t.textContent.includes('제목')&&r.top>`+q[1]+`-60&&r.top<`+q[1]+`+260`));
     await mouse('mouseMoved',5,5);await ev(`lookPane='text';buildLookUI()`);}

@@ -100,6 +100,10 @@ try{
   is('순서 글 칸: 맡은 이를 고르면 맡은 이의 도구',r.bar&&r.run.k==='inotice'&&r.run.t==='홍길동');
   r=JSON.parse(await pick(`const el=$('infoEd').querySelector('[data-f=nhead]');el.focus();el.setSelectionRange(0,2);el.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));return 1`));
   is('순서 글 칸: 순서 이름 칸을 고르면 순서 이름의 도구',r.bar&&r.run.k==='ihead');
+  // 크기 칸은 실제로 그려진 크기: 앞서 꾸민 토막과 딱 맞지 않게 골라도(일부·더 넓게) 기본 크기로 속이지 않음, 섞이면 빈칸 (2026-11-29 호감: 44pt 글이 57로 보이던 것)
+  is('순서 이름: 꾸민 글 일부만 골라도 크기 칸은 그려진 크기 · 크기가 섞이면 빈칸',await ev(`const o=INFO.find(o=>o.id==='a2'),b0=o.body;o.body='특별기도1 나라와 민족을 위하여\\n홍길동 장로';renderInfoList();renderInfoEd();setPage('slides');await W(500);const sc=slideItems().find(s=>s.ovKey&&s.ovKey.includes(':a2:')),ov0=SLIDE_OV[sc.ovKey];SLIDE_OV[sc.ovKey]={runs:JSON.stringify([{k:'ihead',t:'나라와 민족을 위하여',n:0,s:{size:4.5833}}])};renderShots();setPage('info');await W(400);
+     const sz=async t=>{const el=$('infoEd').querySelector('[data-f=nhead]'),i=el.value.indexOf(t);el.focus();el.setSelectionRange(i,i+t.length);el.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));await W(400);return ($('tpSize')||{}).value;};
+     const a=await sz('나라와 민족을 위하여'),b=await sz('민족을'),c=await sz('특별기도1 나라와');if(ov0)SLIDE_OV[sc.ovKey]=ov0;else delete SLIDE_OV[sc.ovKey];o.body=b0;lookRun=null;renderInfoEd();renderShots();return a==='44'&&b==='44'&&c===''||JSON.stringify([a,b,c])`)===true);
   is('순서 글 칸: 순서 이름 · 맡은 이 두 칸, 고치면 한 칸에 합쳐 저장',await ev(`const o=INFO.find(o=>o.id==='a2'),h=$('infoEd').querySelector('[data-f=nhead]'),w=$('infoEd').querySelector('[data-f=nwho]');if(!h||!w||$('infoEd').querySelector('[data-f=body]'))return false;const a=h.value+'|'+w.value===o.body.replace('\\n','|');w.value='김철수 집사\\n이영희 권사';w.dispatchEvent(new Event('input'));h.value='특별찬양';h.dispatchEvent(new Event('input'));const b=o.body==='특별찬양\\n김철수 집사\\n이영희 권사';renderInfoEd();const c=$('infoEd').querySelector('[data-f=nhead]').value==='특별찬양'&&$('infoEd').querySelector('[data-f=nwho]').value==='김철수 집사\\n이영희 권사';return a&&b&&c`));
   r=JSON.parse(await pick(`infoSel=INFO.findIndex(o=>o.id==='a4');renderInfoEd();await W(150);const el=$('infoEd').querySelector('[data-f=who]');el.focus();el.setSelectionRange(0,3);el.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));return 1`));
   is('설교 글 칸: 설교자를 고르면 설교자의 도구',r.bar&&r.run.k==='itime');
@@ -119,8 +123,14 @@ try{
   // 고른 글자만 도구: 항목 도구와 같은 배치 (자간 열림 · 줄간격·정렬은 흐리게)
   is('고른 글자만 도구: 크기·자간·줄간격·정렬 칸이 항목 도구와 같은 자리, 줄간격·정렬은 흐림',await ev(`await prep0('info:a2');const sc=edOf(bigCv).sc;INFO.find(o=>o.id==='a2').body='대표기도\\n홍길동 장로';drawSlide();await W(200);lookRun={k:'inotice',ov:edOf(bigCv).sc.ovKey,t:'홍길동',n:0};lookPickK='inotice';lookPane='text';edSel(bigCv,['inotice']);buildLookUI();await W(250);
     const g=id=>$(id);const a=!!g('tpSize')&&!g('tpSize').disabled&&!!g('tpSp')&&!g('tpSp').disabled&&!!g('tpLh')&&g('tpLh').disabled&&[...document.querySelectorAll('#lookCtl .tp-al button')].length===4&&[...document.querySelectorAll('#lookCtl .tp-al button')].every(b=>b.disabled);
-    g('tpSp').value=40;g('tpSp').dispatchEvent(new Event('input',{bubbles:true}));g('tpSp').dispatchEvent(new Event('change',{bubbles:true}));await W(250);const rs=runParse(SLIDE_OV[edOf(bigCv).sc.ovKey].runs),t=edOf(bigCv).lay.texts.find(t=>t.kind==='inotice'),seg=t.rl&&t.rl[0]&&t.rl[0][0];
-    const b=rs[0]&&rs[0].s.sp===40&&seg&&seg[2].sp===40&&Math.abs(segT(t,seg[2]).sp-t.size*.4)<.5;delete SLIDE_OV[edOf(bigCv).sc.ovKey].runs;lookRun=null;closeSlide();return a&&b`));
+    {const t0=edOf(bigCv).lay.texts.find(t=>t.kind==='inotice');g('tpSp').value=t0.size/2*.4;}g('tpSp').dispatchEvent(new Event('input',{bubbles:true}));g('tpSp').dispatchEvent(new Event('change',{bubbles:true}));await W(250);const rs=runParse(SLIDE_OV[edOf(bigCv).sc.ovKey].runs),t=edOf(bigCv).lay.texts.find(t=>t.kind==='inotice'),seg=t.rl&&t.rl[0]&&t.rl[0][0];
+    const b=rs[0]&&Math.abs(rs[0].s.sp-40)<.1&&seg&&Math.abs(seg[2].sp-40)<.1&&Math.abs(segT(t,seg[2]).sp-t.size*.4)<.5;delete SLIDE_OV[edOf(bigCv).sc.ovKey].runs;lookRun=null;closeSlide();return a&&b`));
+  // 파워포인트 단위 (2026-11-29 호감): 크기 pt · 자간 pt · 줄간격 배수(1.0=글자 크기 1.2배) · 위치 cm. 저장 값은 그대로
+  is('편집 도구 숫자는 파워포인트 단위: 자간 pt · 줄간격 배수 · 위치 cm, 고치면 같은 비율로 저장',await ev(`await prep0('info:a2');edSel(bigCv,['inotice']);lookRun=null;lookPickK='inotice';lookPane='text';buildLookUI();await W(250);const sc=edOf(bigCv).sc,t=edOf(bigCv).lay.texts.find(t=>t.kind==='inotice'),u=id=>$(id).closest('label').textContent;
+     const lh=+$('tpLh').value,okLh=Math.abs(lh-t.lh/t.size/1.2)<.02&&u('tpLh').includes('배수'),okSp=u('tpSp').includes('pt')&&Math.abs(+$('tpSp').value-t.sp/2)<.06;
+     $('tpLh').value=1.5;$('tpLh').dispatchEvent(new Event('change',{bubbles:true}));await W(250);const t2=edOf(bigCv).lay.texts.find(t=>t.kind==='inotice'),okSet=Math.abs(t2.lh/t2.size-1.8)<.01;
+     lookPane='place';buildLookUI();await W(200);const r=edOf(bigCv).lay.regions.find(q=>q.k==='inotice'),okX=u('tpX').includes('cm')&&Math.abs(+$('tpX').value-r.x/1920*33.867)<.06;
+     closeSlide();return okLh&&okSp&&okSet&&okX||JSON.stringify({okLh,okSp,okSet,okX,lh})`)===true);
   // 방송 자막: 맡은 이·설교자도 한 덩어리 같은 굵기
   await prep('info:a2','cap',true);
   is('방송 자막 이름표: 맡은 이는 한 덩어리·같은 굵기 (안내 글 굵기를 따름)',await ev(`INFO.find(o=>o.id==='a2').body='특별찬양\\n옥수교회 윤광웅 장로';drawSlide();await W(250);const ts=edOf(bigCv).lay.texts.filter(t=>t.lines.join('').trim());const m=ts.find(t=>t.lines.join().includes('옥수교회 윤광웅 장로'));const ok=!!m&&!ts.some(t=>t.lines.join()==='옥수교회')&&(rs=>rs.length===1&&rs[0][1]-rs[0][0]===[...'옥수교회 윤광웅 장로'].length&&+rs[0][2].weight===+lv(LOOK.info,'cWeight','info'))((m.rl||[]).flat().filter(r=>r[2].weight&&+r[2].weight!==+m.weight));INFO.find(o=>o.id==='a2').body='대표기도\\n홍길동 장로';closeSlide();return ok`));
@@ -179,12 +189,12 @@ try{
   // 고른 슬라이드: 아래쪽 떠 있는 막대로 지우기 (스크롤해도 보임) · Delete 키 · 되돌리기 (2026-11-29 호감)
   {const keyD=async()=>{for(const type of ['rawKeyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'Delete',code:'Delete',windowsVirtualKeyCode:46},S);await z(300);};
    await ev(`await rs();setPage('slides');await W(500);return 1`);const n0=await ev(`return allShots().length`);
-   const r1=await ev(`const w=[...document.querySelectorAll('#shots .shotw')];const i=w[0].querySelector('.shotck input');i.click();await W(200);window.scrollTo(0,document.body.scrollHeight);document.querySelector('.shotcol')?.scrollIntoView({block:'end'});await W(300);const f=$('selFloat'),b=f.getBoundingClientRect();return JSON.stringify({shown:!f.hidden,inView:b.bottom<=innerHeight+1&&b.top>=0,txt:$('selFloatN').textContent})`);
+   const r1=await ev(`const w=[...document.querySelectorAll('#shots .shotw')];const i=w[0].querySelector('.shotck input');i.click();await W(200);window.scrollTo(0,document.body.scrollHeight);document.querySelector('.shotcol')?.scrollIntoView({block:'end'});await W(300);const f=$('selFloat'),b=f.getBoundingClientRect();return JSON.stringify({shown:!f.hidden,inView:b.bottom<=innerHeight+1&&b.top>=0,txt:$('selFloatN').textContent,btns:[...$('selFloat').children].map(e=>e.textContent).join('|')})`);
    await ev(`$('selFloatDel').click();await W(400);return 1`);const n1=await ev(`return allShots().length`);const hid=await ev(`return $('selFloat').hidden`);
    await ev(`document.querySelector('#toast button')?.click();await W(400);return 1`);const n2=await ev(`return allShots().length`);
    await ev(`document.activeElement?.blur();const i=document.querySelector('#shots .shotw .shotck input');i.click();await W(200);i.blur();return 1`);await keyD();const n3=await ev(`return allShots().length`);
    await ev(`document.querySelector('#toast button')?.click();await W(400);return 1`);
-   const R=JSON.parse(r1);const ok=R.shown&&R.inView&&R.txt==='1장 고름'&&n1===n0-1&&hid&&n2===n0&&n3===n0-1;if(!ok)console.log('  ',r1,n0,n1,hid,n2,n3);
+   const R=JSON.parse(r1);const ok=R.shown&&R.inView&&R.txt==='1장 선택'&&R.btns==='1장 선택|선택해제|삭제'&&n1===n0-1&&hid&&n2===n0&&n3===n0-1;if(!ok)console.log('  ',r1,n0,n1,hid,n2,n3);
    is('고른 슬라이드: 아래 떠 있는 막대(스크롤해도 보임)로 지우고 되돌리기 · Delete 키로도 지움',ok);}
   // 미리보기 위 단추 줄: 평소 한 줄로 접힘('전체' · 고른 묶음 · 모두 보기) · 펴면 예배 순서 그대로 다 · 상태 기억 (2026-11-29 호감)
   {const r=await ev(`await rs();store.set('gtOpen',false);setPage('slides');await W(500);const vis=()=>[...$('gtabs').querySelectorAll('.gtw')].filter(w=>w.offsetParent).length,all=$('gtabs').querySelectorAll('.gtw').length;
@@ -193,6 +203,30 @@ try{
      shotSel='all';store.set('gtOpen',false);renderShots();await W(200);return JSON.stringify({f0,h0:Math.round(h0),f1,all,open,f2})`);
    const R=JSON.parse(r);const ok=R.f0===0&&R.h0<60&&R.f1===R.all&&R.all>1&&R.open===true&&R.f2===1;if(!ok)console.log('  ',r);
    is('미리보기 단추 줄: 평소 한 줄로 접힘 · 모두 보기로 다 펼침 · 고른 묶음은 접어도 보임',ok);}
+  // 오른쪽 편집 칸 폭: 왼쪽 가장자리를 끌어 조절(260~480px) · 기억 · 두 번 누르면 원래 292px (2026-11-29 호감)
+  {await ev(`setPage('slides');await W(300);return 1`);const G=async()=>JSON.parse(await ev(`const r=$('lkGrip').getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+200,Math.round($('pbar').getBoundingClientRect().width)])`));
+   const g0=await G();await drag([g0[0],g0[1]],[g0[0]-100,g0[1]]);const g1=await G();await drag([g1[0],g1[1]],[g1[0]-600,g1[1]]);const g2=await G();await drag([g2[0],g2[1]],[g2[0]+600,g2[1]]);const g3=await G();
+   const kept=await ev(`return store.get('lkw')`);const pg=await ev(`const p=document.querySelector('#v-home>.page:not([hidden])')||document.querySelector('#v-home>.page');return Math.round(innerWidth-p.getBoundingClientRect().right)>=258`);
+   await dbl([g3[0],g3[1]]);const g4=await G();
+   const ok=g0[2]===292&&Math.abs(g1[2]-392)<=2&&g2[2]===480&&g3[2]===260&&kept===260&&pg&&g4[2]===292;if(!ok)console.log('  ',JSON.stringify([g0,g1,g2,g3,g4,kept,pg]));
+   is('오른쪽 편집 칸: 가장자리를 끌어 폭 조절(260~480) · 기억 · 두 번 누르면 원래대로',ok);}
+  // 오른쪽 편집 칸: 이웃한 칸의 밑줄·윗줄이 겹쳐 두 줄로 보이지 않음 (2026-11-29 호감)
+  is('오른쪽 편집 칸: 경계선이 두 줄로 겹치지 않음',await ev(`await prep0('info:a2');await W(300);const bad=[];for(const el of document.querySelectorAll('#lookCtl > *')){const nx=el.nextElementSibling;if(!nx||!el.offsetParent||!nx.offsetParent)continue;if(parseFloat(getComputedStyle(el).borderBottomWidth)>0&&parseFloat(getComputedStyle(nx).borderTopWidth)>0)bad.push(el.className+'|'+nx.className);}closeSlide();return bad.length?bad.join(', '):true`)===true);
+  // 묶음 머리줄: 이름과 색 고르기는 늘 한 줄, 긴 이름은 … (좁은 미리보기에서도) (2026-11-29 호감)
+  is('묶음 머리줄: 이름·색 고르기 한 줄 · 긴 이름은 … · 칸 밖으로 안 넘침',await ev(`const o=INFO.find(o=>o.id==='a2'),b0=o.body;o.body='특별기도2 2만 교회 300만 성도를 위하여 그리고 아주 아주 긴 제목\\n홍길동';setPage('info');infoSel=INFO.indexOf(o);renderInfoList();renderInfoEd();renderPv();await W(500);const bad=[];
+     for(const h of document.querySelectorAll('.pvbody .shead, #shots .shead')){if(!h.offsetParent)continue;const b=h.querySelector('b'),w=h.querySelector('.sw');if(!b||!w)continue;const B=b.getBoundingClientRect(),S=w.getBoundingClientRect(),H=h.getBoundingClientRect();if(Math.abs((B.top+B.bottom)/2-(S.top+S.bottom)/2)>4||S.right>H.right+1||B.width<40)bad.push(b.textContent.slice(0,8));}
+     const long=[...document.querySelectorAll('.pvbody .shead b')].find(b=>b.textContent.includes('아주 긴'));const cut=!!long&&long.scrollWidth>long.clientWidth&&getComputedStyle(long).textOverflow==='ellipsis';o.body=b0;renderInfoList();renderInfoEd();renderPv();return !bad.length&&cut||JSON.stringify({bad,cut})`)===true);
+  // 예배 순서 끌기 (2026-11-29 호감): 설명 글 없음 · 탭과 머리줄에 점 8개 손잡이 · 미리보기 머리줄을 끌면 옅은 머리줄이 커서를 따라오고 놓으면 순서가 바뀜
+  {await ev(`shotSel='all';store.set('shotSel','all');setPage('slides');renderShots();await W(500);return 1`);
+   const pre=JSON.parse(await ev(`const hs=[...$('shots').querySelectorAll('.sgroup>.shead')];return JSON.stringify({hint:document.querySelector('#v-home').textContent.includes('탭을 끌어'),g1:[...$('gtabs').querySelectorAll('.gtab')].every(b=>b.querySelectorAll('.grip8 circle').length===8),g2:hs.every(h=>h.firstElementChild.classList.contains('grip8')),keys:[...$('shots').children].filter(x=>x.dataset.k).map(x=>x.dataset.k)})`));
+   const P=JSON.parse(await ev(`const hs=[...$('shots').querySelectorAll('.sgroup>.shead')];hs[0].scrollIntoView({block:'center'});await W(300);const a=hs[1].querySelector('b').getBoundingClientRect(),b=hs[0].getBoundingClientRect();return JSON.stringify([[a.left+20,a.top+a.height/2],[b.left+40,b.top+2]])`));
+   await mouse('mouseMoved',P[0][0],P[0][1]);await mouse('mousePressed',P[0][0],P[0][1]);for(let i=1;i<=6;i++)await mouse('mouseMoved',P[0][0]+(P[1][0]-P[0][0])*i/6,P[0][1]+(P[1][1]-P[0][1])*i/6,{down:true});
+   const mid=JSON.parse(await ev(`const g=document.querySelector('.sghost');return JSON.stringify({ghost:!!g&&+getComputedStyle(g).opacity<1,line:!!document.querySelector('#shots .sgline'),faded:!!document.querySelector('.sgroup.sgdrag')})`));
+   await mouse('mouseReleased',P[1][0],P[1][1]);await z(700);
+   const keys2=JSON.parse(await ev(`return JSON.stringify([...$('shots').children].filter(x=>x.dataset.k).map(x=>x.dataset.k))`));
+   const ok=!pre.hint&&pre.g1&&pre.g2&&mid.ghost&&mid.line&&mid.faded&&keys2[0]===pre.keys[1]&&keys2[1]===pre.keys[0];if(!ok)console.log('  ',JSON.stringify({pre,mid,keys2}));
+   await ev(`store.set(ordKey(),null);renderShots();return 1`).catch(()=>{});
+   is('예배 순서 끌기: 설명 글 없음 · 점 손잡이 · 머리줄을 끌면 옅게 따라오고 놓으면 순서 바뀜',ok);}
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.stack);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);
