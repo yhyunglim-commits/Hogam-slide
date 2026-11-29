@@ -6667,7 +6667,7 @@ $('sbInl').addEventListener('blur',e=>{const to=e.relatedTarget,keep=sbSel&&to&&
 // 고르고 꾸며도 칸이 안 닫혀요. 저장할 땐 지금처럼 글 + '고른 글자만' 기록(runs)으로 나눠 넣어요 (옛 예배·송출·내려받기 그대로)
 let RICH=null;
 // 편집 2단계 (2026-11-29 호감): 순서만이 아니라 슬라이드 글 전부를 꾸민 모양 그대로 칸으로 (방송 자막·새 글상자·아래 문구는 빼요)
-const richOK=(sc,k)=>!!sc&&!k.startsWith('o:')&&k!=='footer'&&!isCaption(sc)&&!(sc.type==='info'&&infoCapSc(sc))&&!(SBLIVE.includes(k)&&sc.type!=='info'); // 찬양 가사·말씀 본문은 화면과 같은 자리에서 줄을 바꾸는 기능(keepFit)을 새 칸에 붙일 때까지 원래 칸 (실시간 쓰기는 붙여 둠)
+const richOK=(sc,k)=>!!sc&&!k.startsWith('o:')&&k!=='footer'&&!isCaption(sc)&&!(sc.type==='info'&&infoCapSc(sc)); // 찬양 가사·말씀 본문도 (2026-11-29: 화면과 같은 자리 줄바꿈 richFit을 붙임)
 const rbox=()=>$('sbRich'),rKey=s=>JSON.stringify(s||{});
 // 글 + runs → 글자마다 모양 (runsFor와 같은 규칙: 띄어쓰기·줄바꿈을 빼고 n번째로 나오는 그 글자)
 function richModel(text,runs,k){const m=[...String(text)].map(c=>({c,s:{}})),at=[];let F='';m.forEach((x,i)=>{if(!/\s/.test(x.c)){F+=x.c;at.push(i);}});
@@ -6709,14 +6709,24 @@ function richSetSel(sel){const a=richDomAt(sel[0]),f=richDomAt(sel[1]);getSelect
 function richSnap(){const R=RICH;if(!R)return;const j=JSON.stringify(richRead());if(R.hist[R.hist.length-1]===j)return;R.hist.push(j);R.fut=[];if(R.hist.length>100)R.hist.shift();}
 function richUndo(redo){const R=RICH;clearTimeout(R.snapT);richSnap();if(redo){if(!R.fut.length)return;R.hist.push(R.fut.pop());}else{if(R.hist.length<2)return;R.fut.push(R.hist.pop());}
   const m=JSON.parse(R.hist[R.hist.length-1]);richRender(m);richSetSel([m.length,m.length]);}
-function richStart(o){const{k,sc,cv,z,st,t,one,dark}=o,b=rbox(),ov=SLIDE_OV[sc.ovKey]||{},text=editTextOf(k,sc),m=richModel(text,runParse(ov.runs),k);
-  RICH={k,sc,cv,z,t,W:cv.width,one,lh:t.lh*z,st,text0:text,m0:JSON.stringify(m),hist:[],fut:[],sel:null};
+// 넘친 줄 나누기 (원래 칸의 keepFit과 같은 규칙): 글자 모양은 같은 글자를 따라가고, 커서는 같은 글자 뒤에
+function richFit(){const R=RICH;if(!R||!R.fitL||R.ime)return false;const m=richRead(),sel=richSel(),ls=[[]];m.forEach(x=>x.c==='\n'?ls.push([]):ls[ls.length-1].push(x));
+  const out=[];let hit=false;ls.forEach((l,li)=>{if(li)out.push({c:'\n',s:{}});const f=R.fitL(l.map(x=>x.c).join(''));if(f.length<2){out.push(...l);return;}hit=true;
+    const ink=l.filter(x=>/\S/.test(x.c));let j=0,last={};for(const c of f.join('\n')){if(c==='\n')out.push({c,s:{}});else if(/\s/.test(c))out.push({c,s:{...last}});else{const o=ink[j++]||{s:last};last=o.s;out.push({c,s:o.s});}}});
+  if(!hit)return false;let q=out.length;if(sel){const before=m.slice(0,sel[1]),n=before.filter(x=>/\S/.test(x.c)).length;q=0;for(let c=0;c<n&&q<out.length;q++)if(/\S/.test(out[q].c))c++;
+    if(n&&before.length&&/\s/.test(before[before.length-1].c)&&out[q]&&/\s/.test(out[q].c))q++;}
+  richRender(out);if(document.activeElement===rbox())richSetSel([q,q]);richSnap();return true;}
+function richStart(o){const{k,sc,cv,z,st,t,one,dark}=o,b=rbox(),ov=SLIDE_OV[sc.ovKey]||{};
+  // 찬양 가사·말씀 본문: 화면에 그려진 줄 그대로 넣고(누르기만 해도 줄이 안 바뀌게), 쓰다 넘친 줄은 슬라이드와 같은 자리에서 나눠요. 슬라이드처럼 기본 글자 크기로 재요
+  const wrapK=k==='body'||k==='lyrics',font=`${t.weight} ${t.size}px ${t.css}`,fitL=wrapK?l=>l.trim()?wrapTo([l],font,t.sp,t.boxW,k==='body'?wLim(sc.ref||'',sc.ed==='quote'?'q':'w'):0,true):[l]:null;
+  const text=wrapK?wrapTo(editTextOf(k,sc).split('\n'),font,t.sp,t.boxW,0,true).join('\n'):editTextOf(k,sc),m=richModel(text,runParse(ov.runs),k);
+  RICH={k,sc,cv,z,t,W:cv.width,one,lh:t.lh*z,st,text0:text,m0:JSON.stringify(m),hist:[],fut:[],sel:null,fitL,ime:false};
   Object.assign(b.style,{whiteSpace:one?'pre':'pre-wrap',width:st.w*z+2+'px',textAlign:st.al==='justify'?'left':st.al,lineHeight:RICH.lh+'px',textShadow:st.sh?'0 2px 6px rgba(0,0,0,.35)':'none'});b.classList.toggle('dark',!!dark);
   sbLive=SBLIVE.includes(k)&&sc.type!=='info'?sbLiveStart(sc):null;if(sbLive)sbLive.shown=text; // 찬양 가사·말씀 본문: 쓰는 동안 왼쪽 글 칸에 바로 (원래 칸과 같은 길, 2026-11-29)
   richRender(m);b.hidden=false;RICH.at=()=>{const c=inC&&inC.big?bigCv:edCv();if(!c)return;const q=c.getBoundingClientRect();b.style.left=q.left+st.x*z+'px';b.style.top=q.top+st.y*z+'px';};RICH.at();
   b.focus();richSetSel([m.length,m.length]);RICH.hist.push(RICH.m0);}
 // 끝내기: save면 글과 꾸민 기록을 저장. ui=false면 오른쪽 도구를 다시 그리지 않아요(누르던 단추가 사라지지 않게)
-function richEnd(save,ui=true){const R=RICH;if(!R)return;let m=null;try{m=richRead();}catch(e){}RICH=null;const b=rbox();b.hidden=true;b.textContent='';sbEditK=null;const C=inC,k=R.k;if(lookRun&&lookRun.rich)lookRun=null;
+function richEnd(save,ui=true){const R=RICH;if(!R)return;clearTimeout(sbFitT);let m=null;try{m=richRead();}catch(e){}RICH=null;const b=rbox();b.hidden=true;b.textContent='';sbEditK=null;const C=inC,k=R.k;if(lookRun&&lookRun.rich)lookRun=null;
   if(save&&m&&JSON.stringify(m)!==R.m0){const text=m.map(x=>x.c).join(''),ov=SLIDE_OV[R.sc.ovKey]||{},runs=[...runParse(ov.runs).filter(r=>r.k!==k),...richRuns(m,k)].map(runClean).filter(Boolean).slice(0,80);
     const was=JSON.stringify(runParse(ov.runs));if(JSON.stringify(runs)!==was){if(runs.length){ov.runs=JSON.stringify(runs);SLIDE_OV[R.sc.ovKey]=ov;}else delete ov.runs;lookPrevT=0;saveLook();lookPrevT=0;} // 꾸밈이 바뀔 때만 (글만 고치면 되돌리기 한 번에)
     if(text!==R.text0){const S=sbLive;if(S){clearTimeout(sbLiveT);if(text!==S.shown)sbLiveWrite(text);noteText({ta:S.ta.id,at:S.at,b:S.first,a:S.block});sbLive=null;inAfter(C);}else saveTextEdit(k,text);}else{if(sbLive&&sbLive.block!==sbLive.first)sbLivePut(sbLive.first);sbLive=null;toast('모양을 바꿨어요');inAfter(C);}}
@@ -6734,8 +6744,10 @@ function richSelDone(){const R=RICH;if(!R||document.activeElement!==rbox())retur
   if(R.sel){const t=richRead().slice(R.sel[0],R.sel[1]).map(x=>x.c).join('').trim();if(t){if(lookRun&&lookRun.rich&&lookRun.s0===R.sel[0]&&lookRun.s1===R.sel[1])return;lookRun={k:R.k,ov:R.sc.ovKey,t,n:0,rich:true,s0:R.sel[0],s1:R.sel[1]};lookPickK=R.k;lookPane='text';buildLookUI();return;}R.sel=null;}
   if(lookRun&&lookRun.rich){lookRun=null;buildLookUI();}}
 {const b=rbox(),fix=()=>{const R=RICH;if(!R)return;if([...b.childNodes].some(n=>n.nodeType!==1||!/^(DIV|P)$/.test(n.tagName))||b.querySelector('div br:not(:only-child)')||/\n/.test(b.textContent)){const sel=richSel();richRender(richRead());if(sel)richSetSel(sel);}clearTimeout(R.snapT);R.snapT=setTimeout(richSnap,500);};
-  const live=()=>{if(!sbLive||!RICH)return;clearTimeout(sbLiveT);sbLiveT=setTimeout(()=>{if(!sbLive||!RICH)return;const v=richRead().map(x=>x.c).join('');if(v!==sbLive.shown)sbLiveWrite(v);},150);};
-  b.addEventListener('input',e=>{if(!e.isComposing){fix();live();}});b.addEventListener('compositionend',()=>setTimeout(()=>{fix();live();},0));
+  const write=()=>{if(!sbLive||!RICH)return;const v=richRead().map(x=>x.c).join('');if(v!==sbLive.shown)sbLiveWrite(v);};
+  const live=()=>{if(!RICH)return;clearTimeout(sbLiveT);if(sbLive)sbLiveT=setTimeout(write,150);if(RICH.fitL){clearTimeout(sbFitT);sbFitT=setTimeout(()=>{if(RICH&&richFit())write();},350);}};
+  b.addEventListener('compositionstart',()=>{if(RICH)RICH.ime=true;clearTimeout(sbFitT);});
+  b.addEventListener('input',e=>{if(!e.isComposing){fix();live();}});b.addEventListener('compositionend',()=>setTimeout(()=>{if(RICH)RICH.ime=false;fix();live();},0));
   b.addEventListener('keydown',e=>{e.stopPropagation();const R=RICH;if(!R||e.isComposing)return;const mod=e.metaKey||e.ctrlKey,key=e.key.toLowerCase();
     if(e.key==='Escape'){e.preventDefault();richEnd(false);return;}
     if(e.key==='Enter'){e.preventDefault();if(mod||R.one)richEnd(true);else richInsert('\n');return;}
