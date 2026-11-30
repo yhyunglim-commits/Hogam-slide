@@ -3612,9 +3612,9 @@ const safeImg=u=>typeof u==='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,
 const TEAM_KEYS=['look','songColors','fmt','bset','mine','media.song','media.word','media.quote','media.logo','media.info','infoLib'];
 const TEAM={on:false,t:{},bad:{},ready:false,local:{},applying:false};
 function teamVal(k){
-  if(k==='look')return LOOK;if(k==='songColors')return songColors;if(k==='infoLib')return ILIB;if(k==='fmt')return DEF;if(k==='mine')return mine;
+  if(k==='look')return CH_LOOK;if(k==='songColors')return CH_COLORS;if(k==='infoLib')return ILIB;if(k==='fmt')return DEF;if(k==='mine')return mine;
   if(k==='bset')return{max:BSET.max,nums:BSET.nums,heads:BSET.heads,auto:BSET.auto};
-  if(k.startsWith('media.'))return MEDIA[k.slice(6)]||null;
+  if(k.startsWith('media.'))return CH_MEDIA[k.slice(6)]||null;
 }
 // 이 브라우저에서 바꿨을 때: 0.6초 모아서 팀 서버로 보내요
 function teamSet(k){
@@ -3631,19 +3631,20 @@ function teamApply(k,v){
   const lk0=LIVE&&liveLookSig();
   TEAM.applying=true;
   try{
-    if(k==='look'&&v){const was=LOOK;LOOK=mkLook(v);
+    if(k==='look'&&v){CH_LOOK=v;store.set('look',v);if(SL.own)return; // 예배에 모양이 저장된 예배는 교회 모양을 안 따라요
+      const was=LOOK;LOOK=mkLook(v);
       // 팀원이 바꾼 것은 내 되돌리기에서도 지켜요
-      {const keep=h=>{if(typeof h!=='string')return h;const o=JSON.parse(h);for(const g in LOOK)for(const p of new Set([...Object.keys(LOOK[g]),...Object.keys(was[g]||{})]))if(JSON.stringify(LOOK[g][p])!==JSON.stringify((was[g]||{})[p])){if(LOOK[g][p]===undefined)delete o.LOOK[g][p];else o.LOOK[g][p]=LOOK[g][p];}return JSON.stringify(o);};lookHist=lookHist.map(keep);lookFut=lookFut.map(keep);}
-      store.set('look',LOOK);lookPrev=lookSnap();
+      lookKeep(was);
+      lookPrev=lookSnap();
       buildLookUI();Promise.all([loadFont(LOOK.song.font),loadFont(LOOK.word.font),loadFont(LOOK.quote.font),loadFont(LOOK.info.font,lookW(LOOK.info)),loadFont(LOOK.info.font2)]).then(()=>{renderShots();lookChanged();});}
-    else if(k==='songColors'){songColors=v&&typeof v==='object'?v:{};store.set('songColors',songColors);renderShots();}
+    else if(k==='songColors'){CH_COLORS=v&&typeof v==='object'?v:{};store.set('songColors',CH_COLORS);if(!SL.own){songColors={...CH_COLORS};renderShots();}}
     else if(k==='fmt'&&v){const boot=!TEAM.ready;DEF=normFmt(v);store.set('fmt',DEF);
       // 열 때는 우리 교회 양식으로 다시 읽어요. 쓰는 중에 팀원이 바꾸면 지금 예배는 그대로 두고 다음 예배부터 써요
       if(!SFMT&&(boot||!results.length)&&!fmtUndo){FMT=DEF;if(boot&&curS())loadSession(curSess);else{fillForm();renderFmtPreview();renderPresets();}}}
     else if(k==='bset'&&v){Object.assign(BSET,{max:+v.max||BSET.max,nums:!!v.nums,heads:!!v.heads,auto:!!v.auto});store.set('bset2',BSET);fillBible();rewrapWord();}
     else if(k==='mine'){mine=Array.isArray(v)?v.filter(m=>m&&m.f):[];store.set('mine',mine);renderMine();}
     else if(k==='infoLib'){ILIB=Array.isArray(v)?v.filter(o=>o&&o.title):[];store.set('infoLib',ILIB);renderInfoEd();}
-    else if(k.startsWith('media.')){MEDIA[k.slice(6)]=safeImg(v);store.set('media',MEDIA);buildLookUI();renderShots();}
+    else if(k.startsWith('media.')){CH_MEDIA[k.slice(6)]=safeImg(v);store.set('media',CH_MEDIA);buildLookUI();renderShots();}
   }finally{TEAM.applying=false;if(lk0&&lk0!==liveLookSig())liveHold=true;}
 }
 // 로그인한 뒤 한 번: 팀 설정을 불러오고, 팀에 아직 없는 설정은 이 브라우저 것으로 채워요
@@ -4285,6 +4286,19 @@ function textOv(t){for(const l of String(t||'').split('\n'))if(l.startsWith(IMAR
     for(const k in o.v||{})if(OVRE.test(k)&&o.v[k]&&typeof o.v[k]==='object'){const e={};for(const p in o.v[k]){const x=o.v[k][p];if(p==='objs'){const a=objParse(x);if(a.length)e.objs=JSON.stringify(a);continue;}if(p==='runs'){const a=runParse(x);if(a.length)e.runs=JSON.stringify(a);continue;}if(/^\w{1,24}$/.test(p)&&(typeof x==='number'||typeof x==='boolean'||typeof x==='string'&&x.length<200&&(p==='refT'||!/[<>"'&]/.test(x))))e[p]=x;}
       if(Object.keys(e).length){v[k]=e;const at=o.a&&o.a[k];if(Array.isArray(at))a[k]=[String(at[0]),+at[1]||0];}}
     return{v:newFontsAll(v),a};}catch(e){}return null;}
+// 이 예배의 모양·곡 색 ('〔순서〕' 한 줄, 옛 화면은 모르고 지나가요). m: 교회 기본 배경 사진을 씀(예전 예배에서 옮겨 온 것)
+// 기본값(LOOK_DEF)과 다른 것만 적어요. dz2·info 아래 문구·quote 칸은 늘 적어야 mkLook이 똑같이 되살려요 (lookV2·footer·quote←word 규칙)
+const lookDiff=L=>{const o={};for(const g of['song','word','quote','info']){const d={};for(const p in L[g])if(JSON.stringify(L[g][p])!==JSON.stringify(LOOK_DEF[g][p]))d[p]=L[g][p];o[g]=d;}o.info.dz2=L.info.dz2;o.info.footer=L.info.footer;return o;};
+const lookLine=()=>SL.own?[IMARK+JSON.stringify({k:'look',v:lookDiff(LOOK),c:songColors,...(SL.m?{m:1}:{})})]:[];
+function textLook(t){for(const l of String(t||'').split('\n'))if(l.startsWith(IMARK+'{"k":"look"'))try{const o=JSON.parse(l.slice(IMARK.length));if(o.v&&typeof o.v==='object')return{v:o.v,c:o.c&&typeof o.c==='object'?o.c:{},m:!!o.m};}catch(e){}return null;}
+const lookFoot=()=>{const o={};for(const g of['song','word','quote']){const f=CH_LOOK[g]?.footer;if(typeof f==='string'&&f)o[g]={footer:f};}return o;}; // 교회 이름 같은 아래 문구 글은 내용이라 새 예배에도 가져가요
+// 예배를 열 때: 저장된 모양 → 그대로 · 새 예배(빈 글) → 처음 기본 모양 · 모양이 없는 예전 예배 → 지금 교회 모양
+function sessLook(c){const o=textLook(c&&c.text);
+  if(o){LOOK=mkLook(o.v);songColors={...o.c};SL={own:true,m:o.m};}
+  else if(!c||c.fresh||!c.text){LOOK=mkLook(lookFoot());songColors={};SL={own:true,m:false};}
+  else{LOOK=mkLook(CH_LOOK);songColors={...CH_COLORS};SL={own:false,m:true};}
+  MNO=!SL.m;Promise.all([loadFont(LOOK.song.font),loadFont(LOOK.word.font),loadFont(LOOK.quote.font),loadFont(LOOK.info.font,lookW(LOOK.info)),loadFont(LOOK.info.font2)]).then(()=>{renderShots();lookChanged();});}
+function saveColors(){SL.own=true;scheduleSave();}
 const ovLine=()=>OV_LINE||Object.keys(SLIDE_OV).length?[IMARK+JSON.stringify({k:'ov',v:SLIDE_OV,a:Object.fromEntries(Object.entries(OV_AT).filter(([k])=>SLIDE_OV[k]))})]:[];
 function loadOv(t){const o=textOv(t);OV_LINE=!!o;
   // 예전에 이 컴퓨터에만 저장한 것: 아직 예배에 저장된 적이 없으면 한 번 옮겨요
@@ -4300,7 +4314,7 @@ function splitCombined(t){t=String(t||'').replace(FMRE,'').trimEnd();if(!t.trim(
   const isW=(c,i)=>isWordChunk(c)||wt.has(i);
   return{info,song:ch.filter((c,i)=>!isQ(c)&&!isW(c,i)).join(gapStr()),word:ch.filter((c,i)=>!isQ(c)&&isW(c,i)).join(gapStr()),quote:ch.filter(isQ).map(c=>c.trimStart().replace(QMARK.trim(),'').replace(/^ /,'')).join(gapStr())};}
 function combinedText(){const q=($('quoteText')?.value||'').trim(),a=[$('outText').value.trim(),$('wordText').value.trim(),q?q.split(gapRe()).filter(x=>x.trim()).map(c=>QMARK+c.trimStart()).join(gapStr()):'',...INFO.map(o=>IMARK+JSON.stringify(o))].filter(Boolean),wt=wordChunks().filter(c=>!isWordChunk(c)).map(c=>c.trim().split('\n')[0].trim());
-  return a.length?[...a,...(wt.length?[IMARK+JSON.stringify({k:'wt',v:wt})]:[]),...ovLine(),...(Object.keys(SBG).length?[IMARK+JSON.stringify({k:'bg',v:SBG})]:[]),...(SFMT?[FMARK+JSON.stringify(SFMT)]:[])].join(gapStr()):'';}
+  return a.length?[...a,...(wt.length?[IMARK+JSON.stringify({k:'wt',v:wt})]:[]),...ovLine(),...lookLine(),...(Object.keys(SBG).length?[IMARK+JSON.stringify({k:'bg',v:SBG})]:[]),...(SFMT?[FMARK+JSON.stringify(SFMT)]:[])].join(gapStr()):'';}
 function wordChunks(){const t=$('wordText').value.trim();return t?t.split(gapRe()).filter(x=>x.trim()):[];}
 function autosizeWord(){const t=$('wordText');if(!t.offsetParent)return;t.style.height='auto';t.style.height=Math.max(t.scrollHeight+2,140)+'px';}
 function refreshWordMeta(){const q=WMODE==='q',ta=$(q?'quoteText':'wordText'),n=(q?quoteChunks():wordChunks()).length,l=ta.value.trim()?ta.value.trim().split('\n').length:0;$('wordCount').textContent=n?`${q?'구절':'본문'} ${n}개 · ${l}줄`:'';autosizeWord();}
@@ -4685,7 +4699,7 @@ const newFontsAll=v=>v&&typeof v==='object'?Object.fromEntries(Object.entries(v)
 const fontW=f=>(FONTS.find(x=>x.f===f)||FONTS[0]).w;
 const lookW=L=>+L.weight||fontW(L.font);
 const LOOK_DEF={
-  song:{font:'Noto Sans KR',bgDim:15,logoPos:'off',logoSize:6,size:5,spacing:-6,lineH:1.22,posY:61,title:true,tPos:'corner',titleSize:1.6,titleGap:7,footer:'',footerOn:true,color:'#ffffff',shadowOn:true,shadowAmt:18,strokeOn:false,strokeColor:'#000000',strokeW:4},
+  song:{font:'Noto Sans KR',bgDim:15,logoPos:'off',logoSize:6,size:5,spacing:-6,lineH:1.22,posY:61,title:true,tPos:'top',titleSize:1.6,titleGap:7,footer:'',footerOn:true,color:'#ffffff',shadowOn:true,shadowAmt:18,strokeOn:false,strokeColor:'#000000',strokeW:4},
   word:{font:'Nanum Myeongjo',refSpacing:-5,bgDim:25,logoPos:'off',logoSize:6,size:3,spacing:-5,lineH:1.42,maxLines:4,linesAuto:true,box:88,verseGap:false,oneVerse:false,head:'성경봉독',sub:'BIBLE READING',footer:'',footerOn:true,quoteStyle:'body',capMain:'#C25E1D',capLight:'#E8DECB',capRight:'',capHex:'#0E6874',capAlpha:84,capSize:2.5,capBottom:3,capLineH:1.6,capColor:'#ffffff',color:'#1d1d1d',shadowOn:false,shadowAmt:18,strokeOn:false,strokeColor:'#ffffff',strokeW:4}
 };
 LOOK_DEF.quote={...LOOK_DEF.word};
@@ -4704,9 +4718,8 @@ function freeOv(ovs,raw){const G={s:'song',w:'word',q:'quote',i:'info'},R=rawLoo
   for(const key in ovs){const g=G[key[0]],ov=ovs[key];if(!g||!ov)continue;const m={...R[g],...ov};
     for(const k in LINK[g]){if(!unset(m[k]))continue;const v=LINK[g][k](m);m[k]=v;if(v!==F[g][k])ov[k]=v;}}return ovs;}
 const mkLook=v=>freeLook(rawLook(v));
-// 디자인 다듬기 (2026-11-30 호감 "모든 교회"): 순서·광고 글씨 800→700 (기본값 그대로 쓰던 교회만) · 곡 제목은 가사 위 → 아래 왼쪽 구석 (제목을 직접 옮겨 둔 교회는 위 그대로). 한 번만(info.dz2)
-function lookV2(v){if(!v.info||v.info.dz2)return v;v={...v,info:{...v.info,dz2:1}};if(+v.info.weight===800)v.info.weight=700;
-  if(v.song&&!v.song.tPos){const moved=Object.keys(v.song).some(k=>/^o[xy]_title$/.test(k));v.song={...v.song,tPos:moved?'top':'corner'};}return v;}
+// 디자인 다듬기 (2026-11-30 호감 "모든 교회"): 순서·광고 글씨 800→700 (기본값 그대로 쓰던 교회만) (곡 제목 구석·아래 문구 좁게는 2026-12-01 호감이 되돌림: 처음 기본 양식). 한 번만(info.dz2)
+function lookV2(v){if(!v.info||v.info.dz2)return v;v={...v,info:{...v.info,dz2:1}};if(+v.info.weight===800)v.info.weight=700;return v;}
 // 표지·찬양 가사는 테마를 안 입혀요: 늘 처음 기본 모양(곡 순서마다 색이 바뀌는 배경) (2026-11-30 호감). 예전에 입힌 것은 입히기 전 모양으로 돌려요
 function thUnkeep(v){const I=v.info;if(!I||!I.thMap&&!I.thm)return v;let M={};if(I.thMap){try{M=JSON.parse(I.thMap)||{};}catch(e){return v;}}else for(const p of['song','word','quote','cover','sermon','notice','ad','text','stitle','point'])M[p]=I.thm; // 아주 예전(종류별 기록 전)엔 thm 하나로 전부if(!M.song&&!M.cover)return v;
   let P=null;try{P=(JSON.parse(I.thPrev||'null')||{}).L||null;}catch(e){}const pi=(P&&P.info)||{};v={...v,info:{...I}};
@@ -4715,18 +4728,21 @@ function thUnkeep(v){const I=v.info;if(!I||!I.thMap&&!I.thm)return v;let M={};if
   delete M.song;delete M.cover;v.info.thMap=JSON.stringify(M);if(!Object.values(M).some(Boolean))delete v.info.thm;return v;}
 function rawLook(v){v=lookV2(thUnkeep(newFontsAll(v)||{}));return{song:{...LOOK_DEF.song,...(v.song||{})},word:{...LOOK_DEF.word,...(v.word||{})},quote:{...LOOK_DEF.quote,...(v.quote||v.word||{})},info:{...LOOK_DEF.info,footer:(v.song&&v.song.footer)||LOOK_DEF.song.footer,...(v.info||{})}};}
 // 배경 사진·로고 (이 브라우저에 저장)
-let MEDIA=store.get('media',{song:null,word:null,logo:null});
+// 예배마다 모양 따로 (2026-11-30 호감): 교회 설정(CH_*)은 예전 예배를 열 때만 써요. 새 예배는 처음 기본 모양 · 곡 색 순서대로 · 교회 기본 배경 사진 없이 시작해요
+const CH_MEDIA=store.get('media',{song:null,word:null,logo:null});let MNO=false; // MNO: 이 예배는 교회 기본 배경 사진을 안 써요 (로고는 교회 것 그대로)
+const MEDIA=new Proxy(CH_MEDIA,{get:(t,k)=>MNO&&(k==='song'||k==='word'||k==='quote'||k==='info')?null:t[k]});
 const IMG={};
 function mediaImg(k){const src=MEDIA[k];if(!src)return null;if(IMG[k]&&IMG[k].src===src)return IMG[k].complete?IMG[k]:null;
   const im=new Image();im.onload=()=>renderShots();im.src=src;IMG[k]=im;return null;}
-function saveMedia(k){const ok=store.set('media',MEDIA);if(k)teamSet('media.'+k);
+function saveMedia(k){const ok=store.set('media',CH_MEDIA);if(k)teamSet('media.'+k);
   if(!ok&&!TEAM.on)toast('사진이 커서 이 브라우저에 저장하지 못했어요. 지금은 보이지만 새로고침하면 사라져요. 더 작은 사진을 써 주세요');}
 function readImage(file,max,type){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));
   const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');if(type==='image/jpeg'){x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);}
   x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL(type,.86));};im.onerror=()=>rej(new Error('이미지를 열 수 없어요'));im.src=u;});}
-let LOOK=mkLook(store.get('look',{}));const LOOK_RAW=store.get('look',{});
+let CH_LOOK=store.get('look',{}),LOOK=mkLook(CH_LOOK);const LOOK_RAW=store.get('look',{});
+let SL={own:false,m:true}; // 지금 예배: own=모양을 예배에 저장 · m=교회 기본 배경 사진을 씀
 let INFO=[],infoSel=0,ILIB=store.get('infoLib',[]); // 순서·광고 항목 · 고른 항목 · 고백문 보관함
-let songColors=store.get('songColors',{}); // 제목 → 팔레트 id
+let CH_COLORS=store.get('songColors',{}),songColors={...CH_COLORS}; // 제목 → 팔레트 id (지금 예배 것)
 const LOOK_CTRLS=[
  ['song','size','가사 크기',3,7,.1,''],['song','spacing','가사 자간',-30,60,1,'%'],['song','lineH','가사 줄간격',1,2,.02,''],['song','posY','가사 높이',40,80,1,'%'],['song','titleSize','제목 크기',1,3.5,.1,''],['song','titleGap','제목·가사 간격',2,20,.5,'%'],
  ['word','size','본문 크기',1.8,6,.05,''],['word','spacing','본문 자간',-30,60,1,'%'],['word','capLineH','자막 줄간격',1,2.6,.02,''],['word','refSpacing','구절 이름 자간',-30,60,1,'%'],['word','lineH','본문 줄간격',1,2.2,.02,''],['word','maxLines','화면당 줄',2,8,1,'줄'],['word','box','상자 불투명도',40,100,1,'%'],['song','bgDim','사진 어둡게',0,80,1,'%'],['word','bgDim','사진 어둡게',0,80,1,'%'],['song','logoSize','로고 크기',2,20,.5,'%'],['word','logoSize','로고 크기',2,20,.5,'%'],['song','shadowAmt','그림자 진하기',0,80,1,'%'],['word','shadowAmt','그림자 진하기',0,80,1,'%'],['song','strokeW','외곽선 두께',1,15,.5,'%'],['word','strokeW','외곽선 두께',1,15,.5,'%'],['word','capSize','자막 글자 크기',1.5,4,.05,''],['word','capAlpha','띠 불투명도',30,100,1,'%'],['word','capBottom','띠 아래 여백',0,20,.5,'%'],
@@ -4742,8 +4758,8 @@ let lkOpen=store.get('lkOpen',{}),lookSlideKey=null,lookScope='all',lookElem={so
 let ribOpen=null;
 // 글자(가사·곡 제목·본문…)마다 글꼴·굵기·크기·색·자간·줄간격 키. 따로 정한 적 없으면 FB 값(예전과 같은 모양)을 써요
 const FB={
-  all:{...Object.fromEntries(['bandr','band2r','tagr','tag2r','cbox','cbox2','capbox','caphead'].map(k=>[k+'_a',()=>100])),weight:L=>fontW(L.font),fFont:()=>'Noto Sans KR',fWeight:()=>600,fSize:()=>1.25,fColor:()=>'#ffffff',fSpacing:()=>4}, // 아래 문구: 넓게 벌린 굵은 글 → 차분하게 (2026-11-30 디자인 다듬기)
-  song:{tFont:L=>L.font,tWeight:L=>lookW(L)>=700?500:400,tColor:()=>'#E9EDF2',tSpacing:()=>0},
+  all:{...Object.fromEntries(['bandr','band2r','tagr','tag2r','cbox','cbox2','capbox','caphead'].map(k=>[k+'_a',()=>100])),weight:L=>fontW(L.font),fFont:()=>'Noto Sans KR',fWeight:()=>800,fSize:()=>1.25,fColor:()=>'#ffffff',fSpacing:()=>62}, // 아래 문구: 넓게 벌린 굵은 글 (2026-12-01 호감: 처음 기본 양식으로 되돌림)
+  song:{tFont:L=>L.font,tWeight:L=>lookW(L)>=700?500:400,tColor:()=>'#E9EDF2',tSpacing:()=>12},
   word:{rFont:L=>L.font,rWeight:L=>lookW(L),rSize:()=>2.9,rColor:()=>'#ffffff',hFont:()=>'Noto Sans KR',hWeight:()=>800,hSize:()=>3.1,hColor:()=>'#ffffff',hSpacing:()=>0,sFont:()=>'Noto Sans KR',sWeight:()=>400,sSize:()=>1.35,sColor:()=>'#ffffff',sSpacing:()=>18,bxColor:()=>'#ececee',capbar_c:()=>'#ffffff',capbar_a:()=>96,bxW:()=>71.9,bxH:()=>49,
     crFont:()=>'Noto Sans KR',crWeight:()=>500,crColor:()=>'#ffffff',crSpacing:()=>2,enFont:()=>'Pretendard Variable',enWeight:()=>600,enSize:()=>1.55,enColor:L=>L.rColor||'#7CC4FF',enSpacing:()=>0,cgFont:()=>'Noto Sans KR',cgWeight:()=>500,cgColor:()=>'#ffffff'},
   info:{tLh:()=>1.2,weight2:()=>400,spacing2:L=>L.spacing,color2:L=>L.color,boxTitle:L=>L.boxText,hdSize:()=>2.6,ntSize:()=>1.35,nt2Size:()=>1.25,ibColor:()=>'#ffffff',bandr_c:L=>L.bandColor,band2r_c:L=>L.band2Color,tagr_c:L=>L.bandColor,tag2r_c:L=>L.band2Color,cbox_c:L=>L.capMain,cwFont:L=>L.cFont,cwWeight:L=>L.cWeight,cwSize:L=>L.cSize,cbox2_c:L=>L.capLight,ibW:()=>86.4,ibH:()=>64,csWeight:()=>500,csSpacing:()=>35,
@@ -4980,7 +4996,7 @@ function insRow(grp,slideKey,ik){const sc=refSc(grp,slideKey,ik),kd=grp==='song'
   d.querySelector('[data-ins=text]').onclick=()=>sc?objNew(sc,'text'):toast('먼저 자막을 넣어 주세요');d.querySelector('[data-ins=shape]').onclick=e=>{if(!sc)return toast('먼저 자막을 넣어 주세요');shapePop(e.currentTarget,k=>objNew(sc,'shape',k));};
   d.querySelector('[data-ins=media] input').onchange=async e=>{const f=e.target.files[0];e.target.value='';await mediaImport(f);};
   d.querySelector('[data-ins=bg]').onclick=e=>{if(e.target.closest('[data-x]'))return;const g=lookSlideKey&&songGroups().find(q=>q.items.some(s=>s.ovKey===lookSlideKey&&bgKind(s)===kd));setRib(null);bgOpen(g||null,kd);};
-  d.querySelector('[data-ins=logo] input').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{MEDIA.logo=await readImage(f,640,'image/png');for(const q of['song','word','quote','info'])if(LOOK[q].logoPos==='off')LOOK[q].logoPos='footer';store.set('look',LOOK);teamSet('look');saveMedia('logo');buildLookUI();renderShots();}catch(err){toast(err.message);}};
+  d.querySelector('[data-ins=logo] input').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{MEDIA.logo=await readImage(f,640,'image/png');for(const q of['song','word','quote','info'])if(LOOK[q].logoPos==='off')LOOK[q].logoPos='footer';SL.own=true;scheduleSave();saveMedia('logo');buildLookUI();renderShots();}catch(err){toast(err.message);}};
   d.querySelectorAll('[data-x]').forEach(b=>{const go=e=>{e.preventDefault();e.stopPropagation();const k=b.dataset.x;if(k==='logo')MEDIA.logo=null;else MEDIA[MEDIA[grp]?grp:'word']=null;saveMedia(k==='logo'?'logo':MEDIA[grp]===null?grp:'word');buildLookUI();renderShots();};b.onclick=go;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go(e);};});
   return d;}
 // 목록·새로 넣기에서 고른 항목을 슬라이드에서도 고르기
@@ -5026,7 +5042,7 @@ function buildLookUI(){
   const sw=(g,k,label,after)=>{const l=document.createElement('label');l.className='lksw lkwide';l.innerHTML=`<span>${label}${allTag(k)}</span><input type="checkbox" role="switch"><i aria-hidden="true"></i>`;const i=l.querySelector('input');i.checked=!!T(k)[k];
     i.onchange=()=>{T(k)[k]=i.checked;saveLook();if(after)after(i.checked);};g.appendChild(l);return l;};
   const color=(g,k,label)=>{const l=document.createElement('label');l.className='lkcol';l.innerHTML=`<span>${label}</span><span class="sw0"><input type="color" value="${L[k]}" aria-label="${label}"><b style="background:${L[k]}"></b><em>${String(L[k]).toUpperCase()}</em></span>`;
-    const i=l.querySelector('input'),b=l.querySelector('b'),em=l.querySelector('em');i.oninput=()=>{if(k==='capHex'&&scope!=='slide'){let ch=0;for(const s0 of parseScreens())if(s0.ed==='quote'&&songColors['📖'+s0.ref]){delete songColors['📖'+s0.ref];ch=1;}if(ch){store.set('songColors',songColors);teamSet('songColors');}}L[k]=i.value;b.style.background=i.value;em.textContent=i.value.toUpperCase();saveLook();};g.appendChild(l);return l;};
+    const i=l.querySelector('input'),b=l.querySelector('b'),em=l.querySelector('em');i.oninput=()=>{if(k==='capHex'&&scope!=='slide'){let ch=0;for(const s0 of parseScreens())if(s0.ed==='quote'&&songColors['📖'+s0.ref]){delete songColors['📖'+s0.ref];ch=1;}if(ch)saveColors();}L[k]=i.value;b.style.background=i.value;em.textContent=i.value.toUpperCase();saveLook();};g.appendChild(l);return l;};
   // 색 조합 견본: 누르면 진한 상자 색 · 밝은 상자 색이 같이 바뀌어요
   const pairs=g=>{const w=document.createElement('div');w.className='lk lkwide capairs';w.innerHTML='<span>색 조합</span><div role="radiogroup" aria-label="상자 색 조합"></div>';const rg=w.querySelector('div');
     CAPPAIRS.forEach(([n,m,p])=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.title=n;b.setAttribute('aria-label',n);
@@ -5038,13 +5054,13 @@ function buildLookUI(){
     if(lookVert()){const nm=isLogo?'로고':'배경 사진';w.classList.add('mcell');
       w.innerHTML=on?`<label class="mpic${isLogo?' logo':''}" data-tip="${nm} 바꾸기"><img src="${MEDIA[k]}" alt="${nm}"><input class="sr" type="file" accept="image/*" aria-label="${nm} 바꾸기"></label><button type="button" class="mdel" aria-label="${nm} 지우기" data-tip="${nm} 지우기"><i class="ph ph-x" aria-hidden="true"></i></button>`
         :`<label class="btn ibtn mplus" data-tip="${nm} 넣기"><input class="sr" type="file" accept="image/*" aria-label="${nm} 넣기"><i class="ph ph-plus" aria-hidden="true"></i></label>`;
-      w.querySelector('input').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{MEDIA[k]=await readImage(f,isLogo?640:1920,isLogo?'image/png':'image/jpeg');if(isLogo)for(const q of['song','word','quote','info'])if(LOOK[q].logoPos==='off')LOOK[q].logoPos='footer';if(isLogo){store.set('look',LOOK);teamSet('look');}saveMedia(k);buildLookUI();renderShots();}catch(err){toast(err.message);}};
+      w.querySelector('input').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{MEDIA[k]=await readImage(f,isLogo?640:1920,isLogo?'image/png':'image/jpeg');if(isLogo)for(const q of['song','word','quote','info'])if(LOOK[q].logoPos==='off')LOOK[q].logoPos='footer';if(isLogo){SL.own=true;scheduleSave();}saveMedia(k);buildLookUI();renderShots();}catch(err){toast(err.message);}};
       w.querySelector('.mdel')?.addEventListener('click',()=>{MEDIA[k]=null;saveMedia(k);buildLookUI();renderShots();});g.appendChild(w);return;}
     const nm=isLogo?'로고':'사진';
     w.innerHTML=`<div class="mthumb${isLogo?' logo':''}${on?'':' empty'}">${on?`<img src="${MEDIA[k]}" alt="${isLogo?'로고':'배경 사진'} 미리보기">`:`<i class="ph ${isLogo?'ph-seal':'ph-image'}" aria-hidden="true"></i>`}</div><span class="mname">${on?(isLogo?'로고':'배경 사진'):nm+' 없음'}</span>
       ${on?`<button class="btn ghost ibtn mx" type="button" aria-label="${nm} 지우기" title="지우기"><i class="ph ph-x" aria-hidden="true"></i></button>`:''}<label class="btn ibtn mplus" title="${nm} ${on?'바꾸기':'넣기'}"><input class="sr" type="file" accept="image/*" aria-label="${nm} ${on?'바꾸기':'넣기'}"><i class="ph ph-plus" aria-hidden="true"></i></label>`;
     w.querySelector('input').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-      try{MEDIA[k]=await readImage(f,isLogo?640:1920,isLogo?'image/png':'image/jpeg');if(isLogo&&L.logoPos==='off'){LOOK.song.logoPos=LOOK.song.logoPos==='off'?'footer':LOOK.song.logoPos;LOOK.word.logoPos=LOOK.word.logoPos==='off'?'footer':LOOK.word.logoPos;LOOK.quote.logoPos=LOOK.quote.logoPos==='off'?'footer':LOOK.quote.logoPos;LOOK.info.logoPos=LOOK.info.logoPos==='off'?'footer':LOOK.info.logoPos;store.set('look',LOOK);teamSet('look');}
+      try{MEDIA[k]=await readImage(f,isLogo?640:1920,isLogo?'image/png':'image/jpeg');if(isLogo&&L.logoPos==='off'){LOOK.song.logoPos=LOOK.song.logoPos==='off'?'footer':LOOK.song.logoPos;LOOK.word.logoPos=LOOK.word.logoPos==='off'?'footer':LOOK.word.logoPos;LOOK.quote.logoPos=LOOK.quote.logoPos==='off'?'footer':LOOK.quote.logoPos;LOOK.info.logoPos=LOOK.info.logoPos==='off'?'footer':LOOK.info.logoPos;SL.own=true;scheduleSave();}
         saveMedia(k);buildLookUI();renderShots();}catch(err){toast(err.message);}};
     w.querySelector('.mx')?.addEventListener('click',()=>{MEDIA[k]=null;saveMedia(k);buildLookUI();renderShots();});g.appendChild(w);};
   // 빈 화면: 배경만 골라요
@@ -5127,7 +5143,7 @@ function buildLookUI(){
     if(L.style!=='cap'){text(s.p,'tag1','윗줄');text(s.p,'tag2','아랫줄');}}
   if(!cap){
     // 배경
-    s=sec('bg','배경','ph-image');upload(s.p,grp,false);
+    s=sec('bg','배경','ph-image');if(!MNO)upload(s.p,grp,false);
     // 배경 보관함: 고른 슬라이드가 있으면 그 곡부터, 없으면 이 종류 전체부터
     {const b=document.createElement('button'),kd=grp==='song'||grp==='info'?grp:'word';b.type='button';b.className='btn lkwide bgopen';b.innerHTML='<i class="ph ph-images" aria-hidden="true"></i> 배경 보관함';if(lookVert()){b.className='btn ibtn bgopen';b.innerHTML='<i class="ph ph-images" aria-hidden="true"></i>';b.dataset.tip='배경 보관함';b.setAttribute('aria-label','배경 보관함');}
       b.onclick=()=>{const g=lookSlideKey&&songGroups().find(q=>q.items.some(x=>x.ovKey===lookSlideKey&&bgKind(x)===kd));setRib(null);bgOpen(g||null,kd);};const row=lookVert()&&s.p.querySelector('.media2');if(row)row.prepend(b);else s.p.appendChild(b);}
@@ -5170,14 +5186,16 @@ function noteLook(){const now=lookSnap();if(lookPrev===null){lookPrev=now;return
   if(Date.now()-lookPrevT>600)histPush(lookPrev);lookPrev=now;lookPrevT=Date.now();lookUndoBtn();}
 // 글을 고친 것: 그 줄(ed) 또는 순서·광고 칸(iid)만 기억해요. 그 사이 다른 사람이 고친 글은 안 건드려요
 function noteText(h){if(JSON.stringify(h.a)===JSON.stringify(h.b))return;histPush(h);lookPrevT=0;}
-// 다른 예배를 열면 비우고, 같은 예배가 팀원 글로 바뀌면 '이 슬라이드만'은 팀원 것을 지켜요
-function histLoad(id){if(histId!==id){histId=id;lookHist=[];lookFut=[];}else{const f=h=>typeof h==='string'?JSON.stringify({...JSON.parse(h),SLIDE_OV}):h;lookHist=lookHist.map(f);lookFut=lookFut.map(f);}lookPrev=lookSnap();lookPrevT=0;lookUndoBtn();}
+// 팀원이 바꾼 모양(was → 지금 LOOK)은 내 되돌리기·다시 하기에서도 지켜요
+function lookKeep(was){if(!was)return;const keep=h=>{if(typeof h!=='string')return h;const o=JSON.parse(h);for(const g in LOOK)for(const p of new Set([...Object.keys(LOOK[g]),...Object.keys(was[g]||{})]))if(JSON.stringify(LOOK[g][p])!==JSON.stringify((was[g]||{})[p])){if(!o.LOOK[g])o.LOOK[g]={};if(LOOK[g][p]===undefined)delete o.LOOK[g][p];else o.LOOK[g][p]=LOOK[g][p];}return JSON.stringify(o);};lookHist=lookHist.map(keep);lookFut=lookFut.map(keep);}
+// 다른 예배를 열면 비우고, 같은 예배가 팀원 글로 바뀌면 '이 슬라이드만'·모양은 팀원 것을 지켜요
+function histLoad(id,was){if(histId!==id){histId=id;lookHist=[];lookFut=[];}else{lookKeep(was);const f=h=>typeof h==='string'?JSON.stringify({...JSON.parse(h),SLIDE_OV}):h;lookHist=lookHist.map(f);lookFut=lookFut.map(f);}lookPrev=lookSnap();lookPrevT=0;lookUndoBtn();}
 function textSwap(h,from,to){
   if(h.iid){const it=INFO.find(o=>o.id===h.iid);if(!it||(it[h.f]||'')!==from)return false;if(to===''&&h.f==='date')delete it[h.f];else it[h.f]=to;saveInfo();return true;}
   const ta=$(h.ta),ls=ta.value.split('\n');let hit=-1;for(let i=0;i+from.length<=ls.length;i++)if(from.every((x,j)=>x===ls[i+j])&&(hit<0||Math.abs(i-h.at)<Math.abs(hit-h.at)))hit=i;
   if(hit<0)return false;ls.splice(hit,from.length,...to);ta.value=ls.join('\n');ta.dispatchEvent(new Event('input',{bubbles:true}));return true;}
 function lookTo(v){v=JSON.parse(v);LOOK=mkLook(v.LOOK);SLIDE_OV=newFontsAll(v.SLIDE_OV||{});lookPrev=lookSnap();lookPrevT=0;
-  store.set('look',LOOK);teamSet('look');store.set('slideOv',SLIDE_OV);scheduleSave();lookChanged();}
+  SL.own=true;store.set('slideOv',SLIDE_OV);scheduleSave();lookChanged();}
 function histGo(from,to,back){endInline(true);if(!from.length)return;const h=from.pop();let ok=true;
   if(typeof h==='string'){to.push(lookSnap());lookTo(h);}else if(textSwap(h,back?h.a:h.b,back?h.b:h.a))to.push(h);else ok=false;
   buildLookUI();renderShots();if($('slidebox').classList.contains('on'))sbRefresh();lookUndoBtn();
@@ -5191,7 +5209,7 @@ addEventListener('keydown',e=>{if(!RICH||!(e.metaKey||e.ctrlKey)||e.altKey)retur
 addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||e.target.closest?.('input:not([type=range]):not([type=checkbox]):not([type=color]),textarea,[contenteditable]')||document.querySelector('dialog[open]'))return;
   const k=e.key.toLowerCase(),re=k==='y'||k==='z'&&e.shiftKey;if(k!=='z'&&!re)return;
   if(!edOn()&&!$('slidebox').classList.contains('on')&&!lookSlideKey)return;e.preventDefault();re?redoLook():undoLook();});
-function saveLook(){noteLook();store.set('look',LOOK);teamSet('look');for(const k in SLIDE_OV)if(!Object.keys(SLIDE_OV[k]).length)delete SLIDE_OV[k];store.set('slideOv',SLIDE_OV);{const v=JSON.stringify(SLIDE_OV);if(v!==saveLook.v){if(Object.keys(SLIDE_OV).length)OV_LINE=true;saveLook.v=v;scheduleSave();}}renderShots();lookChanged();if($('slidebox').classList.contains('on'))drawSlide();}
+function saveLook(){noteLook();SL.own=true;scheduleSave();for(const k in SLIDE_OV)if(!Object.keys(SLIDE_OV[k]).length)delete SLIDE_OV[k];store.set('slideOv',SLIDE_OV);{const v=JSON.stringify(SLIDE_OV);if(v!==saveLook.v){if(Object.keys(SLIDE_OV).length)OV_LINE=true;saveLook.v=v;scheduleSave();}}renderShots();lookChanged();if($('slidebox').classList.contains('on'))drawSlide();}
 
 /* ---- 캔버스로 화면 그리기 (미리보기와 내려받기가 똑같이 나와요) ---- */
 function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
@@ -5487,9 +5505,9 @@ function layInfo(ik,v){const I=LOOK.info,t=thOf(ik),p='k_'+ik+'_';
 const fontsOf=t=>[...new Set([t.f1,t.f2,t.fb])];
 function thFonts(t,then){Promise.all(fontsOf(t).flatMap(f=>[400,500,600,700,800,900].map(w=>document.fonts.load(`${w} 40px "${f}"`,'가나다라 주 하나님 감사 POINT 0123').catch(()=>{})))).then(then);}
 // 입히기 · 빼기 (둘 다 '되돌리기'로 돌아가요)
-function thSet(next,msg,colors={}){const old=JSON.stringify(LOOK),oc=JSON.stringify(songColors);LOOK=mkLook(next);songColors=colors;store.set('songColors',songColors);teamSet('songColors');saveLook();buildLookUI();
+function thSet(next,msg,colors={}){const old=JSON.stringify(LOOK),oc=JSON.stringify(songColors);LOOK=mkLook(next);songColors=colors;saveColors();saveLook();buildLookUI();
   const t=thOf();if(t)thFonts(t,()=>{_glyphKey='';renderShots();});renderStartThemes();
-  toastUndo(msg,()=>{LOOK=mkLook(JSON.parse(old));songColors=JSON.parse(oc);store.set('songColors',songColors);teamSet('songColors');saveLook();buildLookUI();renderStartThemes();});}
+  toastUndo(msg,()=>{LOOK=mkLook(JSON.parse(old));songColors=JSON.parse(oc);saveColors();saveLook();buildLookUI();renderStartThemes();});}
 // 처음 입힐 때의 모양(thPrev)을 같이 저장해 두고, 다른 테마로 바꿔도 그 처음 모양을 지켜요
 function thApply(id,o){const t=THEMES.find(q=>q.id===id);if(!t)return;const prev=LOOK.info.thPrev||(()=>{const L=JSON.parse(JSON.stringify(LOOK));delete L.info.thPrev;return JSON.stringify({L,c:songColors});})(),n=thLook(LOOK,t,o);n.info.thPrev=prev;
   const ps=Array.isArray(o.parts)?o.parts:TH_PARTS.map(p=>p[0]),c={};for(const k in songColors){const p=k[0]==='📖'?'word':k[0]==='ℹ'?(INFO.find(x=>x.id===k.slice(1))||{}).k:'song';if(!(p&&ps.includes(p)||p==='word'&&ps.includes('quote')))c[k]=songColors[k];}
@@ -5713,7 +5731,7 @@ function shotGroupEl(g,groups,n0,{cw=480}={}){
   const toColor=()=>{const old=SBG,sess=curSess,n={...SBG};let any=false;
     for(const x of tg){const k2=bgKeyOf(x.items[0]),r2=SBG[k2],o2=!!(r2&&r2.off),ph=(r2&&!o2?r2:null)||SBG[bgKind(x.items[0])]||MEDIA[x.type==='word'?'word':x.type==='info'?'info':'song'];if(!ph||o2)continue;n[k2]={off:1,...(r2&&!o2?{was:r2}:{})};any=true;}
     if(!any)return false;SBG=n;saveSession();bgChanged();toastUndo(allInfo&&tg.length>1?'모든 순서·광고를 사진 대신 색으로 바꿨어요':'이 묶음만 사진 대신 색으로 바꿨어요',()=>{if(curSess!==sess)return;SBG=old;saveSession();bgChanged();});return true;};
-  const setCol=v=>{if(g.type==='info')for(const x of tg)songColors['ℹ'+x.items[0].iid]=v;else songColors[key]=v;store.set('songColors',songColors);teamSet('songColors');};
+  const setCol=v=>{if(g.type==='info')for(const x of tg)songColors['ℹ'+x.items[0].iid]=v;else songColors[key]=v;saveColors();};
   head.querySelector('.swph')?.addEventListener('click',()=>{if(usesPhoto)return toColor();const n={...SBG};if(raw&&raw.was)n[gk]=raw.was;else delete n[gk];SBG=n;saveSession();bgChanged();});
   head.querySelector('input[type=color]')?.addEventListener('input',e=>{toColor();setCol(e.target.value);clearTimeout(window._ct);window._ct=setTimeout(renderShots,120);});
   head.querySelector('b').textContent=g.title;head.querySelector('b').title=g.title;gw.dataset.k=gKey(g);
@@ -6124,7 +6142,7 @@ function wRename(){const v=$('wRef').value.replace(/\s+/g,' ').trim(),x=wCur(),k
   const mv=(m,a,b)=>{if(m[a]!=null&&m[b]==null){m[b]=m[a];if(!same)delete m[a];return true;}};
   if(mv(WOV,o,n))store.set('wordOv',WOV);
   if(WSRC[o]&&!same){const s=WSRC[o];delete WSRC[o];WSRC[n]={...s,title:v,gen:(v?v+'\n':'')+wParts(s.gen).ls.join('\n')};store.set('wordSrc',WSRC);}
-  if(mv(songColors,'📖'+p.h,'📖'+v)){store.set('songColors',songColors);}
+  if(mv(songColors,'📖'+p.h,'📖'+v))saveColors();
   mv(SBG,'g:📖'+p.h,'g:📖'+v);
   let ov=false;for(const a of Object.keys(SLIDE_OV))if(a.startsWith(pre))ov=mv(SLIDE_OV,a,npre+a.slice(pre.length))||ov;if(ov)saveLook();
   if(k==='w'&&$('bTitle').value.trim()===o)$('bTitle').value=v;
@@ -7137,7 +7155,7 @@ function renameSong(sc,v){const ta=$('outText'),ls=ta.value.split('\n'),o=sc.tl>
   const old=sc.title,num=(ls[o.tl].match(/^\s*\d+\.\s*/)||[''])[0],end=FMT.endMark&&ls[o.tl].trimEnd().endsWith(FMT.endMark)?FMT.endMark:'';if(!v||v===old)return;
   const b=[ls[o.tl]],a=[num+v+end],same=songGroups().some(g=>g.type==='song'&&g.chunk!==sc.chunk&&g.title===old);
   const mv=(m,x,y)=>{if(m[x]!=null&&m[y]==null){m[y]=m[x];if(!same)delete m[x];return true;}};
-  if(mv(songColors,old,v)){store.set('songColors',songColors);teamSet('songColors');}mv(SBG,'g:'+old,'g:'+v);
+  if(mv(songColors,old,v))saveColors();mv(SBG,'g:'+old,'g:'+v);
   for(const k of Object.keys(SLIDE_OV))if(k.startsWith('s:'+old+':'))mv(SLIDE_OV,k,'s:'+v+k.slice(2+old.length));
   const r=results.find(x=>x&&(x.title||'').trim()===old);if(r&&!same){r.title=v;store.set('results',results);}
   ls[o.tl]=a[0];ta.value=ls.join('\n');ta.dispatchEvent(new Event('input',{bubbles:true}));lookPrev=lookSnap();noteText({ta:'outText',at:o.tl,b,a});toast('곡 제목을 바꿨어요');}
@@ -7565,7 +7583,7 @@ ${ex}`,{job:aiJob('format'),modelTier:'default'});
 let BSET={max:32,title:'',nums:true,heads:true,auto:true,gap:false,...store.get('bset2',{})};
 if(!store.get('bsetAuto2',false)){BSET.auto=true;store.set('bset2',BSET);store.set('bsetAuto2',true);}
 function fillBible(){
-  if(store.get('look',{})?.word?.verseGap===undefined&&BSET.gap){LOOK.word.verseGap=true;store.set('look',LOOK);}
+  if(store.get('look',{})?.word?.verseGap===undefined&&BSET.gap){CH_LOOK={...CH_LOOK,word:{...(CH_LOOK.word||{}),verseGap:true}};store.set('look',CH_LOOK);if(!SL.own)LOOK.word.verseGap=true;}
   $('bAuto').checked=!!BSET.auto;if(BSET.auto)BSET.max=autoWordMax();
   $('bMax').value=BSET.max;
   $('vNums').checked=BSET.nums;$('vHeads').checked=BSET.heads;syncWordCtl();
@@ -7726,7 +7744,7 @@ const fmtDate=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${
 const fmtTime=t=>{const d=new Date(t),h=d.getHours();return`${h<12?'오전':'오후'} ${h%12||12}:${String(d.getMinutes()).padStart(2,'0')}`;};
 let SESS=store.get('sessions',[]),curSess=store.get('curSess',null);
 function curS(){return SESS.find(x=>x.id===curSess);}
-function newSessionObj(){return{id:'s'+Date.now().toString(36),name:sundayName(),created:Date.now(),updated:Date.now(),text:'',results:[],verseIn:'',bTitle:'',dirty:false};}
+function newSessionObj(){return{id:'s'+Date.now().toString(36),name:sundayName(),created:Date.now(),updated:Date.now(),text:'',results:[],verseIn:'',bTitle:'',dirty:false,fresh:1};}
 let saveT;
 function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(saveSession,500);}
 function saveSession(){
@@ -7748,7 +7766,7 @@ function loadSession(id){
   $('docTitle').value=c.name;results=c.results||[];store.set('results',results);
   songs.forEach(s=>s.pages.forEach(p=>URL.revokeObjectURL(p.url)));
   songs=results.map(r=>newSong({mode:'lib',title:r.title,result:r,thumb:LIB[r.title]?.thumb,status:'done'}));
-  {const sp=splitCombined(c.text);$('outText').value=sp.song;$('wordText').value=sp.word;$('quoteText').value=sp.quote;store.set('out',sp.song);store.set('wordOut',sp.word);store.set('quoteOut',sp.quote);renderQuoteChips();INFO=sp.info;infoSel=0;loadOv(c.text);histLoad(id);renderInfoAll();}dirty=!!c.dirty;store.set('dirty',dirty);refreshWordMeta();
+  {const was0=histId===id?LOOK:null;sessLook(c);const sp=splitCombined(c.text);$('outText').value=sp.song;$('wordText').value=sp.word;$('quoteText').value=sp.quote;store.set('out',sp.song);store.set('wordOut',sp.word);store.set('quoteOut',sp.quote);renderQuoteChips();INFO=sp.info;infoSel=0;loadOv(c.text);histLoad(id,was0);renderInfoAll();}dirty=!!c.dirty;store.set('dirty',dirty);refreshWordMeta();
   $('verseIn').value=c.verseIn||'';$('bTitle').value=c.bTitle||'';wReset();
   issues=[];checked=false;exported=false;libPend=[];libSkipKey={};$('libBanner').classList.add('hidden');
   renderSongs();renderIssues();refreshOutMeta();renderHist();
@@ -7834,7 +7852,7 @@ function renderSvDetail(){
       <dt>찬양</dt><dd>${titles.length?titles.map(esc).join(' · '):'없음'}</dd><dt>말씀</dt><dd>${v?esc(v):'없음'}</dd><dt>순서</dt><dd>${ordT||'없음'}</dd></dl>
     <div class="svacts"><button type="button" class="btn pri" id="svCopy"><i class="ph ph-copy" aria-hidden="true"></i>복사해서 새 예배로</button>${c.id===curSess?'':'<button type="button" class="btn" id="svGo"><i class="ph ph-arrow-square-out" aria-hidden="true"></i>열기</button>'}<span style="flex:1"></span>${VIEW?'':'<button type="button" class="btn ghost ibtn" id="svDel" aria-label="휴지통으로" title="휴지통으로"><i class="ph ph-trash" aria-hidden="true"></i></button>'}</div>
     <label class="ck svcopy"><input type="checkbox" id="svAllC"${svCopyAll?' checked':''}><span>찬양과 말씀도 같이 복사</span></label>
-    <p class="svhint">‘복사해서 새 예배로’는 순서 · 광고 · 이 예배에만 바꾼 꾸밈을 그대로 두고, 이름은 ${esc(svNewName(c))}(으)로 바꿔요. 디자인 테마는 교회 전체 설정이라 그대로예요.</p>`;
+    <p class="svhint">‘복사해서 새 예배로’는 순서 · 광고 · 이 예배에만 바꾼 꾸밈 · 디자인 테마·모양을 그대로 두고, 이름은 ${esc(svNewName(c))}(으)로 바꿔요. 새로 만들기는 처음 기본 모양으로 시작해요.</p>`;
   box.querySelector('h3').textContent=c.name;
   $('svAllC').onchange=e=>{svCopyAll=e.target.checked;};
   $('svCopy').onclick=()=>svCopy(c);
@@ -7853,7 +7871,7 @@ function svStrip(text){const t=String(text||''),fm=t.match(FMRE),parts=t.replace
 function svCopy(c){
   saveSession();const n=newSessionObj(),all=svCopyAll;
   Object.assign(n,{name:svNewName(c),text:all?c.text:svStrip(c.text),results:all?JSON.parse(JSON.stringify(c.results||[])):[],verseIn:all?c.verseIn||'':'',bTitle:all?c.bTitle||'':''});
-  SESS.unshift(n);loadSession(n.id);saveSession();pushSession(curS());closeSv();
+  SESS.unshift(n);loadSession(n.id);if(!textLook(c.text)){LOOK=mkLook(CH_LOOK);songColors={...CH_COLORS};SL={own:true,m:true};MNO=false;buildLookUI();renderShots();}saveSession();pushSession(curS());closeSv();
   toast(`‘${c.name}’을 복사해 ‘${n.name}’을 만들었어요${all?'':' · 찬양과 말씀은 비워 뒀어요'}`);}
 async function svLoadOlder(){const b=$('svMoreB');if(b){b.disabled=true;b.textContent='불러오는 중…';}
   const all=svAllList(),old=all.length?new Date(all[all.length-1].updated).toISOString():new Date().toISOString();

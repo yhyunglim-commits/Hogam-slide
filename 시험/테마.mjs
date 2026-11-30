@@ -140,11 +140,12 @@ try{
    is('찬양 제목 카드: 채운 글자로 바꾸기',r.fillTitle);
    is('테마 창의 빼기 단추로 빼기',r.off);}
   // 디자인 다듬기 (2026-11-30 호감 "모든 교회"): 순서·광고 800→700 · 곡 제목 아래 왼쪽 구석 · 직접 옮긴 제목·고른 굵기는 그대로 · 한 번만
-  is('모든 교회 한 번 옮기기: 800→700 · 곡 제목 구석 · 옮긴 제목·고른 굵기는 그대로',await ev(`const a=mkLook({song:{title:true},info:{weight:800}}),b=mkLook({song:{title:true,oy_title:3},info:{weight:900}}),c=mkLook({song:{title:true,tPos:'top'},info:{weight:800,dz2:1}}),d=mkLook({});
-     return a.info.weight===700&&a.song.tPos==='corner'&&b.info.weight===900&&b.song.tPos==='top'&&c.info.weight===800&&c.song.tPos==='top'&&d.info.weight===700&&d.song.tPos==='corner'`));
-  is('곡 제목 아래 구석: 아래 왼쪽 · 가사 위로 바꾸면 가사 위',await ev(`const s=ZF(s=>s.type==='song')[0],t=()=>{const c=document.createElement('canvas');c.width=1920;c.height=1080;return drawScreen(c,s,0,{}).texts.find(t=>t.kind==='title');};LOOK.song.title=true;LOOK.song.tPos='corner';const a=t();LOOK.song.tPos='top';const b=t();LOOK.song.tPos='corner';
+  is('모든 교회 한 번 옮기기: 800→700 · 곡 제목은 가사 위 그대로 · 고른 굵기는 그대로',await ev(`const a=mkLook({song:{title:true},info:{weight:800}}),b=mkLook({song:{title:true,oy_title:3},info:{weight:900}}),c=mkLook({song:{title:true,tPos:'top'},info:{weight:800,dz2:1}}),d=mkLook({});
+     return a.info.weight===700&&a.song.tPos==='top'&&b.info.weight===900&&b.song.tPos==='top'&&c.info.weight===800&&c.song.tPos==='top'&&d.info.weight===700&&d.song.tPos==='top'`));
+  is('곡 제목 아래 구석: 아래 왼쪽 · 가사 위로 바꾸면 가사 위',await ev(`const s=ZF(s=>s.type==='song')[0],t=()=>{const c=document.createElement('canvas');c.width=1920;c.height=1080;return drawScreen(c,s,0,{}).texts.find(t=>t.kind==='title');};LOOK.song.title=true;LOOK.song.tPos='corner';const a=t();LOOK.song.tPos='top';const b=t();
      return !!a&&a.align==='left'&&a.y0>900&&!!b&&b.y0<a.y0`));
-  is('아래 문구·곡 제목 기본 자간이 좁음 (넓게 벌린 작은 글 안 씀)',await ev(`const L=mkLook({});return lv({},'fSpacing','song')<=10&&lv({},'tSpacing','song')===0&&lv({},'fWeight','song')<=600`));
+  // 처음 기본 양식 (2026-12-01 호감: 곡 제목 가사 위 가운데 · 넓게 벌린 곡 제목 · 넓게 벌린 굵은 아래 문구)
+  is('기본: 곡 제목 가사 위 · 곡 제목 자간 12 · 아래 문구 굵기 800 자간 62',await ev(`const L=mkLook({});return L.song.tPos==='top'&&lv({},'fSpacing','song')===62&&lv({},'tSpacing','song')===12&&lv({},'fWeight','song')===800`));
   is('새 표지에는 영어 띠 글이 없음',await ev(`return newInfo('cover').k==='cover'&&!newInfo('cover').band`));
   // 실제 크기 알림: 순서 이름이 길어 줄어 그려지면 도구에 그 크기를 알려요 (2026-11-30 호감: 57pt인데 작게 보이던 것)
   is('글이 길어 줄어 보이면 실제 크기 알림',await ev(`INFO.push({id:'long1',k:'notice',body:'특별기도4'+String.fromCharCode(0x2028)+'오순절 신앙 전래 100주년 기념대회를 위하여\\n예산위원장 김상배 목사'});saveInfo();await W(500);const i=allShots().findIndex(s=>s.iid==='long1');openSlide(i);await W(400);edSel(bigCv,['ihead']);lookRun=null;lookPickK='ihead';lookPane='text';buildLookUI();await W(200);const t=(document.querySelector('#lookCtl .tp-fit')||{}).textContent||'';closeSlide();return /줄어 보여요/.test(t)`));

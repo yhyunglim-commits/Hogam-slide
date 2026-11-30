@@ -86,7 +86,8 @@ try{
   const t1=Date.now();await fix('나');let fast=0;while(Date.now()-t1<8000){if(await ev(`return LIVE.sig===liveSig()`)){fast=Date.now()-t1;break;}await z(60);}
   await z(400);const edited=await pix(P);is(`편집하면 단추 없이 나감 (${fast}ms)`,fast>0&&edited!==first);is('바꾼 송출 순서는 지켜짐',await ids()===o1);
   // 팀원이 바꾼 모양은 저절로 안 나감
-  await ev(`teamApply('look',{...LOOK,song:{...LOOK.song,size:LOOK.song.size+1}})`);await z(2500);is('팀원이 바꾼 모양은 저절로 안 나감',await pix(P)===edited);
+  // 모양이 예배에 저장 안 된 예전 예배(SL.own=false)는 교회 모양을 따라가요 — 팀원이 교회 모양을 바꾼 경우 (2026-11-30 예배마다 모양)
+  await ev(`SL.own=false;teamApply('look',{...LOOK,song:{...LOOK.song,size:LOOK.song.size+1}})`);await z(2500);is('팀원이 바꾼 모양은 저절로 안 나감',await pix(P)===edited);
   await ev(`$('dlLive').click()`);is('팀원 모양 알림',await until(`!$('lvChg').classList.contains('hidden')&&$('lvChgTx').textContent.includes('팀원')`,4000));
   await ev(`$('lvApply').click()`);is('반영을 누르면 나감',await until(`LIVE.sig===liveSig()&&$('lvChg').classList.contains('hidden')`)&&(await z(800),await pix(P))!==edited);
   await ev(`$('lvOrder0').click()`);is('원래 순서로',await ids()===o0);
