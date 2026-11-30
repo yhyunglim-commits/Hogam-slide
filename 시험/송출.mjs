@@ -33,7 +33,7 @@ try{
     LOOK.quote.quoteStyle='caption';setPage('slides')`);await z(1500);
   // 배경·로고 넣는 칸
   await ev(`lookTab='song';MEDIA.song=null;setPage('slides')`);await z(700);
-  is('넣기 줄: 텍스트·도형·미디어·배경·로고 한 줄',await ev(`const r=document.querySelector('#lookCtl .tp-add');return !!r&&[...r.children].map(c=>c.dataset.ins).join()==='text,shape,media,bg,logo'&&!document.querySelector('#lookCtl .media2')`));
+  is('넣기 줄: 테마·텍스트·도형·미디어·배경·로고 한 줄',await ev(`const r=document.querySelector('#lookCtl .tp-add');return !!r&&[...r.children].map(c=>c.dataset.ins).join()==='theme,text,shape,media,bg,logo'&&!document.querySelector('#lookCtl .media2')`));
   await ev(`const c=document.createElement('canvas');c.width=160;c.height=90;c.getContext('2d').fillStyle='#964';c.getContext('2d').fillRect(0,0,160,90);const b=await new Promise(r=>c.toBlob(r)),dt=new DataTransfer();dt.items.add(new File([b],'a.png',{type:'image/png'}));const i=document.querySelector('#lookCtl [data-ins=logo] input');i.files=dt.files;i.dispatchEvent(new Event('change'))`);
   is('로고를 넣으면 그 자리에 작은 그림과 ×',await until(`MEDIA.logo&&document.querySelector('#lookCtl [data-ins=logo] .tp-th')&&document.querySelector('#lookCtl [data-ins=logo] .tp-x')`,5000));
   await ev(`document.querySelector('#lookCtl [data-ins=logo] .tp-x').click()`);await z(300);is('×로 로고를 지움',await ev(`return !MEDIA.logo&&!document.querySelector('#lookCtl [data-ins=logo] .tp-th')`));await ev(`setRib(null)`);

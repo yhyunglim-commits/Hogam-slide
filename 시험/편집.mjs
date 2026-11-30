@@ -38,7 +38,7 @@ try{
    await Promise.all([400,700,800].flatMap(w=>['Dongle','Noto Sans KR','Nanum Myeongjo','Gowun Batang'].map(f=>document.fonts.load(w+' 40px "'+f+'"','여호와는 나의 목자시니').catch(()=>{}))));
    const out=[],base=JSON.stringify(LOOK);
    const OWN={isub:['isub'],lyrics:['lyrics'],title:['title','ititle','ihead'],body:['body','inotice','ibody'],ref:['ref'],head:['head'],note:['inote'],sub:['sub'],footer:[],box:[],capref:[],capright:[],band:['iband'],time:['itime'],tag:['itag'],tag2:['itag2']};
-   const TI=['설교제목','광고제목','고백문']; // 방송 자막에서 제목에 속하는 글
+   const TI=['설교제목','광고제목','고백문','기도']; // 기도: 안내 자막의 순서 이름 (2026-11-30부터 순서 이름이 따로) // 방송 자막에서 제목에 속하는 글
    for(const [p,st,nm] of [['song',null,'찬양'],['word',null,'본문'],['quote','body','참고 본문'],['quote','caption','참고 자막'],['quote','box2','두 색 상자'],['info:a1','full','표지'],['info:a2','full','안내'],['info:a3','full','광고'],['info:a4','full','설교'],['info:a5','full','고백문'],['info:a2','cap','안내 자막'],['info:a3','cap','광고 자막'],['info:a4','cap','설교 자막'],['info:a5','cap','고백문 자막']])for(const sc of ['all','slide']){
     const[g,id]=p.split(':'),reset=()=>{SLIDE_OV={};LOOK=mkLook(JSON.parse(base));LOOK.quote.capRight='오른쪽 문구';for(const k of ['song','word','info'])LOOK[k].footer='호감교회 HOGAM';if(g==='quote')LOOK.quote.quoteStyle=st;if(g==='info')LOOK.info.style=st;};reset();
     const o=songGroups().flatMap(gg=>gg.items.map(s=>({s,si:gg.songIdx||0}))).find(x=>tabOf(x.s)===g&&(!id||x.s.iid===id));
