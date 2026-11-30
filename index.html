@@ -1927,6 +1927,29 @@ input[type=checkbox]{width:18px!important;height:18px!important;flex:none}
 /* 첫 화면: 예배 제목 + 콘티 창 + 이전 예배 목록 (뒤 작업 화면은 탭 제목만 남기고 비워 보여요) */
 .contic .cwrap{display:flex;min-height:0;flex:1 1 auto}.contic .cmain{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0}
 #contibox.start .contic{width:min(1000px,100%)}
+/* 첫 화면 (2026-11-30 디자인 다듬기 4단계): 제목 + 새로 만들기 → 시작 방법 한 줄 → 지난 예배를 첫 장 그림으로 (주인공) */
+#contibox.start .cwrap{flex-direction:column}
+#contibox.start .cmain{flex:none}
+#contibox.start .cbody{flex:none;padding-bottom:16px}
+#contibox.start .chist{order:2;flex:1 1 auto;border-right:0;border-top:1px solid var(--line);padding:16px 20px 20px;display:grid;grid-template-columns:1fr minmax(0,240px);align-content:start;column-gap:12px}
+#contibox.start .cwrap:has(#contiHomeP[hidden]) .chist{display:none}
+#contibox.start .chist h3{align-self:center;margin:0 0 12px}
+#contibox.start #contiHistQ{margin:0 0 12px;height:32px;font-size:13px}
+#contibox.start .chist ul{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 16px}
+#contibox.start .chist li button{padding:0;gap:4px;background:none!important}
+#contibox.start .chist .hth{display:block;aspect-ratio:16/9;border-radius:6px;background:var(--stage);overflow:hidden;margin-bottom:4px;box-shadow:0 0 0 1px var(--line)}
+#contibox.start .chist .hth img{width:100%;height:100%;object-fit:cover;display:block}
+#contibox.start .chist li button:hover .hth,#contibox.start .chist li button:focus-visible .hth{box-shadow:0 0 0 2px var(--pri)}
+#contibox.start .chist .empty{grid-column:1/-1}
+#contibox.start .cpick3 button{min-height:0;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:0;align-items:center;text-align:left;justify-content:start}
+#contibox.start .cpick3 i{grid-row:1/span 2;font-size:24px;margin:0}
+#contibox.start .cpick3 b{font-size:15px}
+#contibox.start .cpick3 span{font-size:12px}
+#contibox.start .cpick3 small{display:none}
+#contibox.start .contic .cstart #contiBlank{flex:none;height:38px;padding:0 16px}
+#contibox.start .contic .cstart input{width:auto;height:38px;box-sizing:border-box}
+.contic .cthemes{display:none} /* 테마는 편집 화면 '테마' 단추에서 (첫 화면은 시작에만 집중) */
+@media (max-width:760px){#contibox.start .chist ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .contic .cstart{display:flex;align-items:center;gap:10px;padding:0 20px 12px;flex-wrap:wrap}
 .contic .cstart label{font-size:13px;font-weight:600;color:var(--text2)}
 .contic .cstart input{flex:1 1 220px;min-width:0;font-size:17px;font-weight:700;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--text)}
@@ -1964,7 +1987,7 @@ body.starting #v-home>:not(header.doc){visibility:hidden}
 #contibox{align-items:center}
 #setbox,#trashbox{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 body:has(.logbox.on,.fmtbox.on,#slidebox.on,#lightbox.on) header.doc{z-index:40!important}
-#contiBlank{margin-left:-12px} /* 맨 아래 왼쪽 (하루 안 보기는 오른쪽 끝, 2026-11-30) */
+#contiBlank{margin-left:0} /* 제목 칸 옆 새로 만들기 (2026-11-30 디자인 다듬기 4단계) */
 #contiHistQ{width:100%;box-sizing:border-box;height:36px;margin-bottom:8px;font-size:15px}
 #contiHomeP:focus{outline:0!important;box-shadow:none!important}
 .cpick3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -3376,9 +3399,9 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 <div class="logbox" id="contibox" role="dialog" aria-modal="true" aria-labelledby="contiTitle">
   <div class="lcard contic"><div class="lhead"><h2 id="contiTitle">지금 예배에 순서 넣기</h2><span class="meta" id="contiMeta"></span><button class="btn ghost ibtn" id="contiClose" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button></div>
     <div class="cwrap">
-    <aside class="chist" id="contiHist" hidden aria-label="이전 예배"><h3>이전 예배</h3><input type="search" id="contiHistQ" placeholder="예배 이름 · 곡 제목" aria-label="이전 예배 찾기" autocomplete="off"><ul id="contiHistList"></ul></aside>
+    <aside class="chist" id="contiHist" hidden aria-label="지난 예배"><h3>지난 예배</h3><input type="search" id="contiHistQ" placeholder="예배 이름 · 곡 제목" aria-label="이전 예배 찾기" autocomplete="off"><ul id="contiHistList"></ul></aside>
     <div class="cmain">
-    <div class="cstart" id="contiStartTop" hidden><label for="contiName">예배 제목</label><input type="text" id="contiName" autocomplete="off" placeholder="예) 11월 23일 주일예배"></div>
+    <div class="cstart" id="contiStartTop" hidden><label for="contiName">예배 제목</label><input type="text" id="contiName" autocomplete="off" placeholder="예) 11월 23일 주일예배"><button type="button" class="btn pri" id="contiBlank" hidden>새로 만들기</button></div>
     <div class="cbody" id="contiStep1">
       <div class="cpane" id="contiHomeP" tabindex="-1">
       <div class="cpick3">
@@ -3387,7 +3410,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
         <button type="button" data-cm="form"><i class="ph ph-pencil-simple-line" aria-hidden="true"></i><b>양식 작성하기</b><span>양식에 따라 직접 작성해주세요.</span></button>
       </div>
       <section class="cthemes" aria-labelledby="contiThT"><h3 id="contiThT">디자인 테마</h3><div class="chthm" id="contiThemes"></div></section>
-      <div class="cfoot"><button type="button" class="btn ghost" id="contiBlank" hidden>빈 화면으로 시작</button><label class="ck" id="contiOffL" hidden><input type="checkbox" id="contiOff"><span>오늘 하루 안 보기</span></label></div>
+      <div class="cfoot"><label class="ck" id="contiOffL" hidden><input type="checkbox" id="contiOff"><span>오늘 하루 안 보기</span></label></div>
       </div>
       <div class="cpane" id="contiImgP" hidden>
       <label class="cbig" id="contiDrop"><input type="file" id="contiPick" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" multiple aria-label="찬양콘티, 예배순서지 올리기 (JPG, PDF, PNG)">
@@ -6610,7 +6633,7 @@ function renderStartHist(){const ul=$('contiHistList');if(!ul)return;try{renderS
   if(!list.length){ul.innerHTML=`<li class="empty">${q?'찾는 예배가 없어요':'아직 기록이 없어요'}</li>`;return;}
   ul.innerHTML='';list.forEach(c=>{const n=(c.results||[]).length,li=document.createElement('li'),b=document.createElement('button');b.type='button';
     const tags=(c.name===sundayName()?'<i class="tag wk">이번 주</i>':'')+(c.by&&me&&c.by!==me.name?`<i class="tag">팀원 ${esc(c.by)}</i>`:'');
-    b.innerHTML=`<b></b><small>${tags}${fmtDate(c.updated)} · ${n?`${n}곡`:'곡 없음'}${c.verseIn?' · 말씀':''}</small>`;b.querySelector('b').textContent=c.name;
+    b.innerHTML=`<span class="hth">${STHUMB[c.id]?`<img src="${STHUMB[c.id]}" alt="">`:''}</span><b></b><small>${tags}${fmtDate(c.updated)} · ${n?`${n}곡`:'곡 없음'}${c.verseIn?' · 말씀':''}</small>`;b.querySelector('b').textContent=c.name;
     b.onclick=()=>{closeConti();if(c.id!==curSess){saveSession();loadSession(c.id);}toast(`‘${c.name}’을 열었어요`);};li.appendChild(b);ul.appendChild(li);});}
 $('contiBlank').onclick=()=>{startNew();closeConti();setPage('song');toast('새 예배를 시작했어요');};
 // 순서지·주보 사진: 골라 넣기 · 끌어 넣기 · 붙여 넣기
