@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>시안 · 사이드바 정리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.2/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.2/src/fill/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0d;color:#e8e8ea;font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;padding:28px}
+h1{font-size:20px;margin:0 0 6px}.sub{color:#9a9aa2;font-size:14px;margin:0 0 22px}
+.wrap{display:flex;gap:28px;align-items:flex-start}
+.col h2{font-size:15px;margin:0 0 4px}.col p{font-size:13px;color:#9a9aa2;margin:0 0 10px;max-width:300px;line-height:1.5}
+.rail{width:300px;height:720px;background:#1c1c1f;border:1px solid #2c2c31;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.top{padding:14px 12px 6px}
+.ch{display:flex;align-items:center;gap:10px;padding:6px 6px 12px;font-weight:700;font-size:15px}.ch .sp{flex:1}.ch i{font-size:18px;color:#b9b9c0}
+.bigbtn{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:12px;background:#2f7cf6;color:#fff;font-weight:600;font-size:15px;width:100%}
+.btn2{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:12px;background:#2a2a2f;border:1px solid #3a3a40;font-weight:600;font-size:15px;margin-top:8px}
+.newrow{display:flex;gap:8px}.newrow .bigbtn{flex:1;height:42px;font-size:14px}
+.ibtn{width:42px;height:42px;border-radius:12px;background:#2a2a2f;border:1px solid #3a3a40;display:grid;place-items:center;font-size:19px;flex:none}
+.title{font-size:21px;font-weight:700;padding:16px 8px 4px;display:flex;align-items:center;gap:8px}.title i{font-size:18px;color:#9a9aa2;margin-left:auto}
+.title.sm{font-size:16px;padding:14px 6px 2px}
+.sec{padding:8px 12px 0;min-height:0;display:flex;flex-direction:column}
+.sec.grow{flex:1}
+.sh{display:flex;align-items:center;gap:6px;font-size:13px;color:#9a9aa2;padding:8px 6px}.sh .r{margin-left:auto}.sh a{color:#4f95ff}
+.list{overflow:hidden;min-height:0}
+.it{padding:8px 10px;border-radius:9px;font-size:14px}.it small{display:block;color:#8a8a92;font-size:12px;margin-top:2px}
+.it.on{background:#2c2c31}
+.cut{margin-top:-14px}
+.search{display:flex;align-items:center;gap:8px;background:#26262b;border-radius:10px;height:36px;padding:0 10px;color:#7d7d85;font-size:13px;margin:0 0 6px}
+.song{display:flex;gap:10px;align-items:center;padding:6px 8px;font-size:13.5px}.song .th{width:34px;height:34px;border-radius:7px;background:#121214;flex:none}.song small{display:block;color:#8a8a92;font-size:11.5px}
+.foot{border-top:1px solid #2c2c31;padding:10px 12px;background:#1c1c1f}
+.me{display:flex;align-items:center;gap:10px}.av{width:38px;height:38px;border-radius:50%;background:#2f7cf6;display:grid;place-items:center;font-weight:700}
+.me b{font-size:15px}.me .gear{margin-left:auto;font-size:20px;color:#a5a5ad}
+.kv{display:flex;justify-content:space-between;font-size:13px;color:#c9c9ce;margin-top:10px}.kv small{color:#8a8a92}
+.bar{height:6px;background:#38383e;border-radius:3px;margin-top:8px}.bar b{display:block;height:100%;width:7%;background:#2f7cf6;border-radius:3px}
+.mail{display:flex;gap:10px;align-items:center;border:1px solid #33333a;border-radius:12px;padding:10px;margin-top:10px;font-size:13px}.mail .mi{width:34px;height:34px;border-radius:9px;background:#2f7cf6;display:grid;place-items:center}.mail small{display:block;color:#8a8a92}
+/* 지금: 프로필 칸이 목록 위에 깔림 */
+.now .foot{position:absolute;left:0;right:0;bottom:0;background:rgba(28,28,31,.96)}
+/* A 한 줄 */
+.one{display:flex;align-items:center;gap:10px}.one .av{width:30px;height:30px;font-size:13px}
+.one .nm{font-size:14px;font-weight:600;line-height:1.2}.one .nm small{display:block;font-weight:400;font-size:12px;color:#9a9aa2}
+.one .ic{margin-left:auto;display:flex;gap:4px}.one .ic span{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:18px;color:#b9b9c0}
+.one .ic span:hover{background:#2a2a2f}
+.warn{color:#ffb547}
+/* B 아이콘만 */
+.slim{display:flex;align-items:center;gap:8px}.slim .av{width:30px;height:30px;font-size:13px}.slim .ic{margin-left:auto;display:flex;gap:4px}.slim .ic span{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:18px;color:#b9b9c0}
+.pop{position:absolute;left:12px;right:12px;bottom:58px;background:#26262b;border:1px solid #3a3a40;border-radius:14px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.pop .row{display:flex;align-items:center;gap:10px;padding:8px 2px;font-size:14px}.pop .row i{font-size:18px;color:#b9b9c0}.pop hr{border:0;border-top:1px solid #3a3a40;margin:8px 0}
+.dim .list,.dim .sh,.dim .search,.dim .top{opacity:.35}
+.tag{display:inline-block;font-size:11px;font-weight:700;background:#2f7cf6;color:#fff;border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.bad{outline:2px dashed #ff5b5b;outline-offset:-2px}
+.win{width:820px;height:720px;background:#1c1c1f;border:1px solid #2c2c31;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.wh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid #2c2c31}.wh b{font-size:18px}.wh .meta{color:#8a8a92;font-size:13px}.wh .x{margin-left:auto;font-size:20px;color:#a5a5ad}
+.wb{flex:1;display:flex;min-height:0}.wl{width:390px;border-right:1px solid #2c2c31;padding:14px;overflow:hidden}
+.chips{display:flex;gap:6px;margin-bottom:6px}.chips span{font-size:12.5px;padding:5px 10px;border-radius:999px;background:#26262b;color:#c9c9ce}.chips .on{background:#2f7cf6;color:#fff}
+.mon{font-size:12px;color:#8a8a92;font-weight:700;padding:12px 4px 6px}
+.wi{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;font-size:14px}.wi small{display:block;color:#8a8a92;font-size:12px;margin-top:2px}.wi.sel{background:#2a3a55;outline:1px solid #2f7cf6}
+.thb{width:64px;height:36px;border-radius:5px;flex:none;display:grid;place-items:center;text-align:center;font-size:8.5px;font-weight:700;line-height:1.15}
+.t1{background:#f1efe9;color:#222}.t2{background:#16284a;color:#fff}.t3{background:#30323a;color:#ddd}.t4{background:#e9734f;color:#fff}
+.nowb{margin-left:auto;font-size:11px;color:#4f95ff;flex:none}
+.more{margin-top:10px;text-align:center;font-size:13px;color:#4f95ff;padding:8px;border:1px dashed #3a3a40;border-radius:10px}
+.wd{flex:1;padding:16px 18px;overflow:hidden}.big{height:220px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}.big span{font-size:13px;opacity:.7}.big b{font-size:28px}
+.strip{display:flex;gap:6px;margin-top:8px}.strip span{width:56px;height:32px;border-radius:4px}.strip .mm{background:none;font-size:12px;color:#8a8a92;display:grid;place-items:center;width:auto}
+.wd h3{font-size:17px;margin:16px 0 8px}.wd dl{display:grid;grid-template-columns:76px 1fr;gap:6px 10px;font-size:13px;margin:0}.wd dt{color:#8a8a92}.wd dd{margin:0;color:#d8d8dc;line-height:1.45}
+.acts{display:flex;gap:8px;margin-top:16px}.pbtn,.gbtn{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:10px;font-size:14px;font-weight:600}.pbtn{background:#2f7cf6}.gbtn{background:#2a2a2f;border:1px solid #3a3a40}.gbtn.ic{margin-left:auto;padding:0 12px}
+.hint{font-size:12px;color:#8a8a92;margin:10px 0 0;line-height:1.5}
+</style></head><body>
+<h1>사이드바 정리 시안 · A + 예배 보관함</h1>
+<p class="sub">같은 높이(노트북 화면 크기)로 맞춰 그렸어요. 곡 보관함에 곡이 몇 개 보이는지 비교해 보세요.</p>
+<div class="wrap">
+
+<!-- 지금 -->
+<div class="col"><h2>지금</h2><p>아래 칸이 커서 곡이 한 줄만 보이고, 두 번째 곡은 프로필 밑에 깔려요(빨간 점선).</p>
+<div class="rail now">
+  <div class="top">
+    <div class="ch"><i class="ph ph-church"></i>옥수교회<span class="sp"></span><i class="ph ph-caret-right"></i><i class="ph ph-push-pin"></i></div>
+    <div class="bigbtn"><i class="ph ph-plus"></i>새 예배 자막 만들기</div>
+    <div class="btn2"><i class="ph ph-clipboard-text"></i>지금 예배에 순서 넣기</div>
+    <div class="title">한국오순절100주년 기념대회<i class="ph ph-pencil-simple"></i></div>
+  </div>
+  <div class="sec"><div class="sh"><i class="ph ph-caret-down"></i>예배 기록</div>
+    <div class="list" style="height:150px"><div class="it on cut bad">한국오순절100주년 기념대회<small>11/30 월 · 7곡 · 말씀 · 윤형림</small></div><div class="it">11월 29일 주일예배<small>11/29 일 · 4곡 · 말씀 · 윤형림</small></div><div class="it">11월 25일 수요예배<small>11/25 수 · 곡 없음 · 장광수</small></div></div></div>
+  <div class="sec grow"><div class="sh"><i class="ph ph-caret-down"></i>곡 보관함<span class="r">675곡 <a>전체 보기</a></span></div>
+    <div class="search"><i class="ph ph-magnifying-glass"></i>제목·초성·가사 찾기</div>
+    <div class="list"><div class="song"><span class="th"></span><span>내 주 되신 주를 참 사랑하고<small>315장 · 1번 · 11/28 토</small></span></div><div class="song bad"><span class="th"></span><span>하나님의 은혜<small>2번 · 11/22 토</small></span></div><div class="song"><span class="th"></span><span>주님 다시 오실 때까지<small>3번 · 11/15 토</small></span></div></div></div>
+  <div class="foot">
+    <div class="me"><span class="av">윤</span><b>윤형림</b><i class="ph-fill ph-gear-six gear"></i></div>
+    <div class="kv">AI 남은 횟수<span>50번</span></div><div class="kv"><small>이번 달 무료 50</small></div>
+    <div class="kv">용량<span>1.3MB / 20.0MB</span></div><div class="bar"><b></b></div>
+    <div class="mail"><span class="mi"><i class="ph-fill ph-envelope-simple"></i></span><span><b>의견 보내기</b><small>hogamcommunity@gmail.com</small></span></div>
+  </div>
+</div></div>
+
+<!-- A -->
+<div class="col"><h2>A + 예배 보관함</h2><p>예배 보관함은 최근 몇 개만 보이고, 곡 보관함처럼 ‘전체 보기’를 붙여요. 아래 칸은 한 줄.</p>
+<div class="rail">
+  <div class="top">
+    <div class="ch"><i class="ph ph-church"></i>옥수교회<span class="sp"></span><i class="ph ph-caret-right"></i><i class="ph ph-push-pin"></i></div>
+    <div class="newrow"><div class="bigbtn"><i class="ph ph-plus"></i>새 예배 자막 만들기</div><div class="ibtn" title="지금 예배에 순서 넣기"><i class="ph ph-clipboard-text"></i></div></div>
+    <div class="title sm">한국오순절100주년 기념대회<i class="ph ph-pencil-simple"></i></div>
+  </div>
+  <div class="sec"><div class="sh"><i class="ph ph-caret-down"></i>예배 보관함<span class="r">48개 <a>전체 보기</a></span></div>
+    <div class="list"><div class="it on">한국오순절100주년 기념대회<small>11/30 월 · 7곡 · 말씀 · 윤형림</small></div><div class="it">11월 29일 주일예배<small>11/29 일 · 4곡 · 말씀 · 윤형림</small></div><div class="it">11월 25일 수요예배<small>11/25 수 · 곡 없음 · 장광수</small></div><div class="it">11월 22일 주일예배<small>11/22 일 · 5곡 · 말씀 · 윤형림</small></div></div></div>
+  <div class="sec grow"><div class="sh"><i class="ph ph-caret-down"></i>곡 보관함<span class="r">675곡 <a>전체 보기</a></span></div>
+    <div class="search"><i class="ph ph-magnifying-glass"></i>제목·초성·가사 찾기</div>
+    <div class="list"><div class="song"><span class="th"></span><span>내 주 되신 주를 참 사랑하고<small>315장 · 1번 · 11/28 토</small></span></div><div class="song"><span class="th"></span><span>하나님의 은혜<small>2번 · 11/22 토</small></span></div><div class="song"><span class="th"></span><span>주님 다시 오실 때까지<small>3번 · 11/15 토</small></span></div><div class="song"><span class="th"></span><span>은혜 아니면<small>1번 · 11/08 토</small></span></div><div class="song"><span class="th"></span><span>나 같은 죄인 살리신<small>305장 · 4번 · 11/01 토</small></span></div></div></div>
+  <div class="foot">
+    <div class="one"><span class="av">윤</span><span class="nm">윤형림<small>AI 50번 남음</small></span><span class="ic"><span title="의견 보내기"><i class="ph ph-envelope-simple"></i></span><span title="설정"><i class="ph ph-gear-six"></i></span></span></div>
+  </div>
+</div></div>
+
+<!-- 예배 보관함 창 -->
+<div class="col"><h2>‘전체 보기’를 눌렀을 때 · 예배 보관함 창</h2><p style="max-width:none">찾고, 고르고, 바로 열거나 복사해서 이번 주 예배로 만들어요.</p>
+<div class="win">
+  <div class="wh"><b>예배 보관함</b><span class="meta">48개 · 2024년 3월부터</span><i class="ph ph-x x"></i></div>
+  <div class="wb">
+    <div class="wl">
+      <div class="search" style="margin:0 0 10px"><i class="ph ph-magnifying-glass"></i>예배 이름 · 곡 제목 · 본문 · 만든 사람</div>
+      <div class="chips"><span class="on">전체</span><span>주일</span><span>수요</span><span>금요</span><span>새벽</span><span>행사</span></div>
+      <div class="mon">2026년 11월</div>
+      <div class="wi"><span class="thb t1">우리는<br>주 사랑</span><span>한국오순절100주년 기념대회<small>11/30 월 · 7곡 · 사도행전 2:1-4 · 윤형림</small></span><span class="nowb">지금 여는 중</span></div>
+      <div class="wi sel"><span class="thb t2">주일<br>예배</span><span>11월 29일 주일예배<small>11/29 일 · 4곡 · 요한복음 15:1-8 · 윤형림</small></span></div>
+      <div class="wi"><span class="thb t3">수요<br>예배</span><span>11월 25일 수요예배<small>11/25 수 · 곡 없음 · 장광수</small></span></div>
+      <div class="wi"><span class="thb t2">주일<br>예배</span><span>11월 22일 주일예배<small>11/22 일 · 5곡 · 시편 23편 · 윤형림</small></span></div>
+      <div class="mon">2026년 10월</div>
+      <div class="wi"><span class="thb t4">추수<br>감사</span><span>추수감사주일<small>10/25 일 · 6곡 · 신명기 8:7-10 · 윤형림</small></span></div>
+      <div class="more">더 오래된 예배 불러오기</div>
+    </div>
+    <div class="wd">
+      <div class="big t2"><span>요한복음 15:1-8</span><b>나는 참포도나무요</b></div>
+      <div class="strip"><span class="t2"></span><span class="t2"></span><span class="t2"></span><span class="t2"></span><span class="t2"></span><span class="mm">+ 23장</span></div>
+      <h3>11월 29일 주일예배</h3>
+      <dl><dt>날짜</dt><dd>2026년 11월 29일 일요일</dd><dt>만든 사람</dt><dd>윤형림 · 마지막 수정 11/29 10:42</dd><dt>찬양</dt><dd>내 주 되신 주를 참 사랑하고 · 하나님의 은혜 · 주님 다시 오실 때까지 · 은혜 아니면</dd><dt>말씀</dt><dd>요한복음 15:1-8</dd><dt>순서</dt><dd>예배의 부름 · 대표기도 · 광고 3개 · 축도</dd><dt>디자인</dt><dd>방송 네이비 테마</dd></dl>
+      <div class="acts"><span class="pbtn"><i class="ph ph-copy"></i>복사해서 새 예배로</span><span class="gbtn"><i class="ph ph-arrow-square-out"></i>열기</span><span class="gbtn ic"><i class="ph ph-trash"></i></span></div>
+      <p class="hint">‘복사해서 새 예배로’는 순서 · 디자인 · 광고를 그대로 두고 날짜와 이름만 이번 주로 바꿔요. 찬양과 말씀은 빈 칸으로 둘지 물어봐요.</p>
+    </div>
+  </div>
+</div></div>
+</div></body></html>
