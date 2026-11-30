@@ -40,13 +40,15 @@ try{
   // 이 장만 꾸민 것은 테마를 입혀도 그대로 (2026-11-29 계획: 이미 꾸민 모양을 덮지 않게)
   await ev(`const s=ZF(s=>s.type==='song')[0];SLIDE_OV[s.ovKey]={color:'#ff0000'};saveLook();return 1`);
   const errs0=errs.length;
-  await ev(`window.ZB=JSON.stringify({sf:LOOK.song.font,sc:LOOK.song.color,ic:LOOK.info.color,wf:LOOK.word.font});return 1`); // 테마를 입히기 전 모양 (빼면 그대로 돌아와야)
+  await ev(`window.ZB=JSON.stringify({sf:LOOK.song.font,sc:LOOK.song.color,ic:LOOK.info.color,wf:LOOK.word.font});window.ZS=JSON.stringify(ZD(ZF(s=>s.type==='song')[0]));window.ZC=JSON.stringify(ZD(ZF(s=>s.ik==='cover')[0]));return 1`); // 테마를 입히기 전 모양 (빼면 그대로 돌아와야) · 표지·찬양은 테마를 입어도 이 모양 그대로
+  is('표지·찬양 가사는 처음 기본 배경: 곡 순서마다 색이 달라요',await ev(`return AUTO_SONG[0]!==AUTO_SONG[1]&&palOf(ZF(s=>s.type==='song')[0],0).id===AUTO_SONG[0]&&palOf(ZF(s=>s.type==='song')[0],1).id===AUTO_SONG[1]`));
   for(const t of ['light','dark','paper','navy','violet','coral']){
     const r=await ev(`thApply('${t}',{...TH_OPT0});await W(400);const T=thOf(),out={id:T&&T.id};
-      const s=ZF(s=>s.type==='song')[0];out.own=(SLIDE_OV[s.ovKey]||{}).color;out.song=ZD(s).px;out.bg=T.bg.toUpperCase();
+      const s=ZF(s=>s.type==='song')[0];out.own=(SLIDE_OV[s.ovKey]||{}).color;out.song=JSON.stringify(ZD(s))===ZS&&LOOK.song.font===JSON.parse(ZB).sf;out.cover=JSON.stringify(ZD(ZF(s=>s.ik==='cover')[0]))===ZC;out.sermon=ZD(ZF(s=>s.ik==='sermon')[0]).px;out.bg=T.bg.toUpperCase();
       const w=ZF(s=>s.type==='word'&&s.ed==='word')[0];out.word=ZD(w).ks;return out`);
     is(`[${t}] 테마가 입혀짐`,r.id===t);
-    is(`[${t}] 찬양 배경이 테마 바탕색 (${r.song} = ${r.bg})`,t==='dark'||t==='paper'||t==='violet'||r.song===r.bg); // 칠판·종이는 결(질감), 보랏빛은 위쪽 은은한 빛을 얹어 색이 조금 달라요
+    is(`[${t}] 표지·찬양 가사는 테마를 안 입고 기본 모양 그대로 (2026-11-30 호감)`,r.song&&r.cover);
+    is(`[${t}] 설교 제목은 테마 바탕색 (${r.sermon} = ${r.bg})`,t==='dark'||t==='paper'||t==='violet'||r.sermon===r.bg); // 칠판·종이는 결(질감), 보랏빛은 위쪽 은은한 빛을 얹어 색이 조금 달라요
     is(`[${t}] 이 장만 꾸민 색은 그대로`,r.own==='#ff0000');
     is(`[${t}] 말씀 미니멀: 구절 이름·본문 자리`,r.word.includes('ref')&&r.word.includes('body'));}
   // 말씀 배치 4가지 · 한영 병기는 KJV 영어 본문
@@ -59,12 +61,12 @@ try{
   // 영어 본문을 고치면 그 장만 · 비우면 다시 KJV
   is('영어 본문 고치기·되돌리기',await ev(`const s=ZF(s=>s.type==='word'&&s.ed==='word')[0];inC={sc:s};saveTextEdit('en','I am the way');const a=enOf(ZF(x=>x.ovKey===s.ovKey)[0]).t;inC={sc:s};saveTextEdit('en','');const b=enOf(ZF(x=>x.ovKey===s.ovKey)[0]).t;inC=null;return a==='I am the way'&&b.includes('For God so loved')`).catch(e=>{console.log(e.message);return false;}));
   // 방송 자막 3가지: 찬양 자막 · 참고 구절 태그 · 순서 이름표
-  {const r=await ev(`LOOK.quote.quoteStyle='caption';thApply('light',{...TH_OPT0,song:'cap'});LOOK.info.style='cap';saveLook();await W(300);
+  {const r=await ev(`LOOK.quote.quoteStyle='caption';thApply('light',{...TH_OPT0});LOOK.song.style='cap';LOOK.info.style='cap';saveLook();await W(300);
      return{song:ZD(ZF(s=>s.type==='song')[0]),q:ZD(ZF(s=>s.ed==='quote')[0]),n:ZD(ZF(s=>s.ik==='notice')[0]),alpha:ZF(s=>s.type==='song').every(capSc)}`);
    is('찬양 방송 자막: 배경이 비고 가사·상자 자리',r.song.a===0&&r.song.ks.includes('lyrics')&&r.song.ks.includes('capbox')&&r.alpha);
    is('참고 구절 태그 자막: 상자·태그·글·구절 이름',['capbox','caphead','cap','capref'].every(k=>r.q.ks.includes(k)));
    is('순서 방송 이름표: 이름 크게·직분 따로',r.n.ks.includes('inotice')&&r.n.texts.some(t=>t.endsWith(':김은혜'))&&r.n.texts.some(t=>t.endsWith(':권사')));
-   await ev(`LOOK.info.style='full';thApply('light',{...TH_OPT0});await W(300);return 1`);}
+   await ev(`LOOK.info.style='full';LOOK.song.style='full';thApply('light',{...TH_OPT0});await W(300);return 1`);}
   // 순서·광고: 새 종류 2개 · 광고 글+사진 · 고백문 제목 탭
   {const r=await ev(`addInfo('stitle');Object.assign(INFO[INFO.length-1],{title:'주의 빛 안에',band:'IN YOUR LIGHT',time:'작사·작곡 홍길동',note:'찬양팀'});addInfo('point');Object.assign(INFO[INFO.length-1],{title:'미가가 왕이었습니다',note:'설명 한 줄',band:'사사기 17:6'});saveInfo();await W(500);
      const g=k=>ZD(ZF(s=>s.ik===k)[0]);return{st:g('stitle'),pt:g('point'),ad:g('ad'),tx:g('text'),btn:!!document.querySelector('[data-ia=stitle]')&&!!document.querySelector('[data-ia=point]')}`);
@@ -86,14 +88,17 @@ try{
   // 테마 빼기 = 입히기 전 모양 그대로 (2026-11-30 호감: 빼도 글꼴·색이 남던 것). 테마를 여러 번 바꿔 입혀도 처음 모양으로
   is('테마 빼기: 글꼴·색·배경이 입히기 전 그대로',await ev(`thOff();await W(300);const s=ZF(s=>s.type==='song')[0];return !thOf()&&!thOf('song')&&JSON.stringify({sf:LOOK.song.font,sc:LOOK.song.color,ic:LOOK.info.color,wf:LOOK.word.font})===ZB&&ZD(s).px!=='#F4F3EF'&&!LOOK.info.thPrev`));
   is('테마 빼기 뒤에도 이 장만 꾸민 색은 그대로',await ev(`const s=ZF(s=>s.type==='song')[0];return (SLIDE_OV[s.ovKey]||{}).color==='#ff0000'`));
-  // 입힐 곳 고르기: 표지만 코랄 → 표지만 바뀌고 찬양·안내는 그대로. 다음에 찬양만 여백 → 표지는 코랄 그대로
-  {const r=await ev(`thApply('coral',{...TH_OPT0,parts:['cover']});await W(300);const cov=ZD(ZF(s=>s.ik==='cover')[0]).px,song=ZD(ZF(s=>s.type==='song')[0]).px,nt=ZD(ZF(s=>s.ik==='notice')[0]).px;
-     thApply('light',{...TH_OPT0,parts:['song']});await W(300);return{cov,song,nt,cov2:ZD(ZF(s=>s.ik==='cover')[0]).px,song2:ZD(ZF(s=>s.type==='song')[0]).px,font:LOOK.song.font,sf:JSON.parse(ZB).sf,ic:LOOK.info.color,i0:JSON.parse(ZB).ic}`);
-   is(`표지만 입히기: 표지만 코랄 (${r.cov}) · 찬양·안내는 그대로 (${r.song}, ${r.nt})`,r.cov==='#121212'&&r.song!=='#121212'&&r.nt!=='#121212');
-   is(`이어서 찬양만 여백: 찬양은 여백 (${r.song2}) · 표지는 코랄 그대로 (${r.cov2})`,r.song2==='#F4F3EF'&&r.cov2==='#121212');
+  // 입힐 곳 고르기: 설교 제목만 코랄 → 설교 제목만 바뀌고 본문·안내는 그대로. 다음에 설교 본문만 여백 → 설교 제목은 코랄 그대로
+  {const r=await ev(`thApply('coral',{...TH_OPT0,parts:['sermon']});await W(300);const W0=()=>ZD(ZF(s=>s.type==='word'&&s.ed==='word')[0]).px,cov=ZD(ZF(s=>s.ik==='sermon')[0]).px,song=W0(),nt=ZD(ZF(s=>s.ik==='notice')[0]).px;
+     thApply('light',{...TH_OPT0,parts:['word']});await W(300);return{cov,song,nt,cov2:ZD(ZF(s=>s.ik==='sermon')[0]).px,song2:W0(),ic:LOOK.info.color,i0:JSON.parse(ZB).ic}`);
+   is(`설교 제목만 입히기: 설교 제목만 코랄 (${r.cov}) · 본문·안내는 그대로 (${r.song}, ${r.nt})`,r.cov==='#121212'&&r.song!=='#121212'&&r.nt!=='#121212');
+   is(`이어서 설교 본문만 여백: 본문은 여백 (${r.song2}) · 설교 제목은 코랄 그대로 (${r.cov2})`,r.song2==='#F4F3EF'&&r.cov2==='#121212');
    is('일부만 입히면 다른 화면 설정은 안 건드림 (순서·광고 공통 글자색)',r.ic===r.i0);
-   is('일부만 입힌 뒤 빼기: 처음 모양 그대로',await ev(`thOff();await W(300);return !thOf('cover')&&!thOf('song')&&JSON.stringify({sf:LOOK.song.font,sc:LOOK.song.color,ic:LOOK.info.color,wf:LOOK.word.font})===ZB`));
-   is('테마 창에 입힐 곳 10칸 · 빼면 미리보기에 안 바뀜 표시',await ev(`thOpen('navy');await W(500);const b=[...$('thOpts').querySelectorAll('input[type=checkbox]')];b.find(x=>x.value==='song').click();await W(300);const o={n:b.length,off:[...$('thGrid').querySelectorAll('figure.off figcaption')].map(f=>f.textContent)};$('thX').click();return o.n===10&&o.off.length===1&&o.off[0].includes('찬양 가사')`));}
+   is('일부만 입힌 뒤 빼기: 처음 모양 그대로',await ev(`thOff();await W(300);return !thOf('sermon')&&!thOf('word')&&JSON.stringify({sf:LOOK.song.font,sc:LOOK.song.color,ic:LOOK.info.color,wf:LOOK.word.font})===ZB`));
+   is('테마 창에 입힐 곳 8칸(표지·찬양 없음) · 빼면 안 바뀜 · 표지·찬양은 늘 기본 모양 표시',await ev(`thOpen('navy');await W(500);const b=[...$('thOpts').querySelectorAll('input[type=checkbox]')];b.find(x=>x.value==='word').click();await W(300);const o={n:b.length,v:b.map(x=>x.value),off:[...$('thGrid').querySelectorAll('figure figcaption')].map(f=>f.textContent)};$('thX').click();return o.n===8&&!o.v.includes('song')&&!o.v.includes('cover')&&o.off.includes('설교 본문 · 안 바뀜')&&o.off.includes('찬양 가사 · 늘 기본 모양')&&o.off.includes('표지 · 늘 기본 모양')`));
+   // 예전에 표지·찬양까지 테마를 입혀 둔 교회: 열면 표지·찬양만 입히기 전 모양으로 돌아오고, 나머지는 테마 그대로
+   is('예전 데이터: 표지·찬양에 입힌 테마는 입히기 전 모양으로 · 나머지는 그대로',await ev(`const prev=JSON.parse(JSON.stringify(LOOK)),old=JSON.parse(JSON.stringify(LOOK));old.song={...old.song,font:'Gowun Batang',color:'#1D2733'};old.info.k_cover_color='#3A2A1E';old.info.thm='paper';old.info.thMap=JSON.stringify({song:'paper',cover:'paper',word:'paper'});old.info.thPrev=JSON.stringify({L:prev,c:{}});
+     const n=mkLook(old),M=JSON.parse(n.info.thMap),n2=mkLook({...old,info:{...old.info,thMap:undefined,thPrev:undefined}});return n.song.font===prev.song.font&&n.song.color===prev.song.color&&n.info.k_cover_color===prev.info.k_cover_color&&!M.song&&!M.cover&&M.word==='paper'&&n.info.thm==='paper'&&n2.song.color!=='#1D2733'&&!JSON.parse(n2.info.thMap).song&&JSON.parse(n2.info.thMap).word==='paper'`));}
   // 테마 사진 칸: 고르면 사진 도구 · 확대·자리·크기를 바꾸면 그림이 바뀜 · 원래대로 (2026-11-30 호감: "사진이 들어간 부분은 얼마든지 변형")
   {const r=await ev(`thApply('navy',{...TH_OPT0});await W(400);const out={};
      for(const ik of ['ad','stitle']){const i=allShots().findIndex(s=>s.ik===ik),k=ik==='ad'?'adph':'stph',s=allShots()[i],px=()=>{const c=document.createElement('canvas');c.width=480;c.height=270;const lay=drawScreen(c,s,0,{});const d=c.getContext('2d').getImageData(0,0,480,270).data;let h=0;for(let j=0;j<d.length;j+=97)h=(h*31+d[j])|0;return{h,reg:lay.regions.find(q=>q.k===k)};};
@@ -109,11 +114,11 @@ try{
   // 사람이 하는 순서 그대로 (2026-11-30 호감: 색을 바꾸면 원래대로 돌아가던 것처럼, 흐름에서 생기는 버그를 잡으려고)
   {const r=await ev(`setPage('slides');await W(600);const out={};
      // 1) 테마 창 → 방송 네이비 → 입히기 (창에는 배치 고르기가 없고 '입힐 곳' 한 줄만)
-     thOpen();await W(500);out.noLay=!$('thOpts').querySelector('input[type=radio]')&&$('thOpts').querySelectorAll('input[type=checkbox]').length===10;
+     thOpen();await W(500);out.noLay=!$('thOpts').querySelector('input[type=radio]')&&$('thOpts').querySelectorAll('input[type=checkbox]').length===8;
      [...$('thPick').querySelectorAll('button')].find(b=>b.textContent.includes('방송 네이비')).click();await W(300);$('thGo').click();await W(600);
-     const song=()=>ZD(ZF(s=>s.type==='song')[0]).px;out.a=song();
-     // 2) 찬양 묶음의 '노을' 색 동그라미 → 테마는 그대로, 바탕색만 노을색
-     document.querySelector('.sgroup[data-t=song] .shead [data-p=sunset]').click();await W(500);out.b=song();out.still=!!thOf('song');
+     const song=()=>ZD(ZF(s=>s.type==='word'&&s.ed==='word')[0]).px;out.a=song();out.songNo=!thOf('song')&&!thOf('cover')&&!!thOf('word');
+     // 2) 설교 본문 묶음의 '노을' 색 동그라미 → 테마는 그대로, 바탕색만 노을색
+     [...document.querySelectorAll('.sgroup[data-t=word]')].find(e=>e.querySelector('.shead b').textContent.includes('요한복음')).querySelector('.shead [data-p=sunset]').click();await W(500);out.b=song();out.still=!!thOf('word');
      // 3) 설교 본문 모양에서 '세로 띠' → 띠·테두리 상자
      lookTab='word';lookSlideKey=null;lookPickK=null;buildLookUI();await W(300);const wb=document.querySelector('#lookCtl [data-wl=band]');out.seg=!!wb;wb&&wb.click();await W(400);const w=ZF(s=>s.type==='word'&&s.ed==='word')[0];out.band=ZD(w).ks;out.segOn=getComputedStyle(document.querySelector('#lookCtl [data-wl=band]')).backgroundColor!=='rgba(0, 0, 0, 0)';
      // 4) 세로 띠를 눌러 색 바꾸기
@@ -127,12 +132,20 @@ try{
      thOpen();await W(400);$('thOff').click();await W(500);out.off=!thOf('song')&&!thOf('word');return out`).catch(e=>({err:e.message}));
    if(r.err)console.log('  ',r.err);
    is('테마 창: 배치 고르기 없음 · 입힐 곳 한 줄',r.noLay);
+   is('테마를 입혀도 표지·찬양은 테마 없음',r.songNo);
    is(`색 동그라미를 눌러도 테마 그대로 · 바탕색만 바뀜 (${r.a} → ${r.b})`,r.still&&r.a==='#131F45'&&r.b==='#B0645C');
    is('설교 본문 모양에서 세로 띠로 바꾸기 · 고른 칸이 칠해짐',r.seg&&r.segOn&&(r.band||[]).includes('wband')&&(r.band||[]).includes('box'));
    is(`세로 띠를 눌러 색 바꾸기 (${r.bandPx})`,r.fill&&r.bandPx==='0,255,0');
    is('광고 모양에서 상자 ↔ 글 + 사진',r.adSeg&&r.adBox&&r.adPhoto);
    is('찬양 제목 카드: 채운 글자로 바꾸기',r.fillTitle);
    is('테마 창의 빼기 단추로 빼기',r.off);}
+  // 디자인 다듬기 (2026-11-30 호감 "모든 교회"): 순서·광고 800→700 · 곡 제목 아래 왼쪽 구석 · 직접 옮긴 제목·고른 굵기는 그대로 · 한 번만
+  is('모든 교회 한 번 옮기기: 800→700 · 곡 제목 구석 · 옮긴 제목·고른 굵기는 그대로',await ev(`const a=mkLook({song:{title:true},info:{weight:800}}),b=mkLook({song:{title:true,oy_title:3},info:{weight:900}}),c=mkLook({song:{title:true,tPos:'top'},info:{weight:800,dz2:1}}),d=mkLook({});
+     return a.info.weight===700&&a.song.tPos==='corner'&&b.info.weight===900&&b.song.tPos==='top'&&c.info.weight===800&&c.song.tPos==='top'&&d.info.weight===700&&d.song.tPos==='corner'`));
+  is('곡 제목 아래 구석: 아래 왼쪽 · 가사 위로 바꾸면 가사 위',await ev(`const s=ZF(s=>s.type==='song')[0],t=()=>{const c=document.createElement('canvas');c.width=1920;c.height=1080;return drawScreen(c,s,0,{}).texts.find(t=>t.kind==='title');};LOOK.song.title=true;LOOK.song.tPos='corner';const a=t();LOOK.song.tPos='top';const b=t();LOOK.song.tPos='corner';
+     return !!a&&a.align==='left'&&a.y0>900&&!!b&&b.y0<a.y0`));
+  is('아래 문구·곡 제목 기본 자간이 좁음 (넓게 벌린 작은 글 안 씀)',await ev(`const L=mkLook({});return lv({},'fSpacing','song')<=10&&lv({},'tSpacing','song')===0&&lv({},'fWeight','song')<=600`));
+  is('새 표지에는 영어 띠 글이 없음',await ev(`return newInfo('cover').k==='cover'&&!newInfo('cover').band`));
   // 실제 크기 알림: 순서 이름이 길어 줄어 그려지면 도구에 그 크기를 알려요 (2026-11-30 호감: 57pt인데 작게 보이던 것)
   is('글이 길어 줄어 보이면 실제 크기 알림',await ev(`INFO.push({id:'long1',k:'notice',body:'특별기도4'+String.fromCharCode(0x2028)+'오순절 신앙 전래 100주년 기념대회를 위하여\\n예산위원장 김상배 목사'});saveInfo();await W(500);const i=allShots().findIndex(s=>s.iid==='long1');openSlide(i);await W(400);edSel(bigCv,['ihead']);lookRun=null;lookPickK='ihead';lookPane='text';buildLookUI();await W(200);const t=(document.querySelector('#lookCtl .tp-fit')||{}).textContent||'';closeSlide();return /줄어 보여요/.test(t)`));
   const bad2=errs.slice(errs0).filter(e=>!/fetch|network|invalid|Failed/i.test(e));

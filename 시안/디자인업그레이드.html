@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 · 디자인 다듬기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.2/src/regular/style.css">
+<style>
+/* 시안 토큰: 무채색 4단 + 강조색 하나(남색) + 송출 중 빨강(송출 때만) */
+:root{
+  --wall:#EEEEEB;      /* 바깥 바탕 */
+  --paper:#FFFFFF;     /* 일하는 면 */
+  --well:#F6F6F4;      /* 들어간 칸 */
+  --rule:#E2E2DE;      /* 선 */
+  --ink:#1A1B1E;       /* 글자 */
+  --ink2:#60636B;      /* 보조 글자 */
+  --ink3:#9A9CA3;      /* 흐린 글자 */
+  --acc:#2B4ACB;       /* 강조 (고른 것·주요 단추만) */
+  --acc-soft:#EEF1FC;
+  --live:#D93A2B;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--wall);color:var(--ink);font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.doc{max-width:1320px;margin:0 auto;padding:48px 32px 96px}
+.doc>header h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0 0 10px}
+.doc>header p{margin:0;color:var(--ink2);font-size:16px;max-width:62ch}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:28px 0 64px;padding:0;list-style:none}
+.rules li{border-top:2px solid var(--ink);padding-top:12px;font-size:15px}
+.rules b{display:block;font-size:16px;margin-bottom:4px}
+.rules span{color:var(--ink2)}
+section{margin-bottom:80px}
+section>h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px}
+section>p.lead{margin:0 0 20px;color:var(--ink2);max-width:70ch}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 28px;margin:20px 0 0;padding:0;list-style:none;color:var(--ink2);font-size:14px}
+.notes li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin:0 8px 2px 0;vertical-align:middle}
+
+/* ---------- 슬라이드 (앱 기본 배경 그대로: 곡 순서마다 색) ---------- */
+.sl{position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden;color:#fff;container-type:inline-size;background:var(--c1)}
+.sl::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle at 75% 28%,var(--b1) 0,transparent 55%),
+  radial-gradient(circle at 18% 80%,var(--b2) 0,transparent 60%),
+  linear-gradient(135deg,var(--c0),var(--c1) 55%,var(--c2))}
+.sl>*{position:relative}
+.p-sky{--c0:#2f5f95;--c1:#4a7fb0;--c2:#5b8db8;--b1:rgba(150,190,220,.55);--b2:rgba(60,80,150,.55)}
+.p-dawn{--c0:#3b2f6e;--c1:#5a4a96;--c2:#7d6cb4;--b1:rgba(190,160,220,.45);--b2:rgba(40,30,90,.55)}
+.p-teal{--c0:#1d5a5c;--c1:#2d7b78;--c2:#4b998f;--b1:rgba(150,210,200,.45);--b2:rgba(20,60,70,.55)}
+.p-sunset{--c0:#7d3f55;--c1:#b0645c;--c2:#d49470;--b1:rgba(240,190,150,.5);--b2:rgba(90,40,70,.5)}
+.p-slate{--c0:#363e4a;--c1:#525d6b;--c2:#6f7a89;--b1:rgba(190,200,215,.35);--b2:rgba(30,35,45,.5)}
+.p-forest{--c0:#2b3922;--c1:#4a5833;--c2:#3a472e;--b1:rgba(140,160,80,.55);--b2:rgba(170,140,95,.45)}
+.p-navy{--c0:#131F45;--c1:#16244F;--c2:#131F45;--b1:rgba(70,110,220,.35);--b2:rgba(0,0,0,0)}
+/* 바꾼 뒤 슬라이드 글자: 굵기 700, 자간 조금 좁게, 안전 여백 7% 안에서만 */
+.sl .lyr{position:absolute;inset:0 7%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-weight:700;letter-spacing:-.02em;font-size:5.6cqw;line-height:1.38;text-wrap:balance}
+.sl .cov{position:absolute;inset:0 7%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.sl .cov b{font-size:8.6cqw;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.sl .cov i{font-style:normal;font-size:2.2cqw;font-weight:500;opacity:.78;margin-top:1.6cqw;letter-spacing:0}
+.sl .foot{position:absolute;left:7%;right:7%;bottom:5.5%;display:flex;justify-content:space-between;font-size:1.5cqw;font-weight:500;opacity:.62}
+.sl .mini{position:absolute;inset:0 6%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-weight:700;font-size:9cqw;line-height:1.3;letter-spacing:-.02em}
+/* 지금 모양 흉내: 900 굵기 · 작은 자간 벌린 영어 띠 · 위에 작은 곡 제목 */
+.sl .now-cov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.sl .now-cov b{font-size:7.2cqw;font-weight:900;letter-spacing:-.01em}
+.sl .now-cov i{font-style:normal;font-size:1.05cqw;font-weight:800;letter-spacing:.22em;background:#1f3a5a;padding:.4cqw 1.6cqw;margin-top:.6cqw}
+.sl .now-lyr{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-weight:900;font-size:4.2cqw;line-height:1.3}
+.sl .now-lyr small{font-size:1.1cqw;font-weight:700;letter-spacing:.2em;margin-bottom:1.4cqw;opacity:.85}
+
+/* ---------- 앱 틀 (바꾼 뒤) ---------- */
+.app{background:var(--paper);border:1px solid var(--rule);border-radius:10px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.03),0 24px 48px -24px rgba(0,0,0,.18)}
+.bar{display:flex;align-items:center;gap:16px;height:52px;padding:0 16px 0 20px;border-bottom:1px solid var(--rule)}
+.word{font-weight:700;letter-spacing:-.02em;font-size:15px}
+.wname{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px;font-weight:600}
+.wname:hover{background:var(--well)}
+.wname i{color:var(--ink3)}
+.bar .sp{flex:1}
+.saved{color:var(--ink3);font-size:13px}
+.btn{height:34px;padding:0 14px;border-radius:7px;border:1px solid var(--rule);background:var(--paper);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.q{border-color:transparent;background:transparent;color:var(--ink2)}
+.btn.q:hover{background:var(--well)}
+.btn .dot{width:7px;height:7px;border-radius:50%;background:#fff}
+.body{display:grid;grid-template-columns:272px 1fr 320px;height:700px}
+/* 왼쪽: 예배 순서 = 앱의 등뼈 */
+.order{border-right:1px solid var(--rule);display:flex;flex-direction:column;min-height:0}
+.order h3,.insp h3{font-size:13px;font-weight:600;color:var(--ink2);margin:0;padding:16px 16px 8px}
+.order ol{list-style:none;margin:0;padding:0 8px;overflow:auto;flex:1}
+.order li{display:grid;grid-template-columns:22px 48px 1fr;gap:10px;align-items:center;padding:7px 8px;border-radius:7px;position:relative}
+.order li:hover{background:var(--well)}
+.order li.on{background:var(--acc-soft)}
+.order li.on::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--acc)}
+.order .n{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums;text-align:right}
+.order .th{width:48px;border-radius:3px}
+.order .t{min-width:0}
+.order .t b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order .t span{font-size:12px;color:var(--ink3)}
+.order .add{margin:8px 16px 16px;justify-content:center}
+/* 가운데: 큰 미리보기 + 이 순서의 장들 */
+.stage{background:var(--well);display:flex;flex-direction:column;min-width:0}
+.stage .head{display:flex;align-items:baseline;gap:10px;padding:16px 24px 0}
+.stage .head b{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.stage .head span{color:var(--ink3);font-size:13px}
+.stage .big{padding:14px 24px 0}
+.stage .big .sl{box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}
+.strip{display:flex;gap:10px;padding:14px 24px 18px;overflow:auto}
+.strip .sl{flex:0 0 132px;outline:2px solid transparent;outline-offset:2px}
+.strip .sl.on{outline-color:var(--acc)}
+.strip .k{position:absolute;left:6px;top:4px;font-size:11px;font-weight:600;opacity:.8}
+/* 오른쪽: 내용 / 모양 한 곳 */
+.insp{border-left:1px solid var(--rule);display:flex;flex-direction:column;min-height:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;margin:14px 16px 4px;background:var(--well);border-radius:8px;padding:3px}
+.seg button{border:0;background:transparent;height:30px;border-radius:6px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button[aria-selected=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.fld{padding:10px 16px}
+.fld label{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px}
+.ta{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.85;min-height:236px;background:var(--paper)}
+.ta .gap{height:10px;border-top:1px dashed var(--rule);margin:6px 0}
+.row{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--rule)}
+.row:first-of-type{border-top:0}
+.stp{display:inline-flex;align-items:center;border:1px solid var(--rule);border-radius:7px;height:30px}
+.stp button{border:0;background:transparent;width:28px;height:28px;color:var(--ink2)}
+.stp span{min-width:34px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.sw{display:flex;gap:6px}
+.sw i{width:20px;height:20px;border-radius:50%;display:block;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--rule)}
+.sw i.on{box-shadow:0 0 0 2px var(--ink)}
+.hint{font-size:12px;color:var(--ink3);padding:0 16px}
+
+/* ---------- 첫 화면 (바꾼 뒤) ---------- */
+.start{background:var(--paper);border:1px solid var(--rule);border-radius:10px;max-width:980px;margin:0 auto;box-shadow:0 24px 48px -24px rgba(0,0,0,.18)}
+.start .top{display:flex;align-items:center;gap:12px;padding:24px 28px 20px;border-bottom:1px solid var(--rule)}
+.start .top h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;flex:1}
+.newrow{display:flex;gap:8px;align-items:center}
+.inp{height:38px;border:1px solid var(--rule);border-radius:7px;padding:0 12px;display:flex;align-items:center;min-width:240px;font-weight:600}
+.start .other{display:flex;gap:4px;padding:12px 22px;border-bottom:1px solid var(--rule);color:var(--ink2)}
+.start .other .lbl{font-size:13px;color:var(--ink3);padding:7px 6px 0 6px}
+.past{padding:20px 28px 28px}
+.past h4{margin:0 0 12px;font-size:13px;font-weight:600;color:var(--ink2);display:flex;justify-content:space-between}
+.past h4 span{font-weight:400;color:var(--ink3)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{position:relative}
+.card .sl{border-radius:4px}
+.card b{display:block;margin-top:8px;font-size:14px;font-weight:600}
+.card span{font-size:12px;color:var(--ink3)}
+.card .copy{position:absolute;right:8px;top:8px;opacity:0;transition:opacity .15s}
+.card:hover .copy,.card:focus-within .copy{opacity:1}
+.card .copy.btn{height:28px;font-size:12px;background:rgba(255,255,255,.94)}
+
+/* ---------- 슬라이드 지금 vs 바꾼 뒤 ---------- */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.vs figure{margin:0}
+.vs figcaption{font-size:13px;color:var(--ink2);margin-top:10px}
+.vs figcaption b{color:var(--ink);margin-right:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cyc{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+.cyc figure{margin:0}.cyc figcaption{font-size:12px;color:var(--ink3);margin-top:6px}
+
+@media (max-width:1100px){.body{grid-template-columns:220px 1fr}.insp{display:none}.grid{grid-template-columns:repeat(2,1fr)}.rules{grid-template-columns:1fr}.vs{grid-template-columns:1fr}.cyc{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div class="doc">
+
+<header>
+  <h1>호감슬라이드 디자인 다듬기 시안</h1>
+  <p>슬라이드는 앞에 두고, 화면 틀은 뒤로 물러나게 했어요. 아래는 바꾼 뒤 모습이에요. 실제 앱은 고르신 뒤에 한 구역씩 고쳐요.</p>
+</header>
+<ul class="rules">
+  <li><b>슬라이드가 주인공</b><span>색은 슬라이드에만 써요. 화면 틀은 흰색과 회색만 쓰고, 강조색 하나는 고른 것과 주요 단추에만 써요.</span></li>
+  <li><b>예배 순서가 등뼈</b><span>왼쪽에 주보처럼 예배 순서가 차례로 있고, 누르면 가운데에 그 순서의 장들이 나와요.</span></li>
+  <li><b>꾸밈마다 이유가 있게</b><span>색 아이콘 네모, 카드 안의 카드, 같은 이름 세 번, 작게 벌린 영어를 걷어 냈어요.</span></li>
+</ul>
+
+<section aria-labelledby="s1">
+  <h2 id="s1">1. 편집 화면</h2>
+  <p class="lead">지금은 칸이 4개예요(입력, 자막, 미리보기, 꾸미기). 이걸 3개로 줄였어요. 찬양·말씀·순서 탭도 없어지고, 왼쪽 예배 순서에서 고르면 돼요.</p>
+  <div class="app" role="img" aria-label="바꾼 편집 화면">
+    <div class="bar">
+      <span class="word">호감슬라이드</span>
+      <span class="wname">12월 6일 주일예배 <i class="ph ph-caret-down"></i></span>
+      <span class="sp"></span>
+      <span class="saved">오후 8:04 저장됨</span>
+      <button class="btn q"><i class="ph ph-download-simple"></i>내려받기</button>
+      <button class="btn pri"><span class="dot"></span>송출 시작</button>
+    </div>
+    <div class="body">
+      <aside class="order">
+        <h3>예배 순서</h3>
+        <ol>
+          <li><span class="n">1</span><div class="sl th p-slate"><div class="mini">주일 예배</div></div><div class="t"><b>주일 예배</b><span>표지</span></div></li>
+          <li class="on"><span class="n">2</span><div class="sl th p-sky"><div class="mini">주 하나님</div></div><div class="t"><b>주 하나님 지으신 모든 세계</b><span>찬양 · 4장</span></div></li>
+          <li><span class="n">3</span><div class="sl th p-dawn"><div class="mini">만복의 근원</div></div><div class="t"><b>만복의 근원 하나님</b><span>찬양 · 2장</span></div></li>
+          <li><span class="n">4</span><div class="sl th p-slate"><div class="mini">대표기도</div></div><div class="t"><b>대표기도</b><span>김은혜 권사</span></div></li>
+          <li><span class="n">5</span><div class="sl th p-forest"><div class="mini">요한복음</div></div><div class="t"><b>요한복음 3:16-17</b><span>성경봉독 · 2장</span></div></li>
+          <li><span class="n">6</span><div class="sl th p-navy"><div class="mini">설교</div></div><div class="t"><b>세상을 사랑하신 하나님</b><span>설교 · 홍길동 목사</span></div></li>
+          <li><span class="n">7</span><div class="sl th p-teal"><div class="mini">나의 영원</div></div><div class="t"><b>나의 영원하신 기업</b><span>찬양 · 3장</span></div></li>
+          <li><span class="n">8</span><div class="sl th p-slate"><div class="mini">광고</div></div><div class="t"><b>교회 소식</b><span>광고 · 2장</span></div></li>
+          <li><span class="n">9</span><div class="sl th p-slate"><div class="mini">축도</div></div><div class="t"><b>축도</b><span>홍길동 목사</span></div></li>
+        </ol>
+        <button class="btn add"><i class="ph ph-plus"></i>순서 넣기</button>
+      </aside>
+      <main class="stage">
+        <div class="head"><b>주 하나님 지으신 모든 세계</b><span>2 / 4장</span></div>
+        <div class="big"><div class="sl p-sky"><div class="lyr">주 하나님 지으신 모든 세계<br>내 마음 속에 그리어 볼 때</div><div class="foot"><span>호감교회</span><span>찬송가 79장</span></div></div></div>
+        <div class="strip">
+          <div class="sl p-sky"><span class="k">1</span><div class="mini" style="font-size:8cqw">찬송가 79장<br>주 하나님 지으신</div></div>
+          <div class="sl p-sky on"><span class="k">2</span><div class="mini" style="font-size:8cqw">주 하나님 지으신<br>모든 세계</div></div>
+          <div class="sl p-sky"><span class="k">3</span><div class="mini" style="font-size:8cqw">하늘의 별 울려<br>퍼지는 뇌성</div></div>
+          <div class="sl p-sky"><span class="k">4</span><div class="mini" style="font-size:8cqw">주님의 권능<br>우주에 찼네</div></div>
+        </div>
+      </main>
+      <aside class="insp">
+        <div class="seg" role="tablist"><button role="tab" aria-selected="true">내용</button><button role="tab" aria-selected="false">모양</button></div>
+        <div class="fld"><label>가사</label>
+          <div class="ta">주 하나님 지으신 모든 세계<br>내 마음 속에 그리어 볼 때<div class="gap"></div>하늘의 별 울려 퍼지는 뇌성<br>주님의 권능 우주에 찼네</div></div>
+        <div class="row"><span>한 화면에</span><span class="stp"><button aria-label="줄이기">−</button><span>2줄</span><button aria-label="늘리기">+</button></span></div>
+        <div class="row"><span>배경 색</span><span class="sw"><i class="on" style="background:#4a7fb0"></i><i style="background:#5a4a96"></i><i style="background:#2d7b78"></i><i style="background:#b0645c"></i><i style="background:#9a4b68"></i><i style="background:#22305a"></i></span></div>
+        <p class="hint">곡마다 자동으로 다른 색이에요. 누르면 이 곡만 바뀌어요.</p>
+      </aside>
+    </div>
+  </div>
+  <ul class="notes">
+    <li>칸 제목 옆 색 아이콘 네모를 다 뺐어요</li>
+    <li>카드 테두리 대신 선 한 줄로 칸을 나눠요</li>
+    <li>파랑은 고른 순서·주요 단추에만, 빨강은 송출 중에만</li>
+    <li>글자 크기는 3단계(17 · 14 · 12)만, 굵기는 600·700만</li>
+    <li>약관 예고 띠는 내용을 가리지 않게 윗줄 안쪽으로</li>
+    <li>'찬양'이 탭·칸 제목·오른쪽에 세 번 나오던 걸 한 번으로</li>
+  </ul>
+</section>
+
+<section aria-labelledby="s2">
+  <h2 id="s2">2. 첫 화면</h2>
+  <p class="lead">똑같이 생긴 큰 카드 3개 대신 지난 예배를 첫 장 그림으로 보여 줘요. 매주 쓰는 사람은 대부분 지난주 예배를 복사해서 시작하니까요.</p>
+  <div class="start" role="img" aria-label="바꾼 첫 화면">
+    <div class="top">
+      <h3>어떤 예배를 준비할까요?</h3>
+      <div class="newrow"><span class="inp">12월 6일 주일예배</span><button class="btn pri">새로 만들기</button></div>
+    </div>
+    <div class="other"><span class="lbl">이렇게도 시작해요</span><button class="btn q"><i class="ph ph-image"></i>순서지 사진 올리기</button><button class="btn q"><i class="ph ph-clipboard-text"></i>콘티 글 붙여 넣기</button><button class="btn q"><i class="ph ph-list-numbers"></i>순서 직접 쓰기</button></div>
+    <div class="past">
+      <h4>지난 예배 <span>마우스를 올리면 복사해서 시작할 수 있어요</span></h4>
+      <div class="grid">
+        <div class="card"><div class="sl p-slate"><div class="cov"><b style="font-size:10cqw">주일 예배</b></div></div><button class="btn copy">복사해서 시작</button><b>11월 29일 주일예배</b><span>9개 순서 · 34장</span></div>
+        <div class="card"><div class="sl p-sunset"><div class="cov"><b style="font-size:10cqw">추수감사</b></div></div><button class="btn copy">복사해서 시작</button><b>추수감사주일</b><span>11개 순서 · 41장</span></div>
+        <div class="card"><div class="sl p-slate"><div class="cov"><b style="font-size:10cqw">수요 예배</b></div></div><button class="btn copy">복사해서 시작</button><b>11월 26일 수요예배</b><span>6개 순서 · 18장</span></div>
+        <div class="card"><div class="sl p-dawn"><div class="cov"><b style="font-size:10cqw">주일 예배</b></div></div><button class="btn copy">복사해서 시작</button><b>11월 22일 주일예배</b><span>9개 순서 · 32장</span></div>
+      </div>
+    </div>
+  </div>
+  <ul class="notes">
+    <li>디자인 테마 6벌은 첫 화면에서 빼고, 편집 화면 '모양'으로 옮겨요</li>
+    <li>'오늘 하루 안 보기'는 둘째 방문부터 안 띄우는 방식으로 대신해요</li>
+  </ul>
+</section>
+
+<section aria-labelledby="s3">
+  <h2 id="s3">3. 기본 슬라이드</h2>
+  <p class="lead">곡 순서마다 색이 바뀌는 처음 배경은 그대로 두고 글자만 다듬었어요.</p>
+  <div class="vs">
+    <figure><div class="pair"><div class="sl p-slate"><div class="now-cov"><b>주일 예배</b><i>SUNDAY WORSHIP SERVICE</i></div></div><div class="sl p-sky"><div class="now-lyr"><small>주 하나님 지으신 모든 세계</small>주 하나님 지으신 모든 세계<br>내 마음 속에 그리어 볼 때</div></div></div>
+      <figcaption><b>지금</b>작게 벌린 영어 띠, 가사 위 작은 곡 제목, 넓게 벌린 아래 문구</figcaption></figure>
+    <figure><div class="pair"><div class="sl p-slate"><div class="cov"><b>주일 예배</b><i>12월 6일 오전 11시</i></div><div class="foot"><span>호감교회</span><span></span></div></div><div class="sl p-sky"><div class="lyr">주 하나님 지으신 모든 세계<br>내 마음 속에 그리어 볼 때</div><div class="foot"><span>호감교회</span><span>찬송가 79장</span></div></div></div>
+      <figcaption><b>바꾼 뒤</b>곡 제목은 아래 구석에 작게, 아래 문구는 자간을 좁게, 영어 띠는 교회가 넣을 때만 (가사 크기는 '한 줄 글자 수'에 묶여 있어 그대로)</figcaption></figure>
+  </div>
+  <div class="cyc">
+    <figure><div class="sl p-sky"><div class="lyr" style="font-size:7cqw">주 하나님 지으신<br>모든 세계</div></div><figcaption>첫 곡 · 하늘</figcaption></figure>
+    <figure><div class="sl p-dawn"><div class="lyr" style="font-size:7cqw">만복의 근원<br>하나님</div></div><figcaption>둘째 곡 · 새벽</figcaption></figure>
+    <figure><div class="sl p-teal"><div class="lyr" style="font-size:7cqw">나의 영원하신<br>기업</div></div><figcaption>셋째 곡 · 청록</figcaption></figure>
+    <figure><div class="sl p-sunset"><div class="lyr" style="font-size:7cqw">은혜 아니면<br>나 서지 못하네</div></div><figcaption>넷째 곡 · 노을</figcaption></figure>
+  </div>
+</section>
+
+</div></body></html>
