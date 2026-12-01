@@ -36,6 +36,8 @@ try{
     const mk=(i,name,song,days,by)=>({id:'t'+i,name,text:[song?'주 하나님 지으신 모든 세계\\n내 마음 속에 그리어 볼 때':'',info].filter(Boolean).join(gapStr()),results:song?[{title:song,sections:[{label:'1절',slides:[['주 하나님 지으신 모든 세계']]}]}]:[],verseIn:i%2?'요한복음 3:16':'',bTitle:'',created:now-days*D,updated:now-days*D,by});
     SESS=[mk(1,'11월 22일 주일예배','주 하나님 지으신 모든 세계',8,'윤형림'),mk(2,'11월 25일 수요예배','',5,'장광수'),mk(3,'새벽기도회','은혜 아니면',3,'윤형림'),mk(4,'추수감사 찬양제','나 같은 죄인',40,'윤형림'),mk(5,'11월 15일 주일예배','하나님의 은혜',15,'윤형림'),mk(6,'11월 8일 주일예배','',22,'윤형림'),mk(7,'금요기도회','',1,'윤형림')];
     curSess='t6';loadSession('t6');renderHist();await W(600);return 1`);
+  // 앱 이름은 '호감슬라이드' 한 가지 (2026-12-02 호감)
+  is('앱 이름이 어디서나 호감슬라이드',await ev(`const b=[...document.querySelectorAll('.brandtx')];return b.length>=2&&b.every(x=>x.textContent.trim()==='호감슬라이드')&&!/HOGAM ?SLIDE|호감 슬라이드/.test(document.body.innerHTML)`));
   is('사이드바 이름이 예배 보관함이고 전체 보기가 있음',await ev(`return document.querySelector('[data-sec=hist] .rfold').textContent.includes('예배 보관함')&&$('svOpen').textContent==='전체 보기'&&!$('svOpen').hidden`));
   is('사이드바에는 최근 5개만 (지금 여는 오래된 예배도 포함)',await ev(`const li=[...$('histList').children];return li.length===5&&li.some(x=>x.classList.contains('on'))`));
   is('개수가 보임',await ev(`return $('svCount').textContent==='7개'`));

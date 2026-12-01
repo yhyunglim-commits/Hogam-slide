@@ -42,7 +42,7 @@ try{
   await fake();await ev(`await afterLogin(U);await new Promise(r=>setTimeout(r,200))`);
   is('마스터가 교회 없이 들어오면 관리 홈 (고르기 화면 아님)',await ev(`return ${vis('adm')}&&!$('gate').classList.contains('on')`));
   is('위쪽 숫자: 교회 3 · AI 62 · 팀원 7(동의 5·아직 2) · 확인할 일 2',await ev(`const t=[...$('admKpi').children].map(e=>e.querySelector('b').textContent).join();return t==='3,62,7,2'&&$('admKpi').textContent.includes('아직 2')`));
-  is('카드 8장이 정한 순서로',(await order())==='churches,usage,pay,terms,mail,log,forms,manual');
+  is('카드 9장이 정한 순서로 (공지 포함, 2026-12-01)',(await order())==='churches,usage,pay,notice,terms,mail,log,forms,manual');
   is('새 교회가 있으면 교회 관리에 NEW',await ev(`return !!document.querySelector('[data-k=churches] .anew')`));
   is('한도를 다 쓴 교회가 있으면 사용 현황에 NEW와 경고',await ev(`const c=document.querySelector('[data-k=usage]');return !!c.querySelector('.anew')&&c.querySelector('.acnt').classList.contains('warn')`));
   is('알림이 없는 카드에는 NEW 없음',await ev(`return ['pay','terms','mail','log','forms','manual'].every(k=>!document.querySelector('[data-k='+k+'] .anew'))`));
@@ -81,7 +81,7 @@ try{
   await load();await fake();await ev(`await afterLogin(U);await new Promise(r=>setTimeout(r,200))`);
   is('새로고침해도 옮긴 순서 그대로',(await order()).endsWith('manual,churches'));
   await ev(`$('admReset').click();await new Promise(r=>setTimeout(r,300))`);
-  is('처음 순서로',(await order())==='churches,usage,pay,terms,mail,log,forms,manual');
+  is('처음 순서로',(await order())==='churches,usage,pay,notice,terms,mail,log,forms,manual');
   // 교회로 들어가기 → 고르기 → 관리 홈으로
   await ev(`$('admEnter').click();await new Promise(r=>setTimeout(r,200))`);
   is('교회로 들어가기 → 고르기 화면, 관리 홈으로 단추',await ev(`return !${vis('adm')}&&${vis('gPick')}&&${vis('pkAdm')}`));

@@ -99,6 +99,8 @@ try{
    is('일부만 입히면 다른 화면 설정은 안 건드림 (순서·광고 공통 글자색)',r.ic===r.i0);
    is('일부만 입힌 뒤 빼기: 처음 모양 그대로',await ev(`thOff();await W(300);return !thOf('sermon')&&!thOf('word')&&JSON.stringify({sf:LOOK.song.font,sc:LOOK.song.color,ic:LOOK.info.color,wf:LOOK.word.font})===ZB`));
    is('테마 창 적용 10칸(찬양 가사·표지 포함) · 빼면 안 바뀜 · 늘 기본 모양 칸 없음',await ev(`thOpen('navy');await W(500);const b=[...$('thOpts').querySelectorAll('input[type=checkbox][value]')];b.find(x=>x.value==='word').click();await W(300);const o={n:b.length,v:b.map(x=>x.value),off:[...$('thGrid').querySelectorAll('figure figcaption')].map(f=>f.textContent)};$('thX').click();return o.n===10&&o.v[0]==='song'&&o.v[1]==='cover'&&o.off.includes('설교 본문 · 안 바뀜')&&!o.off.some(t=>t.includes('늘 기본 모양'))`));
+   // 찬양 가사·표지도 테마가 바뀌니 '늘 기본 모양'·'… 말고' 같은 옛 안내가 남으면 안 돼요 (2026-12-02)
+   is('테마 창 안내가 지금 동작과 맞음',await ev(`const t=$('thDlg').textContent;return !t.includes('늘 기본 모양')&&!t.includes('가사 말고')&&!TH_KEEP.length`));
   }
   // 테마 사진 칸: 고르면 사진 도구 · 확대·자리·크기를 바꾸면 그림이 바뀜 · 원래대로 (2026-11-30 호감: "사진이 들어간 부분은 얼마든지 변형")
   is('테마를 입히면 찬양 제목 카드는 사진 칸을 숨기고 채운 글자 · 테마 바탕·글자색',await ev(`thApply('navy',{...TH_OPT0});await W(400);const L=KL(LOOK.info,'stitle'),T=thOf('stitle'),s=allShots().find(s=>s.ik==='stitle'),c=document.createElement('canvas');c.width=480;c.height=270;drawScreen(c,s,0,{});const d=c.getContext('2d').getImageData(3,3,1,1).data,hx='#'+[...d.slice(0,3)].map(v=>v.toString(16).padStart(2,'0')).join('');return hid(L,'stph')&&L.outline==='0'&&L.color===T.ink&&L.bnColor===T.acc&&Math.abs(parseInt(hx.slice(1,3),16)-parseInt(T.bg.slice(1,3),16))<30`));

@@ -71,6 +71,7 @@ try{
   // 1) 고르기 · 2) 크기 · 3) 두 번 누르기: 화면 종류마다 모든 항목
   const badRest=[],badMove=[],badSel=[],badSize=[],badEdit=[],noReach=[];let nItem=0;
   for(const[p,st,nm]of KIND)for(const big of [false,true]){
+    if(process.env.ONLY&&!nm.includes(process.env.ONLY))continue; // ONLY=고백문 처럼 한 종류만 빨리 볼 때
     console.error(`${Math.round(performance.now()/1000)}초 ${nm}${big?' 크게':''}`);const ks=await prep(p,st,big);
     for(const k of ks){nItem++;const tag=`${nm}${big?' 크게':''} · ${k}`;
       await prep(p,st,big);const pt=await ev(`return at(CV,'${k}')`);if(!pt){noReach.push(tag);continue;}

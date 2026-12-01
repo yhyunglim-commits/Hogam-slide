@@ -1672,12 +1672,8 @@ details.look>summary .lkundo:disabled{opacity:.35;cursor:default}
 .wgrid4 .wc.a{container-type:inline-size}
 @container (max-width:340px){.wc.a .bpick{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr)!important}.wc.a .bpick #bBook{grid-column:1/-1!important}}
 
-/* 호감슬라이드 ↔ HOGAM SLIDE 번갈아 보여 주기 */
-.brandtx{display:inline-grid;vertical-align:middle}
-.brandtx>span{grid-area:1/1;white-space:nowrap;animation:brSwap 10s ease-in-out infinite}
-.brandtx>span+span{animation-delay:-5s;letter-spacing:-.01em;font-weight:800}
-@keyframes brSwap{0%,42%{opacity:1;transform:none}46%{opacity:0;transform:translateY(-6px)}46.1%,96%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.brandtx>span{animation:none}.brandtx>span+span{display:none}}
+/* 앱 이름은 '호감슬라이드' 한 가지로 (2026-12-02 호감: 영어 HOGAM SLIDE 번갈아 보이기 뺌) */
+.brandtx{white-space:nowrap}
 /* 프로필 동그라미 톱니바퀴 */
 .rail .megear{order:3;flex:none;width:32px;height:32px;margin-left:auto;display:grid!important;place-items:center;border-radius:9px;color:var(--text2);font-size:19px!important}.rail #meBox:hover .megear{background:var(--glass2);color:var(--text)}.rail #meBox .mt{flex:1}.rail #meBox b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (min-width:1101px){body:not(.railpinned) .rail:not(:hover):not(:focus-within) .megear{display:none!important}}
@@ -2062,6 +2058,8 @@ body:not([data-page]) .page:not(#pgSong){display:none}
 .sgroup .shead>b{min-width:4.5em}
 /* 좁은 미리보기: 같은 한 줄에 두려고 색 동그라미를 조금 작게, 사진 단추는 아이콘만 */
 .pvbody .sgroup .shead{gap:6px}.pvbody .sw{gap:3px}.pvbody .sw button:not(.swph){width:16px!important;height:16px!important}.pvbody .sw .swph{padding:0 6px!important;margin-right:2px!important}.pvbody .sw .swph .swt{display:none}
+/* 폰에선 곡 머리줄의 색 동그라미가 한 줄에 안 들어가 페이지 전체가 넓어졌어요(배경 보관함 × 가 화면 밖). 다음 줄로 내려요 */
+@media (max-width:560px){.sgroup .shead{flex-wrap:wrap!important}.sgroup .shead .sw{flex-wrap:wrap;max-width:100%}}
 .pvbody{position:relative}
 .pvbody .sgrid{display:grid;grid-template-columns:repeat(var(--pvc,1),minmax(0,1fr))!important;gap:10px}
 .pvbody .shotw.follow .shot{box-shadow:0 0 0 3px var(--blue,#007AFF)}
@@ -2424,7 +2422,14 @@ body[data-wmode=w] #wordPanel .qstyle{display:none!important}
 .viewbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 10px 8px 16px;border-radius:14px;background:var(--warn-soft);color:var(--warn-ink);border:1px solid var(--warn-line);box-shadow:0 10px 30px -12px rgba(0,0,0,.35);font-size:14px}
 .viewbar[hidden]{display:none}#noticeBar:not([hidden])+#termsBar{bottom:74px}.nbar{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}.nbar>span{max-width:min(620px,60vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ntbody{white-space:pre-wrap;margin:0 0 18px;font-size:14.5px;line-height:1.6;color:var(--text2)}.tbar{z-index:70;background:var(--blue-soft);color:var(--text);border-color:var(--blue)}.tbar a.btn{text-decoration:none;display:inline-flex;align-items:center}.viewbar .btn{height:34px;padding:0 12px;font-size:13px}
 body.viewonly .toast{bottom:76px}
-@media (max-width:560px){.viewbar{left:10px;right:10px;transform:none;max-width:none;flex-wrap:nowrap;justify-content:space-between;font-size:12.5px;padding:6px 6px 6px 12px}.viewbar>i,.viewbar .vlong{display:none}.viewbar>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.viewonly .toast{bottom:64px}}
+/* 아래 띠(약관 예고·공지)가 떠 있으면 알림은 띠 위로, 페이지 끝은 띠만큼 더 내려가게 (단추가 띠에 가려지지 않게).
+   띠 높이는 화면 폭에 따라 달라져서 barsFit()이 재서 --barsH에 넣어요. left:50%라 반쪽 폭에서 접히던 것도 max-content로 막아요 */
+.viewbar{width:max-content}
+body{padding-bottom:var(--barsH,0px)}
+body:not(.viewonly) .toast{bottom:max(24px,calc(var(--barsH,0px) + 10px))}
+.pvstatus{bottom:var(--barsH,0px)}
+@media (min-width:1101px){#v-home .pbar{padding-bottom:calc(28px + var(--barsH,0px))}}
+@media (max-width:560px){.viewbar{left:10px;right:10px;transform:none;max-width:none;width:auto;flex-wrap:nowrap;justify-content:space-between;font-size:12.5px;padding:6px 6px 6px 12px}.viewbar>i,.viewbar .vlong{display:none}.viewbar>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.viewonly .toast{bottom:64px}}
 body.viewonly #rgLive,body.viewonly #dlLive,body.viewonly #convertBtn,body.viewonly [data-read],body.viewonly .aimore,body.viewonly .aileft,body.viewonly #railUse,body.viewonly #invite,body.viewonly #churchBtn{display:none!important}
 /* 교회 주소 (17단계): 첫 화면 · 새 교회 · 교회 정보 고치기 */
 .addrbox{display:flex;flex-direction:column;min-width:0}.chdlg .addrbox{gap:12px}
@@ -2872,6 +2877,14 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 .rmnow .rmpic{outline:2px solid #e5252a;outline-offset:2px}
 .rmmeta{display:flex;align-items:baseline;gap:10px;margin-top:8px;font-size:14px;color:#ccc;min-width:0}.rmmeta b{flex:none;color:#fff;font-size:15px}.rmmeta span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .rmnext{display:flex;align-items:center;gap:12px;font-size:13px;color:#aaa}.rmnext .rmpic{width:42%;flex:none}.rmnext p{margin:0;min-width:0}.rmnext em{display:block;font-style:normal;color:#eee;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.rmall[hidden]{display:none}.rmallt{margin:0 0 6px;font-size:13px;font-weight:700;color:#ddd}.rmallt span{font-weight:500;color:#999}
+.rmstrip{position:relative;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}.rmstrip::-webkit-scrollbar{display:none}
+.rmstrip button{flex:none;width:34%;max-width:170px;border:0;background:none;color:#aaa;padding:0;text-align:left;font:500 12px var(--sans);scroll-snap-align:start;cursor:pointer;position:relative}
+.rmstrip button.gs{margin-left:8px}.rmstrip button.gs:before{content:'';position:absolute;left:-8px;top:3px;height:calc(100% - 26px);width:2px;border-radius:1px;background:#3a3a3c}
+.rmstrip i{display:block;aspect-ratio:16/9;background:#1c1c1e;border-radius:6px;overflow:hidden}.rmstrip img{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.rmstrip span{display:flex;gap:5px;margin-top:5px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}.rmstrip em{font-style:normal;font-weight:700;color:#ccc;overflow:hidden;text-overflow:ellipsis}
+.rmstrip.off{opacity:.4;pointer-events:none}
+.rmstrip button[aria-current=true] i{outline:2px solid #e5252a;outline-offset:2px}.rmstrip button[aria-current=true] span{color:#fff;font-weight:700}
 .rmmsg{margin:0;padding:10px 12px;border-radius:10px;background:#2c2c2e;color:#ffd479;font-size:14px;line-height:1.45}.rmmsg[hidden]{display:none}
 .rmnav{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:auto}.rmnav .rmb{height:76px;font-size:19px}.rmnav .rmb.go{background:#fff;color:#111}
 .rmtg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rmtg .rmb{height:50px;font-size:15px}#rmBlack[aria-pressed=true]{background:#000;box-shadow:0 0 0 1px #888}#rmClear[aria-pressed=true]{background:#0a84ff}
@@ -2952,7 +2965,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 <div class="viewbar tbar" id="termsBar" role="status" hidden><i class="ph ph-megaphone" aria-hidden="true"></i><span><b>12월 30일</b>부터 약관이 바뀌어요<span class="vlong"> · AI 충전·용량 추가, 운영자 읽기 전용 보기</span></span><a class="btn" href="terms2.html" target="_blank" rel="noopener">이용약관</a><a class="btn" href="privacy2.html" target="_blank" rel="noopener">개인정보</a><button type="button" class="btn" id="termsBarX" aria-label="알림 닫기">닫기</button></div>
 <div class="shell">
   <aside class="rail" id="rail">
-    <div class="brand"><div class="mk" aria-hidden="true"><img src="brand/logo.svg" alt=""></div><div><b class="brandtx"><span>호감 슬라이드</span><span lang="en" aria-hidden="true">HOGAM SLIDE</span></b></div></div>
+    <div class="brand"><div class="mk" aria-hidden="true"><img src="brand/logo.svg" alt=""></div><div><b class="brandtx">호감슬라이드</b></div></div>
     <div class="railtop" id="railTop">
       <div class="railch"><button type="button" class="churchbtn" id="churchBtn" hidden><span class="ci" aria-hidden="true"><i class="ph ph-church"></i></span><b></b><i class="ph ph-caret-right cc" aria-hidden="true"></i></button><button class="pin" id="railPin" type="button" aria-pressed="false" aria-label="옆 메뉴 늘 펼쳐 두기" title="늘 펼쳐 두기"><i class="ph ph-push-pin" aria-hidden="true"></i></button></div>
       <div class="railnew" id="railNew"></div>
@@ -3280,7 +3293,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 <div class="gate on" id="gate">
  <div class="gv-sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
  <div class="gwrap">
-  <header class="gtop"><img src="brand/logo.svg" alt=""><span class="brandtx"><span>호감슬라이드</span><span lang="en" aria-hidden="true">HOGAMSLIDE</span></span>
+  <header class="gtop"><img src="brand/logo.svg" alt=""><span class="brandtx">호감슬라이드</span>
     <button class="gv-ask gv-man" type="button" id="gMan" aria-haspopup="dialog">호감 매뉴얼</button>
     <button class="gv-ask" type="button" id="gAsk" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg>문의·협업</button>
   </header>
@@ -3586,6 +3599,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
   <p class="rmmsg" id="rmMsg" role="status" hidden></p>
   <div class="rmnow"><div class="rmpic" id="rmNow"><img alt="지금 나가는 화면" hidden><span></span></div><div class="rmmeta"><b id="rmPos"></b><span id="rmNowT"></span></div></div>
   <div class="rmnext"><div class="rmpic" id="rmNext"><img alt="다음 화면" hidden><span></span></div><p>다음<em id="rmNextT"></em></p></div>
+  <div class="rmall"><p class="rmallt">모든 슬라이드 <span>· 누르면 바로 나가요</span></p><div class="rmstrip" id="rmStrip" aria-label="모든 슬라이드 (누르면 바로 송출)"></div></div>
   <div class="rmnav"><button type="button" class="rmb" id="rmPrev"><i class="ph ph-caret-left" aria-hidden="true"></i>이전</button><button type="button" class="rmb go" id="rmGo">다음<i class="ph ph-caret-right" aria-hidden="true"></i></button></div>
   <div class="rmtg"><button type="button" class="rmb" id="rmBlack" aria-pressed="false">검은 화면</button><button type="button" class="rmb" id="rmClear" aria-pressed="false">자막만 지우기</button></div>
 </div>
@@ -3600,9 +3614,9 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 <label class="bgf" for="bgDim"><span>어둡게 <b id="bgDimT"></b></span><input type="range" id="bgDim" min="0" max="80"></label>
 <fieldset class="bgf" id="bgScope"><legend>쓸 곳 (이번 예배에만)</legend></fieldset></div></div>
 <div class="dmfoot"><span class="hint" id="bgMsg" role="status"></span><span class="bgbt"><button type="button" class="btn" id="bgOff">원래 배경으로</button><button type="button" class="btn pri" id="bgGo">배경 적용</button></span></div></dialog>
-<dialog class="mandlg thdlg" id="thDlg" aria-labelledby="thT"><div class="manhead"><div><h2 id="thT">디자인 테마 <small>한 벌을 고르면 슬라이드가 같이 바뀌어요. 표지·찬양 가사는 늘 기본 모양이에요</small></h2><button type="button" class="btn ghost ibtn" id="thX" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button></div><div class="thpick" id="thPick" role="radiogroup" aria-label="테마"></div></div>
+<dialog class="mandlg thdlg" id="thDlg" aria-labelledby="thT"><div class="manhead"><div><h2 id="thT">디자인 테마 <small>한 벌을 고르면 고른 슬라이드가 같이 바뀌어요. 표지·찬양 가사도 바뀌어요</small></h2><button type="button" class="btn ghost ibtn" id="thX" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button></div><div class="thpick" id="thPick" role="radiogroup" aria-label="테마"></div></div>
 <div class="thbody"><div id="thOpts"></div><div class="thgrid" id="thGrid"></div></div>
-<div class="dmfoot"><span class="hint" id="thMsg" role="status">표지·찬양 가사 말고 슬라이드의 글꼴·색·크기·배치가 테마로 바뀌어요. ‘이 슬라이드만’ 꾸민 건 그대로이고, 입힌 뒤 되돌릴 수 있어요.</span><span class="bgbt"><button type="button" class="btn" id="thOff">테마 빼기</button><button type="button" class="btn pri" id="thGo">이 테마 입히기</button></span></div></dialog>
+<div class="dmfoot"><span class="hint" id="thMsg" role="status">고른 슬라이드의 글꼴·색·크기·배치가 테마로 바뀌어요. ‘이 슬라이드만’ 꾸민 건 그대로이고, 입힌 뒤 되돌릴 수 있어요.</span><span class="bgbt"><button type="button" class="btn" id="thOff">테마 빼기</button><button type="button" class="btn pri" id="thGo">이 테마 입히기</button></span></div></dialog>
 <dialog class="newsdlg ntdlg" id="ntDlg" aria-labelledby="ntT"><div class="newstop"><b>공지</b><span class="newsver" id="ntD"></span></div><h2 id="ntT"></h2><p class="ntbody" id="ntB"></p><div class="newsbt"><button type="button" class="btn pri" id="ntOk" autofocus>확인</button></div></dialog>
 <dialog class="newsdlg" id="newsDlg" aria-labelledby="newsT"><div class="newstop"><b>NEW</b><span class="newsver" id="newsV"></span></div><h2 id="newsT"></h2><ul class="newsul" id="newsB"></ul><div class="newsbt"><button type="button" class="btn" id="newsMan">호감 매뉴얼 보기</button><button type="button" class="btn pri" id="newsOk" autofocus>확인</button></div></dialog>
 
@@ -5499,7 +5513,17 @@ function withLook(sc,fn){
   const ov2=Object.fromEntries(Object.entries(ov).filter(([k])=>!FK.includes(k))); // 아래 문구는 장마다 따로 두지 않아요 (넣고 빼기 hide_footer만)
   LOOK[grp0]={...src,...(t==='info'?kOv(ov2,sc.ik):ov2)};try{return fn();}finally{LOOK[grp0]=base;}
 }
-function drawScreen(cv,sc,songIdx,opt={}){return withLook(sc,()=>{const lay=drawScreen0(cv,sc,songIdx,opt);if(sc&&!sc.blank)objDraw(cv,sc,lay,opt);return lay;});}
+// 한 장을 그리다 오류가 나도 예배는 열려요: 그 장만 '그리지 못했어요'(송출은 검은 화면)로 두고 알려요
+// (2026-12-01 배경 칸 하나 때문에 오순절 예배가 통째로 안 열렸던 일). 저장된 예배는 밖에서 온 자료라 여기서 막아요
+let drawFails=0,drawFailAt=0;
+function drawScreen(cv,sc,songIdx,opt={}){try{return withLook(sc,()=>{const lay=drawScreen0(cv,sc,songIdx,opt);if(sc&&!sc.blank)objDraw(cv,sc,lay,opt);return lay;});}
+  catch(e){drawFail(cv,e,opt);return{texts:[],regions:[]};}}
+function drawFail(cv,e,opt){drawFails++;console.error('슬라이드를 그리지 못했어요',e);const x=cv.getContext('2d'),W=cv.width,H=cv.height;
+  if(x.reset)x.reset();else cv.width=W; // 그리다 멈추면 옮김·자르기가 남아요. 송출 준비는 그림판을 다시 쓰니 다음 장이 비뚤어지지 않게 깨끗이
+  x.save();
+  x.fillStyle=opt.live?'#000':'#3a1f1f';x.fillRect(0,0,W,H);
+  if(!opt.live){x.fillStyle='#ffb4a8';x.textAlign='center';x.textBaseline='middle';x.font=`700 ${Math.round(H*.055)}px sans-serif`;x.fillText('이 화면을 그리지 못했어요',W/2,H/2-H*.04);x.font=`500 ${Math.round(H*.034)}px sans-serif`;x.fillStyle='#f0d5d0';x.fillText('다른 화면은 그대로 쓸 수 있어요 · 호감에게 알려 주세요',W/2,H/2+H*.05);}
+  x.restore();if(Date.now()-drawFailAt>8000){drawFailAt=Date.now();toast('그리지 못한 화면이 있어요. 그 화면만 표시해 두었어요',3500);}}
 // 새로 넣은 글상자·도형 {id,t:'text'|'shape',x,y,w,h(%),s(글자 크기 %),font,weight,color,sp,lh,al,it,un,st,text,fill,a,lc,lw,r,sh,z,lock}
 const SHAPES=[['rect','네모','M3 5h14v10H3z'],['round','둥근 네모','M6 5h8a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z'],['ellipse','동그라미','M10 4a6 6 0 1 1 0 12a6 6 0 1 1 0-12z'],['tri','세모','M10 4l7 12H3z'],['arrow','화살표','M3 8h9V5l5 5-5 5v-3H3z'],['line','선','M3 10h14']],SHAPEK=new Set(SHAPES.map(s=>s[0]));
 const OBJF=new Set(FONTS.map(f=>f.f)),OBJK={x:[-50,150],y:[-50,150],w:[.2,200],h:[.2,200],s:[.3,30],sp:[-30,120],lh:[.6,4],a:[0,100],lw:[0,60],r:[0,100],sh:[0,50],z:[-999,999],weight:[100,900]};
@@ -8359,6 +8383,11 @@ const TERMS_VER=1;
 // 2판 예고 띠 (2026-11-29 알림 → 12-30 시행). 시행일에 TERMS_VER·terms_ver()를 2로, terms2·privacy2를 본 파일로 옮기고 이 띠를 지워요
 {const b=$('termsBar'),k='hogam_terms2Seen';if(Date.now()<Date.parse('2026-12-30T00:00:00+09:00')&&!localStorage.getItem(k)&&!document.body.classList.contains('viewonly'))b.hidden=false;
   $('termsBarX').onclick=()=>{b.hidden=true;try{localStorage.setItem(k,'1');}catch(e){}};}
+// 아래 띠(공지·약관 예고)의 실제 높이를 재요: 둘 다 뜨면 약관 띠를 공지 띠 위로, 알림·페이지 끝은 띠 위로 (2026-12-02)
+{const bars=['noticeBar','termsBar'].map(id=>$(id)),fit=()=>{const[n,t]=bars;t.style.bottom=!n.hidden&&!t.hidden?Math.round(innerHeight-n.getBoundingClientRect().top+10)+'px':'';
+  const vis=document.body.classList.contains('viewonly')?[]:bars.filter(b=>!b.hidden),top=Math.min(innerHeight,...vis.map(b=>b.getBoundingClientRect().top));
+  document.body.style.setProperty('--barsH',vis.length?Math.round(innerHeight-top+10)+'px':'0px');};
+  if(window.ResizeObserver){const ro=new ResizeObserver(fit);bars.forEach(b=>ro.observe(b));}addEventListener('resize',fit);fit();}
 function agreeBox(el){el.innerHTML='<legend>약관 동의</legend><label class="ga-all"><input type="checkbox" data-all>모두 동의해요</label><div class="ga-line"></div>'
   +'<div class="ga-row"><label><input type="checkbox" data-one>(필수) 이용약관</label><a href="terms.html" target="_blank" rel="noopener">보기</a></div>'
   +'<div class="ga-row"><label><input type="checkbox" data-one><span>(필수) 개인정보 수집·이용<small>카카오 닉네임과 교회에서 쓸 이름만 받아요</small></span></label><a href="privacy.html" target="_blank" rel="noopener">보기</a></div>';
@@ -9177,19 +9206,19 @@ async function liveBake(onStep,stop=()=>false,old=null,onSlide=null){
     const o=have.get(s.h);if(o)for(const k of ['full','clear','green','thumb'])s[k]=o[k];else todo.push([s,sc,g]);slides.push(s);}));
   const curId=old?.slides[old.i]?.id;todo.sort((a,b)=>(b[0].id===curId)-(a[0].id===curId));
   const cv=mk(1920,1080),bg=mk(1920,1080),out=mk(1920,1080),th=mk(320,180),bx=bg.getContext('2d'),ox=out.getContext('2d'),x=cv.getContext('2d');
-  const over=fill=>{ox.fillStyle=fill;ox.fillRect(0,0,1920,1080);ox.drawImage(cv,0,0);};let n=0;
+  const over=fill=>{ox.fillStyle=fill;ox.fillRect(0,0,1920,1080);ox.drawImage(cv,0,0);};let n=0,fails=0;
   for(const [s,sc,g] of todo){
-    if(stop())return null;
+    if(stop())return null;const f0=drawFails;
     bx.fillStyle='#000';bx.fillRect(0,0,1920,1080);bgTap=c=>bx.drawImage(c,0,0);x.clearRect(0,0,1920,1080);
-    try{drawScreen(cv,sc,g.songIdx||0);}finally{bgTap=null;}
+    try{drawScreen(cv,sc,g.songIdx||0,{live:1});}finally{bgTap=null;}
     over('#000');th.getContext('2d').drawImage(out,0,0,320,180);const full=liveBlob(out,'image/jpeg',.93),thumb=liveBlob(th,'image/jpeg',.8),clear=liveBlob(bg,'image/jpeg',.93);
     s.full=await full;s.thumb=await thumb;s.clear=await clear;
     if(stop())return null;
-    x.clearRect(0,0,1920,1080);bgFill=LIVE_GREEN;try{drawScreen(cv,sc,g.songIdx||0);}finally{bgFill=null;}
-    over(LIVE_GREEN);s.green=await liveBlob(out,'image/png');
+    x.clearRect(0,0,1920,1080);bgFill=LIVE_GREEN;try{drawScreen(cv,sc,g.songIdx||0,{live:1});}finally{bgFill=null;}
+    over(LIVE_GREEN);s.green=await liveBlob(out,'image/png');if(drawFails>f0)fails++;
     onStep?.(++n,todo.length);if(s.id===curId)onSlide?.(s);
     await new Promise(r=>setTimeout(r,0));}
-  return{sig,sess,ch:CH,name,groups:groups.map(g=>({tag:tagOf(g,groups),title:g.title})),slides,at:Date.now()};
+  return{sig,sess,ch:CH,name,groups:groups.map(g=>({tag:tagOf(g,groups),title:g.title})),slides,at:Date.now(),fails};
 }
 async function liveKeep(d){try{await liveKv('readwrite',o=>o.put(d,'data:'+CH));}catch(e){toast('이 컴퓨터에 저장하지 못했어요. 새로고침하면 이어갈 수 없어요');}}
 let liveKeepT;function liveKeepSoon(){clearTimeout(liveKeepT);liveKeepT=setTimeout(()=>{if(LIVE){const{i,bg,black,clear,t0,...d}=LIVE;liveKeep(d);}},2500);}
@@ -9325,7 +9354,7 @@ $('dlLive').onclick=async()=>{
   // 기억해 둔 화면이 지금 연결돼 있으면, 누른 그 순간 그 화면에 송출 창을 먼저 띄워 두고 준비되면 바로 시작해요
   try{if((await navigator.permissions.query({name:'window-management'})).state==='granted'){await liveFind();const pref=store.get('liveScrPref','');if(pref&&liveScr&&scrKey(liveScr)===pref&&liveOpen(liveScr)){auto=true;$('lvPrep').textContent='기억해 둔 화면에 송출 창을 띄웠어요. 준비되면 바로 시작해요.';}}}catch(e){}
   try{const d=await liveBake((n,t)=>{if(no===liveBusy)$('lvPrep').textContent=`화면을 이 컴퓨터에 받고 있어요 (${n}/${t})`;},()=>no!==liveBusy);
-    if(!d||no!==liveBusy)return;liveNew=d;$('lvPrep').textContent=`준비됐어요. 화면 ${d.slides.length}장을 받아 두어서 인터넷이 끊겨도 넘길 수 있어요.`;$('lvStart').disabled=!d.slides.length;if(auto&&d.slides.length&&liveWin&&!liveWin.closed)$('lvStart').click();}
+    if(!d||no!==liveBusy)return;liveNew=d;$('lvPrep').textContent=`준비됐어요. 화면 ${d.slides.length}장을 받아 두어서 인터넷이 끊겨도 넘길 수 있어요.`+(d.fails?` 그리지 못한 ${d.fails}장은 검은 화면으로 나가요.`:'');$('lvStart').disabled=!d.slides.length;if(auto&&d.slides.length&&liveWin&&!liveWin.closed)$('lvStart').click();}
   catch(e){$('lvPrep').textContent='준비하지 못했어요: '+(e?.message||e);}
 };
 $('lvX').onclick=()=>$('lvDlg').close();$('lvDlg').addEventListener('close',()=>{liveBusy++;});
@@ -9379,7 +9408,7 @@ const rmJoin=()=>sb.channel('remote:'+me.church,{config:{private:true,broadcast:
 const rmPost=(c,event,payload)=>{try{return Promise.resolve(c.send({type:'broadcast',event,payload})).catch(()=>{});}catch(e){return Promise.resolve();}};
 // 송출 컴퓨터 쪽
 function rmLiveOn(){if(rmLive||!LIVE||!sb||!me||VIEW)return;
-  rmLive=rmJoin().on('broadcast',{event:'hello'},({payload:p})=>{rmSeen(p);rmState();}).on('broadcast',{event:'cmd'},({payload:p})=>rmOnCmd(p))
+  rmLive=rmJoin().on('broadcast',{event:'hello'},({payload:p})=>{rmSeen(p);rmState();}).on('broadcast',{event:'cmd'},({payload:p})=>rmOnCmd(p)).on('broadcast',{event:'want'},({payload:p})=>rmOnThumbs(p))
     .subscribe(st=>{if(st==='SUBSCRIBED')rmState();});
   rmUI();trackMe();}
 function rmLiveOff(){if(!rmLive)return;const c=rmLive;rmLive=null;rmPhones.clear();rmPost(c,'state',{src:TAB,on:false}).finally(()=>{try{sb.removeChannel(c);}catch(e){}});trackMe();}
@@ -9388,16 +9417,23 @@ function rmCount(){const t=Date.now();for(const[k,v]of rmPhones)if(t-v>RM_GONE)r
 function rmUI(){const n=rmCount();$('lvRm').setAttribute('aria-pressed',!rmOff);$('lvRmT').textContent=rmOff?'폰 리모컨 꺼짐':n?`폰 리모컨 ${n}대 연결`:'폰 리모컨';}
 function rmOnCmd(p){if(!LIVE||!p||p.to!==TAB)return;rmSeen(p);if(rmOff){rmState();return;}
   if(p.a==='next'||p.a==='prev'){if(p.from===LIVE.i)liveMove(LIVE.i+(p.a==='next'?1:-1));else rmState();} // 이미 넘어갔으면 무시하고 지금 자리를 다시 알려요
+  else if(p.a==='go'){const i=LIVE.slides.findIndex(s=>s.id===p.id);if(i>=0)liveMove(i);else rmState();} // 띠에서 누른 장 (자리 표시 id로 찾아서, 순서를 바꿔도 그 장이 나가요)
   else if(p.a==='black'){LIVE.black=!!p.on;liveNow();}
   else if(p.a==='clear'){LIVE.clear=!!p.on;LIVE.black=false;liveNow();}}
+// 띠에 보이는 장의 작은 그림: 폰이 내용 표시(h)로 달라고 하면 8장씩 나눠 보내요 (한 번 보내기 한도 안으로)
+async function rmOnThumbs(p){const c=rmLive,L=LIVE;if(!c||!L||!p||p.to!==TAB||!Array.isArray(p.hs))return;rmSeen(p);
+  const want=[...new Set(p.hs.filter(h=>typeof h==='string'))].slice(0,40),items=[];
+  for(const h of want){const s=L.slides.find(x=>x.h===h);if(s){const u=await rmThumb(s);if(u)items.push([h,u]);}}
+  for(let i=0;i<items.length;i+=8)rmPost(c,'th',{src:TAB,items:items.slice(i,i+8)});}
 function rmState(){if(!rmLive)return;clearTimeout(rmStT);rmStT=setTimeout(rmSend,40);}
 function rmThumb(s){if(!s||!s.thumb)return Promise.resolve('');let p=rmTh.get(s.h);
   if(!p){p=new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result||''));f.onerror=()=>r('');f.readAsDataURL(s.thumb);});rmTh.set(s.h,p);if(rmTh.size>300)rmTh.delete(rmTh.keys().next().value);}
   return p;}
 async function rmSend(){const c=rmLive,L=LIVE;if(!c||!L)return;const i=L.i,cs=L.slides[i],nx=L.slides[i+1],nm=s=>{const G=L.groups[s.g];return G?(G.title||G.tag||''):'';};
   const p={src:TAB,on:true,seq:Date.now()*100+(++rmSeq%100),off:rmOff,open:!!(liveWin&&!liveWin.closed),name:L.name,i,n:L.slides.length,black:!!L.black,clear:!!L.clear};
+  p.list=L.slides.map(s=>[s.id,s.h,s.g]);p.groups=L.groups.map(G=>G.title||G.tag||''); // 띠: 장 목록만 (그림은 따로)
   const[a,b]=await Promise.all([rmThumb(cs),rmThumb(nx)]);
-  p.cur=cs?{t:nm(cs),img:a}:null;p.next=nx?{t:nm(nx),img:b}:null;rmPost(c,'state',p);}
+  p.cur=cs?{t:nm(cs),img:a,h:cs.h}:null;p.next=nx?{t:nm(nx),img:b,h:nx.h}:null;rmPost(c,'state',p);}
 $('lvRm').onclick=()=>{rmOff=!rmOff;rmUI();rmState();toast(rmOff?'폰 리모컨을 껐어요. 이 컴퓨터에서만 넘길 수 있어요':'폰 리모컨을 켰어요');};
 setInterval(()=>{if(rmLive)rmUI();},5000);
 // 리모컨(폰) 쪽
@@ -9410,24 +9446,45 @@ function rmOpen(){if(VIEW){toast('읽기 전용으로 보는 중에는 리모컨
   if(!sb||!me){toast('로그인한 뒤에 쓸 수 있어요');return;}
   if(LIVE){toast('이 컴퓨터가 송출 중이에요. 리모컨은 다른 기기에서 열어 주세요');return;}
   $('rmbox').classList.add('on');document.body.classList.add('rmonly');rmErr='';rmFrom=Date.now();rmFabUI();
-  if(!rmCh)rmCh=rmJoin().on('broadcast',{event:'state'},({payload:p})=>rmGot(p))
+  if(!rmCh)rmCh=rmJoin().on('broadcast',{event:'state'},({payload:p})=>rmGot(p)).on('broadcast',{event:'th'},({payload:p})=>rmGotThumbs(p))
     .subscribe(st=>{if(st==='SUBSCRIBED'){rmErr='';rmHello();}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')rmErr='리모컨에 연결하지 못했어요. 인터넷을 확인해 주세요';rmDraw();});
-  clearInterval(rmPingT);rmPingT=setInterval(()=>{rmHello();rmDraw();},8000);
+  clearInterval(rmPingT);rmPingT=setInterval(()=>{rmHello();rmDraw();rmWant();},8000);
   try{navigator.wakeLock?.request('screen').then(l=>{rmLock=l;}).catch(()=>{});}catch(e){} // 넘기는 동안 폰 화면이 꺼지지 않게
   rmDraw();$('rmGo').focus();}
 function rmHello(){if(rmCh)rmPost(rmCh,'hello',{ph:TAB});}
-function rmClose(){$('rmbox').classList.remove('on');document.body.classList.remove('rmonly');clearInterval(rmPingT);if(rmCh){try{sb.removeChannel(rmCh);}catch(e){}rmCh=null;}rmS=null;rmSrc='';
+function rmClose(){$('rmbox').classList.remove('on');document.body.classList.remove('rmonly');clearInterval(rmPingT);if(rmCh){try{sb.removeChannel(rmCh);}catch(e){}rmCh=null;}rmS=null;rmSrc='';rmListSig='';rmIO?.disconnect();$('rmStrip').innerHTML='';
   try{rmLock?.release();}catch(e){}rmLock=null;if(location.hash==='#remote')history.replaceState(null,'',location.pathname+location.search);rmFabUI();}
 function rmGot(p){if(!p||typeof p.src!=='string')return;
   if(!p.on){if(p.src===rmSrc){rmS=null;rmSrc='';rmDraw();}return;}
   const fresh=rmS&&Date.now()-rmAt<RM_GONE;
   if(fresh&&p.src!==rmSrc)return; // 송출 컴퓨터가 둘이면 먼저 잡은 쪽만
   if(fresh&&p.seq<rmS.seq)return; // 늦게 온 옛 소식
-  rmSrc=p.src;rmS=p;rmAt=Date.now();rmDraw();}
+  rmSrc=p.src;rmS=p;rmAt=Date.now();for(const o of[p.cur,p.next])if(o&&typeof o.h==='string'&&rmJpg(o.img))rmPics.set(o.h,o.img);rmStrip();rmDraw();}
 const rmOk=()=>!!(rmCh&&rmS&&!rmS.off&&Date.now()-rmAt<RM_GONE);
+const rmJpg=u=>typeof u==='string'&&u.startsWith('data:image/jpeg;base64,');
+// 띠: 장 목록이 바뀔 때만 새로 만들고, 그림은 보이는 장만 달라고 해요. 한 번 받은 그림은 내용 표시(h)로 기억해요
+let rmPics=new Map(),rmListSig='',rmIO=null,rmWantT=0,rmSeen2=new Set(),rmAsked=new Map(),rmTouchAt=0;
+const rmSlideAt=(s,i)=>{const r=s.list&&s.list[i];return r?{t:(s.groups||[])[r[2]]||'',h:r[1],img:rmPics.get(r[1])||''}:null;};
+function rmStrip(){const s=rmS,box=$('rmStrip'),list=s&&Array.isArray(s.list)?s.list:[];$('rmStrip').parentElement.hidden=!list.length;
+  const sig=JSON.stringify([list,s?.groups]);if(sig===rmListSig){rmStripPics();return;}rmListSig=sig;rmIO?.disconnect();rmSeen2.clear();box.innerHTML='';
+  rmIO=new IntersectionObserver(es=>{for(const e of es){const h=e.target.dataset.h;if(e.isIntersecting)rmSeen2.add(h);else rmSeen2.delete(h);}rmWant();},{root:box,rootMargin:'0px 240px'});
+  list.forEach(([id,h,g],i)=>{if(typeof id!=='string'||typeof h!=='string')return;const b=document.createElement('button'),gs=!i||list[i-1][2]!==g;b.type='button';b.dataset.i=i;b.dataset.h=h;if(gs)b.className='gs';
+    b.innerHTML='<i><img alt="" hidden></i><span></span>';const sp=b.lastChild;sp.textContent=String(i+1);if(gs){const em=document.createElement('em');em.textContent=(s.groups||[])[g]||'';sp.appendChild(em);}
+    b.setAttribute('aria-label',`${i+1}번째 화면 ${(s.groups||[])[g]||''} · 누르면 바로 송출`);b.onclick=()=>rmGo(i);box.appendChild(b);rmIO.observe(b);});
+  rmStripPics();}
+function rmStripPics(){for(const b of $('rmStrip').children){const u=rmPics.get(b.dataset.h),im=b.querySelector('img');if(u&&im.getAttribute('src')!==u){im.src=u;im.hidden=false;}}}
+function rmWant(){clearTimeout(rmWantT);rmWantT=setTimeout(()=>{if(!rmOk())return;const t=Date.now(),hs=[...rmSeen2].filter(h=>!rmPics.has(h)&&t-(rmAsked.get(h)||0)>4000).slice(0,24);if(!hs.length)return;
+  hs.forEach(h=>rmAsked.set(h,t));rmPost(rmCh,'want',{to:rmSrc,ph:TAB,hs});},150);}
+function rmGotThumbs(p){if(!p||p.src!==rmSrc||!Array.isArray(p.items))return;for(const it of p.items)if(Array.isArray(it)&&typeof it[0]==='string'&&rmJpg(it[1]))rmPics.set(it[0],it[1]);
+  if(rmPics.size>600)for(const k of[...rmPics.keys()].slice(0,100))rmPics.delete(k);rmStripPics();rmDraw();}
+// 지금 장 표시 · 손으로 넘겨 보는 중(2.5초)이 아니면 띠가 지금 장으로 따라가요
+function rmMark(){const s=rmS,box=$('rmStrip');for(const b of box.children){const c=!!s&&+b.dataset.i===s.i;if(c&&b.getAttribute('aria-current')!=='true'&&Date.now()-rmTouchAt>2500)box.scrollTo({left:b.offsetLeft-box.clientWidth/2+b.clientWidth/2,behavior:'smooth'});b.setAttribute('aria-current',c);}}
+for(const t of['touchstart','pointerdown','wheel'])$('rmStrip').addEventListener(t,()=>{rmTouchAt=Date.now();},{passive:true});
+function rmGo(i){if(!rmOk())return;const s=rmS,r=s.list&&s.list[i];if(!r||i===s.i)return;
+  rmPost(rmCh,'cmd',{to:rmSrc,ph:TAB,a:'go',id:r[0]});rmTouchAt=0;rmS={...s,i,black:false,clear:false,cur:rmSlideAt(s,i),next:rmSlideAt(s,i+1)};try{navigator.vibrate?.(12);}catch(e){}rmDraw();}
 function rmPress(a){if(!rmOk())return;const s=rmS;
   if(a==='next'||a==='prev'){const d=a==='next'?1:-1,to=s.i+d;if(to<0||to>=s.n)return;
-    rmPost(rmCh,'cmd',{to:rmSrc,ph:TAB,a,from:s.i});rmS={...s,i:to,black:false,clear:false,cur:d>0?s.next:null,next:null};} // 답이 오기 전에도 바로 넘어간 것처럼 보여요
+    rmPost(rmCh,'cmd',{to:rmSrc,ph:TAB,a,from:s.i});rmS={...s,i:to,black:false,clear:false,cur:rmSlideAt(s,to)||(d>0?s.next:null),next:rmSlideAt(s,to+1)};} // 답이 오기 전에도 바로 넘어간 것처럼 보여요
   else{const on=!s[a];rmPost(rmCh,'cmd',{to:rmSrc,ph:TAB,a,on});rmS={...s,[a]:on,...(a==='clear'?{black:false}:{})};}
   try{navigator.vibrate?.(12);}catch(e){}rmDraw();}
 function rmPic(box,o,label,dark){const im=box.querySelector('img'),u=o&&typeof o.img==='string'&&o.img.startsWith('data:image/jpeg;base64,')?o.img:'';
@@ -9444,7 +9501,8 @@ function rmDraw(){if(!rmOn())return;const s=rmS,ok=rmOk();let msg='';
   const last=s&&s.i>=s.n-1;rmPic($('rmNext'),s&&s.next,last?'마지막 화면':'',false);
   $('rmPos').textContent=s?`${s.i+1} / ${s.n}`:'';$('rmNowT').textContent=s?.cur?.t||'';$('rmNextT').textContent=last?'없음':s?.next?.t||'';
   $('rmPrev').disabled=!ok||s.i<=0;$('rmGo').disabled=!ok||last;$('rmBlack').disabled=$('rmClear').disabled=!ok;
-  $('rmBlack').setAttribute('aria-pressed',!!s?.black);$('rmClear').setAttribute('aria-pressed',!!s?.clear);}
+  $('rmBlack').setAttribute('aria-pressed',!!s?.black);$('rmClear').setAttribute('aria-pressed',!!s?.clear);
+  if(!s)$('rmStrip').parentElement.hidden=true;$('rmStrip').classList.toggle('off',!ok);rmMark();}
 $('rmFab').onclick=rmOpen;$('rmX').onclick=rmClose;
 $('rmPrev').onclick=()=>rmPress('prev');$('rmGo').onclick=()=>rmPress('next');$('rmBlack').onclick=()=>rmPress('black');$('rmClear').onclick=()=>rmPress('clear');
 // 리모컨을 컴퓨터에서 열었을 때도 키보드·클리커로 넘겨요

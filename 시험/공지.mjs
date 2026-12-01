@@ -81,6 +81,18 @@ try{
   is('교회 화면 아래에 공지 띠 · 제목 · 내용 첫 줄',await ev(`const b=$('noticeBar');return !b.hidden&&b.textContent.includes('점검 안내')&&b.textContent.includes('밤 10시')&&!b.textContent.includes('잠시 멈춰요')`));
   await ev(`$('termsBar').hidden=false;return 1`);
   is('약관 예고 띠와 겹치지 않게 위로 올림',await ev(`const a=$('noticeBar').getBoundingClientRect(),b=$('termsBar').getBoundingClientRect();return b.bottom<=a.top+1`));
+  // 띠 위에 알림이 겹치고 띠가 단추를 가리던 것 (2026-12-02): 알림은 띠 위로, 페이지 끝까지 내리면 내용이 띠 위에서 끝나요
+  //   화면 폭마다 띠 높이가 달라서(두 줄로 접힘) 여러 폭 · 띠 하나/둘 다 재요
+  {const bad=[];for(const w of [1440,1280,1000,760,390])for(const both of [1,0]){
+    await send('Emulation.setDeviceMetricsOverride',{width:w,height:w<500?844:800,deviceScaleFactor:1,mobile:w<500},S);await z(250);
+    const r=await ev(`$('noticeBar').hidden=!${both};await new Promise(r=>setTimeout(r,150));toast('시험 알림',4000);await new Promise(r=>setTimeout(r,300));
+      const bars=[$('noticeBar'),$('termsBar')].filter(b=>!b.hidden).map(b=>b.getBoundingClientRect()),top=()=>Math.min(...[$('noticeBar'),$('termsBar')].filter(b=>!b.hidden).map(b=>b.getBoundingClientRect().top));
+      const t=$('toast').getBoundingClientRect(),t0=top();scrollTo(0,1e6);await new Promise(r=>setTimeout(r,100));const end=document.querySelector('.shell').getBoundingClientRect().bottom,t1=top();scrollTo(0,0);
+      const over=bars.length===2&&bars[1].bottom>bars[0].top+1,out=bars.some(b=>b.left<0||b.right>innerWidth+1),tall=innerWidth>=1000&&bars.some(b=>b.height>70);
+      return {ok:t.bottom<=t0-4&&end<=t1+1&&!over&&!out&&!tall,t:Math.round(t.bottom),t0:Math.round(t0),end:Math.round(end),t1:Math.round(t1),over,out,tall}`);
+    if(!r.ok)bad.push(w+(both?'둘':'하나')+':'+JSON.stringify(r));}
+   await send('Emulation.clearDeviceMetricsOverride',{},S);await ev(`$('noticeBar').hidden=false;return 1`);await z(300);
+   is('띠가 떠 있으면 알림은 띠 위 · 맨 아래 내용도 띠에 안 가려짐 · 띠끼리 안 겹침 (폭 5가지)',!bad.length);if(bad.length)console.log('  ',bad.join('\n   '));}
   await shot('3-church-bar.png');
   await ev(`$('nbMore').click();await new Promise(r=>setTimeout(r,100));return 1`);
   is('자세히 → 가운데 창에 내용 전체',await ev(`return $('ntDlg').open&&$('ntB').textContent==='밤 10시\\n잠시 멈춰요'`));

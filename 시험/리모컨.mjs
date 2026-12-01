@@ -20,7 +20,7 @@ const pages=async()=>(await send('Target.getTargets')).result.targetInfos.filter
 const A=await attach((await pages())[0].targetId);
 const ev=async(e,s=A)=>{const r=await send('Runtime.evaluate',{expression:`(async()=>{${e}})()`,awaitPromise:true,returnByValue:true,userGesture:true},s);if(r.result?.exceptionDetails)throw new Error(r.result.exceptionDetails.exception?.description||'eval');return r.result?.result?.value;};
 const until=async(e,s=A,ms=15000)=>{const t=Date.now();while(Date.now()-t<ms){if(await ev(`return !!(${e})`,s).catch(()=>0))return true;await z(120);}return false;};
-let ok=0,bad=0;const is=(name,v)=>{v?ok++:bad++;console.log(v?'통과':'실패',name);};
+let ok=0,bad=0;const is=(name,v,why)=>{v?ok++:bad++;console.log(v?'통과':'실패',name);if(!v&&why)console.log('   ',why);};
 const VK={ArrowRight:39,ArrowLeft:37,ArrowDown:40,ArrowUp:38,PageDown:34,PageUp:33,Escape:27,' ':32};
 const key=async(k,s)=>{for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:k,code:k===' '?'Space':k,windowsVirtualKeyCode:VK[k]},s);await z(300);};
 const shot=async(f,s)=>{if(SHOT)fs.writeFileSync(path.join(SHOT,f),Buffer.from((await send('Page.captureScreenshot',{format:'png'},s)).result.data,'base64'));};
@@ -34,7 +34,7 @@ const boot=async(s,who)=>{await send('Page.navigate',{url:base},s);await until(`
   await ev(`$('gate').classList.remove('on');me={id:'${who}',name:'${who}',church:'test-church',role:'admin'};${FAKE}`,s);};
 try{
   await send('Page.navigate',{url:base},A);await z(2000);await ev(`sessionStorage.setItem('cj_church','test-church')`);await boot(A,'u1');
-  await ev(`const v=Array.from({length:40},(_,i)=>(i+1)+' 시험 말씀 '+(i+1)+'절은 한 화면을 다 채울 만큼 아주 길게 적은 문장이에요 다음 장으로 넘어가도록 조금 더 길게 이어서 씁니다').join('\\n\\n');const e=$('wordText');e.value='요한복음 3:16\\n'+v;e.dispatchEvent(new Event('input',{bubbles:true}));setPage('slides')`);await z(1500);
+  await ev(`const v=Array.from({length:40},(_,i)=>(i+1)+' 시험 말씀 '+(i+1)+'절은 한 화면을 다 채울 만큼 아주 길게 적은 문장이에요 다음 장으로 넘어가도록 조금 더 길게 이어서 씁니다').join('\\n\\n');const e=$('wordText');e.value='요한복음 3:16\\n'+v;e.dispatchEvent(new Event('input',{bubbles:true}));const o=$('outText');o.value='반복 찬양\\n같은 후렴 첫 줄\\n같은 후렴 둘째 줄\\n다른 가사 첫 줄\\n다른 가사 둘째 줄\\n같은 후렴 첫 줄\\n같은 후렴 둘째 줄';o.dispatchEvent(new Event('input',{bubbles:true}));setPage('slides')`);await z(1500);
   await ev(`$('dlLive').click()`);is('송출 준비',await until(`!$('lvStart').disabled`,A,40000));await ev(`$('lvStart').click()`);await z(1500);
   const N=await ev(`return LIVE.slides.length`);is(`송출 시작 (${N}장)`,N>=7);
   is('송출하면 리모컨 방에 들어감',await ev(`return !!rmLive`));
@@ -84,6 +84,30 @@ try{
   await key('ArrowLeft',B);is('리모컨을 컴퓨터에서 열면 키보드로도 넘김',await until(`LIVE.i===4`));
   await ev(`liveMove(${N}-1)`);is('마지막 장이면 폰의 다음 단추가 꺼짐',await until(`$('rmGo').disabled&&$('rmNextT').textContent==='없음'`,B));await ev(`liveMove(1)`);await until(`rmS.i===1`,B);
   await shot('r2-phone.png',B);
+
+  // 모든 슬라이드 띠 (2026-12-01): 옆으로 넘겨 보고, 누르면 바로 송출
+  is('폰 띠에 모든 장이 보임',await until(`$('rmStrip').children.length===${N}`,B));
+  is('띠: 보이는 장 그림을 받아 옴',await until(`[...$('rmStrip').children].slice(0,3).every(b=>{const i=b.querySelector('img');return !i.hidden&&i.naturalWidth===320;})`,B));
+  const thBig=await ev(`const t=__sent.filter(m=>m.event==='th');return t.length?Math.max(...t.map(m=>JSON.stringify(m.payload).length)):0`);
+  is(`그림 묶음 한 번 크기가 한도 안 (${Math.round(thBig/1024)}KB)`,thBig>0&&thBig<200*1024);
+  await ev(`$('rmStrip').children[5].click()`,B);is('띠에서 누르면 그 장이 바로 나감',await until(`LIVE.i===5`)&&await until(`rmS.i===5&&$('rmStrip').children[5].getAttribute('aria-current')==='true'`,B));
+  // 같은 내용 장(내용 표시 h가 같음)이 있어도 누른 그 자리로: 일부러 7번째 장의 표시를 4번째와 같게 해요
+  await ev(`LIVE.slides[6]={...LIVE.slides[6],h:LIVE.slides[3].h};rmState()`);await until(`$('rmStrip').children[6]?.dataset.h===$('rmStrip').children[3]?.dataset.h`,B);
+  await ev(`$('rmStrip').children[6].click()`,B);is('같은 내용 장이 있어도 누른 그 자리로 나감',await until(`LIVE.i===6`));
+  await ev(`liveReorder(0,3)`);const want=await ev(`return LIVE.slides[2].id`);
+  is('송출 순서를 바꾸면 폰 띠도 바뀜',await until(`$('rmStrip').children[2]?.dataset.h===${JSON.stringify(await ev(`return LIVE.slides[2].h`))}`,B));
+  await ev(`$('rmStrip').children[2].click()`,B);is('순서를 바꾼 뒤에도 누른 장이 나감',await until(`LIVE.i===2&&LIVE.slides[2].id===${JSON.stringify(want)}`));
+  await ev(`$('lvOrder0').click()`);
+  await ev(`const b=$('rmStrip');b.scrollLeft=b.scrollWidth`,B);is('끝까지 넘기면 끝 장들 그림도 받아 옴',await until(`(()=>{const i=$('rmStrip').lastElementChild.querySelector('img');return !i.hidden&&i.naturalWidth===320;})()`,B));
+  await ev(`liveMove(1)`);await until(`rmS.i===1`,B);
+  is('지금 장이 띠 안에 보이게 따라옴',await until(`(()=>{const b=$('rmStrip'),c=b.children[1].getBoundingClientRect(),r=b.getBoundingClientRect();return c.left>=r.left-1&&c.right<=r.right+1;})()`,B,6000));
+  await ev(`liveMove(20)`);is('멀리 넘어가도 띠가 그 장으로 따라옴',await until(`(()=>{const b=$('rmStrip'),c=b.children[20].getBoundingClientRect(),r=b.getBoundingClientRect();return c.left>=r.left-1&&c.right<=r.right+1&&!b.children[20].querySelector('img').hidden;})()`,B,8000));
+  await shot('r3-strip.png',B);await ev(`liveMove(1)`);await until(`rmS.i===1`,B);
+  // 작은 폰(375×667)에서도 넘기기 단추가 바로 보임
+  await send('Emulation.setDeviceMetricsOverride',{width:375,height:667,deviceScaleFactor:2,mobile:true},B);await z(500);
+  const fit2=await ev(`const r=$('rmGo').getBoundingClientRect(),s=$('rmStrip').getBoundingClientRect();return {go:r.bottom<=visualViewport.height+1,strip:s.right<=visualViewport.width+1,b:Math.round(r.bottom)}`,B);
+  is('작은 폰에서도 다음 단추가 화면 안 · 띠가 옆으로 안 넘침',fit2.go&&fit2.strip,JSON.stringify(fit2));await shot('r4-small.png',B);
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true},B);await z(300);
 
   // 송출 컴퓨터에서 리모컨 끄기
   await ev(`$('lvRm').click()`);is('끄면 폰 단추가 꺼지고 알림',await until(`$('rmGo').disabled&&!$('rmMsg').hidden&&$('rmMsg').textContent.includes('꺼 두었어요')`,B));

@@ -20,7 +20,7 @@ const pages=async()=>(await send('Target.getTargets')).result.targetInfos.filter
 let S=await attach((await pages())[0].targetId);const main=(await pages())[0].targetId;
 const ev=async(e,s=S)=>{const r=await send('Runtime.evaluate',{expression:`(async()=>{${e}})()`,awaitPromise:true,returnByValue:true,userGesture:true},s);if(r.result?.exceptionDetails)throw new Error(r.result.exceptionDetails.exception?.description||'eval');return r.result?.result?.value;};
 const until=async(e,ms=40000,s=S)=>{const t=Date.now();while(Date.now()-t<ms){if(await ev(`return !!(${e})`,s).catch(()=>0))return true;await z(150);}return false;};
-let ok=0,bad=0;const is=(name,v)=>{v?ok++:bad++;console.log(v?'통과':'실패',name);};
+let ok=0,bad=0;const is=(name,v,why)=>{v?ok++:bad++;console.log(v?'통과':'실패',name,!v&&why?'— '+why:'');};
 const key=async(k,code,s=S)=>{const vk={ArrowRight:39,ArrowLeft:37,Enter:13,' ':32}[k]||k.toUpperCase().charCodeAt(0);if(process.env.HEAD){await send('Page.bringToFront',{},s);await z(250);}for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:k,code:code||k,windowsVirtualKeyCode:vk},s);await z(350);};
 const open=async()=>{await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof liveRestore==='function'&&LOOK`);await z(1500);await ev(`$('gate').classList.remove('on')`);};
 // 송출 창 그림의 지문 (실제로 보이는 픽셀)
@@ -120,7 +120,18 @@ try{
   is('원래 배경으로',await ev(`await bgOpen(gr('곧 오소서'));bgScope='all';bgView();$('bgOff').click();await W(400);return !Object.keys(SBG).length&&!curS().text.includes('"k":"bg"')`)&&(await ev(`return all()`))[0]===org[0]);
   is('이상한 저장 글이 와도 안 깨짐',await ev(`return Object.keys(textBg('〔순서〕 {"k":"bg","v":{"song":{"b":"../../x"},"g:a":{"b":"advent-5","d":999},"z":1}}')).join()==='g:a'&&Object.keys(textBg('〔순서〕 {"k":"bg","v":null}')).length===0`));
   await ev(`document.documentElement.dataset.theme='light';await bgOpen(gr('곧 오소서'));bgTab='절기';bgList()`);await z(900);await shot('6-light.png',S);
-  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true},S);await z(500);await shot('7-phone.png',S);is('휴대폰 폭에서 창이 안 넘침',await ev(`const r=$('bgDlg').getBoundingClientRect();return r.right<=innerWidth&&$('bgDlg').scrollWidth<=$('bgDlg').clientWidth+1`));
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true},S);await z(500);await shot('7-phone.png',S);{const m=await ev(`const r=$('bgDlg').getBoundingClientRect(),x=$('bgX').getBoundingClientRect(),vw=visualViewport.width;return {vw,iw:innerWidth,sw:document.documentElement.scrollWidth,l:r.left,r:r.right,x:x.right,wide:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>vw+1&&getComputedStyle(e).position!=='fixed').slice(0,5).map(e=>e.tagName+'#'+e.id+'.'+e.className+':'+Math.round(e.getBoundingClientRect().right))}`);
+   // 폰 화면(390) 기준으로 재요. innerWidth는 페이지가 넓어지면 같이 커져서 못 잡아요 (2026-12-02 × 단추가 화면 밖)
+   is('휴대폰 폭에서 창이 안 넘침',m.iw===390&&m.sw<=390&&m.l>=0&&m.r<=390&&m.x<=390,JSON.stringify(m));}
+   // 아래 띠가 미리보기 아래 줄(확대)·오른쪽 꾸밈 칸 끝을 가리지 않게 (2026-12-02)
+   await ev(`$('bgDlg').close();return 1`);
+   {const bad=[];for(const w of [1440,1280,1000]){await send('Emulation.setDeviceMetricsOverride',{width:w,height:800,deviceScaleFactor:1,mobile:false},S);await z(400);
+     const r=await ev(`const tb=$('termsBar');if(tb.hidden)return {skip:1};const t=tb.getBoundingClientRect(),hit=(a,b)=>a.left<b.right&&b.left<a.right;
+       const st=$('pvStatus').getBoundingClientRect(),pb=document.querySelector('#v-home .pbar');pb.scrollTop=1e6;await new Promise(r=>setTimeout(r,80));const last=[...pb.querySelectorAll('button,input,select,label')].filter(e=>e.getBoundingClientRect().height>0).pop()?.getBoundingClientRect();pb.scrollTop=0;
+       return {st:!(st.height&&hit(st,t))||st.bottom<=t.top+1,pb:!last||!hit(last,t)||last.bottom<=t.top+1}`);
+     if(r.skip)bad.push('약관 띠가 안 떠 있음');else if(!r.st||!r.pb)bad.push(w+':'+JSON.stringify(r));}
+    await send('Emulation.clearDeviceMetricsOverride',{},S);
+    is('아래 띠가 미리보기 아래 줄·오른쪽 칸 끝을 안 가림 (폭 3가지)',!bad.length,bad.join(' '));}
   is('보관함 탭이 추천·모두로 시작하고 모두에는 사진이 다 나옴',await ev(`await bgOpen(null,'song');await new Promise(r=>setTimeout(r,800));const tabs=[...$('bgTabs').children].map(b=>b.textContent);bgTab='모두';bgList();const n=$('bgList').querySelectorAll('[data-b]:not([data-b^="k:"])').length;$('bgDlg').close();bgTab='추천';return tabs[0]==='추천'&&tabs[1]==='모두'&&n===BGL.length+BGC.length`));
   // 2026-12-01: 단추 이름 · 단색(초록 화면·배경 없음·색 고르기) · 사진 칸을 숨긴 찬양 제목 카드에도 배경
   is("단추 이름 '배경 적용'",await ev(`return $('bgGo').textContent.trim()==='배경 적용'`));
