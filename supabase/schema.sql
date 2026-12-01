@@ -1730,3 +1730,18 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke execute on function public.my_notices() from public, anon;
 grant execute on function public.my_notices() to authenticated;
+
+-- ───────────── 20단계 추가 (2026-12-01): 폰 리모컨 방 ─────────────
+-- 송출 중인 컴퓨터와 폰이 'remote:교회번호' 방에서 지금 화면(작은 그림)과 넘기기 신호를 주고받아요.
+-- 그 교회 팀원만 들어와서 보고 보낼 수 있어요. 접속 방('online:')은 예전처럼 접속 알림(presence)만 보낼 수 있어요.
+drop policy if exists "우리 교회 접속 방만 봐요" on realtime.messages;
+create policy "우리 교회 접속 방만 봐요" on realtime.messages for select to authenticated
+  using (realtime.messages.extension in ('presence', 'broadcast')
+         and realtime.topic() in (select r || church_id from public.members, unnest(array['online:', 'remote:']) r
+                                  where user_id = auth.uid() and public.in_church(church_id)));
+drop policy if exists "우리 교회 접속 방에만 알려요" on realtime.messages;
+create policy "우리 교회 접속 방에만 알려요" on realtime.messages for insert to authenticated
+  with check ((realtime.messages.extension = 'presence'
+               and realtime.topic() in (select 'online:' || church_id from public.members where user_id = auth.uid() and public.in_church(church_id)))
+           or (realtime.messages.extension = 'broadcast'
+               and realtime.topic() in (select 'remote:' || church_id from public.members where user_id = auth.uid() and public.in_church(church_id))));

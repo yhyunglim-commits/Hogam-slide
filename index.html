@@ -2857,6 +2857,25 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 #lookBox.vert #lookCtl>.rglive{position:static;padding:0 0 4px!important;border:0!important;background:none}#lookBox.vert #dlLive{flex-direction:row;width:100%;height:40px;gap:8px;font-size:14px}#lookBox.vert #dlLive i{font-size:20px}
 #dlLive{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;height:54px;border:0;border-radius:10px;background:var(--bad-soft);color:var(--bad);font:700 13px var(--sans);cursor:pointer;white-space:nowrap}
 #dlLive i{font-size:24px;color:var(--bad)}#dlLive:hover:not(:disabled){filter:brightness(.96)}#dlLive:disabled{opacity:.4;cursor:default}
+/* 폰 리모컨 (2026-12-01): 같은 교회 팀원이 폰으로 송출을 넘겨요 · 어두운 한 화면, 큰 다음 단추 */
+.rmfab{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border:0;border-radius:99px;background:#1d1d1f;color:#fff;font:700 14px var(--sans);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
+.rmfab[hidden]{display:none}.rmfab i{font-size:18px}.rmfab .dot{width:8px;height:8px;border-radius:50%;background:#e5252a;animation:onair 1.2s ease-in-out infinite}
+.rmbox{position:fixed;inset:0;z-index:80;background:#111;color:#fff;display:none;flex-direction:column;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow:auto}
+.rmbox.on{display:flex}body.rmonly>*:not(#rmbox):not(#toast){display:none!important} /* 뒤 편집 화면이 폰보다 넓으면 리모컨도 같이 넓어져서, 여는 동안 숨겨요 */.rmbox>*{width:100%;max-width:560px;margin-inline:auto;box-sizing:border-box}
+.rmtop{display:flex;align-items:center;gap:10px}.rmtop b{flex:1;min-width:0;font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rmst{flex:none;font:800 12px var(--sans);letter-spacing:.1em;padding:6px 10px;border-radius:8px;background:#3a3a3c;color:#ddd}.rmst.on{background:#e5252a;color:#fff}
+.rmb{border:0;border-radius:14px;background:#2c2c2e;color:#fff;font:700 16px var(--sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.rmb:disabled{opacity:.35;cursor:default}.rmb.x{flex:none;width:40px;height:40px;border-radius:10px;font-size:20px}
+.rmpic{position:relative;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}.rmpic img{display:block;width:100%;height:100%;object-fit:contain}
+.rmpic span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#bbb;text-align:center;padding:8px}.rmpic span:empty{display:none}
+.rmpic img:not([hidden])+span{background:rgba(0,0,0,.55);color:#fff}
+.rmnow .rmpic{outline:2px solid #e5252a;outline-offset:2px}
+.rmmeta{display:flex;align-items:baseline;gap:10px;margin-top:8px;font-size:14px;color:#ccc;min-width:0}.rmmeta b{flex:none;color:#fff;font-size:15px}.rmmeta span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rmnext{display:flex;align-items:center;gap:12px;font-size:13px;color:#aaa}.rmnext .rmpic{width:42%;flex:none}.rmnext p{margin:0;min-width:0}.rmnext em{display:block;font-style:normal;color:#eee;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.rmmsg{margin:0;padding:10px 12px;border-radius:10px;background:#2c2c2e;color:#ffd479;font-size:14px;line-height:1.45}.rmmsg[hidden]{display:none}
+.rmnav{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:auto}.rmnav .rmb{height:76px;font-size:19px}.rmnav .rmb.go{background:#fff;color:#111}
+.rmtg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rmtg .rmb{height:50px;font-size:15px}#rmBlack[aria-pressed=true]{background:#000;box-shadow:0 0 0 1px #888}#rmClear[aria-pressed=true]{background:#0a84ff}
+@media(prefers-reduced-motion:reduce){.rmfab .dot{animation:none}}
 /* ---- 배경 보관함 ---- */
 .mandlg.bgdlg{width:min(1120px,calc(100vw - 32px))}.bgdlg h2 small{font-size:13px;font-weight:400;color:var(--text3);margin-left:6px}
 .bgcols{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:min(540px,calc(100vh - 230px));min-height:0}.bgcols>*{overflow:auto;min-width:0}
@@ -3546,7 +3565,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 </dialog>
 <div class="livebox" id="livebox" role="dialog" aria-modal="true" aria-labelledby="lvName">
   <!-- 송출 조작 화면: 파워포인트 발표자 보기처럼 (위 한 줄 도구 · 왼쪽 현재 크게 · 오른쪽 다음·순서 · 아래 한 줄 띠, 2026-11-29 호감 · 시안/송출화면.html) -->
-  <div class="lvtop"><h2 id="lvName">송출</h2><span class="lvsep" aria-hidden="true"></span><div class="lvbtns"><button type="button" class="btn lvtg" id="lvBgGreen" aria-pressed="false" title="방송 장비에서 초록을 빼고 자막만 얹을 때 · 한 번 더 누르면 원래 배경">초록 배경</button><button type="button" class="btn lvtg" id="lvBlack" aria-pressed="false" title="단축키 B · 한 번 더 누르면 꺼져요">검은 화면<kbd>B</kbd></button><button type="button" class="btn lvtg" id="lvClear" aria-pressed="false" title="단축키 C · 한 번 더 누르면 꺼져요">자막만 지우기<kbd>C</kbd></button><span class="sp"></span><button type="button" class="btn" id="lvEdit">편집으로 돌아가기</button><button type="button" class="btn danger" id="lvEnd">송출 끝내기</button></div><span class="lvst" id="lvSt" role="status"></span></div>
+  <div class="lvtop"><h2 id="lvName">송출</h2><span class="lvsep" aria-hidden="true"></span><div class="lvbtns"><button type="button" class="btn lvtg" id="lvBgGreen" aria-pressed="false" title="방송 장비에서 초록을 빼고 자막만 얹을 때 · 한 번 더 누르면 원래 배경">초록 배경</button><button type="button" class="btn lvtg" id="lvBlack" aria-pressed="false" title="단축키 B · 한 번 더 누르면 꺼져요">검은 화면<kbd>B</kbd></button><button type="button" class="btn lvtg" id="lvClear" aria-pressed="false" title="단축키 C · 한 번 더 누르면 꺼져요">자막만 지우기<kbd>C</kbd></button><button type="button" class="btn" id="lvRm" aria-pressed="true" title="같은 교회 팀원이 폰에서 호감슬라이드를 열고 아래 ‘리모컨 열기’를 누르면 넘길 수 있어요 · 누르면 끄고 켜요"><i class="ph ph-device-mobile" aria-hidden="true"></i> <span id="lvRmT">폰 리모컨</span></button><span class="sp"></span><button type="button" class="btn" id="lvEdit">편집으로 돌아가기</button><button type="button" class="btn danger" id="lvEnd">송출 끝내기</button></div><span class="lvst" id="lvSt" role="status"></span></div>
   <div class="lvnote lvrow hidden" id="lvGone"><span>송출 창이 닫혀 있어요. 다시 열면 같은 화면부터 이어져요.</span><button type="button" class="btn sm sp" id="lvReopen">송출 창 다시 열기</button></div>
   <div class="lvnote lvrow hidden" id="lvChg"><span id="lvChgTx"></span><button type="button" class="btn sm sp" id="lvApply">반영</button><button type="button" class="btn sm" id="lvLater">나중에</button></div>
   <div class="lvwork">
@@ -3557,9 +3576,18 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
       <div class="lvrow lvvid hidden" id="lvVid" role="group" aria-label="동영상"><b><i class="ph-fill ph-film-strip" aria-hidden="true"></i> 동영상</b><button type="button" class="btn sm" id="lvVPlay">▶ 재생</button><button type="button" class="btn sm" id="lvVBack">처음부터</button><span class="lvvt" id="lvVT">0:00</span><button type="button" class="btn sm ibtn" id="lvVMute" aria-pressed="false" aria-label="음소거" title="음소거"><i class="ph-fill ph-speaker-high" aria-hidden="true"></i></button><label class="lvvol">소리 <input type="range" id="lvVVol" min="0" max="100" step="1" aria-label="소리 크기"><em id="lvVVolT"></em></label></div>
     </div>
     <aside class="lvside"><h3>다음 슬라이드</h3><canvas id="lvNext" width="640" height="360"></canvas><p class="lvwhat" id="lvWhat"></p><div class="lvorder" id="lvOrder" role="list" aria-label="예배 순서"></div>
-      <p class="hint lvkeys">← → 스페이스로 넘기기 · B 검은 화면 · C 자막만 지우기 · 아래 띠를 누르면 바로 나가고, 끌면 송출 순서가 바뀌어요.<button type="button" class="btn sm hidden" id="lvOrder0">원래 순서로</button></p></aside>
+      <p class="hint lvkeys">← → 스페이스로 넘기기(발표용 리모컨도 돼요) ·B 검은 화면 · C 자막만 지우기 · 아래 띠를 누르면 바로 나가고, 끌면 송출 순서가 바뀌어요.<button type="button" class="btn sm hidden" id="lvOrder0">원래 순서로</button></p></aside>
   </div>
   <div class="lvgrid" id="lvGrid" aria-label="모든 슬라이드"></div>
+</div>
+<button type="button" class="rmfab" id="rmFab" hidden><span class="dot" aria-hidden="true"></span><i class="ph ph-device-mobile" aria-hidden="true"></i>송출 중 · 리모컨 열기</button>
+<div class="rmbox" id="rmbox" role="dialog" aria-modal="true" aria-labelledby="rmName">
+  <div class="rmtop"><b id="rmName">리모컨</b><span class="rmst" id="rmSt">대기</span><button type="button" class="rmb x" id="rmX" aria-label="리모컨 닫기"><i class="ph ph-x" aria-hidden="true"></i></button></div>
+  <p class="rmmsg" id="rmMsg" role="status" hidden></p>
+  <div class="rmnow"><div class="rmpic" id="rmNow"><img alt="지금 나가는 화면" hidden><span></span></div><div class="rmmeta"><b id="rmPos"></b><span id="rmNowT"></span></div></div>
+  <div class="rmnext"><div class="rmpic" id="rmNext"><img alt="다음 화면" hidden><span></span></div><p>다음<em id="rmNextT"></em></p></div>
+  <div class="rmnav"><button type="button" class="rmb" id="rmPrev"><i class="ph ph-caret-left" aria-hidden="true"></i>이전</button><button type="button" class="rmb go" id="rmGo">다음<i class="ph ph-caret-right" aria-hidden="true"></i></button></div>
+  <div class="rmtg"><button type="button" class="rmb" id="rmBlack" aria-pressed="false">검은 화면</button><button type="button" class="rmb" id="rmClear" aria-pressed="false">자막만 지우기</button></div>
 </div>
 <dialog class="mandlg" id="manDlg" aria-labelledby="manT"><div class="manhead"><div><h2 id="manT">호감 매뉴얼</h2><button type="button" class="btn ghost ibtn" id="manX" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button></div><nav class="mantoc" id="manToc" aria-label="주제"></nav></div><div class="manpage" id="manPage" tabindex="-1"></div></dialog>
 <dialog class="mandlg dmdlg" id="dmDlg" aria-labelledby="dmT"><div class="manhead"><div><h2 id="dmT">다른 형식으로 내려받기</h2><button type="button" class="btn ghost ibtn" id="dmX" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button></div></div>
@@ -8520,9 +8548,9 @@ $('docTitle').addEventListener('input',fitTitle);addEventListener('resize',fitTi
 let pres=null;const TAB=Math.random().toString(36).slice(2,8);
 function startPresence(){if(pres||!sb||!me||VIEW)return;
   pres=sb.channel('online:'+me.church,{config:{private:true,presence:{key:me.id+':'+TAB}}}); // 우리 교회 팀원만 들어오는 잠긴 방
-  pres.on('presence',{event:'sync'},renderOnline).subscribe(st=>{if(st==='SUBSCRIBED')trackMe();});
+  pres.on('presence',{event:'sync'},()=>{renderOnline();rmFabUI();}).subscribe(st=>{if(st==='SUBSCRIBED')trackMe();});
   addEventListener('beforeunload',()=>{try{pres.untrack();}catch(e){}});}
-function trackMe(){if(pres&&me)pres.track({name:me.name,sess:curSess,at:Date.now(),doing:myDoing}).catch(()=>{});}
+function trackMe(){if(pres&&me)pres.track({name:me.name,sess:curSess,at:Date.now(),doing:myDoing,live:!!rmLive}).catch(()=>{});} // live: 이 탭이 송출 중이라 폰 리모컨을 받을 수 있어요
 // 지금 무엇을 하고 있는지 (마지막으로 손댄 곳) — 팀원 얼굴에 마우스를 올리면 보여요
 let myDoing='',_doT;
 const DOING=[['#colInfo,#infoPanel','순서·광고 준비 중'],['#outText,#resPanel','찬양 자막 고치는 중'],['#wordText,#wordPanel','말씀 자막 고치는 중'],['#colSong','찬양 준비 중'],['#lookCtl','슬라이드 설정 바꾸는 중'],['#slidePanel','슬라이드 보는 중'],['#fmtbox','자막 양식 바꾸는 중'],['#libbox,.rail [data-sec=lib]','곡 보관함 보는 중']];
@@ -8990,7 +9018,7 @@ async function bootRemote(){
     else if((l.updated||0)>(r.updated||0)+2000){const v=r.ver;Object.assign(r,l);r.ver=l.ver??v;pushSession(r);}});
   SESS=remote;store.set('sessions',SESS);
   if(!SESS.find(x=>x.id===curSess)){const wk=SESS.find(x=>x.name===sundayName());const c=wk||newSessionObj();if(!SESS.includes(c))SESS.unshift(c);curSess=c.id;}
-  renderLib();loadSession(curSess);subscribe();startPresence();startNews(()=>{if(!startOff())openStart();});startNotices();
+  renderLib();loadSession(curSess);subscribe();startPresence();if(LIVE)rmLiveOn();if(location.hash==='#remote')rmOpen();startNews(()=>{if(!startOff())openStart();});startNotices();
   await bootTeam();
 }
 function subscribe(){
@@ -9123,7 +9151,7 @@ let LIVE=null,liveWin=null,liveNew=null,liveBmp=new Map(),liveUrls=[],livePaintN
 function liveDb(){return new Promise((res,rej)=>{const r=indexedDB.open('hogam-live',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'));});}
 async function liveKv(mode,fn){const db=await liveDb();try{return await new Promise((res,rej)=>{const t=db.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error);});}finally{db.close();}}
 // 나가거나 교회를 못 쓰게 되면 이 컴퓨터에 둔 송출 그림도 모두 지워요
-async function liveWipe(){LIVE=null;clearTimeout(liveKeepT);liveHold=false;liveAutoNo++;try{if(liveWin&&!liveWin.closed)liveWin.close();}catch(e){}liveWin=null;liveUI();try{await liveKv('readwrite',o=>o.clear());}catch(e){}}
+async function liveWipe(){LIVE=null;rmLiveOff();if(rmOn())rmClose();clearTimeout(liveKeepT);liveHold=false;liveAutoNo++;try{if(liveWin&&!liveWin.closed)liveWin.close();}catch(e){}liveWin=null;liveUI();try{await liveKv('readwrite',o=>o.clear());}catch(e){}}
 function liveSig(){return JSON.stringify([curSess,songGroups().map(g=>[g.title,g.type,g.songIdx,g.items.map(s=>[s.ovKey,s.type,s.ed,s.lines,s.ref,s.title,s.blank,s.item])]),LOOK,SLIDE_OV,songColors,SBG,bgUsed().map(id=>!!BGI[id]?.img),Object.entries(MEDIA).map(([k,v])=>[k,v&&v.length,v&&v.slice(-40)]),typeof sermonRef==='function'?sermonRef():'']);}
 const liveBlob=(cv,type,q)=>new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('그림을 만들지 못했어요')),type,q));
 function liveHash(t){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}return(a>>>0).toString(36)+(b>>>0).toString(36)+t.length;}
@@ -9193,7 +9221,7 @@ async function livePaint(){
   try{const n=await liveGet(LIVE.i+1,pm);if(no===livePaintNo)livePut($('lvNext'),n,'#000');liveGet(LIVE.i+2,pm)?.catch?.(()=>{});}catch(e){}
 }
 function liveMove(i){if(!LIVE)return;LIVE.i=Math.max(0,Math.min(LIVE.slides.length-1,i));LIVE.black=LIVE.clear=false;liveNow();}
-function liveNow(){liveKeepPos();livePaint();liveUI();liveVideo();}
+function liveNow(){liveKeepPos();livePaint();liveUI();liveVideo();rmState();}
 // 송출 창의 동영상: 그 장일 때만 보이고, 다른 장으로 가면 멈춰요
 async function liveVideo(){const w=liveWin,s=LIVE&&LIVE.slides[LIVE.i],on=!!(s&&s.video)&&liveMode()==='full';$('lvVid').classList.toggle('hidden',!(s&&s.video));
   if(!w||w.closed)return;const d=w.document;let v=d.getElementById('v');
@@ -9232,7 +9260,7 @@ function liveMerge(d){
   LIVE={...LIVE,...d,slides:list,i,custom:!!LIVE.custom&&!fresh};liveHold=false;liveBuild();liveNow();liveKeepSoon();
 }
 function liveUI(){
-  const on=!!LIVE,open=on&&liveWin&&!liveWin.closed;
+  const on=!!LIVE,open=on&&liveWin&&!liveWin.closed;if(on)rmLiveOn();
   $('dlLive').lastElementChild.textContent=on?'ON AIR':'송출';
   $('rgLive').classList.toggle('live',on);$('dlLive').classList.toggle('resume',on&&!open);$('dlLive').title=on?(open?'송출 중 · 눌러서 조작 화면 열기':'송출 창이 닫혀 있어요 · 눌러서 이어가기'):'예배당 화면에 바로 띄우기';if(on&&!open)$('dlLive').lastElementChild.textContent='송출 이어가기';
   if(!on){$('livebox').classList.remove('on');return;}
@@ -9253,8 +9281,9 @@ function liveKey(e){
   if(k==='Enter'&&liveNum){liveMove(+liveNum-1);liveNum='';}
   else if(/^\d$/.test(k)){liveNum=(liveNum+k).slice(-3);}
   else{liveNum='';
-    if(k==='ArrowRight'||k==='PageDown'||k===' '){if(!e.repeat)liveMove(LIVE.i+1);}
-    else if(k==='ArrowLeft'||k==='PageUp'){if(!e.repeat)liveMove(LIVE.i-1);}
+    // 발표용 리모컨(클리커)은 대개 PageDown·PageUp, 몇몇은 ↓↑를 보내요
+    if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '){if(!e.repeat)liveMove(LIVE.i+1);}
+    else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){if(!e.repeat)liveMove(LIVE.i-1);}
     else if(e.code==='KeyB'||k==='.'){if(!e.repeat){LIVE.black=!LIVE.black;liveNow();}}
     else if(e.code==='KeyC'){if(!e.repeat){LIVE.clear=!LIVE.clear;LIVE.black=false;liveNow();}}
     else hit=false;}
@@ -9335,6 +9364,90 @@ async function liveRestore(){
   if(d.ch!==CH)return;
   LIVE={...d,i:0,bg:'pic',black:false,clear:false,t0:d.at,...p};LIVE.i=Math.min(LIVE.i,d.slides.length-1);liveBuild();liveUI();}catch(e){}}
 liveRestore();
+
+/* ---- 폰 리모컨 (2026-12-01): 같은 교회 팀원이 폰으로 송출을 넘겨요.
+   'remote:교회번호' 잠긴 방(서버 20단계)에서 송출 컴퓨터는 지금·다음 화면(받아 둔 작은 그림)을 알리고, 폰은 넘기기 신호를 보내요.
+   신호에 '몇 번째 장에서'를 붙여서, 둘이 같이 누르거나 늦게 온 신호로 두 장씩 넘어가지 않아요 ---- */
+const RM_GONE=20e3;
+let rmLive=null,rmOff=false,rmPhones=new Map(),rmStT=0,rmSeq=0,rmTh=new Map();
+const rmJoin=()=>sb.channel('remote:'+me.church,{config:{private:true,broadcast:{self:false}}});
+const rmPost=(c,event,payload)=>{try{return Promise.resolve(c.send({type:'broadcast',event,payload})).catch(()=>{});}catch(e){return Promise.resolve();}};
+// 송출 컴퓨터 쪽
+function rmLiveOn(){if(rmLive||!LIVE||!sb||!me||VIEW)return;
+  rmLive=rmJoin().on('broadcast',{event:'hello'},({payload:p})=>{rmSeen(p);rmState();}).on('broadcast',{event:'cmd'},({payload:p})=>rmOnCmd(p))
+    .subscribe(st=>{if(st==='SUBSCRIBED')rmState();});
+  rmUI();trackMe();}
+function rmLiveOff(){if(!rmLive)return;const c=rmLive;rmLive=null;rmPhones.clear();rmPost(c,'state',{src:TAB,on:false}).finally(()=>{try{sb.removeChannel(c);}catch(e){}});trackMe();}
+function rmSeen(p){if(p&&typeof p.ph==='string'){rmPhones.set(p.ph.slice(0,24),Date.now());rmUI();}}
+function rmCount(){const t=Date.now();for(const[k,v]of rmPhones)if(t-v>RM_GONE)rmPhones.delete(k);return rmPhones.size;}
+function rmUI(){const n=rmCount();$('lvRm').setAttribute('aria-pressed',!rmOff);$('lvRmT').textContent=rmOff?'폰 리모컨 꺼짐':n?`폰 리모컨 ${n}대 연결`:'폰 리모컨';}
+function rmOnCmd(p){if(!LIVE||!p||p.to!==TAB)return;rmSeen(p);if(rmOff){rmState();return;}
+  if(p.a==='next'||p.a==='prev'){if(p.from===LIVE.i)liveMove(LIVE.i+(p.a==='next'?1:-1));else rmState();} // 이미 넘어갔으면 무시하고 지금 자리를 다시 알려요
+  else if(p.a==='black'){LIVE.black=!!p.on;liveNow();}
+  else if(p.a==='clear'){LIVE.clear=!!p.on;LIVE.black=false;liveNow();}}
+function rmState(){if(!rmLive)return;clearTimeout(rmStT);rmStT=setTimeout(rmSend,40);}
+function rmThumb(s){if(!s||!s.thumb)return Promise.resolve('');let p=rmTh.get(s.h);
+  if(!p){p=new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result||''));f.onerror=()=>r('');f.readAsDataURL(s.thumb);});rmTh.set(s.h,p);if(rmTh.size>300)rmTh.delete(rmTh.keys().next().value);}
+  return p;}
+async function rmSend(){const c=rmLive,L=LIVE;if(!c||!L)return;const i=L.i,cs=L.slides[i],nx=L.slides[i+1],nm=s=>{const G=L.groups[s.g];return G?(G.title||G.tag||''):'';};
+  const p={src:TAB,on:true,seq:Date.now()*100+(++rmSeq%100),off:rmOff,open:!!(liveWin&&!liveWin.closed),name:L.name,i,n:L.slides.length,black:!!L.black,clear:!!L.clear};
+  const[a,b]=await Promise.all([rmThumb(cs),rmThumb(nx)]);
+  p.cur=cs?{t:nm(cs),img:a}:null;p.next=nx?{t:nm(nx),img:b}:null;rmPost(c,'state',p);}
+$('lvRm').onclick=()=>{rmOff=!rmOff;rmUI();rmState();toast(rmOff?'폰 리모컨을 껐어요. 이 컴퓨터에서만 넘길 수 있어요':'폰 리모컨을 켰어요');};
+setInterval(()=>{if(rmLive)rmUI();},5000);
+// 리모컨(폰) 쪽
+let rmCh=null,rmS=null,rmSrc='',rmAt=0,rmPingT=0,rmFrom=0,rmErr='',rmLock=null;
+function rmOn(){return $('rmbox').classList.contains('on');}
+function rmFabUI(){const st=pres?pres.presenceState():{};
+  const other=Object.entries(st).some(([k,v])=>!k.endsWith(':'+TAB)&&[].concat(v).some(p=>p&&p.live));
+  $('rmFab').hidden=!(other&&!LIVE&&!VIEW&&me)||rmOn();}
+function rmOpen(){if(VIEW){toast('읽기 전용으로 보는 중에는 리모컨을 쓸 수 없어요');return;}
+  if(!sb||!me){toast('로그인한 뒤에 쓸 수 있어요');return;}
+  if(LIVE){toast('이 컴퓨터가 송출 중이에요. 리모컨은 다른 기기에서 열어 주세요');return;}
+  $('rmbox').classList.add('on');document.body.classList.add('rmonly');rmErr='';rmFrom=Date.now();rmFabUI();
+  if(!rmCh)rmCh=rmJoin().on('broadcast',{event:'state'},({payload:p})=>rmGot(p))
+    .subscribe(st=>{if(st==='SUBSCRIBED'){rmErr='';rmHello();}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')rmErr='리모컨에 연결하지 못했어요. 인터넷을 확인해 주세요';rmDraw();});
+  clearInterval(rmPingT);rmPingT=setInterval(()=>{rmHello();rmDraw();},8000);
+  try{navigator.wakeLock?.request('screen').then(l=>{rmLock=l;}).catch(()=>{});}catch(e){} // 넘기는 동안 폰 화면이 꺼지지 않게
+  rmDraw();$('rmGo').focus();}
+function rmHello(){if(rmCh)rmPost(rmCh,'hello',{ph:TAB});}
+function rmClose(){$('rmbox').classList.remove('on');document.body.classList.remove('rmonly');clearInterval(rmPingT);if(rmCh){try{sb.removeChannel(rmCh);}catch(e){}rmCh=null;}rmS=null;rmSrc='';
+  try{rmLock?.release();}catch(e){}rmLock=null;if(location.hash==='#remote')history.replaceState(null,'',location.pathname+location.search);rmFabUI();}
+function rmGot(p){if(!p||typeof p.src!=='string')return;
+  if(!p.on){if(p.src===rmSrc){rmS=null;rmSrc='';rmDraw();}return;}
+  const fresh=rmS&&Date.now()-rmAt<RM_GONE;
+  if(fresh&&p.src!==rmSrc)return; // 송출 컴퓨터가 둘이면 먼저 잡은 쪽만
+  if(fresh&&p.seq<rmS.seq)return; // 늦게 온 옛 소식
+  rmSrc=p.src;rmS=p;rmAt=Date.now();rmDraw();}
+const rmOk=()=>!!(rmCh&&rmS&&!rmS.off&&Date.now()-rmAt<RM_GONE);
+function rmPress(a){if(!rmOk())return;const s=rmS;
+  if(a==='next'||a==='prev'){const d=a==='next'?1:-1,to=s.i+d;if(to<0||to>=s.n)return;
+    rmPost(rmCh,'cmd',{to:rmSrc,ph:TAB,a,from:s.i});rmS={...s,i:to,black:false,clear:false,cur:d>0?s.next:null,next:null};} // 답이 오기 전에도 바로 넘어간 것처럼 보여요
+  else{const on=!s[a];rmPost(rmCh,'cmd',{to:rmSrc,ph:TAB,a,on});rmS={...s,[a]:on,...(a==='clear'?{black:false}:{})};}
+  try{navigator.vibrate?.(12);}catch(e){}rmDraw();}
+function rmPic(box,o,label,dark){const im=box.querySelector('img'),u=o&&typeof o.img==='string'&&o.img.startsWith('data:image/jpeg;base64,')?o.img:'';
+  if(u&&im.getAttribute('src')!==u)im.src=u;im.hidden=!u||dark;box.querySelector('span').textContent=label||(!u&&o?'…':'');}
+function rmDraw(){if(!rmOn())return;const s=rmS,ok=rmOk();let msg='';
+  if(rmErr)msg=rmErr;
+  else if(!s)msg=Date.now()-rmFrom<6000?'송출 중인 컴퓨터를 찾고 있어요…':'지금 송출 중인 컴퓨터가 없어요. 송출을 시작하면 바로 이어져요.';
+  else if(!ok&&!s.off)msg='송출 컴퓨터와 연결이 끊겼어요. 다시 잇는 중이에요…';
+  else if(s.off)msg='송출 컴퓨터에서 폰 리모컨을 꺼 두었어요.';
+  else if(!s.open)msg='송출 창이 닫혀 있어요. 여기서 넘기면 송출 창을 다시 열 때 그 자리부터 나가요.';
+  $('rmMsg').textContent=msg;$('rmMsg').hidden=!msg;
+  $('rmName').textContent=s?.name||'리모컨';$('rmSt').textContent=ok?'ON AIR':'대기';$('rmSt').classList.toggle('on',ok);
+  rmPic($('rmNow'),s&&s.cur,s?(s.black?'검은 화면':s.clear?'자막 지움':''):'',!!s?.black);
+  const last=s&&s.i>=s.n-1;rmPic($('rmNext'),s&&s.next,last?'마지막 화면':'',false);
+  $('rmPos').textContent=s?`${s.i+1} / ${s.n}`:'';$('rmNowT').textContent=s?.cur?.t||'';$('rmNextT').textContent=last?'없음':s?.next?.t||'';
+  $('rmPrev').disabled=!ok||s.i<=0;$('rmGo').disabled=!ok||last;$('rmBlack').disabled=$('rmClear').disabled=!ok;
+  $('rmBlack').setAttribute('aria-pressed',!!s?.black);$('rmClear').setAttribute('aria-pressed',!!s?.clear);}
+$('rmFab').onclick=rmOpen;$('rmX').onclick=rmClose;
+$('rmPrev').onclick=()=>rmPress('prev');$('rmGo').onclick=()=>rmPress('next');$('rmBlack').onclick=()=>rmPress('black');$('rmClear').onclick=()=>rmPress('clear');
+// 리모컨을 컴퓨터에서 열었을 때도 키보드·클리커로 넘겨요
+addEventListener('keydown',e=>{if(!rmOn()||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;const k=e.key;let a='';
+  if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' ')a='next';else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp')a='prev';else if(e.code==='KeyB'||k==='.')a='black';else if(e.code==='KeyC')a='clear';
+  else if(k==='Escape'){e.preventDefault();rmClose();return;}else return;
+  e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)rmPress(a);},true);
+document.addEventListener('visibilitychange',()=>{if(rmOn()&&!document.hidden){rmHello();try{navigator.wakeLock?.request('screen').then(l=>{rmLock=l;}).catch(()=>{});}catch(e){}}});
 
 // 시작
 if(!SESS.length||!curS()){const c=newSessionObj();c.text=store.get('out','');c.results=store.get('results',[]);c.dirty=store.get('dirty',false);SESS.unshift(c);curSess=c.id;store.set('curSess',curSess);store.set('sessions',SESS);}

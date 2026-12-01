@@ -99,5 +99,41 @@ await check('다른 교회가 곡을 지우면 알림에 그 교회 번호가 �
   if (del.old_record?.church_id !== C2) return `지움 알림에 교회 번호가 없음 ${JSON.stringify(del.old_record)}`;
 });
 
+// 20단계: 폰 리모컨 방 'remote:교회번호'
+const rmRoom = { private: true, broadcast: { self: false } };
+const until = async (fn, ms = 6000) => { for (let t = 0; t < ms; t += 200) { if (fn()) return true; await sleep(200); } return false; };
+const heard = (s, room, word) => s.got.some((m) => m.topic === `realtime:${room}` && m.event === 'broadcast' && JSON.stringify(m.payload).includes(word));
+await check('우리 교회 리모컨 방에는 들어갈 수 있음', async () => {
+  const s = socket(); const r = await s.join(`remote:${OKSU}`, rmRoom, tA); s.close();
+  if (r.status !== 'ok') return JSON.stringify(r);
+});
+await check('다른 교회 리모컨 방에는 못 들어감', async () => {
+  const s = socket(); const r = await s.join(`remote:${OKSU}`, rmRoom, tB); s.close();
+  if (r.status === 'ok') return '들어가짐';
+});
+await check('로그인 안 한 사람은 리모컨 방에 못 들어감', async () => {
+  const s = socket(); const r = await s.join(`remote:${OKSU}`, rmRoom, null); s.close();
+  if (r.status === 'ok') return '들어가짐';
+});
+await check('같은 교회 폰이 보낸 넘기기 신호가 송출 컴퓨터에 닿음', async () => {
+  const a = socket(), b = socket(), room = `remote:${OKSU}`;
+  const r1 = await a.join(room, rmRoom, tA), r2 = await b.join(room, rmRoom, tA);
+  if (r1.status !== 'ok' || r2.status !== 'ok') { a.close(); b.close(); return JSON.stringify([r1, r2]); }
+  await sleep(1000);
+  b.send(room, 'broadcast', { type: 'broadcast', event: 'cmd', payload: { a: 'next', from: 0, mark: '리모컨시험' } });
+  const ok = await until(() => heard(a, room, '리모컨시험'));
+  a.close(); b.close();
+  if (!ok) return '신호가 안 옴';
+});
+await check('접속 방에는 여전히 broadcast를 못 보냄', async () => {
+  const a = socket(), b = socket(), room = `online:${OKSU}`;
+  await a.join(room, presence, tA); await b.join(room, { ...presence, presence: { key: 'other', enabled: true } }, tA);
+  await sleep(1000);
+  b.send(room, 'broadcast', { type: 'broadcast', event: 'x', payload: { mark: '접속방방송' } });
+  const got = await until(() => heard(a, room, '접속방방송'), 3000);
+  a.close(); b.close();
+  if (got) return '접속 방으로 broadcast가 지나감';
+});
+
 console.log(fail ? `\n${fail}개 실패` : '\n모두 통과');
 process.exit(fail ? 1 : 0);
