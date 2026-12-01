@@ -138,6 +138,7 @@ try{
   is('사진 번호 없는 곡 칸 {d:0}은 색으로 읽음 · 전체 배경 칸은 버림',await ev(`const o=textBg('〔순서〕 {"k":"bg","v":{"song":{"d":0},"word":{"b":"advent-5","d":30},"g:가":{"d":0},"g:나":{"off":1,"was":{"b":"advent-5","d":20}}}}');return JSON.stringify(o)===JSON.stringify({word:{b:'advent-5',d:30},'g:가':{off:1},'g:나':{off:1,was:{b:'advent-5',d:20}}})`));
   is('사진 대신 색이 저장했다 다시 열어도 그대로',await ev(`const it=items()[0];SBG={[bgKeyOf(it.s)]:{off:1}};saveSession();const r=textBg(curS().text)[bgKeyOf(it.s)];SBG={};return !!r&&r.off===1&&!('b' in r)`));
   is('예전 {d:0} 칸이 있는 예배도 그려짐',await ev(`const it=items()[0];SBG=textBg('〔순서〕 '+JSON.stringify({k:'bg',v:{song:{b:'advent-5',d:56},word:{b:'advent-5',d:56},info:{b:'advent-5',d:56},[bgKeyOf(it.s)]:{d:0}}}));let ok=true;try{px(it.s,it.si);}catch(e){ok=false;}const c=colorOnly(it.s);SBG={};return ok&&c`));
+  is('색으로 바꾼 칸이 있어도 송출·내려받기 준비(배경 받기)가 멈추지 않음',await ev(`const it=items()[0];SBG={song:{b:'k:#112233',d:0},[bgKeyOf(it.s)]:{off:1,was:{b:'advent-5',d:20}}};let ok=true;try{await bgReady();ok=bgUsed().every(b=>typeof b==='string');}catch(e){ok=false;}SBG={};return ok`));
   is('꾸민 글자 조각의 이름(k)이 비면 버림',await ev(`return runClean({t:'가',s:{weight:700}})===null&&!!runClean({t:'가',k:'ibody',s:{weight:700}})`));
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,200)));
 }catch(e){bad++;console.log('멈춤',e.message);}

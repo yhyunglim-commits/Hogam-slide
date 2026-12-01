@@ -5328,7 +5328,7 @@ function bgLoad(id){if(BGI[id])return BGI[id].p;
       const im=new Image();im.src=u;await im.decode();if(ch!==CH)return;o.img=im;bgChanged();
     }catch(e){delete BGI[id];o.bad=1;setTimeout(()=>{if(!BGI[id])BGI[id]=null;},0);}})();return o.p;}
 function bgOf(sc){const e=bgTry||bgEntOf(sc);if(!e)return null;let o=BGI[e.b];if(!o){if(o===undefined)bgLoad(e.b);o=BGI[e.b];if(!o)return null;} /* 단색은 바로 만들어져요 */const tn=toneOf(sc);return o.img?{img:o.img,d:e.d,f:tn?TONE_F[tn]:''}:null;}
-const bgUsed=()=>[...new Set(Object.values(SBG).map(e=>e.b))];
+const bgUsed=()=>[...new Set(Object.values(SBG).map(e=>e.b).filter(b=>typeof b==='string'))]; // '사진 대신 색'(off) 칸은 사진 번호가 없어요
 // 못 받은 것(인터넷 끊김)은 내려받기·송출 전에 한 번 더 받아 봐요
 async function bgReady(){await Promise.all(bgUsed().map(id=>{if(BGI[id]===null)delete BGI[id];return bgLoad(id);}));return bgUsed().filter(id=>!BGI[id]?.img&&!BGI[id]?.gone);}
 addEventListener('online',()=>{for(const id in BGI)if(!BGI[id])delete BGI[id];renderShots();});
