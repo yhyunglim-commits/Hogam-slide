@@ -134,6 +134,11 @@ try{
   is('저장 글에서 다시 읽어도 단색 그대로',await ev(`return JSON.stringify(textBg(curS().text)).includes('k:#3366cc')`));
   is('찬양 제목 카드의 사진 칸을 숨기면 고른 배경이 화면 전체에',await ev(`SBG={};addInfo('stitle');Object.assign(INFO[INFO.length-1],{title:'주의 빛 안에',band:'IN YOUR LIGHT'});renderShots();await W(600);LOOK.info.hide_stph=true;const it=items().find(o=>o.s.item?.k==='stitle');const a=px(it.s,it.si);SBG={[bgKeyOf(it.s)]:{b:'k:#00b140',d:0}};const b=px(it.s,it.si);delete LOOK.info.hide_stph;SBG={};return a!==b&&b.startsWith('0,177,64')`));
   is('광고 글+사진 모양에서 사진 칸을 숨겨도 배경이 화면 전체에',await ev(`addInfo('ad');Object.assign(INFO[INFO.length-1],{title:'광고',body:'본문'});LOOK.info.k_ad_lay='photo';LOOK.info.k_ad_hide_adph=true;LOOK.info.hide_adph=true;renderShots();await W(600);const it=items().find(o=>o.s.item?.k==='ad');SBG={[bgKeyOf(it.s)]:{b:'k:#00b140',d:0}};const b=px(it.s,it.si);delete LOOK.info.hide_adph;delete LOOK.info.k_ad_hide_adph;SBG={};return b.startsWith('0,177,64')`));
+  // 2026-12-01 오순절 예배: '이 묶음만 색'(off)이 다시 열 때 빠져 {d:0}만 남았고, 그 칸에서 그리기가 멈춰 예배가 안 열렸어요
+  is('사진 번호 없는 곡 칸 {d:0}은 색으로 읽음 · 전체 배경 칸은 버림',await ev(`const o=textBg('〔순서〕 {"k":"bg","v":{"song":{"d":0},"word":{"b":"advent-5","d":30},"g:가":{"d":0},"g:나":{"off":1,"was":{"b":"advent-5","d":20}}}}');return JSON.stringify(o)===JSON.stringify({word:{b:'advent-5',d:30},'g:가':{off:1},'g:나':{off:1,was:{b:'advent-5',d:20}}})`));
+  is('사진 대신 색이 저장했다 다시 열어도 그대로',await ev(`const it=items()[0];SBG={[bgKeyOf(it.s)]:{off:1}};saveSession();const r=textBg(curS().text)[bgKeyOf(it.s)];SBG={};return !!r&&r.off===1&&!('b' in r)`));
+  is('예전 {d:0} 칸이 있는 예배도 그려짐',await ev(`const it=items()[0];SBG=textBg('〔순서〕 '+JSON.stringify({k:'bg',v:{song:{b:'advent-5',d:56},word:{b:'advent-5',d:56},info:{b:'advent-5',d:56},[bgKeyOf(it.s)]:{d:0}}}));let ok=true;try{px(it.s,it.si);}catch(e){ok=false;}const c=colorOnly(it.s);SBG={};return ok&&c`));
+  is('꾸민 글자 조각의 이름(k)이 비면 버림',await ev(`return runClean({t:'가',s:{weight:700}})===null&&!!runClean({t:'가',k:'ibody',s:{weight:700}})`));
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,200)));
 }catch(e){bad++;console.log('멈춤',e.message);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

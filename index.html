@@ -4310,8 +4310,13 @@ const FMARK='〔양식〕 ',FMRE=/^〔양식〕 (\{.*\})$/m;
 function textFmt(t){const m=String(t||'').match(FMRE);if(!m)return null;try{return normFmt(JSON.parse(m[1]));}catch(e){return null;}}
 // 이 예배에만 쓰는 배경. {song|word|info: {b:번호,d:어둡게}, 'g:곡 이름'…}. '〔순서〕'로 넣어서 옛 화면을 열어 둔 팀원에게 이상한 슬라이드가 안 보여요
 let SBG={};
-const bgEnt=v=>v&&typeof v==='object'&&/^(c:)?[a-z0-9-]{1,40}$|^k:#[0-9a-f]{6}$/.test(v.b)?{b:v.b,d:Math.max(0,Math.min(80,+v.d||0))}:null;
-function textBg(t){const o={};for(const l of String(t||'').split('\n'))if(l.startsWith(IMARK+'{"k":"bg"'))try{const v=JSON.parse(l.slice(IMARK.length)).v;for(const k in v){const e=(k==='song'||k==='word'||k==='info'||k.startsWith('g:'))&&bgEnt(v[k]);if(e)o[k]=e;}}catch(e){}return o;}
+// 사진 번호(b)는 글자일 때만 (빈 값은 'undefined' 글자가 되어 검사를 통과했어요). 곡 칸(grp)의 '사진 대신 색'(off)도 지켜요
+// 예전엔 off가 다시 열 때 빠져서 {d:0}만 남았어요 → 색으로 읽어요 (2026-12-01 오순절 예배가 안 열리던 것)
+const BGID=/^(c:)?[a-z0-9-]{1,40}$|^k:#[0-9a-f]{6}$/;
+function bgEnt(v,grp){if(!v||typeof v!=='object')return null;
+  if(grp&&(v.off||!('b' in v))){const w=bgEnt(v.was);return{off:1,...(w?{was:w}:{})};}
+  return typeof v.b==='string'&&BGID.test(v.b)?{b:v.b,d:Math.max(0,Math.min(80,+v.d||0))}:null;}
+function textBg(t){const o={};for(const l of String(t||'').split('\n'))if(l.startsWith(IMARK+'{"k":"bg"'))try{const v=JSON.parse(l.slice(IMARK.length)).v;for(const k in v){const e=(k==='song'||k==='word'||k==='info'||k.startsWith('g:'))&&bgEnt(v[k],k.startsWith('g:'));if(e)o[k]=e;}}catch(e){}return o;}
 // '이 슬라이드만' 설정도 예배에 같이 저장해요. v: 설정, a: 그 장의 글(장이 늘고 줄면 글을 보고 따라가요)
 const OVRE=/^[swqi]:/;let OV_LINE=false,OV_OLD=null;
 function textOv(t){for(const l of String(t||'').split('\n'))if(l.startsWith(IMARK+'{"k":"ov"'))try{const o=JSON.parse(l.slice(IMARK.length)),v={},a={};
@@ -5503,7 +5508,7 @@ function objClean(o){if(!o||typeof o!=='object')return null;const n={id:typeof o
   for(const k of['color','fill','lc'])if(/^#[0-9a-fA-F]{6}$/.test(o[k]))n[k]=o[k];
   if(OBJF.has(o.font))n.font=o.font;if(SHAPEK.has(o.kind))n.kind=o.kind;if(['left','center','right','justify'].includes(o.al))n.al=o.al;for(const k of['it','un','st','lock'])if(o[k]===true)n[k]=true;
   if(typeof o.text==='string')n.text=o.text.slice(0,2000);return n;}
-function runClean(r){if(!r||typeof r!=='object'||typeof r.t!=='string'||!r.t||r.t.length>300||!/^[\w:]{1,24}$/.test(r.k))return null;const s={},i=r.s||{};
+function runClean(r){if(!r||typeof r!=='object'||typeof r.t!=='string'||!r.t||r.t.length>300||typeof r.k!=='string'||!/^[\w:]{1,24}$/.test(r.k))return null;const s={},i=r.s||{};
   if(OBJF.has(i.font))s.font=i.font;if(typeof i.weight==='number'&&i.weight>=100&&i.weight<=900)s.weight=i.weight;if(/^#[0-9a-fA-F]{6}$/.test(i.color))s.color=i.color;if(typeof i.size==='number'&&i.size>=.3&&i.size<=30)s.size=i.size;if(typeof i.sp==='number'&&i.sp>=-30&&i.sp<=120)s.sp=i.sp;for(const q of['it','un','st','ol','sh'])if(typeof i[q]==='boolean')s[q]=i[q];
   if(/^#[0-9a-fA-F]{6}$/.test(i.olc))s.olc=i.olc;if(typeof i.olw==='number'&&i.olw>=0&&i.olw<=30)s.olw=i.olw;if(typeof i.sha==='number'&&i.sha>=0&&i.sha<=100)s.sha=i.sha; // 고른 글자 외곽선·그림자 (2026-11-30)
   return Object.keys(s).length?{k:r.k,t:r.t,n:Math.max(0,Math.min(99,r.n|0)),s}:null;}
