@@ -103,6 +103,7 @@ try{
   const r=await ev(`const b=${li}.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]`);
   await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:r[0],y:r[1]},S);await z(400);
   await cap('hover.png',`$('contiHist')`);
+  is('복제·삭제 아이콘이 단추 한가운데, 두 단추 크기 같음',await ev(`const bs=[...${li}.querySelectorAll('.hacts .ib')];return bs.length===2&&bs.every(b=>{const r=b.getBoundingClientRect(),i=b.querySelector('i').getBoundingClientRect();return r.width===28&&r.height===28&&Math.abs((r.left+r.width/2)-(i.left+i.width/2))<1.5&&Math.abs((r.top+r.height/2)-(i.top+i.height/2))<1.5})`));
   is('마우스를 올리면 복제·삭제 단추',await ev(`const a=${li}.querySelector('.hacts');return getComputedStyle(a).opacity==='1'&&!!a.querySelector('[data-dup]')&&!!a.querySelector('[data-del]')`));
   await ev(`${li}.querySelector('[data-dup]').click();await W(400);return 1`);
   await cap('dup.png',`$('contiHist')`);
