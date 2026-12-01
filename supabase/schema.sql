@@ -1694,3 +1694,39 @@ select cron.schedule('hogam-clear-super-views', '50 18 * * *', 'select public.cl
 revoke execute on function public.clear_old_super_views() from public, anon, authenticated;
 revoke execute on function public.super_view_open(uuid), public.super_viewing(uuid) from public, anon;
 grant execute on function public.super_view_open(uuid), public.super_viewing(uuid) to authenticated;
+
+-- ───────────── 19단계 추가 (2026-12-01): 호감 공지 (전체 · 고른 교회) ─────────────
+-- 받는 사람: 그 교회 팀원 모두. 어느 교회들에 보냈는지는 교회 쪽에 안 보여요(my_notices로만 읽어요). 읽음 기록은 안 남겨요
+create table if not exists public.notices (
+  id         uuid primary key default gen_random_uuid(),
+  title      text not null check (char_length(btrim(title)) between 1 and 60),
+  body       text not null default '' check (char_length(body) <= 1000),
+  churches   uuid[] check (churches is null or cardinality(churches) between 1 and 1000), -- null이면 전체
+  important  boolean not null default false,
+  starts_at  timestamptz not null default now(),
+  ends_at    timestamptz,
+  created_at timestamptz not null default now(),
+  constraint notices_period check (ends_at is null or ends_at >= starts_at) -- 같으면 그냥 안 보여요 (올리자마자 내려도 돼요)
+);
+-- 처음 넣은 시험 서버용: 이름 없는 규칙(끝 > 시작)을 바꿔요
+alter table public.notices drop constraint if exists notices_check;
+alter table public.notices drop constraint if exists notices_period;
+alter table public.notices add constraint notices_period check (ends_at is null or ends_at >= starts_at);
+alter table public.notices enable row level security;
+revoke all on public.notices from public, anon, authenticated;
+grant select, insert, update, delete on public.notices to authenticated;
+drop policy if exists "호감만 공지를 다룸" on public.notices;
+create policy "호감만 공지를 다룸" on public.notices for all using (public.is_super()) with check (public.is_super());
+
+-- 지금 교회에 보이는 공지 (중요한 것 먼저, 최근 것 먼저, 5개까지)
+create or replace function public.my_notices() returns table(id uuid, title text, body text, important boolean, starts_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select n.id, n.title, n.body, n.important, n.starts_at
+    from public.notices n, (select public.my_church() as c) m
+   where m.c is not null and n.starts_at <= now() and (n.ends_at is null or n.ends_at > now())
+     and (n.churches is null or m.c = any(n.churches))
+   order by n.important desc, n.starts_at desc
+   limit 5;
+$$;
+revoke execute on function public.my_notices() from public, anon;
+grant execute on function public.my_notices() to authenticated;

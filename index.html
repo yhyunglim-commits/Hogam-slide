@@ -2422,7 +2422,7 @@ body[data-wmode=w] #wordPanel .qstyle{display:none!important}
 .chdlg .hint2{margin:0;font-size:13px;color:var(--text3)}
 /* 호감 읽기 전용 보기 (18단계) */
 .viewbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 10px 8px 16px;border-radius:14px;background:var(--warn-soft);color:var(--warn-ink);border:1px solid var(--warn-line);box-shadow:0 10px 30px -12px rgba(0,0,0,.35);font-size:14px}
-.viewbar[hidden]{display:none}.tbar{z-index:70;background:var(--blue-soft);color:var(--text);border-color:var(--blue)}.tbar a.btn{text-decoration:none;display:inline-flex;align-items:center}.viewbar .btn{height:34px;padding:0 12px;font-size:13px}
+.viewbar[hidden]{display:none}#noticeBar:not([hidden])+#termsBar{bottom:74px}.nbar{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}.nbar>span{max-width:min(620px,60vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ntbody{white-space:pre-wrap;margin:0 0 18px;font-size:14.5px;line-height:1.6;color:var(--text2)}.tbar{z-index:70;background:var(--blue-soft);color:var(--text);border-color:var(--blue)}.tbar a.btn{text-decoration:none;display:inline-flex;align-items:center}.viewbar .btn{height:34px;padding:0 12px;font-size:13px}
 body.viewonly .toast{bottom:76px}
 @media (max-width:560px){.viewbar{left:10px;right:10px;transform:none;max-width:none;flex-wrap:nowrap;justify-content:space-between;font-size:12.5px;padding:6px 6px 6px 12px}.viewbar>i,.viewbar .vlong{display:none}.viewbar>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.viewonly .toast{bottom:64px}}
 body.viewonly #rgLive,body.viewonly #dlLive,body.viewonly #convertBtn,body.viewonly [data-read],body.viewonly .aimore,body.viewonly .aileft,body.viewonly #railUse,body.viewonly #invite,body.viewonly #churchBtn{display:none!important}
@@ -2468,7 +2468,7 @@ body.viewonly #rgLive,body.viewonly #dlLive,body.viewonly #convertBtn,body.viewo
 /* 관리 홈 유료 신청·입금 */
 .aother.apay{max-width:none}.apay .admkpi{grid-template-columns:repeat(3,minmax(0,1fr))}
 .apay .sptr{margin-top:8px}.apay .sptr i.hi{background:var(--amber)}
-.apflt{display:flex;gap:6px;flex-wrap:wrap}.apflt button{border:1px solid var(--line);background:var(--surface);color:var(--text2);border-radius:99px;padding:6px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.apflt{display:flex;gap:6px;flex-wrap:wrap}.antf{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);max-width:720px}.antw{display:grid;gap:6px}.antw>span,.antrow span{font-size:12.5px;color:var(--text2);font-weight:600}.antf input:not([type=checkbox]),.antf textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;background:var(--canvas);color:var(--text)}.antrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.antrow label{display:grid;gap:6px}.antimp{display:flex;gap:7px;align-items:center;font-size:13.5px}.antpick{display:grid;gap:8px}.antcl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 12px;max-height:220px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:9px}.antcl label{display:flex;gap:6px;align-items:center;font-size:13.5px}.anth{font-size:15px;margin:22px 0 8px}.antl{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:720px}.aother .antl li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;justify-content:stretch;gap:6px;background:var(--surface)}.antl li>div:first-child{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.antl p{margin:0;white-space:pre-wrap;font-size:13.5px;color:var(--text2)}.antl small{color:var(--text3)}.antl .acts{display:flex;gap:6px}.apflt button{border:1px solid var(--line);background:var(--surface);color:var(--text2);border-radius:99px;padding:6px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer}
 .apflt button[aria-pressed=true]{background:var(--pri-soft,var(--sunken));border-color:var(--pri);color:var(--pri)}
 .aptw{overflow-x:auto;min-width:0}.aother.apay{min-width:0}.aptbl{width:100%;border-collapse:collapse;font-size:14px}.aptbl th{text-align:left;font-size:12px;color:var(--text3);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
 .aptbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}.aptbl td small{display:block;color:var(--text3);font-size:12px}
@@ -2929,6 +2929,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 </head>
 <body>
 <div class="viewbar" id="viewBar" role="status" hidden><i class="ph ph-eye" aria-hidden="true"></i><span><b>읽기 전용</b><span class="vlong">으로 보는 중</span> · <span id="viewName"></span><span class="vlong"> · 고쳐도 저장되지 않아요</span> · <span id="viewLeft"></span></span><button type="button" class="btn" id="viewOut">나가기<span class="vlong">(관리 홈으로)</span></button></div>
+<div class="viewbar nbar" id="noticeBar" role="status" hidden><i class="ph ph-megaphone-simple" aria-hidden="true"></i><span><b id="nbT"></b><span class="vlong" id="nbB"></span></span><button type="button" class="btn" id="nbMore">자세히</button><button type="button" class="btn" id="nbX" aria-label="공지 닫기">닫기</button></div>
 <div class="viewbar tbar" id="termsBar" role="status" hidden><i class="ph ph-megaphone" aria-hidden="true"></i><span><b>12월 30일</b>부터 약관이 바뀌어요<span class="vlong"> · AI 충전·용량 추가, 운영자 읽기 전용 보기</span></span><a class="btn" href="terms2.html" target="_blank" rel="noopener">이용약관</a><a class="btn" href="privacy2.html" target="_blank" rel="noopener">개인정보</a><button type="button" class="btn" id="termsBarX" aria-label="알림 닫기">닫기</button></div>
 <div class="shell">
   <aside class="rail" id="rail">
@@ -3498,7 +3499,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <nav class="admside" id="admSide" aria-label="관리 메뉴">
       <div class="admbrand"><b>호감슬라이드</b><span class="admbadge">마스터</span></div>
       <button type="button" data-p="home"><i class="ph ph-squares-four" aria-hidden="true"></i><span>관리 홈</span></button><button type="button" data-p="churches"><i class="ph ph-buildings" aria-hidden="true"></i><span>교회 관리</span></button><button type="button" data-p="usage"><i class="ph ph-chart-bar" aria-hidden="true"></i><span>사용 현황</span></button><button type="button" data-p="terms"><i class="ph ph-shield-check" aria-hidden="true"></i><span>약관·동의</span></button><button type="button" data-p="mail"><i class="ph ph-chat-text" aria-hidden="true"></i><span>문의</span></button><button type="button" data-p="log"><i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i><span>마스터 기록</span></button>
-      <button type="button" data-p="pay"><i class="ph ph-credit-card" aria-hidden="true"></i><span>유료 신청·입금</span></button>
+      <button type="button" data-p="pay"><i class="ph ph-credit-card" aria-hidden="true"></i><span>유료 신청·입금</span></button><button type="button" data-p="notice"><i class="ph ph-megaphone-simple" aria-hidden="true"></i><span>공지</span></button>
       <p class="admsep">다음 단계</p>
       <button type="button" data-p="forms"><i class="ph ph-swatches" aria-hidden="true"></i><span>양식 배포</span></button><button type="button" data-p="manual"><i class="ph ph-book-open" aria-hidden="true"></i><span>매뉴얼·새 소식</span></button>
       <div class="admsidefoot"><button type="button" class="btn" id="admEnter"><i class="ph ph-sign-in" aria-hidden="true"></i>교회로 들어가기</button><button type="button" class="btn ghost" id="admOut">로그아웃</button></div>
@@ -3574,6 +3575,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 <dialog class="mandlg thdlg" id="thDlg" aria-labelledby="thT"><div class="manhead"><div><h2 id="thT">디자인 테마 <small>한 벌을 고르면 슬라이드가 같이 바뀌어요. 표지·찬양 가사는 늘 기본 모양이에요</small></h2><button type="button" class="btn ghost ibtn" id="thX" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button></div><div class="thpick" id="thPick" role="radiogroup" aria-label="테마"></div></div>
 <div class="thbody"><div id="thOpts"></div><div class="thgrid" id="thGrid"></div></div>
 <div class="dmfoot"><span class="hint" id="thMsg" role="status">표지·찬양 가사 말고 슬라이드의 글꼴·색·크기·배치가 테마로 바뀌어요. ‘이 슬라이드만’ 꾸민 건 그대로이고, 입힌 뒤 되돌릴 수 있어요.</span><span class="bgbt"><button type="button" class="btn" id="thOff">테마 빼기</button><button type="button" class="btn pri" id="thGo">이 테마 입히기</button></span></div></dialog>
+<dialog class="newsdlg ntdlg" id="ntDlg" aria-labelledby="ntT"><div class="newstop"><b>공지</b><span class="newsver" id="ntD"></span></div><h2 id="ntT"></h2><p class="ntbody" id="ntB"></p><div class="newsbt"><button type="button" class="btn pri" id="ntOk" autofocus>확인</button></div></dialog>
 <dialog class="newsdlg" id="newsDlg" aria-labelledby="newsT"><div class="newstop"><b>NEW</b><span class="newsver" id="newsV"></span></div><h2 id="newsT"></h2><ul class="newsul" id="newsB"></ul><div class="newsbt"><button type="button" class="btn" id="newsMan">호감 매뉴얼 보기</button><button type="button" class="btn pri" id="newsOk" autofocus>확인</button></div></dialog>
 
 <div hidden id="liveHome"><div class="rg rglive" id="rgLive"><button type="button" id="dlLive" title="예배당 화면에 바로 띄우기"><i class="ph-fill ph-broadcast" aria-hidden="true"></i><span>송출</span></button></div></div>
@@ -8746,7 +8748,7 @@ function spPane(){const c=spCur,row=(a,b)=>`<div class="sprow"><span>${a}</span>
       if(spTab==='limit'){spPane();$('spOk').textContent='제한을 바꿨어요';}};return;}
   if(spTab==='use'){const k=spD.ai_days.map(Number),mx=Math.max(...k),B=spD.bytes;
     p.innerHTML=`<div class="spbox">${row('이번 달 AI',spNum(c.ai_month)+'번')+row('오늘 AI',spNum(c.ai_today)+'번')+row('마지막 사용',spLast(c))}</div><h3>최근 14일 AI 사용</h3><div class="spbox"><div class="spbars" role="img" aria-label="최근 14일 AI 사용, 가장 많은 날 ${mx}번">${k.map(x=>`<i style="height:${mx?x/mx*100:0}%" title="${x}번"></i>`).join('')}</div><div class="spax"><span>13일 전</span><span>가장 많은 날 ${spNum(mx)}번</span><span>오늘</span></div></div><h3>이번 달 무엇에 썼나</h3><div class="spbox">${(spD.ai_kinds||[]).filter(x=>+x.n||+x.claude_in||+x.gemini_in).map(x=>row(AIK[x.kind]||'기타',`${spNum(x.n)}번<small>Claude ${spNum(x.claude_in)} / ${spNum(x.claude_out)}<br>Gemini ${spNum(x.gemini_in)} / ${spNum(x.gemini_out)}</small>`)).join('')||row('아직 없음','')}</div><p class="spnote">작은 글씨는 보낸 양 / 받은 양(토큰)이에요. 가사와 사진 내용은 남기지 않아요.</p><h3>용량 (어림)</h3><div class="spbox">${[['배경 사진 · 로고','media'],['예배','services'],['곡','songs'],['설정','settings'],['편집 기록','log']].map(x=>row(x[0],spSize(B[x[1]]))).join('')+row('모두',spSize(c.bytes))}</div>`;return;}
-  p.innerHTML=`${c.is_new?'<div class="spnew"><span>새로 만들어진 교회예요</span><button type="button" class="btn pri" id="spSeen">확인했어요</button></div>':''}<div class="spbox"><div class="sprow"><span>상태</span>${spTag(c)}</div>${row('만든 날',ymd(c.created_at))+row('관리자','')+row('팀원',spNum(c.members)+'명')+row('예배 · 곡',`${spNum(c.services)}개 · ${spNum(c.songs)}곡`)+(spD.free!=null?row('AI 남은 횟수',`${aiN(c.ai_left)}번<small>처음 무료 ${aiN(spD.free)} · 충전 ${aiN(spD.paid)}${c.ai_limit?` · 매달 무료 ${spNum(c.ai_limit)}`:''}</small>`):'')}</div>${spD.info!==undefined?`<h3>교회 정보</h3><div class="spbox">${spD.info?row('주소',esc([spD.info.road,spD.info.detail].filter(Boolean).join(', ')+(spD.info.zip?` (${spD.info.zip})`:'')))+row('교단',esc(spD.info.denom||'—'))+row('대표 전화',esc(spD.info.phone||'—')):row('아직 없음','')}</div>`:''}<h3>호감 메모</h3><textarea id="spMemo" maxlength="2000" aria-label="호감 메모" placeholder="호감만 보는 메모"></textarea><div class="spacts"><button type="button" class="btn pri" id="spSave">메모 저장</button><button type="button" class="btn" id="spView">읽기 전용으로 보기</button><button type="button" class="btn${c.suspended_at?'':' danger'}" id="spSus">${c.suspended_at?'다시 열기':'교회 멈추기'}</button></div><p class="spnote">${c.suspended_at?'쉬고 있는 교회예요. 팀원이 열 수 없어요.':'멈추면 팀원이 이 교회를 열 수 없어요. 자료는 그대로 있어요.'} 예배와 곡은 ‘읽기 전용으로 보기’로만 열려요. 열 때마다 호감 기록에 남고 2시간 뒤 닫혀요.</p>`;
+  p.innerHTML=`${c.is_new?'<div class="spnew"><span>새로 만들어진 교회예요</span><button type="button" class="btn pri" id="spSeen">확인했어요</button></div>':''}<div class="spbox"><div class="sprow"><span>상태</span>${spTag(c)}</div>${row('만든 날',ymd(c.created_at))+row('관리자','')+row('팀원',spNum(c.members)+'명')+row('예배 · 곡',`${spNum(c.services)}개 · ${spNum(c.songs)}곡`)+(spD.free!=null?row('AI 남은 횟수',`${aiN(c.ai_left)}번<small>처음 무료 ${aiN(spD.free)} · 충전 ${aiN(spD.paid)}${c.ai_limit?` · 매달 무료 ${spNum(c.ai_limit)}`:''}</small>`):'')}</div>${spD.info!==undefined?`<h3>교회 정보</h3><div class="spbox">${spD.info?row('주소',esc([spD.info.road,spD.info.detail].filter(Boolean).join(', ')+(spD.info.zip?` (${spD.info.zip})`:'')))+row('교단',esc(spD.info.denom||'—'))+row('대표 전화',esc(spD.info.phone||'—')):row('아직 없음','')}</div>`:''}<h3>호감 메모</h3><textarea id="spMemo" maxlength="2000" aria-label="호감 메모" placeholder="호감만 보는 메모"></textarea><div class="spacts"><button type="button" class="btn pri" id="spSave">메모 저장</button><button type="button" class="btn" id="spView"${VIEW_FROM>Date.now()?' disabled title="약관 2판이 시행되는 12월 30일부터 열 수 있어요"':''}>${VIEW_FROM>Date.now()?'읽기 전용 보기 (12월 30일부터)':'읽기 전용으로 보기'}</button><button type="button" class="btn${c.suspended_at?'':' danger'}" id="spSus">${c.suspended_at?'다시 열기':'교회 멈추기'}</button></div><p class="spnote">${c.suspended_at?'쉬고 있는 교회예요. 팀원이 열 수 없어요.':'멈추면 팀원이 이 교회를 열 수 없어요. 자료는 그대로 있어요.'} 예배와 곡은 ‘읽기 전용으로 보기’로만 열려요. 열 때마다 호감 기록에 남고 2시간 뒤 닫혀요.</p>`;
   $('spView').onclick=()=>viewStart(c);
   p.querySelectorAll('.sprow b')[1].textContent=spD.admins.join(', ')||'없음';const ta=$('spMemo');ta.value=spD.draft??spD.memo;ta.oninput=()=>{if(spD)spD.draft=ta.value;};
   if($('spSeen'))$('spSeen').onclick=async e=>{const bt=e.target;bt.disabled=true;$('spErr').textContent=$('spOk').textContent='';const {error}=await sb.rpc('super_seen',{p_church:c.id});bt.disabled=false;
@@ -8773,7 +8775,7 @@ $('openTeam').onclick=()=>openTeam({church:me.church});$('openSuper').onclick=()
 // ---- 마스터 관리 홈 (16단계). 카드 순서와 '본 것'은 이 기기에만 기억해요 ----
 let ADM_U=null;
 const admLs={get(k,d){try{return JSON.parse(localStorage.getItem('hogam_adm_'+k))??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem('hogam_adm_'+k,JSON.stringify(v));}catch(e){}}};
-const ADM_ORDER=['churches','usage','pay','terms','mail','log','forms','manual'];
+const ADM_ORDER=['churches','usage','pay','notice','terms','mail','log','forms','manual'];
 let ADMC={},ADMP='home',ADMD=null;
 $('admChurches').appendChild(document.querySelector('#spDlg .spwrap'));
 async function showAdm(u,p='home'){if(u)ADM_U=u;hideGate();$('adm').hidden=false;$('admErr').textContent='';admGo(p,true);
@@ -8787,7 +8789,7 @@ function admGo(p,quiet){if(ADMP==='churches'&&p!=='churches'&&!spLeave())return;
   const c=ADMC[p];$('admT').textContent=p==='home'?'관리 홈':p==='churches'?'교회 관리':c?.t||'';$('adm').scrollTop=0;
   if(c?.sig){const s2=admLs.get('seen',{});if(s2[p]!==c.sig){s2[p]=c.sig;admLs.set('seen',s2);document.querySelector(`#admGrid [data-k=${p}] .anew`)?.remove();}}
   if(p==='churches'){spF='all';$('spQ').value='';spHome();}
-  else if(p!=='home'&&c){$('admOther').innerHTML=`<div class="aother">${c.page||c.body}</div>`;$('admOther').querySelector('[data-copy]')?.addEventListener('click',()=>copy(HOGAM_MAIL));if(p==='manual'&&!quiet)openMan();if(p==='pay')admPay();}
+  else if(p!=='home'&&c){$('admOther').innerHTML=`<div class="aother">${c.page||c.body}</div>`;$('admOther').querySelector('[data-copy]')?.addEventListener('click',()=>copy(HOGAM_MAIL));if(p==='manual'&&!quiet)openMan();if(p==='pay')admPay();if(p==='notice')admNotice();}
   if(!quiet)$('admT').focus();}
 $('admSide').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>admGo(b.dataset.p));
 function hideAdm(){$('adm').hidden=true;}
@@ -8802,14 +8804,58 @@ async function viewEnd(msg,wipe=true){const id=VIEW?.id;VIEW=null;if(wipe)NOSTOR
   try{sessionStorage.removeItem('hogam_view');sessionStorage.removeItem('cj_church');if(wipe&&id)Object.keys(localStorage).filter(k=>k.startsWith(`cj_c:${id}:`)).forEach(k=>localStorage.removeItem(k));if(msg)sessionStorage.setItem('hogam_note',msg);}catch(e){}
   if(wipe)await liveWipe().catch(()=>{});location.reload();}
 $('viewOut').onclick=()=>viewEnd('읽기 전용 보기를 끝냈어요');
-async function viewStart(c){if(!confirm(`‘${c.name}’ 안(예배·곡·슬라이드 모양)을 읽기 전용으로 열까요?\n2시간 동안 볼 수 있고, 고쳐도 저장되지 않아요. 연 기록은 호감 기록에 남아요.`))return;
+// 읽기 전용 보기는 약관 2판(12-30)에 적힌 기능이라 그날부터 열어요. 그날 실제 서버 18단계도 넣어요 (2026-12-01 호감: 지금 누르면 '열지 못했어요')
+let VIEW_FROM=Date.parse('2026-12-30T00:00:00+09:00'); // 시험에선 0으로 바꿔 열어 봐요
+async function viewStart(c){if(VIEW_FROM>Date.now())return;if(!confirm(`‘${c.name}’ 안(예배·곡·슬라이드 모양)을 읽기 전용으로 열까요?\n2시간 동안 볼 수 있고, 고쳐도 저장되지 않아요. 연 기록은 호감 기록에 남아요.`))return;
   $('spErr').textContent='';const {data,error}=await sb.rpc('super_view_open',{p_church:c.id});
-  if(error||!data?.ok){$('spErr').textContent=data?.error||'열지 못했어요. 다시 해 주세요';return;}
+  if(error||!data?.ok){$('spErr').textContent=data?.error||(error&&/super_view_open|PGRST202|function/i.test(error.message+error.code)?'서버에 아직 읽기 전용 보기가 없어요 (18단계)':'열지 못했어요. 다시 해 주세요');return;}
   try{sessionStorage.setItem('hogam_view',JSON.stringify({id:c.id,name:data.name,until:Date.parse(data.until)}));sessionStorage.setItem('cj_church',c.id);}catch(e){$('spErr').textContent='이 브라우저가 저장을 막고 있어서 열 수 없어요';return;}
   location.reload();}
 // 유료 신청·입금 (17단계): 열면 NEW가 꺼져요. 승인·취소·환불됨은 아래 확인 칸에서 한 번 더 눌러요
 let APAY=null,APF='pending',APC=null;
 const APA={approve:['승인','입금 확인·승인'],cancel:['취소','취소'],refund:['환불됨','환불됨']};
+// 호감 공지 (19단계, 2026-12-01): 전체 · 고른 교회. 받는 사람은 그 교회 팀원 모두. 읽음 수는 나중에
+let ANT=[],ANF={to:'all',pick:new Set(),q:''};
+const antDay=(v,end)=>v?new Date(v+(end?'T23:59:59+09:00':'T00:00:00+09:00')).toISOString():null,antToday=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+const antState=n=>{const t=Date.now();return new Date(n.starts_at)>t?['예약','pending']:n.ends_at&&new Date(n.ends_at)<=t?['끝남','refunded']:['보이는 중','approved'];};
+async function admNotice(){const o=$('admOther');o.innerHTML='<div class="aother ant"><p class="anote">불러오는 중…</p></div>';
+  const {data,error}=await sb.from('notices').select('*').order('created_at',{ascending:false}).limit(100);if(ADMP!=='notice')return;
+  if(error){o.innerHTML=`<div class="aother ant"><p class="anote">${/notices|PGRST20|relation|schema cache/i.test((error.message||'')+(error.code||''))?'서버에 아직 공지 기능이 없어요 (19단계를 넣어야 해요).':'불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.'}</p></div>`;return;}
+  ANT=data||[];antDraw();}
+function antDraw(){const o=$('admOther'),cs=(ADMD?.[1]||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')),nm=Object.fromEntries(cs.map(c=>[c.id,c.name]));
+  const keep={t:$('antT')?.value??'',b:$('antB')?.value??'',s:$('antS')?.value||antToday(),e:$('antE')?.value??'',imp:!!$('antImp')?.checked};
+  o.innerHTML=`<div class="aother ant"><form class="antf" id="antF" novalidate>
+    <label class="antw"><span>제목</span><input id="antT" maxlength="60" required placeholder="예) 12월 31일 밤 10시~11시 점검이 있어요"></label>
+    <label class="antw"><span>내용 (선택)</span><textarea id="antB" maxlength="1000" rows="3" placeholder="자세한 내용"></textarea></label>
+    <div class="antw" role="radiogroup" aria-label="받는 교회"><span>받는 교회</span><div class="apflt"><button type="button" data-to="all" aria-pressed="${ANF.to==='all'}">전체 교회 ${cs.length}곳</button><button type="button" data-to="pick" aria-pressed="${ANF.to==='pick'}">고른 교회${ANF.pick.size?' '+ANF.pick.size+'곳':''}</button></div></div>
+    ${ANF.to==='pick'?`<div class="antpick"><input id="antQ" placeholder="교회 이름 찾기" value="${esc(ANF.q)}" aria-label="교회 이름 찾기"><div class="antcl">${cs.filter(c=>!ANF.q||String(c.name).includes(ANF.q)).map(c=>`<label><input type="checkbox" value="${c.id}"${ANF.pick.has(c.id)?' checked':''}> ${esc(c.name)}${c.suspended_at?' <small>(쉬는 중)</small>':''}</label>`).join('')||'<p class="anote">맞는 교회가 없어요.</p>'}</div></div>`:''}
+    <div class="antrow"><label><span>보이기 시작</span><input type="date" id="antS"></label><label><span>끝나는 날 (비우면 내릴 때까지)</span><input type="date" id="antE"></label></div>
+    <label class="antimp"><input type="checkbox" id="antImp"> 중요 (교회 화면 가운데 창으로 한 번 띄워요)</label>
+    <p class="cherr" id="antErr" role="alert"></p><div class="spacts"><button type="submit" class="btn pri" id="antGo">공지 올리기</button></div></form>
+    <h3 class="anth">올린 공지 ${ANT.length}개</h3>
+    ${ANT.length?`<ul class="antl">${ANT.map(n=>{const[st,cl]=antState(n);return`<li><div><span class="paytag ${cl}">${st}</span>${n.important?'<span class="paytag pending">중요</span>':''}<b>${esc(n.title)}</b></div>
+      ${n.body?`<p>${esc(n.body)}</p>`:''}<small>${n.churches?`${n.churches.length}곳: ${esc(n.churches.map(id=>nm[id]||'(지워진 교회)').slice(0,6).join(', '))}${n.churches.length>6?' 외':''}`:'전체 교회'} · ${ymd(n.starts_at)}${n.ends_at?' ~ '+ymd(n.ends_at):' ~ 내릴 때까지'}</small>
+      <div class="acts">${st==='보이는 중'?`<button type="button" class="btn" data-off="${n.id}">내리기</button>`:''}<button type="button" class="btn danger" data-del="${n.id}">지우기</button></div></li>`;}).join('')}</ul>`:'<p class="anote">아직 올린 공지가 없어요.</p>'}</div>`;
+  $('antT').value=keep.t;$('antB').value=keep.b;$('antS').value=keep.s;$('antE').value=keep.e;$('antImp').checked=keep.imp;
+  o.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{ANF.to=b.dataset.to;antDraw();o.querySelector(`[data-to=${ANF.to}]`).focus();});
+  const q=$('antQ');if(q)q.oninput=()=>{ANF.q=q.value.trim();const p=q.selectionStart;antDraw();const q2=$('antQ');q2.focus();q2.setSelectionRange(p,p);};
+  o.querySelectorAll('.antcl input').forEach(i=>i.onchange=()=>{i.checked?ANF.pick.add(i.value):ANF.pick.delete(i.value);o.querySelector('[data-to=pick]').textContent='고른 교회'+(ANF.pick.size?' '+ANF.pick.size+'곳':'');});
+  $('antF').onsubmit=async e=>{e.preventDefault();const err=$('antErr'),t=$('antT').value.trim(),sv=$('antS').value,ev=$('antE').value;err.textContent='';
+    if(!t){err.textContent='제목을 적어 주세요';$('antT').focus();return;}
+    if(ANF.to==='pick'&&!ANF.pick.size){err.textContent='받을 교회를 하나 이상 골라 주세요';return;}
+    const st=!sv||sv<=antToday()?new Date().toISOString():antDay(sv),en=antDay(ev,true);
+    if(en&&new Date(en)<=new Date(st)){err.textContent='끝나는 날은 시작보다 뒤여야 해요';return;}
+    const who=ANF.to==='all'?`전체 교회 ${cs.length}곳`:`고른 교회 ${ANF.pick.size}곳`;
+    if(!confirm(`‘${t}’ 공지를 ${who}에 올릴까요?\n그 교회 팀원 모두에게 보여요.`))return;
+    const bt=$('antGo');bt.disabled=true;
+    const {error}=await sb.from('notices').insert({title:t,body:$('antB').value.trim(),churches:ANF.to==='all'?null:[...ANF.pick],important:$('antImp').checked,starts_at:st,ends_at:en});
+    if(ADMP!=='notice')return;bt.disabled=false;
+    if(error){err.textContent='올리지 못했어요. 다시 해 주세요';return;}
+    $('antT').value='';$('antB').value='';$('antE').value='';$('antImp').checked=false;ANF.pick.clear();ANF.to='all';ANF.q='';toast('공지를 올렸어요');admNotice();};
+  o.querySelectorAll('[data-off]').forEach(b=>b.onclick=async()=>{const n=ANT.find(x=>x.id===b.dataset.off);if(!n||!confirm(`‘${n.title}’ 공지를 내릴까요? 교회 화면에서 바로 안 보여요.`))return;
+    b.disabled=true;const {error}=await sb.from('notices').update({ends_at:new Date(Math.max(Date.now(),Date.parse(n.starts_at))).toISOString()}).eq('id',n.id); /* 내 컴퓨터 시계가 늦어도 시작보다 앞이 안 되게 */if(error){b.disabled=false;$('antErr').textContent='내리지 못했어요. 다시 해 주세요';return;}toast('공지를 내렸어요');admNotice();});
+  o.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const n=ANT.find(x=>x.id===b.dataset.del);if(!n||!confirm(`‘${n.title}’ 공지를 지울까요? 되돌릴 수 없어요.`))return;
+    b.disabled=true;const {error}=await sb.from('notices').delete().eq('id',n.id);if(error){b.disabled=false;$('antErr').textContent='지우지 못했어요. 다시 해 주세요';return;}toast('공지를 지웠어요');admNotice();});}
 async function admPay(){const o=$('admOther');APC=null;o.innerHTML='<div class="aother apay"><p class="anote">불러오는 중…</p></div>';
   const {data,error}=await sb.rpc('super_pay_list');if(ADMP!=='pay')return;
   if(error||!data){o.innerHTML='<div class="aother apay"><p class="anote">불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>';return;}
@@ -8860,6 +8906,7 @@ function admRender(h,cs){
       body:`<div class="aspark" role="img" aria-label="최근 14일 AI 읽기, 가장 많은 날 ${mx}번">${h.ai_days.map(n=>`<i style="height:${Math.round(n/mx*100)}%" title="${n}번"></i>`).join('')}</div><ul>${li('서비스 전체 한도',`${spNum(h.ai_month)} / ${spNum(h.ai_service)}`)+li('이번 달 보낸·받은 토큰',`${spNum(tok.claude_in)} · ${spNum(tok.claude_out)}`)+li('용량 합계',spSize(bytes))}</ul>`,
       page:`<div class="aspark" role="img" aria-label="최근 14일 AI 읽기">${h.ai_days.map(n=>`<i style="height:${Math.round(n/mx*100)}%" title="${n}번"></i>`).join('')}</div><ul>${li('서비스 전체 한도',`${spNum(h.ai_month)} / ${spNum(h.ai_service)}`)+li('이번 달 보낸·받은 토큰',`${spNum(tok.claude_in)} · ${spNum(tok.claude_out)}`)+li('용량 합계',spSize(bytes))}</ul><h3 style="margin:8px 0 0;font-size:15px">교회별 이번 달 AI</h3><div class="ausage">${[...cs].sort((a,b)=>b.ai_month-a.ai_month).map(c=>`<div class="aurow"><b>${esc(c.name)}</b>${spM('',+c.ai_month,+c.ai_limit,spNum)}<span class="ausz">${spSize(c.bytes)}</span></div>`).join('')}</div>`},
     pay:{t:'유료 신청·입금',ic:'ph-credit-card',cnt:+h.pay_pending?`확인 중 ${spNum(h.pay_pending)}`:'없음',warn:!!+h.pay_pending,nw:+h.pay_new>0,body:`<ul>${li('입금 확인 중',spNum(h.pay_pending||0)+'건')+li('새 신청',spNum(h.pay_new||0)+'건')+li('서버 전체 사용량',h.db_bytes==null?'—':spSize(h.db_bytes)+' / 500MB')}</ul><p class="anote">AI 50번 · 용량 50MB, 각 5천 원. 입금을 확인하고 승인해요.</p>`},
+    notice:{t:'공지',ic:'ph-megaphone-simple',cnt:'쓰기',body:`<p class="anote">전체 교회나 고른 교회에 공지를 띄워요. 그 교회 팀원 모두에게 보여요.</p>`},
     terms:{t:'약관·동의',ic:'ph-shield-check',cnt:`${h.terms_ver}판`,body:`<ul>${li('동의한 팀원',spNum(h.agreed))+li('아직 안 한 팀원',spNum(notYet))}</ul><div class="alinks"><a href="terms.html" target="_blank" rel="noopener">이용약관</a><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></div>`},
     mail:{t:'문의',ic:'ph-chat-text',cnt:'메일',body:`<ul>${li('받는 곳',esc(HOGAM_MAIL))}</ul><div class="alinks"><a href="https://mail.google.com" target="_blank" rel="noopener">Gmail 열기</a><button type="button" class="btn ghost" data-copy>주소 복사</button></div>`},
     log:{t:'마스터 기록',ic:'ph-clock-counter-clockwise',cnt:'1년 보관',body:h.log.length?`<ul>${h.log.map(l=>li(esc(l.what),`${esc(l.church||'')} · ${ymd(l.at)}`)).join('')}</ul>`:'<p class="anote">아직 기록이 없어요.</p>'},
@@ -8943,7 +8990,7 @@ async function bootRemote(){
     else if((l.updated||0)>(r.updated||0)+2000){const v=r.ver;Object.assign(r,l);r.ver=l.ver??v;pushSession(r);}});
   SESS=remote;store.set('sessions',SESS);
   if(!SESS.find(x=>x.id===curSess)){const wk=SESS.find(x=>x.name===sundayName());const c=wk||newSessionObj();if(!SESS.includes(c))SESS.unshift(c);curSess=c.id;}
-  renderLib();loadSession(curSess);subscribe();startPresence();startNews(()=>{if(!startOff())openStart();});
+  renderLib();loadSession(curSess);subscribe();startPresence();startNews(()=>{if(!startOff())openStart();});startNotices();
   await bootTeam();
 }
 function subscribe(){
@@ -9029,6 +9076,16 @@ async function initAuth(){
 const NEWS=[{v:'1.0',d:'2026년 11월 25일',at:'2026-11-25T00:00:00+09:00',t:'예배당 화면에 바로 송출해요',b:['빨간 ‘송출’을 누르면 프로젝터나 TV에 띄워요.','편집한 내용이 바로 나가요.','호감 매뉴얼이 생겼어요. 설정에서 볼 수 있어요.'],man:'live'}];
 function newsList(ul,n){ul.innerHTML='';n.b.forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li);});}
 // 버전이 바뀐 뒤 한 번만. 송출 중이면 다음에, 소식보다 늦게 가입한 사람에게는 안 띄워요
+// 호감 공지 (19단계): 그 교회 팀원 모두에게. 닫거나 확인하면 이 브라우저에선 다시 안 떠요. 중요한 것은 다른 창이 없을 때 가운데 창으로
+let NTS=[];
+const ntSeen=()=>{try{return JSON.parse(localStorage.getItem('hogam_ntSeen')||'[]');}catch(e){return[];}},ntMark=id=>{try{localStorage.setItem('hogam_ntSeen',JSON.stringify([id,...ntSeen().filter(x=>x!==id)].slice(0,200)));}catch(e){}};
+async function startNotices(){if(VIEW||!sb)return;const {data,error}=await sb.rpc('my_notices');if(error||!Array.isArray(data))return;const seen=ntSeen();NTS=data.filter(n=>n&&n.id&&!seen.includes(n.id));ntShow();}
+function ntShow(){const n=NTS[0],b=$('noticeBar');if(!n){b.hidden=true;return;}
+  if(n.important&&!document.querySelector('dialog[open]')){ntOpen(n);return;}
+  $('nbT').textContent=(n.important?'[중요] ':'')+n.title;$('nbB').textContent=n.body?' · '+String(n.body).split('\n')[0]:'';$('nbMore').hidden=!n.body;b.hidden=false;}
+function ntOpen(n){$('noticeBar').hidden=true;$('ntT').textContent=n.title;$('ntB').textContent=n.body||'';$('ntB').hidden=!n.body;$('ntD').textContent=ymd(n.starts_at);if(!$('ntDlg').open)$('ntDlg').showModal();}
+const ntDone=()=>{const n=NTS.shift();if(n)ntMark(n.id);ntShow();};
+$('nbMore').onclick=()=>NTS[0]&&ntOpen(NTS[0]);$('nbX').onclick=ntDone;$('ntOk').onclick=()=>$('ntDlg').close();$('ntDlg').addEventListener('close',ntDone);
 async function startNews(next){if(VIEW)return;
   const n=NEWS[0];let show=store.get('newsSeen','')!==n.v&&!LIVE;
   if(show)try{const u=(await sb.auth.getSession()).data.session?.user;if(!u||new Date(u.created_at)>=new Date(n.at)){store.set('newsSeen',n.v);show=false;}}catch(e){show=false;}

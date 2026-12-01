@@ -41,6 +41,8 @@ try{
   await fake({r:{super_home:{ai_month:0,ai_service:3000,ai_days:Array(14).fill(0),tokens:{},people:2,agreed:2,terms_ver:1,log:[]},super_churches:CS,
     super_church:{memo:'',bytes:{},history:[],ai_kinds:[],ai_days:Array(14).fill(0),free:47,paid:0,info:null},super_members:[],super_view_open:{ok:true,name:'새빛교회',until:new Date(Date.now()+7200e3).toISOString()}}});
   await ev(`localStorage.setItem('cj_c:c1000000-0000-4000-8000-000000000001:keep','"내 교회 것"');localStorage.setItem('cj_theme','"dark"');await afterLogin(U);await new Promise(r=>setTimeout(r,200));admGo('churches');await new Promise(r=>setTimeout(r,300));document.querySelector('#spGrid .spcard').click();await new Promise(r=>setTimeout(r,300))`);
+  is('12월 30일 전에는 단추가 잠겨 있고 날짜 안내 (2026-12-01)',await ev(`return $('spView').disabled&&$('spView').textContent.includes('12월 30일')`));
+  await ev(`VIEW_FROM=0;spPane();return 1`);
   is('교회 상세에 "읽기 전용으로 보기" 단추와 안내',await ev(`return ${vis('spView')}&&$('spPane').textContent.includes('열 때마다 호감 기록에 남고 2시간 뒤 닫혀요')&&!$('spPane').textContent.includes('호감에게도 보이지 않아요')`));
   await shot('1-sp-view.png');
   await ev(`window.confirm=()=>false;$('spView').click();await new Promise(r=>setTimeout(r,200))`);
