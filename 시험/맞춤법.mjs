@@ -1,5 +1,5 @@
 // 맞춤법 검사 창 시험: node 시험/맞춤법.mjs  (크롬만 있으면 돼요. 실제 서버에는 붙지 않아요. SHOT=폴더 를 주면 화면을 찍어요)
-// 검사 중에 X로 창만 닫아도 검사는 계속 · 끝나면 알림의 '보기'로 다시 열기 · 결과 창도 X로 닫기
+// 검사 중에 X로 창만 닫아도 검사는 계속 · 끝나면 알림의 '보기'로 다시 열기 · 결과 창도 X로 닫기 · 광고·말씀 칸 검사
 import http from 'http';import fs from 'fs';import os from 'os';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
 const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const SHOT=process.env.SHOT,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hogam-spell-')),z=ms=>new Promise(r=>setTimeout(r,ms));
@@ -52,6 +52,23 @@ try{
   is('고칠 곳이 없으면 "보기" 없이 알림만',await ev(`return $('toast').textContent.includes('고칠 곳이 없어요')&&!$('toast').querySelector('.tundo')`));
   await ev(`AIR=[{line:0,before:'하나님이',after:'하나님께서',type:'맞춤법',reason:'시험',kind:'sp'}];OPEN=false;$('checkBtn').click();await new Promise(r=>setTimeout(r,200));GO();await new Promise(r=>setTimeout(r,400))`);
   is('창을 안 닫았으면 끝나도 알림 없이 결과가 바로',await ev(`return ${vis('fixbar')}&&!($('toast').querySelector('.tundo')&&$('toast').classList.contains('on')&&$('toast').textContent.includes('검사가 끝났어요'))`));
+  // 광고·말씀 칸 맞춤법 검사 (2026-12-01): 칸 아래 목록 · 고치기 누르면 그 칸 글과 저장 글이 같이 바뀜
+  await ev(`window.FAKE=(a,b)=>{Object.defineProperty(sb,'functions',{configurable:true,value:{invoke:async(_,{body})=>({data:{text:/다시 검토/.test(body.prompt)?b:a},error:null})}});};
+    FAKE('[{"line":2,"before":"사랑하샤","after":"사랑하사","type":"오타","reason":"시험"}]','[{"id":0,"keep":true,"after":"사랑하사"}]');
+    const w=$('wordText');w.value='요한복음 3:16\\n16 하나님이 세상을 이처럼 사랑하샤\\n독생자를 주셨으니';w.dispatchEvent(new Event('input',{bubbles:true}));setPage('word');await new Promise(r=>setTimeout(r,800));$('wSpell').click();await new Promise(r=>setTimeout(r,500));return 1`);
+  is('말씀 칸: 맞춤법 검사 단추 → 칸 아래 고칠 곳',await ev(`const b=$('wEd').closest('.edcol').querySelector('.spx');return !!b&&b.getClientRects().length>0&&b.textContent.includes('사랑하샤')&&b.textContent.includes('사랑하사')`));
+  await shot('3-word.png');
+  await ev(`$('wEd').closest('.edcol').querySelector('.spx [data-fix]').click();await new Promise(r=>setTimeout(r,500));return 1`);
+  is('말씀 칸: 고치기 → 칸 글과 저장 글이 바뀌고 목록 닫힘',await ev(`return $('wEd').value.includes('사랑하사')&&$('wordText').value.includes('사랑하사')&&!$('wordText').value.includes('사랑하샤')&&!document.querySelector('.edcol .spx')`));
+  await ev(`FAKE('[]','[]');$('wSpell').click();await new Promise(r=>setTimeout(r,500));return 1`);
+  is('말씀 칸: 고칠 곳 없으면 알림만',await ev(`return !document.querySelector('.edcol .spx')&&$('toast').textContent.includes('고칠 곳이 없어요')`));
+  await ev(`FAKE('[{"line":1,"before":"쇼식","after":"소식","type":"오타","reason":"시험"},{"line":2,"before":"예배후","after":"예배 후","type":"띄어쓰기","reason":"시험"}]','[{"id":0,"keep":true,"after":"소식"},{"id":1,"keep":true,"after":"예배 후"}]');
+    INFO=[{id:'ad1',k:'ad',title:'교회 쇼식',body:'예배후 모여요\\n둘째 줄'}];infoSel=0;setPage('info');renderInfoAll();await new Promise(r=>setTimeout(r,300));$('infoSpell').click();await new Promise(r=>setTimeout(r,500));return 1`);
+  is('광고 칸: 제목·내용 같이 검사, 칸 이름 표시',await ev(`const b=$('infoEd').querySelector('.spx');return !!b&&b.querySelectorAll('.spi').length===2&&b.textContent.includes('광고 제목')&&b.textContent.includes('광고 내용')`));
+  await shot('4-ad.png');
+  await ev(`$('infoEd').querySelector('.spx [data-all]').click();await new Promise(r=>setTimeout(r,500));return 1`);
+  is('광고 칸: 모두 고치기 → 광고 글에 저장',await ev(`return INFO[0].title==='교회 소식'&&INFO[0].body==='예배 후 모여요\\n둘째 줄'&&$('infoEd').querySelector('[data-f=body]').value.startsWith('예배 후')`));
+  is('광고 아닌 순서엔 단추 없음',await ev(`INFO.push({id:'n1',k:'notice',body:'기도\\n홍길동'});infoSel=1;renderInfoAll();return !$('infoSpell')`));
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.message);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

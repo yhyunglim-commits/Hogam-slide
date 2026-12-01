@@ -282,6 +282,7 @@ label.fl{display:block;font-size:13px;color:var(--text2);font-weight:500;margin:
 .fixbar .why{font-size:12px;color:var(--text3)}
 .fixbar .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .fixbar.ok{border-color:#b7e1c9;border-left-color:var(--ok)}
+.fixbar.spx{margin:8px 0 0}.spx .spi{padding:8px 0 2px;border-top:1px solid var(--hair,var(--line));margin-top:8px}.spx .acts{margin-top:6px}.spx .ty{margin-right:4px}
 .shots-panel{min-width:0;align-self:stretch}
 .shots-top{position:sticky;top:var(--doch,104px);z-index:6;background:var(--surface);padding:10px 16px 10px;border-bottom:1px solid var(--line);box-shadow:0 6px 12px -8px rgba(16,24,40,.12)}
 .shots-top h3{margin:0;font-size:13px;font-weight:700}
@@ -1739,6 +1740,8 @@ input[type=checkbox]{width:18px!important;height:18px!important;flex:none}
 #lookBox.vert #lookCtl{gap:12px!important}
 #lookBox.vert .tp-pick{margin-top:2px}
 .tp-add{display:flex;justify-content:space-between;gap:2px;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+/* 편집 칸을 좁혀도 칸 전체가 옆으로 밀리지 않게: 넘치는 줄만 혼자 옆으로 밀어요 (2026-12-01 호감) */
+#v-home .pbar{overflow-x:hidden}.tp-add,#lookBox .seg2{max-width:100%;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}.tp-add>*{flex:0 0 auto}#lookBox .tp-add{gap:0}#lookBox .tp-add>button,#lookBox .tp-add>label{min-width:43px;padding:4px 2px}
 #lookBox.vert .tp-ins{border-top:1px solid var(--line)}#lookBox.vert .tp-ins .rgh{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--text)}.tp-ins .tp-add{border:0;padding:2px 0 0}.tp-add>*{position:relative}.tp-add label{display:grid;justify-items:center;gap:1px;min-width:48px;padding:4px 6px;border-radius:8px;color:var(--text2);font-size:11px;cursor:pointer}.tp-add label i{font-size:19px}.tp-add label:hover{background:var(--sunken);color:var(--text)}.tp-add label:focus-within{box-shadow:var(--focus)}
 .tp-th{display:block;width:30px;height:19px;border-radius:4px;background:center/cover no-repeat;border:1px solid var(--line)}.tp-th.logo{background-size:contain;background-color:#fff}
 .tp-x{position:absolute;right:2px;top:-2px;width:16px;height:16px;border-radius:50%;background:#3a3a3c;color:#fff;display:grid;place-items:center;font-size:9px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.4)}.tp-x:hover{background:var(--bad,#e5484d)}
@@ -1965,6 +1968,11 @@ input[type=checkbox]{width:18px!important;height:18px!important;flex:none}
 .contic .chist .tag{display:inline-block;font-style:normal;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px;background:var(--sunken);color:var(--text2)}
 .contic .chist .tag.wk{background:var(--blue,#007AFF);color:#fff}
 .contic .chist .empty{font-size:13px;color:var(--text3);padding:8px 10px}
+.contic .chist li{position:relative}.contic .chist .hacts{position:absolute;top:50%;right:6px;transform:translateY(-50%);display:flex;gap:2px;opacity:0;pointer-events:none;transition:opacity .12s}
+.contic .chist li:hover .hacts,.contic .chist li:focus-within .hacts{opacity:1;pointer-events:auto}
+.contic .chist .hacts .ib{width:28px;height:28px;border:0;border-radius:8px;background:var(--surface);color:var(--text2);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 1px var(--line)}.contic .chist .hacts .ib:hover{background:var(--sunken);color:var(--text)}.contic .chist .hacts [data-del]:hover{color:var(--bad)}
+.contic .chist li:hover>button,.contic .chist li:focus-within>button{padding-right:72px}.contic .chist li.ren .hacts{display:none}#lookBox .tp-head .lksw .lkall{font-size:12px;color:var(--text3);margin-right:6px;white-space:nowrap}.contic .chist li.ren>button{padding-right:10px}
+.contic .chist .hren{font:inherit;font-size:14px;font-weight:600;width:100%;box-sizing:border-box;padding:3px 6px;border:1px solid var(--blue,#007AFF);border-radius:6px;background:var(--surface);color:var(--text)}
 body.starting #v-home>:not(header.doc){visibility:hidden}
 @media (max-width:760px){.cpick3{grid-template-columns:1fr!important}.contic .cpick3 button{min-height:0;padding:18px 16px;gap:4px}.contic .cwrap{flex-direction:column}.contic .chist{flex:none;border-right:0;border-top:1px solid var(--line);padding:14px 20px 16px;order:1}
   #contibox.start .contic{overflow:auto}#contibox.start .contic .cwrap,#contibox.start .contic .cmain,#contibox.start .contic .cbody,#contibox.start .contic .cpane{flex:none;overflow:visible}#contibox.start .contic .cform{overflow:visible}}
@@ -3057,7 +3065,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
       <div class="wsrc wask" id="wAsk" hidden><span id="wAskT"></span><span class="row"><button type="button" class="btn sm pri" id="wAskY">다시 정리</button><button type="button" class="btn sm" id="wAskN">그대로 두기</button></span></div>
       <div class="qcap" id="qCapOpts" hidden><label><span>띠 위 오른쪽 문구</span><input type="text" id="qRight" placeholder="예) 평안한 삶의 비결 (설교 제목)"></label><p class="hint">강조하고 싶은 말은 <b>**이렇게**</b> 감싸면 노란색으로 보여요.</p></div>
       <div class="edcol"><textarea id="wEd" spellcheck="false" aria-label="말씀 자막"></textarea>
-        <div class="wfoot"><span id="wState"></span><span class="wfr"><button type="button" class="btn sm ghost" id="wSrcBtn" aria-expanded="false" aria-controls="wSrc">원문 보기</button><button type="button" class="btn sm ghost" id="wUndo">되돌리기</button></span></div></div>
+        <div class="wfoot"><span id="wState"></span><span class="wfr"><button type="button" class="btn sm ghost" id="wSpell"><i class="ph ph-seal-check" aria-hidden="true"></i> 맞춤법 검사</button><button type="button" class="btn sm ghost" id="wSrcBtn" aria-expanded="false" aria-controls="wSrc">원문 보기</button><button type="button" class="btn sm ghost" id="wUndo">되돌리기</button></span></div></div>
       <textarea id="wordText" hidden aria-hidden="true"></textarea><textarea id="quoteText" hidden aria-hidden="true"></textarea>
       <div hidden><textarea id="verseIn"></textarea><input type="text" id="bTitle"><input type="checkbox" id="bAuto"><input type="range" id="bMax" min="10" max="60"></div>
       </div>
@@ -4562,6 +4570,42 @@ $('checkBtn').onclick=async()=>{
   curIssue=0;checked=true;renderFixbar(true);renderSteps();
   if(fxHide){const n=openIssues().length;if(n||checkMsg)toastUndo(checkMsg||`맞춤법 검사가 끝났어요 · 고칠 곳 ${n}곳`,()=>{fxHide=false;renderFixbar(true);},'보기',10000);else toast('맞춤법 검사가 끝났어요 · 고칠 곳이 없어요',4000);}
 };
+// 광고·말씀 칸 맞춤법 검사 (2026-12-01 호감): 찬양 자막과 같이 AI가 찾고 한 번 더 확인해서 확실한 것만. 칸 아래에 고칠 곳 목록
+const SPK={ad:'교회 광고 글입니다. 교회 이름·사람 이름·장소 이름·행사 이름·영어는 그대로 두세요.',word:'설교 본문(성경) 자막입니다. 대한성서공회 새번역 표기가 기준이니 새번역에 있는 표현·옛 표현·띄어쓰기는 맞는 것으로 보세요. 붙여 넣다 생긴 오타·깨진 글자·빠진 글자·띄어쓰기 실수만 찾으세요. 절 번호·본문 제목 줄은 건드리지 마세요.'};
+async function aiSpell(text,kind){const job=aiJob('spell'),ls=text.split('\n');
+  const cand=await askJSON(`당신은 한국어 교정 전문가입니다. 아래는 ${SPK[kind]} (형식: "줄번호| 내용")
+찾을 것 (확실한 것만): 1. 오타 2. 한글 맞춤법 오류 (표준어 규정·한글 맞춤법 기준) 3. 띄어쓰기 오류 — 규정상 명백한 것만
+취향 차이일 뿐인 표현은 건드리지 마세요. "before"는 그 줄에 실제로 있는 글자를 그대로 복사한 짧은 부분이어야 합니다. 확신이 없으면 넣지 마세요.
+JSON 배열만 출력, 없으면 []:
+[{"line":줄번호,"before":"원문 그대로","after":"고친 글","type":"오타|맞춤법|띄어쓰기","reason":"20자 안쪽 이유"}]
+
+${ls.map((l,i)=>`${i+1}| ${l}`).join('\n')}`,{job});
+  let list=(Array.isArray(cand)?cand:[]).map(x=>({line:(+x.line||1)-1,before:String(x.before??''),after:String(x.after??''),type:String(x.type||'맞춤법'),reason:String(x.reason||'')})).filter(x=>x.before.trim()&&x.before.trim()!==x.after.trim());
+  list=list.map(x=>{if((ls[x.line]||'').includes(x.before))return x;const h=ls.map((l,i)=>l.includes(x.before)?i:-1).filter(i=>i>=0);return h.length===1?{...x,line:h[0]}:null;}).filter(Boolean);
+  if(!list.length)return[];
+  const v=await askJSON(`다음은 ${kind==='word'?'설교 본문 자막':'교회 광고'} 교정 후보입니다. 하나씩 엄격하게 다시 검토하세요.
+- 고친 글이 표준 맞춤법상 확실히 맞고, 원문이 확실히 틀렸을 때만 "keep": true${kind==='word'?'\n- 새번역 성경 표기를 바꾸는 것이면 false':''}
+- 고친 글이 더 나은 형태가 있으면 "after"에 바로잡아 주세요
+JSON 배열만 출력: [{"id":번호,"keep":true,"after":"최종 고친 글"}]
+
+${list.map((x,i)=>`${i}) 줄: "${ls[x.line]}"\n   "${x.before}" → "${x.after}" (${x.type}: ${x.reason})`).join('\n')}`,{job,modelTier:'default'});
+  const keep=new Map((Array.isArray(v)?v:[]).filter(y=>y&&y.keep).map(y=>[+y.id,y]));
+  return list.map((x,i)=>{const y=keep.get(i);return y?{...x,after:y.after?String(y.after):x.after}:null;}).filter(x=>x&&x.after!==x.before);}
+// fields: [{el, label}] — 줄을 이어 붙여 한 번에 검사하고, 고칠 때는 그 칸 글을 바꾼 뒤 input을 보내 원래 저장 흐름을 타요
+async function spellRun(btn,host,fields,kind){if(btn.disabled)return;const parts=fields.filter(f=>f.el&&f.el.value.trim());if(!parts.length){toast('검사할 글이 없어요');return;}
+  const map=[],lines=[];for(const f of parts)f.el.value.split('\n').forEach((l,i)=>{map.push([f,i]);lines.push(l);});
+  const ic=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spin"></span> 검사 중';host.querySelector('.spx')?.remove();
+  let list;try{list=await aiSpell(lines.join('\n'),kind);}catch(e){toast('맞춤법 검사를 하지 못했어요: '+aiErr(e),5000);return;}finally{btn.disabled=false;btn.innerHTML=ic;}
+  if(!list.length){toast('맞춤법 검사가 끝났어요 · 고칠 곳이 없어요',4000);return;}
+  list.forEach(x=>{const[f,i]=map[x.line];x.f=f;x.i=i;});
+  const box=document.createElement('div');box.className='fixbar spx';host.appendChild(box);
+  const fix=x=>{const ls=x.f.el.value.split('\n');let i=x.i;if(!(ls[i]||'').includes(x.before))i=ls.findIndex(l=>l.includes(x.before));if(i>=0){ls[i]=ls[i].replace(x.before,x.after);x.f.el.value=ls.join('\n');x.f.el.dispatchEvent(new Event('input',{bubbles:true}));}x.done=true;};
+  const draw=()=>{const open=list.filter(x=>!x.done);if(!open.length){box.remove();toast('모두 확인했어요');return;}
+    box.innerHTML=`<div class="top"><span class="cnt">고칠 곳 ${open.length}곳</span><span style="flex:1"></span>${open.length>1?'<button type="button" class="btn sm ghost" data-all>모두 고치기</button>':''}<button type="button" class="btn sm ghost ibtn" data-x aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button></div>`
+      +open.map(x=>`<div class="spi" data-i="${list.indexOf(x)}"><div class="diff">${parts.length>1?`<span class="ty lint">${esc(x.f.label)}</span> `:''}<del>${esc(x.before)}</del> → <ins>${esc(x.after)}</ins></div><div class="why">${esc(x.type)} · ${esc(x.reason)}</div><div class="acts"><button type="button" class="btn sm pri" data-fix>고치기</button><button type="button" class="btn sm" data-skip>그대로 두기</button></div></div>`).join('');
+    box.querySelector('[data-x]').onclick=()=>box.remove();box.querySelector('[data-all]')?.addEventListener('click',()=>{open.forEach(fix);box.remove();toast('모두 고쳤어요');});
+    box.querySelectorAll('.spi').forEach(r=>{const x=list[+r.dataset.i];r.querySelector('[data-fix]').onclick=()=>{fix(x);draw();};r.querySelector('[data-skip]').onclick=()=>{x.done=true;draw();};});};
+  draw();}
 function openIssues(){return issues.map((x,k)=>({x,k})).filter(o=>!o.x.applied);}
 function renderIssues(){renderFixbar(false);}
 function renderFixbar(scroll){
@@ -4711,7 +4755,15 @@ function freeOv(ovs,raw){const G={s:'song',w:'word',q:'quote',i:'info'},R=rawLoo
   for(const key in ovs)ovs[key]=newFonts(ovs[key]);
   for(const key in ovs){const g=G[key[0]],ov=ovs[key];if(!g||!ov)continue;const m={...R[g],...ov};
     for(const k in LINK[g]){if(!unset(m[k]))continue;const v=LINK[g][k](m);m[k]=v;if(v!==F[g][k])ov[k]=v;}}return ovs;}
-const mkLook=v=>freeLook(rawLook(v));
+// 아래 문구는 모든 슬라이드(찬양·말씀·참고 구절·순서광고)가 한 벌 (2026-12-01 호감: 글꼴·크기를 바꿔도 화면마다 제멋대로) · 장마다 넣고 빼기(hide_footer)만 따로
+const FK=['footer','footerOn','fFont','fWeight','fSize','fSpacing','fColor','fAlign','footerIt','footerUn','footerSt','ox_footer','oy_footer'],FG=['song','word','quote','info'],FSNAP=new WeakMap();
+const footSig=(o,g)=>JSON.stringify(FK.map(k=>o[g][k]??null));
+function footCopy(o,src){for(const g of FG)if(g!==src)for(const k of FK){if(o[src][k]===undefined)delete o[g][k];else o[g][k]=o[src][k];}FSNAP.set(o,footSig(o,src));return o;}
+// 예전에 화면마다 따로 정한 것은 찬양 것으로 (찬양에 글이 없으면 글이 있는 쪽)
+function footOne(o){for(const k in o.info)if(/^k_[a-z]+_o[xy]_footer$/.test(k))delete o.info[k];const src=FG.find(g=>String(o[g].footer||'').trim())||'song';return footCopy(o,src);}
+// 저장할 때: 바뀐 화면의 아래 문구를 다른 화면에도
+function footSync(){const o=LOOK,prev=FSNAP.get(o);if(prev==null){footOne(o);return;}const ch=FG.filter(g=>footSig(o,g)!==prev);if(!ch.length)return;footCopy(o,ch.includes(lookTab)?lookTab:ch[0]);}
+const mkLook=v=>footOne(freeLook(rawLook(v)));
 // 표지·찬양 가사는 테마를 안 입혀요: 늘 처음 기본 모양(곡 순서마다 색이 바뀌는 배경) (2026-11-30 호감). 예전에 입힌 것은 입히기 전 모양으로 돌려요
 function thUnkeep(v){const I=v.info;if(!I||!I.thMap&&!I.thm)return v;let M={};if(I.thMap){try{M=JSON.parse(I.thMap)||{};}catch(e){return v;}}else for(const p of['song','word','quote','cover','sermon','notice','ad','text','stitle','point'])M[p]=I.thm; // 아주 예전(종류별 기록 전)엔 thm 하나로 전부if(!M.song&&!M.cover)return v;
   let P=null;try{P=(JSON.parse(I.thPrev||'null')||{}).L||null;}catch(e){}const pi=(P&&P.info)||{};v={...v,info:{...I}};
@@ -4759,7 +4811,7 @@ const FB={
     bnFont:()=>'Noto Sans KR',bnWeight:()=>700,bnSize:()=>1.35,bnColor:()=>'#ffffff',bnSpacing:()=>22,tmFont:()=>'Noto Sans KR',tmWeight:()=>500,tmSize:()=>1.35,tmColor:()=>'#ffffff',tmSpacing:()=>4,
     g1Font:()=>'Noto Sans KR',g1Weight:()=>700,g1Size:()=>1.2375,g1Color:()=>'#ffffff',g1Spacing:()=>0,g2Font:()=>'Noto Sans KR',g2Weight:()=>500,g2Size:()=>1.2375,g2Color:()=>'#ffffff',g2Spacing:()=>16}};
 // 순서·광고는 종류(표지·안내·광고·설교·고백문)마다 따로 정해요: 'k_종류_키'에 쓰고, 정한 적 없으면 예전처럼 같이 쓰던 키를 봐요
-const KGLOBAL=/^(f[A-Z]|footer|style$|tag[12]$|logo|bgDim|capLines$|maxLines$|hide_|k_)/;
+const KGLOBAL=/^(f[A-Z]|footer|o[xy]_footer$|style$|tag[12]$|logo|bgDim|capLines$|maxLines$|hide_|k_)/;
 const kk=(ik,k)=>!ik||KGLOBAL.test(k)?k:'k_'+ik+'_'+k;
 // 설교 전체 화면 기본값 (2026-11-28 새 디자인). 설교 화면에만 쓰고, 바꾸면 그 값(k_sermon_…)이 이겨요
 const SDEF={font:'Pretendard Variable',weight:800,size:8.2,spacing:-1,bnFont:'Pretendard Variable',bnWeight:400,bnSize:1.6,bnSpacing:60,bnColor:'#ffffff',bandr_c:'#ffffff',bandr_a:35,
@@ -5007,7 +5059,7 @@ function buildLookUI(){
   let L=LOOK[grp];
   const OVP={song:'s:',word:'w:',quote:'q:',info:'i:'}[grp];
   if(scope!=='slide')L=new Proxy({},{get:(_,k)=>LOOK[grp][k],set:(_,k,v)=>{if(typeof k==='string')freezeDeps(LOOK[grp],k,LOOK[grp],null);LOOK[grp][k]=v;if(typeof k==='string'&&!/^o[xy]_/.test(k))ovDel(OVP,k);return true;}});
-  else L=new Proxy({},{get:(_,k)=>{const o=SLIDE_OV[slideKey];return o&&k in o?o[k]:LOOK[grp][k];},set:(_,k,v)=>{for(const ok of multiOv(slideKey)){const o=SLIDE_OV[ok]||(SLIDE_OV[ok]={});if(typeof k==='string')freezeDeps(o,k,{...LOOK[grp],...o},null);o[k]=v;}return true;}});
+  else L=new Proxy({},{get:(_,k)=>{const o=SLIDE_OV[slideKey];return o&&k in o&&!FK.includes(k)?o[k]:LOOK[grp][k];},set:(_,k,v)=>{if(FK.includes(k)){LOOK[grp][k]=v;for(const p of['s:','w:','q:','i:'])ovDel(p,k);return true;}for(const ok of multiOv(slideKey)){const o=SLIDE_OV[ok]||(SLIDE_OV[ok]={});if(typeof k==='string')freezeDeps(o,k,{...LOOK[grp],...o},null);o[k]=v;}return true;}});
   const L0=L;
   if(slideKey){const own=SLIDE_OV[slideKey]&&Object.keys(SLIDE_OV[slideKey]).filter(k=>k!=='bg'&&k!=='objs'&&k!=='runs').length;const sc=document.createElement('div');sc.className='lkscope';
     const mn=multiOv(slideKey).length;sc.innerHTML=`<div class="seg2" role="radiogroup" aria-label="바꿀 범위"><button type="button" role="radio" data-sc="slide" aria-checked="${scope==='slide'}" title="${mn>1?'Shift로 고른 슬라이드들에 한 번에 적용돼요.':'여기서 바꾸면 이 슬라이드에만 적용돼요. Shift를 누르고 다른 슬라이드를 누르면 여러 장을 같이 바꿔요.'} 배경 사진·로고 파일은 모든 슬라이드가 같이 써요.">${mn>1?`고른 ${mn}장`:'이 슬라이드만'}</button><button type="button" role="radio" data-sc="all" aria-checked="${scope==='all'}">모든 ${grp==='song'?'찬양':grp==='quote'?'참고 구절':grp==='info'?'순서·광고':'설교 본문'} 슬라이드</button></div>${own?`<button type="button" class="btn sm" data-ovclear title="이 슬라이드만 따로 바꾼 설정을 지우고 다른 슬라이드와 똑같이 맞춰요">따로 바꾼 것 지우기</button>`:''}`;
@@ -5040,7 +5092,7 @@ function buildLookUI(){
     CAPPAIRS.forEach(([n,m,p])=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.title=n;b.setAttribute('aria-label',n);
       b.setAttribute('aria-checked',String(L.capMain||'').toUpperCase()===m&&String(L.capLight||'').toUpperCase()===p);b.style.background=`linear-gradient(135deg,${m} 50%,${p} 50%)`;
       b.onclick=()=>{L.capMain=m;L.capLight=p;saveLook();buildLookUI();};rg.appendChild(b);});g.appendChild(w);};
-  const text=(g,k,ph,ex)=>{const w=document.createElement('label');w.className='lk lkwide';w.innerHTML=`<span>${ph}${allTag(k)}</span>`;const i=document.createElement('input');i.type='text';i.className='lktext';i.placeholder=ex||ph;i.value=T(k)[k]||'';i.oninput=()=>{T(k)[k]=i.value;saveLook();};w.appendChild(i);g.appendChild(w);};
+  const text=(g,k,ph,ex)=>{const w=document.createElement('label');w.className='lk lkwide';w.innerHTML=`<span>${ph}${allTag(k)}</span>`;const i=document.createElement('input');i.type='text';i.className='lktext';i.placeholder=ex||ph;i.value=T(k)[k]||'';i.oninput=()=>{T(k)[k]=i.value;if(HF.includes(k))hfOvDel(grp==='quote'&&k!=='capRight'&&k!=='verseGap'?'word':grp,k);saveLook();};w.appendChild(i);g.appendChild(w);};
   // 사진·로고: 왼쪽은 버튼, 오른쪽은 썸네일
   const upload=(g,k,isLogo)=>{const on=!!MEDIA[k],w=document.createElement('div');w.className='media2 lkwide';
     if(lookVert()){const nm=isLogo?'로고':'배경 사진';w.classList.add('mcell');
@@ -5144,7 +5196,17 @@ function buildLookUI(){
     if(MEDIA.logo){const pos=[['off','넣지 않기'],['footer','아래 문구 앞'],['tl','왼쪽 위'],['tr','오른쪽 위'],['br','오른쪽 아래'],['bc','아래 가운데']];
       const r=document.createElement('label');r.className='lk';r.innerHTML=`<span>로고 위치</span><select aria-label="로고 위치">${pos.map(([v,n])=>`<option value="${v}" ${L.logoPos===v?'selected':''}>${n}</option>`).join('')}</select>`;
       r.querySelector('select').onchange=e=>{L.logoPos=e.target.value;saveLook();};s.p.appendChild(r);slider(s.p,'logoSize',true);}
-    s=sec('foot','아래 문구','ph-text-align-center');sw(s.p,'footerOn','아래 문구 보이기');text(s.p,'footer','아래 문구','예) 호감교회 · HOGAM CHURCH');}
+    s=sec('foot','아래 문구','ph-text-align-center');
+    // 모든 슬라이드에 넣기/빼기 + 이 슬라이드만 넣기/빼기. 다시 넣으면 늘 같은 자리 (2026-12-01 호감)
+    const hideAll=()=>{for(const ok in SLIDE_OV)delete SLIDE_OV[ok].hide_footer;};
+    {const l=sw(s.p,'footerOn','모든 슬라이드에 보이기',on=>{hideAll();saveLook();buildLookUI();toast(on?'모든 슬라이드에 아래 문구를 넣었어요':'모든 슬라이드에서 아래 문구를 뺐어요');});
+      if(Object.values(SLIDE_OV).some(o=>o.hide_footer))l.querySelector('input').checked=false;} // 빠진 장이 있으면 '모든 슬라이드'는 꺼진 것으로: 누르면 모든 장에 넣어요
+    if(slideKey){const keys=multiOv(slideKey),one=keys.length>1?`고른 ${keys.length}장에 보이기`:'이 슬라이드에 보이기',l=document.createElement('label');l.className='lksw lkwide lkfoot1';l.innerHTML=`<span>${one}</span><input type="checkbox" role="switch"><i aria-hidden="true"></i>`;
+      const i=l.querySelector('input');i.checked=!!LOOK[grp].footerOn&&!SLIDE_OV[slideKey]?.hide_footer;
+      i.onchange=()=>{if(i.checked){if(!LOOK[grp].footerOn){LOOK[grp].footerOn=true;hideAll();for(const sc of allShots())if(sc.ovKey&&!keys.includes(sc.ovKey))(SLIDE_OV[sc.ovKey]||(SLIDE_OV[sc.ovKey]={})).hide_footer=true;}for(const ok of keys)if(SLIDE_OV[ok])delete SLIDE_OV[ok].hide_footer;}
+        else for(const ok of keys)(SLIDE_OV[ok]||(SLIDE_OV[ok]={})).hide_footer=true;
+        lookPrevT=0;saveLook();lookPrevT=0;buildLookUI();toast(i.checked?(keys.length>1?`고른 ${keys.length}장에 아래 문구를 넣었어요`:'이 슬라이드에 아래 문구를 넣었어요'):(keys.length>1?`고른 ${keys.length}장에서 아래 문구를 뺐어요`:'이 슬라이드에서 아래 문구를 뺐어요'));};s.p.appendChild(l);}
+    text(s.p,'footer','아래 문구','예) 호감교회 · HOGAM CHURCH');}
   // 더보기
   s=sec('more','더보기','ph-dots-three');
   s.p.innerHTML=`<button class="btn sm ghost lkwide" data-copylook title="지금 슬라이드 설정을 글자로 복사해요"><i class="ph ph-copy" aria-hidden="true"></i> 설정 복사</button><button class="btn sm ghost lkwide" data-reset title="다른 화면 종류 설정은 그대로 둬요"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i> ${NM[grp].replace(/ 화면$/,'')} 화면만 처음 설정으로</button>`;
@@ -5156,7 +5218,7 @@ function buildLookUI(){
     for(const r of[bg,lg])if(r){r.querySelectorAll('.media2,.bgopen').forEach(e=>e.remove());if(!r.querySelector('.rgp').children.length)r.remove();}
     const row=insSec(insRow(grp,slideKey,ik)),mo=box.querySelector('.rg[data-k=more]');if(mo)mo.before(row);else box.appendChild(row);}
   // 오른쪽 칸: 아래 문구는 제목 줄에 켜고 끄기, 그 아래 입력 칸만
-  if(lookVert()){const f=box.querySelector('.rg[data-k=foot]');if(f){const sw=f.querySelector('.lksw'),h=f.querySelector('.rgh'),lab=f.querySelector('.lktext')?.closest('label')?.querySelector('span');if(sw&&h){const t=document.createElement('div');t.className='tp-head';h.before(t);t.append(h,sw);sw.querySelector('span').hidden=true;sw.setAttribute('aria-label','아래 문구 보이기');sw.dataset.tip='아래 문구 보이기';}if(lab)lab.hidden=true;}}
+  if(lookVert()){const f=box.querySelector('.rg[data-k=foot]');if(f){const sw=f.querySelector('.lksw'),h=f.querySelector('.rgh'),lab=f.querySelector('.lktext')?.closest('label')?.querySelector('span');if(sw&&h){const t=document.createElement('div');t.className='tp-head';h.before(t);t.append(h,sw);{const sp=sw.querySelector('span');sp.textContent='모든 슬라이드';sp.className='lkall';}sw.setAttribute('aria-label','모든 슬라이드에 아래 문구 보이기');}if(lab)lab.hidden=true;}}
   // 오른쪽 칸: 나란히 있는 색 두 개는 한 줄에
   if(lookVert())box.querySelectorAll('.lkcol').forEach(c=>{const n=c.nextElementSibling;if(c.parentElement.classList.contains('tp-cpair')||!n||!n.classList.contains('lkcol'))return;const w=document.createElement('div');w.className='tp-cpair';c.before(w);w.append(c,n);});
   box.querySelectorAll('.rgq:empty').forEach(q=>q.closest('.rg').classList.add('noQ'));
@@ -5198,7 +5260,7 @@ addEventListener('keydown',e=>{if(!RICH||!(e.metaKey||e.ctrlKey)||e.altKey)retur
 addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||e.target.closest?.('input:not([type=range]):not([type=checkbox]):not([type=color]),textarea,[contenteditable]')||document.querySelector('dialog[open]'))return;
   const k=e.key.toLowerCase(),re=k==='y'||k==='z'&&e.shiftKey;if(k!=='z'&&!re)return;
   if(!edOn()&&!$('slidebox').classList.contains('on')&&!lookSlideKey)return;e.preventDefault();re?redoLook():undoLook();});
-function saveLook(){noteLook();SL.own=true;scheduleSave();for(const k in SLIDE_OV)if(!Object.keys(SLIDE_OV[k]).length)delete SLIDE_OV[k];store.set('slideOv',SLIDE_OV);{const v=JSON.stringify(SLIDE_OV);if(v!==saveLook.v){if(Object.keys(SLIDE_OV).length)OV_LINE=true;saveLook.v=v;scheduleSave();}}renderShots();lookChanged();if($('slidebox').classList.contains('on'))drawSlide();}
+function saveLook(){footSync();noteLook();SL.own=true;scheduleSave();for(const k in SLIDE_OV)if(!Object.keys(SLIDE_OV[k]).length)delete SLIDE_OV[k];store.set('slideOv',SLIDE_OV);{const v=JSON.stringify(SLIDE_OV);if(v!==saveLook.v){if(Object.keys(SLIDE_OV).length)OV_LINE=true;saveLook.v=v;scheduleSave();}}renderShots();lookChanged();if($('slidebox').classList.contains('on'))drawSlide();}
 
 /* ---- 캔버스로 화면 그리기 (미리보기와 내려받기가 똑같이 나와요) ---- */
 function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
@@ -5279,6 +5341,8 @@ function drawFooter(x,W,H,text,y,dx,st){
 function drawPhoto(x,W,H,img,dim){if(bgFill){x.fillStyle=bgFill;x.fillRect(0,0,W,H);return;}const k=Math.max(W/img.width,H/img.height),w=img.width*k,h=img.height*k;x.drawImage(img,(W-w)/2,(H-h)/2,w,h);if(dim>0){x.fillStyle=`rgba(0,0,0,${dim/100})`;x.fillRect(0,0,W,H);}bgTap?.(x.canvas);}
 function footerWidth(x,W,text,st){const words=text.trim().split(/\s+/);if(!words[0])return 0;const sp=st.sp;let t=0;words.forEach((w,i)=>{x.font=st.font(i===0||i===words.length-1&&words.length>1);t+=spacedW(x,w,sp)+(i<words.length-1?sp*2.2:0);});return t;}
 function qLogo(L,b,W,H){if(!b||hid(L,'logo'))return null;const[a,c]=QO(L,'logo',W,H);b.x+=a;b.y+=c;return b;}
+// 아래 문구 높이: 모든 화면이 같은 자리 (2026-12-01 호감)
+const FOOT_Y=.935;
 function logoBox(x,W,H,L,footY,img){
   if(!img||L.logoPos==='off')return null;const h=H*L.logoSize/100,w=img.width/img.height*h,m=W*.03;
   if(L.logoPos==='tl')return{x:m,y:m,w,h};if(L.logoPos==='tr')return{x:W-m-w,y:m,w,h};if(L.logoPos==='br')return{x:W-m-w,y:H-m-h,w,h};
@@ -5389,7 +5453,8 @@ function withLook(sc,fn){
   const t=tabOf(sc),grp0=t==='song'||t==='info'?t:'word',ov=(sc&&sc.ovKey&&SLIDE_OV[sc.ovKey])||{};
   if(t!=='quote'&&!Object.keys(ov).length)return fn();
   const base=LOOK[grp0],src=t==='quote'?{...LOOK.quote,head:base.head,sub:base.sub,footer:base.footer,footerOn:base.footerOn}:base;
-  LOOK[grp0]={...src,...(t==='info'?kOv(ov,sc.ik):ov)};try{return fn();}finally{LOOK[grp0]=base;}
+  const ov2=Object.fromEntries(Object.entries(ov).filter(([k])=>!FK.includes(k))); // 아래 문구는 장마다 따로 두지 않아요 (넣고 빼기 hide_footer만)
+  LOOK[grp0]={...src,...(t==='info'?kOv(ov2,sc.ik):ov2)};try{return fn();}finally{LOOK[grp0]=base;}
 }
 function drawScreen(cv,sc,songIdx,opt={}){return withLook(sc,()=>{const lay=drawScreen0(cv,sc,songIdx,opt);if(sc&&!sc.blank)objDraw(cv,sc,lay,opt);return lay;});}
 // 새로 넣은 글상자·도형 {id,t:'text'|'shape',x,y,w,h(%),s(글자 크기 %),font,weight,color,sp,lh,al,it,un,st,text,fill,a,lc,lw,r,sh,z,lock}
@@ -5540,7 +5605,7 @@ function wordLay(x,W,H,sc,L){const texts=[],deco=[],WF=`"${L.font}", "Noto Sans 
     const es=W*lv(L,'enSize','word')/100,ef=lv(L,'enFont','word'),ew=lv(L,'enWeight','word'),esp=es*lv(L,'enSpacing','word')/100,[ex,eyo]=OFF(L,'en',W,H);
     const el=en.t?wrapTo(en.t.split('\n'),`${ew} ${es}px "${ef}", "Noto Sans KR", sans-serif`,esp,W*.75):[en.wait?'…':''];
     T({kind:'en',lines:el,size:es,weight:ew,family:ef,css:`"${ef}", "Noto Sans KR", sans-serif`,color:lv(L,'enColor','word'),sp:esp,align:'left',ax:W*.09+ex,y0:ey+eyo,lh:es*1.4,boxW:W*.75});}
-  let footer=null;if(L.footerOn){const[fx2,fy]=OFF(L,'footer',W,H);footer={text:L.footer,y:H*.94+fy,dx:fx2,st:footSt(L,W)};}
+  let footer=null;if(L.footerOn){const[fx2,fy]=OFF(L,'footer',W,H);footer={text:L.footer,y:H*FOOT_Y+fy,dx:fx2,st:footSt(L,W)};}
   return{texts,box,footer,deco};}
 // 찬양 방송 자막: 배경 없이 아래 가운데 상자 (테마 '방송 자막')
 const songCapSc=sc=>!!sc&&sc.type==='song'&&LOOK.song.style==='cap';
@@ -5614,7 +5679,7 @@ function drawScreen0(cv,sc,songIdx,opt={}){
     return{texts:[],box:null,footer:null,regions:[]};}
   const grp=sc.type==='song'?'song':'word',photo=thOf(thPart(sc))?null:mediaImg(sc.ed==='quote'&&MEDIA.quote?'quote':grp),logo=mediaImg('logo');
   const sbg=bgOf(sc);if(sbg)drawPhoto(x,W,H,sbg.img,sbg.d);else if(photo&&!colorOnly(sc))drawPhoto(x,W,H,photo,LOOK[grp].bgDim);else drawBg(x,W,H,palOf(sc,songIdx));
-  const lb=qLogo(LOOK[grp],logoBox(x,W,H,LOOK[grp],grp==='song'?H*.935:H*.89,logo),W,H);if(lb)x.drawImage(logo,lb.x,lb.y,lb.w,lb.h);
+  const lb=qLogo(LOOK[grp],logoBox(x,W,H,LOOK[grp],H*FOOT_Y,logo),W,H);if(lb)x.drawImage(logo,lb.x,lb.y,lb.w,lb.h);
   const lay=slideLayout(x,W,H,sc);const SR=[];for(const d of lay.deco||[])if(typeof d==='function')d(x);else shp(x,W,H,LOOK.word,d.k,d.r,d.fill,SR,d.o||{});if(lay.box){const L=LOOK.word,q=shp(x,W,H,L,'box',lay.box,lay.box.fill,SR,lay.box.o||{});lay.box=q?{...lay.box,x:q.x,y:q.y,w:q.w,h:q.h}:null;}
   if(opt.noText)return lay;
   drawTexts(x,lay.texts,opt.hide);
@@ -5676,7 +5741,7 @@ function slideLayout0(x,W,H,sc){
     const alj=L.align||'center',al=alj==='justify'?'left':alj,ax=(al==='left'?W*.05:al==='right'?W*.95:W/2)+ox;
     if(L.title&&sc.title){const ta=L.tAlign||(alj==='justify'?'left':alj),tax=(ta==='left'?W*.05:ta==='right'?W*.95:W/2)+ox,ts=W*L.titleSize/100,[tx,ty]=OFF(L,'title',W,H),tf=lv(L,'tFont','song'),tc=lv(L,'tColor','song');texts.push({kind:'title',lines:[sc.title],size:ts,weight:lv(L,'tWeight','song'),family:tf,css:`"${tf}", "Noto Sans KR", sans-serif`,color:tc,hex:String(tc).replace('#','').toUpperCase(),alpha:1,sp:ts*lv(L,'tSpacing','song')/100,align:ta,ax:tax+tx,y0:y0-H*L.titleGap/100-ts*.6+ty,lh:ts*1.2,boxW:W*.9});}
     texts.push({kind:'lyrics',lines:lyr,size:fs,weight:SW,family:L.font,css:SF,color:L.color||'#fff',hex:(c=>String(c||'#ffffff').replace('#','').toUpperCase())(L.color),alpha:1,sp,align:alj,ax,y0,lh,boxW:W*.9,shadow:L.shadowOn!==false,shAmt:L.shadowAmt??18,stroke:L.strokeOn?{c:L.strokeColor,w:L.strokeW}:null});
-    if(L.footerOn){const[fx,fy]=OFF(L,'footer',W,H);footer={text:L.footer,y:H*.935+fy,dx:fx,st:footSt(L,W)};}
+    if(L.footerOn){const[fx,fy]=OFF(L,'footer',W,H);footer={text:L.footer,y:H*FOOT_Y+fy,dx:fx,st:footSt(L,W)};}
   }else if(LOOK.word.wLay&&LOOK.word.wLay!=='box')return wordLay(x,W,H,sc,LOOK.word);
   else{
     const L=LOOK.word,WF=`"${L.font}", "Noto Sans KR", serif`,WWt=lookW(L);
@@ -5688,7 +5753,7 @@ function slideLayout0(x,W,H,sc){
     // 상자는 크기·자리 고정 (글자가 커져도 안 움직여요)
     const[bxo,byo]=OFF(L,'box',W,H),bx=W*.228+bxo,bh=H*lv(L,'bxH','word')/100,by=H*.315+byo;box={x:bx,y:by,w:bw,h:bh,fill:rgbaOf(lv(L,'bxColor','word'),L.box/100),alpha:L.box/100};
     texts.push({kind:'body',lines:body,size:fs,weight:WWt,family:L.font,css:WF,color:L.color||'#1d1d1d',hex:(c=>String(c||'#ffffff').replace('#','').toUpperCase())(L.color||'#1d1d1d'),alpha:1,sp,align:L.align||'left',ax:L.align==='center'?bx+bw/2:L.align==='right'?bx+bw-pad:bx+pad,y0:by+pad*.9,lh:fs*L.lineH,boxW:availW,shadow:!!L.shadowOn,shAmt:L.shadowAmt??18,stroke:L.strokeOn?{c:L.strokeColor,w:L.strokeW}:null});
-    if(L.footerOn){const[fx,fy]=OFF(L,'footer',W,H);footer={text:L.footer,y:H*.89+fy,dx:fx,st:footSt(L,W)};}
+    if(L.footerOn){const[fx,fy]=OFF(L,'footer',W,H);footer={text:L.footer,y:H*FOOT_Y+fy,dx:fx,st:footSt(L,W)};}
   }
   return{texts,box,footer};
 }
@@ -5812,7 +5877,7 @@ function followLine(kind,ed,line){const cand=parseScreens().filter(x=>x.ed===ed&
 // 글자 끌어 옮기기 (리본 범위: '이 슬라이드만'이면 그 슬라이드, 아니면 같은 종류 전체)
 const MOVK=Object.fromEntries(['wband','wline','adph','stph','en','isub','lyrics','body','box','ititle','iband','itime','ihead','ibody','itag','itag2','cbox','cbox2','ctitle','csub','cbody','cref','cwho','bandr','band2r','tagr','tag2r','cap','capref','capright','capbox','caphead','capbar','footer','logo'].map(k=>[k,'q_'+k]).concat(QOWN.filter(k=>k!=='footer').map(k=>[k,k])));
 const isShape=k=>['box','cbox','cbox2','bandr','band2r','tagr','tag2r','capbox','caphead','capbar','adph','stph','wband','wline'].includes(k);
-function moveTarget(sc){return lookSlideKey&&lookSlideKey===sc.ovKey&&lookScope==='slide'?(SLIDE_OV[sc.ovKey]||(SLIDE_OV[sc.ovKey]={})):LOOK[tabOf(sc)];}
+function moveTarget(sc,k){if(k&&FK.includes(k))return LOOK[tabOf(sc)];return lookSlideKey&&lookSlideKey===sc.ovKey&&lookScope==='slide'?(SLIDE_OV[sc.ovKey]||(SLIDE_OV[sc.ovKey]={})):LOOK[tabOf(sc)];}
 function hitMovable(lay,px,py){return((lay&&lay.regions)||[]).filter(r=>MOVK[r.k]&&px>=r.x-8&&px<=r.x+r.w+8&&py>=r.y-8&&py<=r.y+r.h+8).sort((a,b)=>a.w*a.h-b.w*b.h)[0];}
 // 지금 고른 것: big=크게 보기 / 아니면 미리보기의 k번 장. keys=고른 항목들
 let ED=null;const edOn=()=>!!(ED&&ED.keys.length);
@@ -5855,7 +5920,7 @@ function edSizes(sc,k){const g=tabOf(sc);if(k==='logo')return['logoSize'];if(k==
   const e=edElem(sc,k);return e&&e.size?[e.size]:[];}
 const edVal=(sc,k)=>{const g=tabOf(sc),o=SLIDE_OV[sc.ovKey];if(g==='info'){const q=kk(sc.ik,k);if(o&&q in o)return o[q];k=q;}return o&&k in o?o[k]:lv(LOOK[g],k,g);};
 // 바꿀 곳에 쓰기: '이 슬라이드만'이면 그 장, 아니면 모든 슬라이드(따로 정한 값은 지워서 같이 바뀌게)
-function edPut(sc,k,v){const g=tabOf(sc);if(g==='info')k=kk(sc.ik,k);const T=moveTarget(sc);freezeDeps(T,k,{...LOOK[g],...(SLIDE_OV[sc.ovKey]||{})},g==='info'?sc.ik:null);T[k]=v;if(T!==SLIDE_OV[sc.ovKey]){const pre=sc.ovKey[0]+':';if(/^o[xy]_|^k_[a-z]+_o[xy]_/.test(k)){const o=SLIDE_OV[sc.ovKey];if(o)delete o[k];}else ovDel(pre,k);}}
+function edPut(sc,k,v){const g=tabOf(sc);if(g==='info')k=kk(sc.ik,k);const T=moveTarget(sc,k);freezeDeps(T,k,{...LOOK[g],...(SLIDE_OV[sc.ovKey]||{})},g==='info'?sc.ik:null);T[k]=v;if(T!==SLIDE_OV[sc.ovKey]){const pre=sc.ovKey[0]+':';if(/^o[xy]_|^k_[a-z]+_o[xy]_/.test(k)){const o=SLIDE_OV[sc.ovKey];if(o)delete o[k];}else ovDel(pre,k);}}
 function attachEdit(cv){
   cv.addEventListener('pointermove',e=>{if(cv._drag||e.pointerType==='touch')return;const r=edHit(cv,e);cv.style.cursor=r?(MOVK[r.k]||r.k.startsWith('o:')?'move':'pointer'):cv===bigCv?'default':'';
     if(r&&!sbEditK){const b=cv.getBoundingClientRect(),z=b.width/cv.width;tipAt({left:b.left+r.x*z,right:b.left+(r.x+r.w)*z,top:b.top+r.y*z,bottom:b.top+(r.y+r.h)*z},edName(r),cv._tipK!==r.k);cv._tipK=r.k;}else{cv._tipK=null;tipOff();}});
@@ -5952,21 +6017,23 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&edOn()&&!sbEditK&&!document.
 // 고른 것이 없을 때 붙여 넣을 장: 크게 보기의 장, 아니면 마지막으로 누른 장
 function edPasteCtx(){if($('slidebox').classList.contains('on'))return edOf(bigCv);const cv=[...document.querySelectorAll('.shotw canvas')].find(q=>q.offsetParent&&q._sc&&q._sc.ovKey===lookSlideKey);return cv?edOf(cv):null;}
 // 고른 항목의 단축키. Delete는 늘 그 장에서만 숨겨요 (가사·본문 원문은 그대로)
-let edClip=null,edPasteN=0;
+let edClip=null,edPasteN=0,edClipFrom='';
 // 항목 하나를 새 글상자·도형으로 (복사용)
 function objFrom(sc,lay,W,H,k){const r=lay.regions.find(q=>q.k===k);if(!r)return null;if(k.startsWith('o:')){const o=objsOf(sc).find(q=>'o:'+q.id===k);if(!o)return null;const{all,...n}=o;return n;}
   const hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#ffffff';
   if(isShape(k)||r.shape){const e=edElem(sc,k),c=e&&e.color?edVal(sc,e.color):'#22455f',a=e&&e.alpha?+edVal(sc,e.alpha):100;return{t:'shape',x:r.x/W*100,y:r.y/H*100,w:r.w/W*100,h:r.h/H*100,fill:hex(String(c)),a:isFinite(a)?a:100};}
   const ts=lay.texts.filter(t=>(t.el||t.kind)===k);let t=ts[0];if(!t){if(k==='footer'&&lay.footer){const f=lay.footer.st;return{t:'text',x:r.x/W*100,y:r.y/H*100+f.fs*.5/H*100,s:f.fs/W*100,font:f.family,weight:f.w||700,color:hex(f.color),sp:f.sp/f.fs*100,text:lay.footer.text};}const s=r.st;if(!s)return null;return{t:'text',x:r.x/W*100,y:r.y/H*100,s:s.fs/W*100,font:s.family,weight:+s.w||500,color:hex(s.color),sp:s.sp/s.fs*100,text:editTextOf(k,sc)};}
   return{t:'text',x:r.x/W*100,y:r.y/H*100,s:t.size/W*100,font:t.family,weight:+t.weight||700,color:hex(t.color),sp:t.sp/t.size*100,lh:t.lh/t.size,al:t.align==='justify'?'left':'left',it:t.it,un:t.un,st:t.st,text:ts.map(q=>q.lines.join('\n')).join(' ')};}
-function edCopy(c){const W=c.cv.width,H=c.cv.height;edClip=ED.keys.map(k=>objFrom(c.sc,c.lay,W,H,k)).filter(Boolean);edPasteN=0;return edClip.length;}
-function edPaste(c,shift=true){if(!edClip||!edClip.length)return false;edPasteN+=shift?1:0;const sc=c.sc,ids=[];
+function edCopy(c){const W=c.cv.width,H=c.cv.height;edClip=ED.keys.map(k=>objFrom(c.sc,c.lay,W,H,k)).filter(Boolean);edPasteN=0;edClipFrom=c.sc.ovKey;return edClip.length;}
+function edPaste(c,shift=true){if(!edClip||!edClip.length)return false;if(c.sc.ovKey!==edClipFrom){edClipFrom=c.sc.ovKey;edPasteN=-1;}edPasteN+=shift?1:0; // 다른 장에 붙이면 같은 자리, 같은 장에서 또 붙일 때만 살짝 밀어요
+  const sc=c.sc,ids=[];
   for(const o of edClip){const n=objAdd(sc,{...o,id:'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),x:(o.x||0)+2*edPasteN,y:(o.y||0)+3*edPasteN,z:Math.max(0,...objsOf(sc).map(q=>q.z||0))+1},false);ids.push('o:'+n.id);}
   lookPrevT=0;saveLook();lookPrevT=0;edDraw(c.cv);edSel(c.cv,ids);buildLookUI();return true;}
 function edHide(sc,keys){const objs=keys.filter(k=>k.startsWith('o:'));objs.forEach(k=>objEdit(sc,k.slice(2),()=>null));keys=keys.filter(k=>!k.startsWith('o:'));const o=SLIDE_OV[sc.ovKey]||(SLIDE_OV[sc.ovKey]={});keys.forEach(k=>o['hide_'+k]=true);if(!keys.length){lookPrevT=0;edClear();saveLook();lookPrevT=0;buildLookUI();toastUndo('지웠어요',()=>undoLook());return;}lookPrevT=0;edClear();saveLook();lookPrevT=0;buildLookUI();toastUndo('이 장에서 숨겼어요',()=>undoLook());}
 function edNudge(sc,keys,dx,dy){keys=keys.filter(k=>!edLocked(sc,k));for(const m of new Set(keys.map(k=>MOVK[k]).filter(Boolean)))for(const[p,d]of[['ox_',dx],['oy_',dy]])if(d)edPut(sc,p+m,+((+edVal(sc,p+m)||0)+d).toFixed(3));for(const k of keys)if(k.startsWith('o:'))objEdit(sc,k.slice(2),o=>({...o,x:+((o.x||0)+dx).toFixed(2),y:+((o.y||0)+dy).toFixed(2)}));}
-addEventListener('keydown',e=>{if(!edOn()&&!((e.metaKey||e.ctrlKey)&&e.code==='KeyV'&&edClip&&edClip.length))return;if(sbEditK||e.isComposing||document.querySelector('dialog[open]')||$('livebox').classList.contains('on')||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+addEventListener('keydown',e=>{if(!edOn()&&!((e.metaKey||e.ctrlKey)&&(e.code==='KeyV'&&edClip&&edClip.length||e.code==='KeyA')))return;if(sbEditK||e.isComposing||document.querySelector('dialog[open]')||$('livebox').classList.contains('on')||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
   const c=edOn()?edCtx():edPasteCtx();if(!c||!c.lay)return;const sc=c.sc,cmd=(e.metaKey||e.ctrlKey)&&!e.altKey,k=e.key,all=c.lay.regions.map(r=>r.k);let hit=true;
+  if(!edOn()&&!(cmd&&(e.code==='KeyA'||e.code==='KeyV')))return; // 고른 것이 없을 땐 ⌘A·⌘V만
   if(k==='Delete'||k==='Backspace')edHide(sc,[...ED.keys]);
   else if(/^Arrow/.test(k)&&!cmd&&!e.altKey){const d=e.shiftKey?2:.2;edNudge(sc,ED.keys,k==='ArrowLeft'?-d:k==='ArrowRight'?d:0,(k==='ArrowUp'?-d:k==='ArrowDown'?d:0)*16/9);saveLook();edDraw(c.cv);edPlace();}
   else if(k==='Enter'&&!cmd){if(ED.keys.length===1)edDbl(c.cv,ED.keys[0]);}
@@ -6153,6 +6220,7 @@ $('wEd').addEventListener('compositionstart',()=>{_wIME=true;clearTimeout(_fitT)
 $('wEd').addEventListener('compositionend',()=>{_wIME=false;clearTimeout(_fitT);_fitT=setTimeout(fitWEd,500);});
 $('wEd').addEventListener('blur',()=>{clearTimeout(_fitT);_wIME=false;setTimeout(()=>{if(document.activeElement!==$('wEd'))renderWTabs();},0);});
 function autosizeWEd(){const t=$('wEd');if(!t||!t.offsetParent)return;t.style.height='auto';t.style.height=Math.max(t.scrollHeight+2,260)+'px';}
+$('wSpell').onclick=()=>spellRun($('wSpell'),$('wEd').closest('.edcol'),[{el:$('wEd'),label:'본문'}],'word');
 $('wEd').addEventListener('input',()=>{if(_fitting)return;saveWEd();clearTimeout(_fitT);if(!_wIME)_fitT=setTimeout(fitWEd,500);});
 function saveWEd(){const k=wTab.k,x=wCur(),body=$('wEd').value.replace(/\s+$/,'').replace(/^\s*\n/,'');
   if(!body){if(x){wPend[k].title=wParts(wBase||x.c).h;wPut('',true);}wSrcUI();return;}
@@ -6391,7 +6459,6 @@ function drawInfo(x,W,H,sc,opt){
   const band=(t1,t2,c1,c2,left,top,bh,kind)=>{const A=st('bn'),B=st('tm'),pad=o=>o.fs*W*.022/(W*.0135)*2;x.font=A.font;const w1=t1?spacedW(x,t1,A.sp)+pad(A):0;x.font=B.font;const w2=t2?spacedW(x,t2,B.sp)+pad(B):0;
     return{w:w1+w2,draw(lx){if(w1){shp(x,W,H,L,'bandr',{x:lx,y:top,w:w1,h:bh},lv(L,'bandr_c','info'),SR,{a:alp('bandr')});T({kind,lines:[t1],...A.t,align:'center',ax:lx+w1/2,y0:top+bh/2-A.fs*.6,lh:A.fs*1.2,boxW:w1});}
       if(w2){shp(x,W,H,L,'band2r',{x:lx+w1,y:top,w:w2,h:bh},lv(L,'band2r_c','info'),SR,{a:alp('band2r')});T({kind:kind==='iband'?'itime':kind,lines:[t2],...B.t,align:'center',ax:lx+w1+w2/2,y0:top+bh/2-B.fs*.6,lh:B.fs*1.2,boxW:w2});}}};};
-  let footY=H*.935;
   if(it0.k==='sermon'){
     // 오른쪽 위 날짜 띠 · 가운데 큰 제목(배경에서 뽑은 연한 색) · 오른쪽 아래 성경 구절(위)과 설교자(아래)
     const D=st('bn'),dt=String(it0.date||svcDate()||'').trim();
@@ -6436,7 +6503,6 @@ function drawInfo(x,W,H,sc,opt){
     if(b.w)b.draw((alB==='left'?W*.07:alB==='right'?W*.93-b.w:W/2-b.w/2)+bx);
     const ns=W*lv(L,'ntSize','info')/100,nl=String(it.note||'').split('\n').map(l=>l.trim()).filter(Boolean);
     if(nl.length){const[nx,ny]=OFF(L,'inote',W,H),a2=alN||al;T({kind:'inote',lines:nl,size:ns,weight:L.noteWeight,family:L.noteFont,css:NF,color:L.noteColor,sp:ns*L.noteSp/100,align:a2,ax:(a2==='left'?W*.07:a2==='right'?W*.93:W/2)+nx,y0:top+bh+H*.05+ny,lh:ns*L.noteLh,boxW:W*.86,...nfx});}
-    footY=H*.83;
   }else if(it.k==='notice'){
     // 첫 줄 = 순서 이름(ihead), 나머지 = 맡은 이(inotice). 맡은 이는 칸 글 그대로 한 덩어리·같은 굵기 (작게·굵게는 블록 지정으로, 2026-11-28)
     const[hd,rest]=noticeParts(it.body),w2=lv(L,'weight2','info'),c2=lv(L,'color2','info'),fs=W*L.nSize/100,sp=fs*lv(L,'spacing2','info')/100,font=`${w2} ${fs}px ${BF}`,ls=rest?wrapTo(rest.split('\n'),font,sp,W*.84):[],lh=fs*L.lineH;
@@ -6472,10 +6538,9 @@ function drawInfo(x,W,H,sc,opt){
     const hs=W*lv(L,'hdSize','info')/100,head=it.title||'';
     if(head.trim())T({kind:'ihead',lines:[head],size:hs,weight:TW,family:L.font,css:TF,color:lv(L,'boxTitle','info'),sp:hs*L.spacing/100,align:'left',ax:b.x+pad,y0:b.y+pad*.8,lh:hs*1.2,boxW:b.w-pad*2});
     T({kind:'ibody',lines:bl,size:f.fs,weight:lv(L,'weight2','info'),family:L.font2,css:`"${L.font2}", "Noto Sans KR", serif`,color:L.boxText,sp:f.sp,align:'left',ax:b.x+pad,y0:b.y+pad*.8+(head.trim()?hs*1.2+H*.03:0),lh:f.fs*L.lineH,boxW:b.w-pad*2});
-    footY=Math.min(H*.95,b.y+b.h+H*.055);
   }
-  if(L.footerOn&&L.footer&&!noFoot){const[fx2,fy]=OFF(L,'footer',W,H);footer={text:L.footer,y:footY+fy,dx:fx2,st:footSt(L,W)};}
-  footer=qFoot(L,footer,W,H);const lb=qLogo(L,logoBox(x,W,H,L,footY,logo),W,H);if(lb)x.drawImage(logo,lb.x,lb.y,lb.w,lb.h);
+  if(L.footerOn&&L.footer&&!noFoot){const[fx2,fy]=OFF(L,'footer',W,H);footer={text:L.footer,y:H*FOOT_Y+fy,dx:fx2,st:footSt(L,W)};}
+  footer=qFoot(L,footer,W,H);const lb=qLogo(L,logoBox(x,W,H,L,H*FOOT_Y,logo),W,H);if(lb)x.drawImage(logo,lb.x,lb.y,lb.w,lb.h);
   const lay={texts:qTexts(L,texts,W,H),box:null,footer};
   if(opt.noText)return lay;
   drawTexts(x,lay.texts,opt&&opt.hide);
@@ -6525,6 +6590,7 @@ function renderInfoEd(){const box=$('infoEd');if(!box)return;const o=INFO[infoSe
     <label class="fld"><span>화면 맞춤</span><select data-mf="fit"><option value="contain">전체가 보이게</option><option value="cover">화면을 꽉 채우게</option></select></label>
     ${o.mk==='video'?`<label class="fld"><span>처음 소리 크기 (%)</span><input type="number" min="0" max="100" step="5" data-mf="vol"></label><label class="ck"><input type="checkbox" data-mf="loop"> 끝나면 처음부터 다시</label>`:''}
     <label class="btn sm" style="position:relative;cursor:pointer;margin-top:6px"><input class="sr" type="file" id="mediaRe" accept="image/*,video/*,application/pdf,.pdf"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i> 파일 바꾸기</label>`;
+  if(o.k==='ad')h+=`<button type="button" class="btn sm" id="infoSpell"><i class="ph ph-seal-check" aria-hidden="true"></i> 맞춤법 검사</button>`;
   if(o.k==='text')h+=`<button type="button" class="btn sm" id="infoKeep"><i class="ph ph-bookmark-simple" aria-hidden="true"></i> 이 고백문 보관하기</button>`;
   box.innerHTML=h;
   box.querySelectorAll('[data-f]').forEach(el=>{const f=el.dataset.f,nf=NOTICE_F[f];el.value=nf?noticeParts(o.body)[nf-1].replace(/\u2028/g,'\n'):o[f]||'';el.oninput=()=>{if(nf){const[h,w]=noticeParts(o.body);o.body=nf===1?[el.value.split('\n').map(l=>l.trim()).filter(Boolean).join('\u2028'),w].filter(x=>x.trim()).join('\n'):[h,el.value].filter(x=>x.trim()).join('\n');}else o[f]=el.value;clearTimeout(renderInfoEd.t);renderInfoEd.t=setTimeout(()=>saveInfo(true),250);};});
@@ -6533,6 +6599,7 @@ function renderInfoEd(){const box=$('infoEd');if(!box)return;const o=INFO[infoSe
   box.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{o.body=INFO_PRESET[+b.dataset.pre][1];saveInfo();});
   box.querySelectorAll('[data-lib]').forEach(b=>b.onclick=()=>{const t=ILIB[+b.dataset.lib];if(!t)return;o.title=t.title;o.body=t.body;saveInfo();});
   box.querySelectorAll('[data-libx]').forEach(b=>b.onclick=()=>{const t=ILIB[+b.dataset.libx];if(!t||!confirm(`‘${t.title}’을 보관함에서 뺄까요? 팀 모두의 보관함에서 빠져요.`))return;ILIB.splice(+b.dataset.libx,1);store.set('infoLib',ILIB);teamSet('infoLib');renderInfoEd();});
+  $('infoSpell')?.addEventListener('click',()=>spellRun($('infoSpell'),box,[['title','광고 제목'],['body','광고 내용']].map(([f,label])=>({el:box.querySelector(`[data-f=${f}]`),label})),'ad'));
   $('infoKeep')?.addEventListener('click',()=>{const title=(o.title||'').trim(),body=(o.body||'').trim();if(!title||!body){toast('이름과 고백문을 먼저 채워 주세요');return;}
     const i=ILIB.findIndex(t=>t.title===title);if(i>=0)ILIB[i]={title,body};else ILIB.push({title,body});store.set('infoLib',ILIB);teamSet('infoLib');renderInfoEd();toast(`‘${title}’을 보관했어요`);});}
 function renderInfoAll(){renderInfoList();renderInfoEd();}
@@ -6641,7 +6708,21 @@ function renderStartHist(){const ul=$('contiHistList');if(!ul)return;try{renderS
   ul.innerHTML='';list.forEach(c=>{const n=(c.results||[]).length,li=document.createElement('li'),b=document.createElement('button');b.type='button';
     const tags=(c.name===sundayName()?'<i class="tag wk">이번 주</i>':'')+(c.by&&me&&c.by!==me.name?`<i class="tag">팀원 ${esc(c.by)}</i>`:'');
     b.innerHTML=`<b></b><small>${tags}${fmtDate(c.updated)} · ${n?`${n}곡`:'곡 없음'}${c.verseIn?' · 말씀':''}</small>`;b.querySelector('b').textContent=c.name;
-    b.onclick=()=>{closeConti();if(c.id!==curSess){saveSession();loadSession(c.id);}toast(`‘${c.name}’을 열었어요`);};li.appendChild(b);ul.appendChild(li);});}
+    b.onclick=()=>{closeConti();if(c.id!==curSess){saveSession();loadSession(c.id);}toast(`‘${c.name}’을 열었어요`);};li.appendChild(b);
+    // 마우스를 올리면 복제·삭제 (2026-12-01 호감)
+    const a=document.createElement('span');a.className='hacts';a.innerHTML=`<button type="button" class="ib" data-dup aria-label="‘${esc(c.name)}’ 복제" data-tip="복제"><i class="ph ph-copy" aria-hidden="true"></i></button><button type="button" class="ib" data-del aria-label="‘${esc(c.name)}’ 삭제" data-tip="삭제 (휴지통)"><i class="ph ph-trash" aria-hidden="true"></i></button>`;a.hidden=!!VIEW;
+    a.querySelector('[data-dup]').onclick=()=>startDup(c);a.querySelector('[data-del]').onclick=()=>trashSession(c);
+    li.appendChild(a);ul.appendChild(li);if(startRen&&c.id===startRen.id)startRename(li,c);});}
+// 복제: 찬양·말씀·순서·모양을 그대로 '이름 (복사본)'으로 만들고, 목록 맨 위에서 바로 이름을 고쳐요
+let startRen=null;
+function startDup(c){if(c.id===curSess)saveSession();const n=newSessionObj();delete n.fresh;
+  Object.assign(n,{name:`${c.name} (복사본)`,text:c.text||'',results:JSON.parse(JSON.stringify(c.results||[])),verseIn:c.verseIn||'',bTitle:c.bTitle||'',dirty:!!c.dirty,by:me?.name});
+  SESS.unshift(n);try{store.set('sessions',SESS);}catch(e){}pushSession(n);startRen={id:n.id,v:n.name};$('contiHistQ').value='';renderHist();if(!startMode)renderStartHist();toast(`‘${c.name}’을 복제했어요`);}
+function startRename(li,c){const b=li.querySelector('button'),t=b.querySelector('b'),i=document.createElement('input'),R=startRen;i.type='text';i.className='hren';i.value=R.v;i.oninput=()=>{R.v=i.value;};i.setAttribute('aria-label','복사본 이름');
+  t.replaceWith(i);li.classList.add('ren');b.onclick=e=>e.preventDefault();let done=false;
+  const fin=keep=>{if(done||!i.isConnected)return;done=true;startRen=null;const v=i.value.trim();if(keep&&v&&v!==c.name){c.name=v;c.updated=Date.now();try{store.set('sessions',SESS);}catch(e){}pushSession(c);}renderStartHist();renderHist();};
+  i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();fin(true);}else if(e.key==='Escape'){e.preventDefault();fin(false);}};
+  i.onblur=()=>fin(true);i.onclick=e=>e.stopPropagation();setTimeout(()=>{if(!i.isConnected)return;i.focus();if(i.value===c.name)i.select();},0);}
 $('contiBlank').onclick=()=>{startNew();closeConti();setPage('song');toast('새 예배를 시작했어요');};
 // 순서지·주보 사진: 골라 넣기 · 끌어 넣기 · 붙여 넣기
 let CPG=[];const CPG_MAX=6;
@@ -7148,6 +7229,8 @@ function renameSong(sc,v){const ta=$('outText'),ls=ta.value.split('\n'),o=sc.tl>
   for(const k of Object.keys(SLIDE_OV))if(k.startsWith('s:'+old+':'))mv(SLIDE_OV,k,'s:'+v+k.slice(2+old.length));
   const r=results.find(x=>x&&(x.title||'').trim()===old);if(r&&!same){r.title=v;store.set('results',results);}
   ls[o.tl]=a[0];ta.value=ls.join('\n');ta.dispatchEvent(new Event('input',{bubbles:true}));lookPrev=lookSnap();noteText({ta:'outText',at:o.tl,b,a});toast('곡 제목을 바꿨어요');}
+// '모든 슬라이드'로 바꾼 글(머리글·아래 문구·머리표 등)은 장마다 따로 남은 값을 지워야 다른 장에도 보여요 (2026-12-01 호감: 머리표를 바꿔도 다른 장은 그대로)
+const hfOvDel=(grp,k)=>({song:['s:'],info:['i:'],word:['w:','q:'],quote:['q:']}[grp]||[]).forEach(p=>ovDel(p,k));
 function saveTextEdit(k,v){const C=inC;if(!C)return;const sc=C.sc;
   if(k.startsWith('o:')){const b=objsOf(sc).find(q=>'o:'+q.id===k);objEdit(sc,k.slice(2),o=>({...o,text:v}));lookPrevT=0;saveLook();lookPrevT=0;toast('글자를 고쳤어요');inAfter(C);return;}
   if(sc.type==='info'&&!HFK[k]){const it=INFO.find(o=>o.id===sc.iid)||sc.item;let f,nv;
@@ -7157,7 +7240,7 @@ function saveTextEdit(k,v){const C=inC;if(!C)return;const sc=C.sc;
     const b=it[f]||'';it[f]=nv;noteText({iid:it.id,f,b,a:nv});saveInfo();toast('글자를 고쳤어요');setTimeout(()=>inAfter(C),60);return;}
   if(k==='en'){const o=SLIDE_OV[sc.ovKey]||(SLIDE_OV[sc.ovKey]={}),was=o.enT;delete o.enT;const auto=enOf(sc).t,nv=v.trim();if(nv&&nv!==auto)o.enT=nv;else if(was&&!nv)o.enT='';lookPrevT=0;saveLook();lookPrevT=0;toast(nv&&nv!==auto?'이 슬라이드의 영어 본문을 바꿨어요':'영어 본문을 KJV로 되돌렸어요');inAfter(C);return;}
   const grp=sc.type==='song'||sc.type==='info'?sc.type:k==='capright'?'quote':'word';v=v.replace(/\n+/g,' ').trim();
-  if(HFK[k]){LOOK[grp][HFK[k]]=v;lookPrevT=0;saveLook();lookPrevT=0;toast('모든 슬라이드에 바꿨어요');}
+  if(HFK[k]){LOOK[grp][HFK[k]]=v;hfOvDel(grp,HFK[k]);lookPrevT=0;saveLook();lookPrevT=0;toast('모든 슬라이드에 바꿨어요');}
   else if(k==='title')renameSong(sc,v);
   else if(k==='ref'||k==='capref'){const o=SLIDE_OV[sc.ovKey]||(SLIDE_OV[sc.ovKey]={});if(v&&v!==sc.ref)o.refT=v;else delete o.refT;lookPrevT=0;saveLook();lookPrevT=0;toast(v&&v!==sc.ref?'이 슬라이드의 구절 이름만 바꿨어요':'구절 이름을 본문 이름과 같게 했어요');}
   inAfter(C);}
@@ -7748,6 +7831,9 @@ function saveSession(){
   if(changed)pushSession(c);
   $('savedAt').textContent=`저장됨 · ${fmtTime(c.updated)}`;renderHist();svThumbLater();
 }
+// ⌘S(Ctrl+S): 바로 저장하고 알려 줘요. 브라우저의 '페이지 저장' 창은 막아요 (2026-12-01 호감)
+addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey||e.code!=='KeyS')return;e.preventDefault();if(e.repeat)return;
+  clearTimeout(saveT);saveSession();const id=curSess;Promise.resolve(pushT[id]?sendSession(id):chain[id]).then(()=>toast(failed[id]?'서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요':'저장했어요'));},true);
 function loadSession(id){
   const c=SESS.find(x=>x.id===id);if(!c)return;
   clearTimeout(window._fr);fmtMap=null;endFmt();SBG=textBg(c.text);SFMT=textFmt(c.text);FMT=SFMT||DEF;fillForm();renderFmtPreview();renderPresets();
