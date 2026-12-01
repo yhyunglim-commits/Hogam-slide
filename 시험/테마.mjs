@@ -36,7 +36,9 @@ try{
   // 그리기 도우미: 화면 하나를 1920×1080에 그려 자리 이름·한 점 색·투명 여부를 돌려줘요
   await ev(`window.ZD=(s)=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const lay=drawScreen(cv,s,0,{});const d=cv.getContext('2d').getImageData(6,6,1,1).data;return{ks:(lay.regions||[]).map(r=>r.k),px:'#'+[...d.slice(0,3)].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase(),a:d[3],texts:(lay.texts||[]).map(t=>t.kind+':'+t.lines.join('/'))};};
     window.ZF=(f)=>allShots().filter(f);return 1`);
-  is('테마 6벌이 있고 이름이 시안과 같음',await ev(`return THEMES.map(t=>t.n).join(',')==='여백,칠판,따뜻한 종이,방송 네이비,보랏빛 묵상,청년 코랄'`));
+  is('테마 14벌(처음 6벌 + 2026-12-01 8벌) · 아이디 겹침 없음',await ev(`return THEMES.map(t=>t.n).join(',')==='여백,칠판,따뜻한 종이,방송 네이비,보랏빛 묵상,청년 코랄,새싹 민트,맑은 하늘,깊은 숲,성찬 와인,모래빛,먹과 붓,새벽 노을,부활 화이트'&&new Set(THEMES.map(t=>t.id)).size===14`));
+  is('새 테마도 쓰는 글꼴이 모두 글꼴 목록에 있음',await ev(`return THEMES.every(t=>fontsOf(t).every(f=>FONTS.some(x=>x.f===f)))`));
+  is('새 테마도 필요한 색 값이 다 있음',await ev(`const K=['bg','bg2','ink','sub','acc','line','panel','band','bandInk','cap','tag','onPhoto','mark','pointH'];return THEMES.every(t=>K.every(k=>/^#[0-9A-Fa-f]{6}$/.test(t[k]))&&t.wH>0)`));
   // 이 장만 꾸민 것은 테마를 입혀도 그대로 (2026-11-29 계획: 이미 꾸민 모양을 덮지 않게)
   await ev(`const s=ZF(s=>s.type==='song')[0];SLIDE_OV[s.ovKey]={color:'#ff0000'};saveLook();return 1`);
   const errs0=errs.length;
@@ -78,10 +80,10 @@ try{
    is('찬양 제목 카드 제목을 슬라이드에서 고치면 그 칸에 저장',await ev(`const s=ZF(s=>s.ik==='stitle')[0];return infoField(s.item,'ititle')==='title'&&infoField(s.item,'iband')==='band'&&editTextOf('itime',s)==='작사·작곡 홍길동'`));}
   // 테마 창 · 첫 화면 테마 줄
   {const r=await ev(`thOpen('coral');await W(800);const o={pick:$('thPick').querySelectorAll('button').length,sel:$('thPick').querySelector('[aria-checked=true] b').textContent,grid:$('thGrid').querySelectorAll('canvas').length,open:$('thDlg').open};$('thX').click();return o`);
-   is('테마 창: 6벌 · 미리보기 11장 · 고른 테마 표시',r.open&&r.pick===6&&r.grid===11&&r.sel==='청년 코랄');
+   is('테마 창: 14벌 · 미리보기 11장 · 고른 테마 표시',r.open&&r.pick===14&&r.grid===11&&r.sel==='청년 코랄');
    is('테마 창 미리보기는 지금 설정을 바꾸지 않음',await ev(`return thOf().id==='light'`));
-   const s=await ev(`renderStartThemes();const b=[...$('contiThemes').querySelectorAll('button')];b[3].click();await W(500);const o={n:b.length,open:$('thDlg').open,sel:$('thPick').querySelector('[aria-checked=true] b').textContent,h:!$('contiHist').contains($('contiThemes'))&&$('contiHomeP').contains($('contiThemes'))&&!!($('contiHomeP').querySelector('.cpick3').compareDocumentPosition($('contiThemes'))&4)};$('thX').click();return o`);
-   is('첫 화면: 카드 아래 테마 6벌 한 줄 (왼쪽은 이전 예배만) · 누르면 그 테마 창',s.n===6&&s.open&&s.sel==='방송 네이비'&&s.h);}
+   const s=await ev(`renderStartThemes();const b=[...$('contiThemes').querySelectorAll('button')];b[3].click();await W(500);const o={n:b.length,row:new Set(b.map(x=>Math.round(x.getBoundingClientRect().top))).size===1,open:$('thDlg').open,sel:$('thPick').querySelector('[aria-checked=true] b').textContent,h:!$('contiHist').contains($('contiThemes'))&&$('contiHomeP').contains($('contiThemes'))&&!!($('contiHomeP').querySelector('.cpick3').compareDocumentPosition($('contiThemes'))&4)};$('thX').click();return o`);
+   is('첫 화면: 카드 아래 테마 14벌 한 줄(옆으로 넘김) (왼쪽은 이전 예배만) · 누르면 그 테마 창',s.n===14&&s.row&&s.open&&s.sel==='방송 네이비'&&s.h);}
   // 테마 빼기 · 삽입 줄의 테마 단추
   is('첫 화면 맨 아래: 빈 화면으로 시작은 왼쪽 끝 · 오늘 하루 안 보기는 오른쪽 끝',await ev(`openConti();$('contiOffL').hidden=false;$('contiBlank').hidden=false;await W(400);const a=$('contiBlank').getBoundingClientRect(),b=$('contiOffL').getBoundingClientRect(),c=document.querySelector('#contiHomeP .cpick3').getBoundingClientRect(),o=Math.abs(a.top-b.top)<20&&a.left<c.left+40&&b.right>c.right-30;closeConti();await W(200);return o`));
   is('삽입 줄에 테마 단추',await ev(`buildLookUI();await W(200);return !!document.querySelector('[data-ins=theme]')`));
@@ -95,7 +97,7 @@ try{
    is(`이어서 설교 본문만 여백: 본문은 여백 (${r.song2}) · 설교 제목은 코랄 그대로 (${r.cov2})`,r.song2==='#F4F3EF'&&r.cov2==='#121212');
    is('일부만 입히면 다른 화면 설정은 안 건드림 (순서·광고 공통 글자색)',r.ic===r.i0);
    is('일부만 입힌 뒤 빼기: 처음 모양 그대로',await ev(`thOff();await W(300);return !thOf('sermon')&&!thOf('word')&&JSON.stringify({sf:LOOK.song.font,sc:LOOK.song.color,ic:LOOK.info.color,wf:LOOK.word.font})===ZB`));
-   is('테마 창에 입힐 곳 8칸(표지·찬양 없음) · 빼면 안 바뀜 · 표지·찬양은 늘 기본 모양 표시',await ev(`thOpen('navy');await W(500);const b=[...$('thOpts').querySelectorAll('input[type=checkbox]')];b.find(x=>x.value==='word').click();await W(300);const o={n:b.length,v:b.map(x=>x.value),off:[...$('thGrid').querySelectorAll('figure figcaption')].map(f=>f.textContent)};$('thX').click();return o.n===8&&!o.v.includes('song')&&!o.v.includes('cover')&&o.off.includes('설교 본문 · 안 바뀜')&&o.off.includes('찬양 가사 · 늘 기본 모양')&&o.off.includes('표지 · 늘 기본 모양')`));
+   is('테마 창에 입힐 곳 8칸(표지·찬양 없음) · 빼면 안 바뀜 · 표지·찬양은 늘 기본 모양 표시',await ev(`thOpen('navy');await W(500);const b=[...$('thOpts').querySelectorAll('input[type=checkbox][value]')];b.find(x=>x.value==='word').click();await W(300);const o={n:b.length,v:b.map(x=>x.value),off:[...$('thGrid').querySelectorAll('figure figcaption')].map(f=>f.textContent)};$('thX').click();return o.n===8&&!o.v.includes('song')&&!o.v.includes('cover')&&o.off.includes('설교 본문 · 안 바뀜')&&o.off.includes('찬양 가사 · 늘 기본 모양')&&o.off.includes('표지 · 늘 기본 모양')`));
    // 예전에 표지·찬양까지 테마를 입혀 둔 교회: 열면 표지·찬양만 입히기 전 모양으로 돌아오고, 나머지는 테마 그대로
    is('예전 데이터: 표지·찬양에 입힌 테마는 입히기 전 모양으로 · 나머지는 그대로',await ev(`const prev=JSON.parse(JSON.stringify(LOOK)),old=JSON.parse(JSON.stringify(LOOK));old.song={...old.song,font:'Gowun Batang',color:'#1D2733'};old.info.k_cover_color='#3A2A1E';old.info.thm='paper';old.info.thMap=JSON.stringify({song:'paper',cover:'paper',word:'paper'});old.info.thPrev=JSON.stringify({L:prev,c:{}});
      const n=mkLook(old),M=JSON.parse(n.info.thMap),n2=mkLook({...old,info:{...old.info,thMap:undefined,thPrev:undefined}});return n.song.font===prev.song.font&&n.song.color===prev.song.color&&n.info.k_cover_color===prev.info.k_cover_color&&!M.song&&!M.cover&&M.word==='paper'&&n.info.thm==='paper'&&n2.song.color!=='#1D2733'&&!JSON.parse(n2.info.thMap).song&&JSON.parse(n2.info.thMap).word==='paper'`));}
@@ -114,7 +116,7 @@ try{
   // 사람이 하는 순서 그대로 (2026-11-30 호감: 색을 바꾸면 원래대로 돌아가던 것처럼, 흐름에서 생기는 버그를 잡으려고)
   {const r=await ev(`setPage('slides');await W(600);const out={};
      // 1) 테마 창 → 방송 네이비 → 입히기 (창에는 배치 고르기가 없고 '입힐 곳' 한 줄만)
-     thOpen();await W(500);out.noLay=!$('thOpts').querySelector('input[type=radio]')&&$('thOpts').querySelectorAll('input[type=checkbox]').length===8;
+     thOpen();await W(500);out.noLay=!$('thOpts').querySelector('input[type=radio]')&&$('thOpts').querySelectorAll('input[type=checkbox][value]').length===8;
      [...$('thPick').querySelectorAll('button')].find(b=>b.textContent.includes('방송 네이비')).click();await W(300);$('thGo').click();await W(600);
      const song=()=>ZD(ZF(s=>s.type==='word'&&s.ed==='word')[0]).px;out.a=song();out.songNo=!thOf('song')&&!thOf('cover')&&!!thOf('word');
      // 2) 설교 본문 묶음의 '노을' 색 동그라미 → 테마는 그대로, 바탕색만 노을색
@@ -144,6 +146,21 @@ try{
   // 실제 크기 알림: 순서 이름이 길어 줄어 그려지면 도구에 그 크기를 알려요 (2026-11-30 호감: 57pt인데 작게 보이던 것)
   is('글이 길어 줄어 보이면 실제 크기 알림',await ev(`INFO.push({id:'long1',k:'notice',body:'특별기도4'+String.fromCharCode(0x2028)+'오순절 신앙 전래 100주년 기념대회를 위하여\\n예산위원장 김상배 목사'});saveInfo();await W(500);const i=allShots().findIndex(s=>s.iid==='long1');openSlide(i);await W(400);edSel(bigCv,['ihead']);lookRun=null;lookPickK='ihead';lookPane='text';buildLookUI();await W(200);const t=(document.querySelector('#lookCtl .tp-fit')||{}).textContent||'';closeSlide();return /줄어 보여요/.test(t)`));
   const bad2=errs.slice(errs0).filter(e=>!/fetch|network|invalid|Failed/i.test(e));
+  // 2026-12-01: '적용' 이름 · 전체 선택 · 미리보기마다 동그란 체크
+  {const r=await ev(`thOpen('navy');await W(500);const o={};const f=$('thOpts').querySelector('.thparts');o.lab=f.querySelector('b').textContent==='적용'&&f.getAttribute('aria-label')==='적용';
+     const all=()=>$('thOpts').querySelector('[data-all]');o.allOn=all().checked;
+     all().click();await W(300);o.none=!thO.parts.length&&$('thGo').disabled&&!all().checked&&[...$('thGrid').querySelectorAll('.thck')].every(c=>c.getAttribute('aria-pressed')==='false');
+     all().click();await W(300);o.allBack=thO.parts.length===TH_PARTS.length&&!$('thGo').disabled&&all().checked;
+     const figs=[...$('thGrid').querySelectorAll('figure')];o.circles=figs.filter(f=>!f.classList.contains('keep')).every(f=>f.querySelector('.thck'))&&figs.filter(f=>f.classList.contains('keep')).every(f=>!f.querySelector('.thck'));
+     const fw=figs.find(f=>f.querySelector('figcaption').textContent.startsWith('설교 본문'));fw.querySelector('.thck').click();await W(300);
+     o.offOne=!thO.parts.includes('word')&&!all().checked&&$('thOpts').querySelector('input[value=word]').checked===false;
+     const fw2=[...$('thGrid').querySelectorAll('figure')].find(f=>f.querySelector('figcaption').textContent.startsWith('설교 본문'));o.dim=fw2.classList.contains('off')&&fw2.querySelector('.thck').getAttribute('aria-pressed')==='false';
+     fw2.querySelector('canvas').click();await W(300);o.onAgain=thO.parts.includes('word')&&all().checked;
+     $('thX').click();return o`);
+   is('테마 창: 이름이 적용 · 처음엔 전체 선택 켜짐 '+JSON.stringify(r),r.lab&&r.allOn);
+   is('전체 선택 끄면 다 빠지고 입히기 단추 잠김 · 다시 켜면 전부',r.none&&r.allBack);
+   is('미리보기마다 동그란 체크(늘 기본 모양인 표지·찬양은 없음)',r.circles);
+   is('체크를 누르면 그 종류만 빠지고 흐려짐 · 그림을 다시 누르면 들어감',r.offOne&&r.dim&&r.onAgain);}
   is('코드 오류 없음',!bad2.length);if(bad2.length)console.log(bad2.slice(0,3).map(e=>e.slice(0,400)));
   if(SHOT){await ev(`thApply('navy',{...TH_OPT0});await W(600);thOpen('navy');await W(1500);return 1`);await shot('테마창.png',S);
     // 테마마다 11장 모음 그림 (SHOT 폴더에 테마-아이디.png)

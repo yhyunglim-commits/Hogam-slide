@@ -52,7 +52,7 @@ try{
   is('밝은 사진을 고르면 어둡게 값이 같이 들어감',await ev(`await bgOpen(gr('곧 오소서'));await W(400);bgTab='자연·질감';bgList();const o=BGL.find(x=>x.d>=20&&x.cat==='빛과 색');$('bgList').querySelector('[data-b='+o.id+']').click();const r=bgDim===o.d;$('bgDlg').close();return r`));
   // 창
   await ev(`await bgOpen(gr('곧 오소서'))`);await z(900);await shot('1-open.png',S);
-  is('창이 열리고 대림절 그림이 먼저',await ev(`return $('bgDlg').open&&$('bgList').querySelector('[data-b]').dataset.b.startsWith('advent')`));
+  is('창이 열리고 대림절 그림이 먼저',await ev(`return $('bgDlg').open&&$('bgList').querySelector('[data-b]:not([data-b^="k:"])').dataset.b.startsWith('advent')`));
   is('고르기 전엔 화면이 그대로',JSON.stringify(await ev(`return all()`))===JSON.stringify(org));
   await ev(`$('bgList').querySelector('[data-b=advent-5]').click()`);await until(`BGI['advent-5']?.img`);await z(300);await shot('2-pick.png',S);
   is('미리보기만 바뀌고 예배는 그대로',await ev(`const c=$('bgPv').getContext('2d').getImageData(500,300,1,1).data;return c[3]===255&&!Object.keys(SBG).length`)&&JSON.stringify(await ev(`return all()`))===JSON.stringify(org));
@@ -121,7 +121,19 @@ try{
   is('이상한 저장 글이 와도 안 깨짐',await ev(`return Object.keys(textBg('〔순서〕 {"k":"bg","v":{"song":{"b":"../../x"},"g:a":{"b":"advent-5","d":999},"z":1}}')).join()==='g:a'&&Object.keys(textBg('〔순서〕 {"k":"bg","v":null}')).length===0`));
   await ev(`document.documentElement.dataset.theme='light';await bgOpen(gr('곧 오소서'));bgTab='절기';bgList()`);await z(900);await shot('6-light.png',S);
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true},S);await z(500);await shot('7-phone.png',S);is('휴대폰 폭에서 창이 안 넘침',await ev(`const r=$('bgDlg').getBoundingClientRect();return r.right<=innerWidth&&$('bgDlg').scrollWidth<=$('bgDlg').clientWidth+1`));
-  is('보관함 탭이 추천·모두로 시작하고 모두에는 사진이 다 나옴',await ev(`await bgOpen(null,'song');await new Promise(r=>setTimeout(r,800));const tabs=[...$('bgTabs').children].map(b=>b.textContent);bgTab='모두';bgList();const n=$('bgList').querySelectorAll('[data-b]').length;$('bgDlg').close();bgTab='추천';return tabs[0]==='추천'&&tabs[1]==='모두'&&n===BGL.length+BGC.length`));
+  is('보관함 탭이 추천·모두로 시작하고 모두에는 사진이 다 나옴',await ev(`await bgOpen(null,'song');await new Promise(r=>setTimeout(r,800));const tabs=[...$('bgTabs').children].map(b=>b.textContent);bgTab='모두';bgList();const n=$('bgList').querySelectorAll('[data-b]:not([data-b^="k:"])').length;$('bgDlg').close();bgTab='추천';return tabs[0]==='추천'&&tabs[1]==='모두'&&n===BGL.length+BGC.length`));
+  // 2026-12-01: 단추 이름 · 단색(초록 화면·배경 없음·색 고르기) · 사진 칸을 숨긴 찬양 제목 카드에도 배경
+  is("단추 이름 '배경 적용'",await ev(`return $('bgGo').textContent.trim()==='배경 적용'`));
+  is('추천·모두 탭 맨 앞에 단색 묶음(초록 화면·배경 없음·색 고르기)',await ev(`await bgOpen(gr('곧 오소서'));await W(300);const r=[];for(const t of ['추천','모두']){bgTab=t;bgList();const h=$('bgList').querySelector('h3'),bs=[...$('bgList').querySelectorAll('.bggrid')[0].querySelectorAll('[data-b]')].map(b=>b.textContent.trim());r.push(h.textContent==='단색'&&bs.join()==='초록 화면,배경 없음,색 고르기');}bgTab='절기';bgList();r.push($('bgList').querySelector('h3')?.textContent!=='단색');return r.every(Boolean)`));
+  const solid=(id,c)=>ev(`await bgOpen(gr('곧 오소서'));bgTab='추천';bgList();${c?`const i=$('bgList').querySelector('.bgcol');i.value='${c}';i.dispatchEvent(new Event('input'));`:`$('bgList').querySelector('[data-b="${id}"]').click();`}bgScope='all';bgView();$('bgGo').click();await W(400);const it=items().find(o=>!o.s.blank&&o.k!=='info');return [px(it.s,it.si),bgSel,JSON.stringify(SBG)]`);
+  is('단색을 누르면 미리보기가 바로 그 색',await ev(`await bgOpen(gr('곧 오소서'));bgTab='추천';bgList();$('bgList').querySelector('[data-b="k:#000000"]').click();const d=$('bgPv').getContext('2d').getImageData(4,4,1,1).data;$('bgDlg').close();return d[0]+d[1]+d[2]===0`));
+  let sg=await solid('k:#00b140');is('초록 화면: 화면이 초록 그대로(어둡게 0) '+sg[0].slice(0,11),sg[0].startsWith('0,177,64'));
+  sg=await solid('k:#000000');is('배경 없음: 검정 '+sg[0].slice(0,9),sg[0].startsWith('0,0,0'));
+  sg=await solid(null,'#3366cc');is('색 고르기로 고른 색 '+sg[0].slice(0,12),sg[0].startsWith('51,102,204')&&sg[1]==='k:#3366cc');
+  is('단색 배경이 저장 글에도 들어감',await ev(`saveSession();return curS().text.includes('k:#3366cc')`));
+  is('저장 글에서 다시 읽어도 단색 그대로',await ev(`return JSON.stringify(textBg(curS().text)).includes('k:#3366cc')`));
+  is('찬양 제목 카드의 사진 칸을 숨기면 고른 배경이 화면 전체에',await ev(`SBG={};addInfo('stitle');Object.assign(INFO[INFO.length-1],{title:'주의 빛 안에',band:'IN YOUR LIGHT'});renderShots();await W(600);LOOK.info.hide_stph=true;const it=items().find(o=>o.s.item?.k==='stitle');const a=px(it.s,it.si);SBG={[bgKeyOf(it.s)]:{b:'k:#00b140',d:0}};const b=px(it.s,it.si);delete LOOK.info.hide_stph;SBG={};return a!==b&&b.startsWith('0,177,64')`));
+  is('광고 글+사진 모양에서 사진 칸을 숨겨도 배경이 화면 전체에',await ev(`addInfo('ad');Object.assign(INFO[INFO.length-1],{title:'광고',body:'본문'});LOOK.info.k_ad_lay='photo';LOOK.info.k_ad_hide_adph=true;LOOK.info.hide_adph=true;renderShots();await W(600);const it=items().find(o=>o.s.item?.k==='ad');SBG={[bgKeyOf(it.s)]:{b:'k:#00b140',d:0}};const b=px(it.s,it.si);delete LOOK.info.hide_adph;delete LOOK.info.k_ad_hide_adph;SBG={};return b.startsWith('0,177,64')`));
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,200)));
 }catch(e){bad++;console.log('멈춤',e.message);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

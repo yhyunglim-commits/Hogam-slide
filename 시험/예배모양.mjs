@@ -90,6 +90,22 @@ try{
   is('테마를 입혀도 교회 모양은 그대로',await ev(`return same(CH_LOOK,CHL)`));
   await ev(`const id=curSess;loadSession('old2');await W(200);loadSession(id);await W(300);return 1`);
   is('다시 열어도 테마 모양 그대로',await ev(`return same(mkLook(LINE().v),LOOK)&&LOOK.info.thMap!==undefined`));
+  // 2026-12-01: 새 예배의 아래 문구 = 가장 최근 예배 것 그대로 (글·글꼴·크기·색·자리·켜고 끔)
+  {const r=await ev(`const now=Date.now();const FL={footer:'우리교회 · OUR CHURCH',fSize:3.1,fColor:'#ffcc00',fFont:'Noto Serif KR',oy_footer:-0.04,ox_footer:0.02,footerOn:true};
+     const lk=IMARK+JSON.stringify({k:'look',v:{song:{...FL},word:{...FL},quote:{...FL},info:{footer:FL.footer}},c:{}});
+     const old={id:'recent1',name:'11월 30일 주일예배',text:[SONG,lk].join('\\n'),results:[{title:'주 하나님 지으신 모든 세계',sections:[]}],verseIn:'',bTitle:'',created:now-36e5,updated:now+5000};
+     const older={id:'older1',name:'11월 1일 주일예배',text:[SONG,IMARK+JSON.stringify({k:'look',v:{song:{footer:'옛 문구',fColor:'#00ff00'},word:{},quote:{},info:{footer:'옛 문구'}},c:{}})].join('\\n'),results:[],verseIn:'',bTitle:'',created:now-30*864e5,updated:now-30*864e5};
+     SESS.push(older,old);newSessClick();await W(600);
+     const o={};for(const g of FG)o[g]=FK.every(k=>k==='footerOn'||JSON.stringify(LOOK[g][k])===JSON.stringify(mkLook({song:FL,word:FL,quote:FL}).song[k]));
+     o.txt=LOOK.song.footer===FL.footer&&LOOK.info.footer===FL.footer&&LOOK.song.fColor==='#ffcc00'&&LOOK.song.fFont==='Noto Serif KR';
+     o.rest=LOOK.song[NK]===LOOK_DEF.song[NK]||FK.includes(NK);
+     LOOK.song.footerOn=false;saveLook();saveSession();window.OFFID=curSess;
+     $('outText').value=SONG;$('outText').dispatchEvent(new Event('input'));await W(500);saveSession();SESS.find(q=>q.id==='recent1').updated=now-36e5;
+     newSessClick();await W(600);o.off=LOOK.song.footerOn===false&&LOOK.word.footerOn===false;return o`);
+   is('새 예배: 가장 최근 예배의 아래 문구 글·글꼴·색 그대로 '+JSON.stringify(r),r.txt);
+   is('새 예배: 아래 문구 모양·자리가 모든 묶음에 같게',r.song&&r.word&&r.quote&&r.info);
+   is('새 예배: 아래 문구 말고 다른 모양은 처음 기본',r.rest);
+   is('지난 예배에서 아래 문구를 꺼 두면 새 예배도 꺼짐',r.off);}
   is('스크립트 오류 없음',!errs.length);if(errs.length)console.log(errs.slice(0,3));
 }catch(e){bad++;console.log('멈춤',e.stack);await z(3000);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

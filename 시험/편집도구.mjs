@@ -115,6 +115,18 @@ try{
   is('Esc면 "(복사본)" 이름 그대로',await ev(`return SESS.some(x=>x.name==='11월 23일 주일예배 (복사본)')&&$('contibox').classList.contains('on')`));
   await ev(`${li}.querySelector('[data-del]').click();await W(400);return 1`);
   is('삭제 → 목록에서 빠지고 되돌리기 알림',await ev(`return !SESS.some(x=>x.id==='old1')&&!${li}&&/휴지통/.test($('toast').textContent)`));
+  // 2번 뒤: 편집 칸 숫자가 % 표시·화살표에 가리지 않음 (순서 상자 '모양' 탭 그림자·둥글기, 좁은 폭·기본 폭)
+  await ev(`closeConti&&closeConti();setPage('slides');addInfo('notice');addInfo('text');Object.assign(INFO[INFO.length-1],{title:'신앙고백',body:'나는 전능하신 하나님을 믿사오며'});renderShots();await W(900);return 1`);
+  for(const w of [260,292]){
+    await ev(`document.documentElement.style.setProperty('--lkw','${w}px');return 1`);
+    const pt=await ev(`edClear();const c=[...document.querySelectorAll('.shotw canvas')].find(c=>c.offsetParent&&c._sc?.type==='info'&&edOf(c)?.lay?.regions?.some(q=>q.k==='box')),r=edOf(c).lay.regions.find(q=>q.k==='box');c.scrollIntoView({block:'center'});await W(150);const b=c.getBoundingClientRect(),sx=b.width/c.width,sy=b.height/c.height;return [b.left+(r.x+r.w/2)*sx,b.top+(r.y+r.h/2)*sy]`);
+    for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,x:pt[0],y:pt[1],button:'left',clickCount:1},S);await z(400);
+    await ev(`[...document.querySelectorAll('#lookBox button')].find(b=>b.offsetParent&&b.textContent.trim()==='모양')?.click();await W(300);return 1`);
+    const r=await ev(`const is=[...document.querySelectorAll('#lookBox input[type=number]')].filter(i=>i.offsetParent),bad=[];for(const i of is){const o=i.value;for(const v of ['100','-12.5']){i.value=v;if(i.scrollWidth>i.clientWidth+1)bad.push(i.id+':'+v+' '+i.scrollWidth+'>'+i.clientWidth);}i.value=o;}return [is.map(i=>i.id).join(','),bad]`);
+    is(`편집 칸 ${w}px: 상자 모양 숫자 칸이 안 잘림 (${r[0]}) ${r[1].join(' ')}`,r[0].includes('tpR')&&!r[1].length);
+    if(SHOT){await ev(`$('tpR').scrollIntoView({block:'center'});return 1`);await shot(`num-${w}.png`,S);}
+  }
+  await ev(`document.documentElement.style.removeProperty('--lkw');return 1`);
   is('스크립트 오류 없음',!errs.length);if(errs.length)console.log(errs.slice(0,3));
 }catch(e){bad++;console.log('멈춤',e.stack);await z(3000);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);
