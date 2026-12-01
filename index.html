@@ -6055,7 +6055,7 @@ function edLocked(sc,k){if(k.startsWith('o:')){const o=objsOf(sc).find(q=>'o:'+q
 // 누르고 나서: 여러 개 중 하나를 눌렀으면 그것만 남기고, 설정 칸도 그 글자로
 let edTap={k:'',t:0};
 function edClick(cv,e){if(cv._moved)return;const r=edHit(cv,e),c=edOf(cv);if(!c)return;
-  const id=r&&!e.shiftKey?c.big+shotKey(c.sc)+r.k:'',dbl=id&&id===edTap.k&&e.timeStamp-edTap.t<480;edTap=dbl?{k:'',t:0}:{k:id,t:e.timeStamp};if(dbl)setTimeout(()=>{const q=edCv();if(q)edDbl(q,r.k);},0);
+  const id=r&&!e.shiftKey?c.big+shotKey(c.sc)+r.k:'',dbl=id&&id===edTap.k&&(e.timeStamp-edTap.t<480||e.detail>=2);/* detail: 컴퓨터의 두 번 누르기 속도 설정을 따라요(천천히 눌러도 열림). 터치는 480ms로 재요 */edTap=dbl?{k:'',t:0}:{k:id,t:e.timeStamp};if(dbl)setTimeout(()=>{const q=edCv();if(q)edDbl(q,r.k);},0);
   if(cv._shift){cv._shift=false;}else if(!r)edClear();else if(!ED||ED.big!==c.big||ED.k!==shotKey(c.sc)||cv._multi||!ED.keys.includes(r.k)){cv._multi=false;edSel(cv,[r.k]);}
   if(r&&REGEL[r.k])lookElem[tabOf(c.sc)]=REGEL[r.k];return r;}
 function edDbl(cv,k){if(!ED||!ED.keys.includes(k))edSel(cv,[k]);if(!edEditable(cv,k)){if(isShape(k))return;toast(k==='logo'?'로고는 설정에서 바꿔요':'이 항목은 글이 없어요');return;}startInline(k);}

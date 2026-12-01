@@ -93,8 +93,8 @@ try{
         const m=await ev(`const n=regs(CV);return Object.keys(n).filter(q=>b2[q]&&Math.hypot(n[q][0]-b2[q][0],n[q][1]-b2[q][1])>.003).join()`);if(m!==k)badMove.push(tag+' 움직인 것: '+m);}}
       // 두 번 누르기
       if(await ev(`return isShape('${k}')`))continue;
-      await prep(p,st,big);const q=await ev(`return at(CV,'${k}')`);await dbl(q);
-      if(!await ev(`return !EDB().hidden&&sbEditK==='${k}'`)){badEdit.push(tag+' 안 열림');continue;}
+      await prep(p,st,big);const q=await ev(`return at(CV,'${k}')`);await ev(`window.__pd=[];window.__pdOn||(addEventListener('pointerdown',e=>__pd.push(e.timeStamp),true),window.__pdOn=1);return 1`);await dbl(q);
+      if(!await ev(`return !EDB().hidden&&sbEditK==='${k}'`)){badEdit.push(tag+' 안 열림 (두 번 누른 간격 '+await ev(`return __pd.length>1?Math.round(__pd[1]-__pd[0])+'ms':'누름 '+__pd.length+'번'`)+')');continue;}
       const orig=await ev(`return EDV()`);
       await ev(`EDEND()`);await send('Input.insertText',{text:'갸'},S);await z(80);
       await ev(`endInline(true)`);await z(350);if(!big)await ev(`window.CV=cvOf('${p}')`);
@@ -106,7 +106,11 @@ try{
       if(u)badEdit.push(tag+' 되돌리기 안 됨 '+u);
     }}
   if(noReach.length)console.log('  못 누른 항목:',noReach.join(', '));for(const l of [badSel,badSize,badEdit,badRest,badMove])if(l.length)console.log('  '+l.join('\n  '));
-  is(`모든 항목을 누르면 골라짐 (항목 ${nItem}개)`,!badSel.length);is('모든 항목을 누를 수 있음',!noReach.length);is('모서리를 끌면 커지고 맞은편 모서리는 제자리',!badSize.length);is('두 번 누르면 글을 고치고 되돌릴 수 있음',!badEdit.length);is('끌면 그 항목만 움직임',!badMove.length);is('크기를 바꿔도 다른 항목은 제자리',!badRest.length);
+  is(`모든 항목을 누르면 골라짐 (항목 ${nItem}개)`,!badSel.length);is('모든 항목을 누를 수 있음',!noReach.length);is('모서리를 끌면 커지고 맞은편 모서리는 제자리',!badSize.length);is('두 번 누르면 글을 고치고 되돌릴 수 있음',!badEdit.length);
+  // 천천히 두 번 눌러도(0.7초 · 브라우저는 두 번으로 셈) 열림. 전체를 오래 돌리면 간격이 0.48초를 넘어 가끔 안 열리던 것 (2026-12-02)
+  {const bad=[];for(const big of [false,true])for(const[p,st,k]of [['info:a5','full','itag'],['song','','lyrics']]){await prep(p,st,big);const q=await ev(`return at(CV,'${k}')`);if(!q){bad.push(k+' 못 누름');continue;}
+     await click(q);await z(700);await click(q,{n:2});await z(150);if(!await ev(`return !EDB().hidden&&sbEditK==='${k}'`))bad.push((big?'크게 ':'')+k);await ev(`endInline&&endInline(false);return 1`);await z(150);}
+   is('천천히 두 번 눌러도 글 고치기가 열림',!bad.length);if(bad.length)console.log('  안 열림:',bad.join(', '));}is('끌면 그 항목만 움직임',!badMove.length);is('크기를 바꿔도 다른 항목은 제자리',!badRest.length);
   // 글을 안 고치고 빈 곳을 눌러 나가도 글자가 그대로 보임
   {const gone=[];for(const[p,st,k]of [['song','','lyrics'],['word','','ref'],['quote','body','body'],['info:a1','full','ititle'],['info:a3','full','ihead']]){await prep(p,st,false);await ev(`window.RG=edOf(CV).lay.regions.find(r=>r.k==='${k}');window.px=c=>c.getContext('2d').getImageData(RG.x,RG.y,RG.w,RG.h).data;window.far=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>90)n++;return n;};px(CV);CV._draw();window.p0=px(CV)`);await dbl(await ev(`return at(CV,'${k}')`));await z(150);
     const opened=await ev(`return !EDB().hidden&&(window.p1=px(cvOf('${p}')),window.nHid=far(p0,p1))>20`);const e=await ev(`const b=cvOf('${p}').closest('.sgroup').getBoundingClientRect();return[b.right-30,Math.min(innerHeight-20,b.bottom-5)]`);await click(e);await z(500);
