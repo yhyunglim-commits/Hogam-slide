@@ -44,12 +44,13 @@ try{
   const errs0=errs.length;
   await ev(`window.ZB=JSON.stringify({sf:LOOK.song.font,sc:LOOK.song.color,ic:LOOK.info.color,wf:LOOK.word.font});window.ZS=JSON.stringify(ZD(ZF(s=>s.type==='song')[0]));window.ZC=JSON.stringify(ZD(ZF(s=>s.ik==='cover')[0]));return 1`); // 테마를 입히기 전 모양 (빼면 그대로 돌아와야) · 표지·찬양은 테마를 입어도 이 모양 그대로
   is('표지·찬양 가사는 처음 기본 배경: 곡 순서마다 색이 달라요',await ev(`return AUTO_SONG[0]!==AUTO_SONG[1]&&palOf(ZF(s=>s.type==='song')[0],0).id===AUTO_SONG[0]&&palOf(ZF(s=>s.type==='song')[0],1).id===AUTO_SONG[1]`));
-  for(const t of ['light','dark','paper','navy','violet','coral']){
+  const THF=await ev(`return Object.fromEntries(THEMES.map(t=>[t.id,t.fb]))`);
+  for(const t of ['light','dark','paper','navy','violet','coral','mint','sky','forest','wine','sand','ink','dawn','gold']){
     const r=await ev(`thApply('${t}',{...TH_OPT0});await W(400);const T=thOf(),out={id:T&&T.id};
-      const s=ZF(s=>s.type==='song')[0];out.own=(SLIDE_OV[s.ovKey]||{}).color;out.song=JSON.stringify(ZD(s))===ZS&&LOOK.song.font===JSON.parse(ZB).sf;out.cover=JSON.stringify(ZD(ZF(s=>s.ik==='cover')[0]))===ZC;out.sermon=ZD(ZF(s=>s.ik==='sermon')[0]).px;out.bg=T.bg.toUpperCase();
+      const s=ZF(s=>s.type==='song')[0];out.own=(SLIDE_OV[s.ovKey]||{}).color;out.song=JSON.stringify(ZD(s))===ZS;out.sf=LOOK.song.font;out.cover=JSON.stringify(ZD(ZF(s=>s.ik==='cover')[0]))===ZC;out.sermon=ZD(ZF(s=>s.ik==='sermon')[0]).px;out.bg=T.bg.toUpperCase();
       const w=ZF(s=>s.type==='word'&&s.ed==='word')[0];out.word=ZD(w).ks;return out`);
     is(`[${t}] 테마가 입혀짐`,r.id===t);
-    is(`[${t}] 표지·찬양 가사는 테마를 안 입고 기본 모양 그대로 (2026-11-30 호감)`,r.song&&r.cover);
+    is(`[${t}] 찬양 가사·표지도 테마를 입음 (2026-12-01 호감)`,!r.song&&!r.cover&&r.sf===THF[t]);
     is(`[${t}] 설교 제목은 테마 바탕색 (${r.sermon} = ${r.bg})`,t==='dark'||t==='paper'||t==='violet'||r.sermon===r.bg); // 칠판·종이는 결(질감), 보랏빛은 위쪽 은은한 빛을 얹어 색이 조금 달라요
     is(`[${t}] 이 장만 꾸민 색은 그대로`,r.own==='#ff0000');
     is(`[${t}] 말씀 미니멀: 구절 이름·본문 자리`,r.word.includes('ref')&&r.word.includes('body'));}
@@ -97,17 +98,15 @@ try{
    is(`이어서 설교 본문만 여백: 본문은 여백 (${r.song2}) · 설교 제목은 코랄 그대로 (${r.cov2})`,r.song2==='#F4F3EF'&&r.cov2==='#121212');
    is('일부만 입히면 다른 화면 설정은 안 건드림 (순서·광고 공통 글자색)',r.ic===r.i0);
    is('일부만 입힌 뒤 빼기: 처음 모양 그대로',await ev(`thOff();await W(300);return !thOf('sermon')&&!thOf('word')&&JSON.stringify({sf:LOOK.song.font,sc:LOOK.song.color,ic:LOOK.info.color,wf:LOOK.word.font})===ZB`));
-   is('테마 창에 입힐 곳 8칸(표지·찬양 없음) · 빼면 안 바뀜 · 표지·찬양은 늘 기본 모양 표시',await ev(`thOpen('navy');await W(500);const b=[...$('thOpts').querySelectorAll('input[type=checkbox][value]')];b.find(x=>x.value==='word').click();await W(300);const o={n:b.length,v:b.map(x=>x.value),off:[...$('thGrid').querySelectorAll('figure figcaption')].map(f=>f.textContent)};$('thX').click();return o.n===8&&!o.v.includes('song')&&!o.v.includes('cover')&&o.off.includes('설교 본문 · 안 바뀜')&&o.off.includes('찬양 가사 · 늘 기본 모양')&&o.off.includes('표지 · 늘 기본 모양')`));
-   // 예전에 표지·찬양까지 테마를 입혀 둔 교회: 열면 표지·찬양만 입히기 전 모양으로 돌아오고, 나머지는 테마 그대로
-   is('예전 데이터: 표지·찬양에 입힌 테마는 입히기 전 모양으로 · 나머지는 그대로',await ev(`const prev=JSON.parse(JSON.stringify(LOOK)),old=JSON.parse(JSON.stringify(LOOK));old.song={...old.song,font:'Gowun Batang',color:'#1D2733'};old.info.k_cover_color='#3A2A1E';old.info.thm='paper';old.info.thMap=JSON.stringify({song:'paper',cover:'paper',word:'paper'});old.info.thPrev=JSON.stringify({L:prev,c:{}});
-     const n=mkLook(old),M=JSON.parse(n.info.thMap),n2=mkLook({...old,info:{...old.info,thMap:undefined,thPrev:undefined}});return n.song.font===prev.song.font&&n.song.color===prev.song.color&&n.info.k_cover_color===prev.info.k_cover_color&&!M.song&&!M.cover&&M.word==='paper'&&n.info.thm==='paper'&&n2.song.color!=='#1D2733'&&!JSON.parse(n2.info.thMap).song&&JSON.parse(n2.info.thMap).word==='paper'`));}
+   is('테마 창 적용 10칸(찬양 가사·표지 포함) · 빼면 안 바뀜 · 늘 기본 모양 칸 없음',await ev(`thOpen('navy');await W(500);const b=[...$('thOpts').querySelectorAll('input[type=checkbox][value]')];b.find(x=>x.value==='word').click();await W(300);const o={n:b.length,v:b.map(x=>x.value),off:[...$('thGrid').querySelectorAll('figure figcaption')].map(f=>f.textContent)};$('thX').click();return o.n===10&&o.v[0]==='song'&&o.v[1]==='cover'&&o.off.includes('설교 본문 · 안 바뀜')&&!o.off.some(t=>t.includes('늘 기본 모양'))`));
+  }
   // 테마 사진 칸: 고르면 사진 도구 · 확대·자리·크기를 바꾸면 그림이 바뀜 · 원래대로 (2026-11-30 호감: "사진이 들어간 부분은 얼마든지 변형")
-  {const r=await ev(`thApply('navy',{...TH_OPT0});await W(400);const out={};
-     for(const ik of ['ad','stitle']){const i=allShots().findIndex(s=>s.ik===ik),k=ik==='ad'?'adph':'stph',s=allShots()[i],px=()=>{const c=document.createElement('canvas');c.width=480;c.height=270;const lay=drawScreen(c,s,0,{});const d=c.getContext('2d').getImageData(0,0,480,270).data;let h=0;for(let j=0;j<d.length;j+=97)h=(h*31+d[j])|0;return{h,reg:lay.regions.find(q=>q.k===k)};};
+  is('테마를 입히면 찬양 제목 카드는 사진 칸을 숨기고 채운 글자 · 테마 바탕·글자색',await ev(`thApply('navy',{...TH_OPT0});await W(400);const L=KL(LOOK.info,'stitle'),T=thOf('stitle'),s=allShots().find(s=>s.ik==='stitle'),c=document.createElement('canvas');c.width=480;c.height=270;drawScreen(c,s,0,{});const d=c.getContext('2d').getImageData(3,3,1,1).data,hx='#'+[...d.slice(0,3)].map(v=>v.toString(16).padStart(2,'0')).join('');return hid(L,'stph')&&L.outline==='0'&&L.color===T.ink&&L.bnColor===T.acc&&Math.abs(parseInt(hx.slice(1,3),16)-parseInt(T.bg.slice(1,3),16))<30`));
+  {const r=await ev(`thApply('navy',{...TH_OPT0});await W(400);delete LOOK.info.k_stitle_hide_stph;saveLook();await bgLoad('sky-3');await W(200);const out={};
+     for(const ik of ['ad','stitle']){const i=allShots().findIndex(s=>s.ik===ik),k=ik==='ad'?'adph':'stph',s=allShots()[i],px=()=>{const c=document.createElement('canvas');c.width=480;c.height=270;const lay=drawScreen(c,s,0,{});const d=c.getContext('2d').getImageData(0,0,480,270).data;let h=0;const sm=[];for(let j=0;j<d.length;j+=97){h=(h*31+d[j])|0;sm.push(d[j]);}return{h,sm,reg:lay.regions.find(q=>q.k===k)};},near=(p,q)=>p.sm.every((v,j)=>Math.abs(v-q.sm[j])<=4);
        const a=px();openSlide(i);await W(400);edSel(bigCv,[k]);lookRun=null;lookPickK=k;lookPane='shape';buildLookUI();await W(200);const tools=['tpPhZ','tpPhX','tpPhY','tpPhD'].every(id=>document.getElementById(id))&&[...document.querySelectorAll('#lookCtl button')].some(b=>b.textContent.includes('사진 바꾸기'));
        const z=document.getElementById('tpPhZ');z.value=200;z.onchange();await W(200);const b=px();edPut(s,k+'_w',30);await W(100);const c=px();
-       [...document.querySelectorAll('#lookCtl button')].find(x=>x.textContent.includes('원래대로')).click();await W(300);const d=px();closeSlide();await W(200);
-       out[ik]={tools,zoom:a.h!==b.h,w:Math.round(c.reg.w),w0:Math.round(a.reg.w),back:d.h===a.h,name:edName(a.reg,s)};}
+       [...document.querySelectorAll('#lookCtl button')].find(x=>x.textContent.includes('원래대로')).click();await W(300);const d=px();closeSlide();await W(200);out[ik]={tools,zoom:a.h!==b.h,w:Math.round(c.reg.w),w0:Math.round(a.reg.w),back:near(d,a),name:edName(a.reg,s)};}
      return out`);
    for(const ik of ['ad','stitle']){const o=r[ik];
      is(`${ik==='ad'?'광고 글+사진':'찬양 제목 카드'}: 사진 칸 고르면 사진 도구 (${o.name})`,o.tools&&o.name==='사진');
@@ -116,11 +115,14 @@ try{
   // 사람이 하는 순서 그대로 (2026-11-30 호감: 색을 바꾸면 원래대로 돌아가던 것처럼, 흐름에서 생기는 버그를 잡으려고)
   {const r=await ev(`setPage('slides');await W(600);const out={};
      // 1) 테마 창 → 방송 네이비 → 입히기 (창에는 배치 고르기가 없고 '입힐 곳' 한 줄만)
-     thOpen();await W(500);out.noLay=!$('thOpts').querySelector('input[type=radio]')&&$('thOpts').querySelectorAll('input[type=checkbox][value]').length===8;
+     thOpen();await W(500);out.noLay=!$('thOpts').querySelector('input[type=radio]')&&$('thOpts').querySelectorAll('input[type=checkbox][value]').length===10;
      [...$('thPick').querySelectorAll('button')].find(b=>b.textContent.includes('방송 네이비')).click();await W(300);$('thGo').click();await W(600);
-     const song=()=>ZD(ZF(s=>s.type==='word'&&s.ed==='word')[0]).px;out.a=song();out.songNo=!thOf('song')&&!thOf('cover')&&!!thOf('word');
-     // 2) 설교 본문 묶음의 '노을' 색 동그라미 → 테마는 그대로, 바탕색만 노을색
-     [...document.querySelectorAll('.sgroup[data-t=word]')].find(e=>e.querySelector('.shead b').textContent.includes('요한복음')).querySelector('.shead [data-p=sunset]').click();await W(500);out.b=song();out.still=!!thOf('word');
+     const song=()=>ZD(ZF(s=>s.type==='word'&&s.ed==='word')[0]).px;out.a=song();out.songYes=!!thOf('song')&&!!thOf('cover')&&!!thOf('word');
+     // 2) 설교 본문 묶음 머리줄: 테마를 입히면 색 동그라미 대신 밝기·채도 칩 5개 → '어둡게' 누르면 테마 그대로, 바탕만 어둡게 (2026-12-01 호감)
+     const wh=()=>[...document.querySelectorAll('.sgroup[data-t=word]')].find(e=>e.querySelector('.shead b').textContent.includes('요한복음')).querySelector('.shead');
+     out.chips=[...wh().querySelectorAll('[data-tn]')].map(b=>b.title).join()==='기본,밝게,어둡게,선명하게,차분하게'&&!wh().querySelector('[data-p]')&&!wh().querySelector('input[type=color]');
+     wh().querySelector('[data-tn=dk]').click();await W(500);out.b=song();out.still=!!thOf('word');out.dk=toneHex('#131F45','dk').toUpperCase();out.chipOn=wh().querySelector('[data-tn=dk]').getAttribute('aria-pressed')==='true';
+     wh().querySelector('[data-tn=""]').click();await W(400);out.back=song()==='#131F45';
      // 3) 설교 본문 모양에서 '세로 띠' → 띠·테두리 상자
      lookTab='word';lookSlideKey=null;lookPickK=null;buildLookUI();await W(300);const wb=document.querySelector('#lookCtl [data-wl=band]');out.seg=!!wb;wb&&wb.click();await W(400);const w=ZF(s=>s.type==='word'&&s.ed==='word')[0];out.band=ZD(w).ks;out.segOn=getComputedStyle(document.querySelector('#lookCtl [data-wl=band]')).backgroundColor!=='rgba(0, 0, 0, 0)';
      // 4) 세로 띠를 눌러 색 바꾸기
@@ -134,8 +136,9 @@ try{
      thOpen();await W(400);$('thOff').click();await W(500);out.off=!thOf('song')&&!thOf('word');return out`).catch(e=>({err:e.message}));
    if(r.err)console.log('  ',r.err);
    is('테마 창: 배치 고르기 없음 · 입힐 곳 한 줄',r.noLay);
-   is('테마를 입혀도 표지·찬양은 테마 없음',r.songNo);
-   is(`색 동그라미를 눌러도 테마 그대로 · 바탕색만 바뀜 (${r.a} → ${r.b})`,r.still&&r.a==='#131F45'&&r.b==='#B0645C');
+   is('테마를 입히면 찬양 가사·표지도 테마',r.songYes);
+   is('테마를 입힌 묶음은 색 동그라미 대신 칩 5개(기본·밝게·어둡게·선명하게·차분하게)',r.chips);
+   is(`칩 어둡게: 테마 그대로 · 바탕만 어둡게 (${r.a} → ${r.b}) · 기본으로 돌아옴`,r.still&&r.a==='#131F45'&&r.b===r.dk&&r.chipOn&&r.back);
    is('설교 본문 모양에서 세로 띠로 바꾸기 · 고른 칸이 칠해짐',r.seg&&r.segOn&&(r.band||[]).includes('wband')&&(r.band||[]).includes('box'));
    is(`세로 띠를 눌러 색 바꾸기 (${r.bandPx})`,r.fill&&r.bandPx==='0,255,0');
    is('광고 모양에서 상자 ↔ 글 + 사진',r.adSeg&&r.adBox&&r.adPhoto);
@@ -161,6 +164,11 @@ try{
    is('전체 선택 끄면 다 빠지고 입히기 단추 잠김 · 다시 켜면 전부',r.none&&r.allBack);
    is('미리보기마다 동그란 체크(늘 기본 모양인 표지·찬양은 없음)',r.circles);
    is('체크를 누르면 그 종류만 빠지고 흐려짐 · 그림을 다시 누르면 들어감',r.offOne&&r.dim&&r.onAgain);}
+  is('테마 + 배경 사진: 칩 밝게·어둡게·차분하게가 사진 밝기·채도를 바꿈 · 테마 빼면 칩 값은 무시',await ev(`thApply('navy',{...TH_OPT0});await W(300);const w=ZF(s=>s.type==='word'&&s.ed==='word')[0],key='📖'+w.ref;await bgLoad('color-2');SBG={[bgKeyOf(w)]:{b:'color-2',d:0}};
+     const lum=()=>{const c=document.createElement('canvas');c.width=192;c.height=108;drawScreen(c,w,0,{});const d=c.getContext('2d').getImageData(0,0,192,108).data;let L=0,S=0;for(let i=0;i<d.length;i+=16){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);L+=mx+mn;S+=mx-mn;}return[L,S];};
+     const base=lum();songColors[key]='tn:lt';const lt=lum();songColors[key]='tn:dk';const dk=lum();songColors[key]='tn:mu';const mu=lum();
+     thOff();await W(300);const off=(()=>{try{drawScreen(document.createElement('canvas'),w,0,{});return true;}catch(e){return false;}})()&&palOf(w,0).id;delete songColors[key];SBG={};
+     return lt[0]>base[0]*1.05&&dk[0]<base[0]*.85&&mu[1]<base[1]*.7&&!!off`));
   is('코드 오류 없음',!bad2.length);if(bad2.length)console.log(bad2.slice(0,3).map(e=>e.slice(0,400)));
   if(SHOT){await ev(`thApply('navy',{...TH_OPT0});await W(600);thOpen('navy');await W(1500);return 1`);await shot('테마창.png',S);
     // 테마마다 11장 모음 그림 (SHOT 폴더에 테마-아이디.png)

@@ -291,7 +291,7 @@ label.fl{display:block;font-size:13px;color:var(--text2);font-weight:500;margin:
 .shead b{font-size:13px;font-weight:600;color:var(--text2)}
 .sw{display:flex;gap:4px;align-items:center}
 .sw button{width:18px;height:18px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line2);cursor:pointer;padding:0}
-.sw button.on{box-shadow:0 0 0 2px var(--text)}
+.sw button.on{box-shadow:0 0 0 2px var(--text)}.sw button.tone{border-radius:6px}
 .sw button.swph,.sw .swph{width:auto!important;height:24px!important;display:inline-flex;align-items:center;gap:4px;padding:0 9px;margin-right:4px;border-radius:7px;border:0;box-shadow:none;background:var(--sunken,#3a3a3c);color:var(--text);font-size:12px;font-weight:600}.sw .swph.on{background:var(--pri);color:#fff}
 .sw label.plus{width:18px;height:18px;border-radius:50%;border:1px dashed var(--text3);display:grid;place-items:center;font-size:12px;color:var(--text2);cursor:pointer;position:relative;overflow:hidden;line-height:1}
 .sw label.plus.on{border:2px solid var(--surface);box-shadow:0 0 0 2px var(--text);color:transparent}
@@ -4767,13 +4767,7 @@ function footOne(o){for(const k in o.info)if(/^k_[a-z]+_o[xy]_footer$/.test(k))d
 // 저장할 때: 바뀐 화면의 아래 문구를 다른 화면에도
 function footSync(){const o=LOOK,prev=FSNAP.get(o);if(prev==null){footOne(o);return;}const ch=FG.filter(g=>footSig(o,g)!==prev);if(!ch.length)return;footCopy(o,ch.includes(lookTab)?lookTab:ch[0]);}
 const mkLook=v=>footOne(freeLook(rawLook(v)));
-// 표지·찬양 가사는 테마를 안 입혀요: 늘 처음 기본 모양(곡 순서마다 색이 바뀌는 배경) (2026-11-30 호감). 예전에 입힌 것은 입히기 전 모양으로 돌려요
-function thUnkeep(v){const I=v.info;if(!I||!I.thMap&&!I.thm)return v;let M={};if(I.thMap){try{M=JSON.parse(I.thMap)||{};}catch(e){return v;}}else for(const p of['song','word','quote','cover','sermon','notice','ad','text','stitle','point'])M[p]=I.thm; // 아주 예전(종류별 기록 전)엔 thm 하나로 전부if(!M.song&&!M.cover)return v;
-  let P=null;try{P=(JSON.parse(I.thPrev||'null')||{}).L||null;}catch(e){}const pi=(P&&P.info)||{};v={...v,info:{...I}};
-  if(M.song){const s0=v.song||{};v.song={...((P&&P.song)||{})};for(const k of['footer','footerOn'])if(s0[k]!==undefined)v.song[k]=s0[k];}
-  if(M.cover){for(const k in v.info)if(k.startsWith('k_cover_'))delete v.info[k];for(const k in pi)if(k.startsWith('k_cover_'))v.info[k]=pi[k];}
-  delete M.song;delete M.cover;v.info.thMap=JSON.stringify(M);if(!Object.values(M).some(Boolean))delete v.info.thm;return v;}
-function rawLook(v){v=thUnkeep(newFontsAll(v)||{});return{song:{...LOOK_DEF.song,...(v.song||{})},word:{...LOOK_DEF.word,...(v.word||{})},quote:{...LOOK_DEF.quote,...(v.quote||v.word||{})},info:{...LOOK_DEF.info,footer:(v.song&&v.song.footer)||LOOK_DEF.song.footer,...(v.info||{})}};}
+function rawLook(v){v=newFontsAll(v)||{};return{song:{...LOOK_DEF.song,...(v.song||{})},word:{...LOOK_DEF.word,...(v.word||{})},quote:{...LOOK_DEF.quote,...(v.quote||v.word||{})},info:{...LOOK_DEF.info,footer:(v.song&&v.song.footer)||LOOK_DEF.song.footer,...(v.info||{})}};}
 // 배경 사진·로고 (이 브라우저에 저장)
 // 예배마다 모양 따로 (2026-11-30 호감): 교회 설정(CH_*)은 예전 예배를 열 때만 써요. 새 예배는 처음 기본 모양 · 곡 색 순서대로 · 교회 기본 배경 사진 없이 시작해요
 const CH_MEDIA=store.get('media',{song:null,word:null,logo:null});let MNO=false; // MNO: 이 예배는 교회 기본 배경 사진을 안 써요 (로고는 교회 것 그대로)
@@ -5271,7 +5265,16 @@ function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b
 function customPal(hex){const rgb=h=>{const n=parseInt(h.slice(1),16);return`${n>>16},${n>>8&255},${n&255}`;};
   return{id:hex,name:'직접 고른 색',c:[shade(hex,-.3),hex,shade(hex,.18)],b:[`rgba(${rgb(shade(hex,.45))},.5)`,`rgba(${rgb(shade(hex,-.5))},.5)`]};}
 function palById(id){return id&&id[0]==='#'?customPal(id):PALS.find(p=>p.id===id);}
-function palOf(sc,songIdx){const t=thOf(thPart(sc)),c=songColors[sc.type==='word'?'📖'+sc.ref:sc.songKey];if(t)return{th:t,col:thCol(c)}; // 테마에선 고른 색이 테마 바탕색 (2026-11-30 호감: 색을 누르면 옛 배경으로 돌아가던 것)
+// 테마 컬러칩: 테마 바탕색(또는 깔린 사진)의 밝기·채도만 바꿔요. 값은 songColors에 'tn:lt' 같은 꼴 (2026-12-01 호감)
+const TONES=[['','기본'],['lt','밝게'],['dk','어둡게'],['vv','선명하게'],['mu','차분하게']],TONE_F={lt:'brightness(1.22)',dk:'brightness(.7)',vv:'saturate(1.7)',mu:'saturate(.4)'};
+const isTone=c=>typeof c==='string'&&c.startsWith('tn:'),noTone=c=>isTone(c)?null:c;
+function toneHex(hex,tn){const n=parseInt(String(hex).slice(1),16);let r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,S=0,L=(mx+mn)/2;
+  if(mx!==mn){const d=mx-mn;S=L>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6;}
+  if(tn==='lt')L=L+(1-L)*.3;else if(tn==='dk')L=L*.68;else if(tn==='vv')S=Math.min(1,S+(1-S)*.45+.08);else if(tn==='mu')S=S*.35;else return hex;
+  const f=t=>{t=(t+1)%1;const q=L<.5?L*(1+S):L+S-L*S,p=2*L-q;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p;};
+  return'#'+[h+1/3,h,h-1/3].map(t=>Math.round(f(t)*255).toString(16).padStart(2,'0')).join('');}
+const toneOf=sc=>{const c=songColors[sc.type==='word'?'📖'+sc.ref:sc.type==='info'?'ℹ'+sc.iid:sc.songKey];return isTone(c)&&thOf(thPart(sc))?c.slice(3):'';};
+function palOf(sc,songIdx){const t=thOf(thPart(sc)),c0=songColors[sc.type==='word'?'📖'+sc.ref:sc.songKey],c=noTone(c0);if(t)return{th:t,col:isTone(c0)?toneHex(t.bg,c0.slice(3)):thCol(c)}; // 테마에선 고른 색이 테마 바탕색 (2026-11-30 호감: 색을 누르면 옛 배경으로 돌아가던 것)
   if(sc.type==='word')return palById(c||'forest')||PALS[7];
   return palById(c||AUTO_SONG[songIdx%AUTO_SONG.length])||PALS[0];
 }
@@ -5289,7 +5292,7 @@ function bgLoad(id){if(BGI[id])return BGI[id].p;
       if(id.startsWith('c:')){const {data,error}=await sb.from('team_settings').select('value').eq('key','media.lib.'+id.slice(2)).maybeSingle();if(error)throw error;u=safeImg(data?.value);if(!u){o.gone=1;return;}}
       const im=new Image();im.src=u;await im.decode();if(ch!==CH)return;o.img=im;bgChanged();
     }catch(e){delete BGI[id];o.bad=1;setTimeout(()=>{if(!BGI[id])BGI[id]=null;},0);}})();return o.p;}
-function bgOf(sc){const e=bgTry||bgEntOf(sc);if(!e)return null;let o=BGI[e.b];if(!o){if(o===undefined)bgLoad(e.b);o=BGI[e.b];if(!o)return null;} /* 단색은 바로 만들어져요 */return o.img?{img:o.img,d:e.d}:null;}
+function bgOf(sc){const e=bgTry||bgEntOf(sc);if(!e)return null;let o=BGI[e.b];if(!o){if(o===undefined)bgLoad(e.b);o=BGI[e.b];if(!o)return null;} /* 단색은 바로 만들어져요 */const tn=toneOf(sc);return o.img?{img:o.img,d:e.d,f:tn?TONE_F[tn]:''}:null;}
 const bgUsed=()=>[...new Set(Object.values(SBG).map(e=>e.b))];
 // 못 받은 것(인터넷 끊김)은 내려받기·송출 전에 한 번 더 받아 봐요
 async function bgReady(){await Promise.all(bgUsed().map(id=>{if(BGI[id]===null)delete BGI[id];return bgLoad(id);}));return bgUsed().filter(id=>!BGI[id]?.img&&!BGI[id]?.gone);}
@@ -5343,7 +5346,7 @@ function drawFooter(x,W,H,text,y,dx,st){
   let cx=footX(W,total,st,dx);x.fillStyle=st.color;
   parts.forEach((p,i)=>{x.font=st.font(p.b);cx+=drawSpaced(x,p.w,cx,y,sp,'left')+(i<parts.length-1?sp*2.2:0);});
 }
-function drawPhoto(x,W,H,img,dim){if(bgFill){x.fillStyle=bgFill;x.fillRect(0,0,W,H);return;}const k=Math.max(W/img.width,H/img.height),w=img.width*k,h=img.height*k;x.drawImage(img,(W-w)/2,(H-h)/2,w,h);if(dim>0){x.fillStyle=`rgba(0,0,0,${dim/100})`;x.fillRect(0,0,W,H);}bgTap?.(x.canvas);}
+function drawPhoto(x,W,H,img,dim,flt){if(bgFill){x.fillStyle=bgFill;x.fillRect(0,0,W,H);return;}const k=Math.max(W/img.width,H/img.height),w=img.width*k,h=img.height*k;if(flt){x.save();x.filter=flt;}x.drawImage(img,(W-w)/2,(H-h)/2,w,h);if(flt)x.restore();if(dim>0){x.fillStyle=`rgba(0,0,0,${dim/100})`;x.fillRect(0,0,W,H);}bgTap?.(x.canvas);}
 function footerWidth(x,W,text,st){const words=text.trim().split(/\s+/);if(!words[0])return 0;const sp=st.sp;let t=0;words.forEach((w,i)=>{x.font=st.font(i===0||i===words.length-1&&words.length>1);t+=spacedW(x,w,sp)+(i<words.length-1?sp*2.2:0);});return t;}
 function qLogo(L,b,W,H){if(!b||hid(L,'logo'))return null;const[a,c]=QO(L,'logo',W,H);b.x+=a;b.y+=c;return b;}
 // 아래 문구 높이: 모든 화면이 같은 자리 (2026-12-01 호감)
@@ -5515,7 +5518,7 @@ const THEMES=[
  {id:'ink',n:'먹과 붓',d:'흰 바탕 + 먹색 · 붉은 점',bg:'#FAF9F5',bg2:'#F1EFE8',ink:'#141414',sub:'#5C5C5C',acc:'#B8322A',line:'#1A1A1A',lineA:22,panel:'#FFFFFF',panelA:100,band:'#141414',bandInk:'#FFFFFF',cap:'#FFFFFF',capA:95,tag:'#B8322A',f1:'Nanum Myeongjo',f2:'Nanum Myeongjo',fb:'Nanum Myeongjo',onPhoto:'#FFFFFF',mark:'#B8322A',wH:800,pointH:'#141414'},
  {id:'dawn',n:'새벽 노을',d:'밤하늘 + 주황 빛 · 새벽기도',bg:'#1C1B30',bg2:'#23213A',ink:'#FFF6EE',sub:'#C8BFD0',acc:'#FFB36B',line:'#FFE2C6',lineA:30,panel:'#000000',panelA:22,band:'#E0773A',bandInk:'#FFFFFF',cap:'#17162A',capA:88,tag:'#E0773A',f1:'Pretendard Variable',f2:'Gowun Batang',fb:'Pretendard Variable',onPhoto:'#FFB36B',mark:'#FFB36B',wH:800,pointH:'#FFF6EE',glowC:'rgba(255,140,70,.38)'},
  {id:'gold',n:'부활 화이트',d:'흰색 + 금색 · 절기 예배',bg:'#FBF8F1',bg2:'#F3EDE0',ink:'#2A2418',sub:'#7A6F5C',acc:'#B8892D',line:'#E2D3B2',lineA:100,panel:'#FFFFFF',panelA:100,band:'#B8892D',bandInk:'#FFFFFF',cap:'#FFFFFF',capA:95,tag:'#B8892D',f1:'Noto Serif KR',f2:'Noto Serif KR',fb:'Pretendard Variable',onPhoto:'#F5D98C',mark:'#B8892D',wH:800,pointH:'#8A6420',glowC:'rgba(230,190,100,.25)'}];
-const TH_KEEP=['song','cover'],TH_PARTS=[['word','설교 본문'],['quote','참고 구절'],['sermon','설교 제목'],['notice','안내'],['ad','광고'],['text','고백문'],['stitle','찬양 제목 카드'],['point','설교 요점']],TH_IK=['sermon','notice','ad','text','stitle','point'];
+const TH_KEEP=[],TH_PARTS=[['song','찬양 가사'],['cover','표지'],['word','설교 본문'],['quote','참고 구절'],['sermon','설교 제목'],['notice','안내'],['ad','광고'],['text','고백문'],['stitle','찬양 제목 카드'],['point','설교 요점']],TH_IK=['sermon','notice','ad','text','stitle','point'];
 // p: 화면 종류. 종류마다 입힌 테마(thMap)를 봐요 (예전처럼 thMap이 없으면 전체가 thm)
 function thOf(p){if(TH_KEEP.includes(p))return null;const I=LOOK.info;let id=I.thm;if(p&&I.thMap){try{id=(JSON.parse(I.thMap)||{})[p];}catch(e){id=null;}}return THEMES.find(t=>t.id===id)||null;}
 const thPart=sc=>!sc?null:sc.type==='info'?sc.ik:sc.type==='word'?(sc.ed==='quote'?'quote':'word'):'song';
@@ -5554,7 +5557,8 @@ function thLook(base,t,o){const L=JSON.parse(JSON.stringify(base)),B=t.bold;
     k_cover_tmFont:t.f1,k_cover_tmWeight:500,k_cover_tmSize:1.6,k_cover_tmSpacing:18,k_cover_tmColor:t.sub,k_cover_noteColor:t.sub,
     k_sermon_font:t.f1,k_sermon_weight:t.wH,k_sermon_color:t.ink,k_sermon_bandr_c:t.acc,k_sermon_bandr_a:100,k_sermon_bnColor:inkOn(t.acc),k_sermon_bnFont:t.f1,k_sermon_suColor:t.sub,k_sermon_suFont:t.f1,k_sermon_noteColor:t.acc,k_sermon_noteFont:t.f1,k_sermon_noteWeight:600,k_sermon_tmColor:t.ink,k_sermon_tmFont:t.f1,
     k_notice_font:t.f1,k_notice_weight:t.wH,k_notice_color:t.ink,k_notice_font2:t.f1,k_notice_color2:t.sub,k_notice_plate:o.plate==='on'?1:'',
-    k_stitle_font:t.f1,k_stitle_color:'#ffffff',k_stitle_bnColor:'#ffffff',k_stitle_tmColor:'#ffffff',k_stitle_noteColor:t.onPhoto,
+    k_stitle_font:t.f1,k_stitle_color:t.ink,k_stitle_bnColor:t.acc,k_stitle_tmColor:t.sub,k_stitle_noteColor:t.sub,k_stitle_hide_stph:true,k_stitle_outline:'0', // 찬양 제목 카드도 테마 바탕·글자색 (2026-12-01 호감)
+    
     k_point_font:t.f1,k_point_weight:t.wH,k_point_color:t.pointH,k_point_noteFont:t.f1,k_point_noteColor:t.ink,k_point_bnFont:t.f1,k_point_bnColor:t.sub,k_point_tmFont:t.f1,k_point_tmColor:t.acc,
     k_ad_lay:o.ad,k_text_lay:o.text};
   for(const k in KS){const m=k.match(/^k_([a-z]+)_/);if(m&&has(m[1]))SP[k]=KS[k];}
@@ -5694,10 +5698,10 @@ function drawScreen0(cv,sc,songIdx,opt={}){
   if(isCaption(sc))return drawCaption(x,W,H,sc,opt);
   if(songCapSc(sc))return drawSongCap(x,W,H,sc,opt);
   if(sc.blank){const ob=(SLIDE_OV[sc.ovKey]||{}).bg,ph=thOf('song')?null:mediaImg('song');
-    if(ob==='black'){x.fillStyle='#000';x.fillRect(0,0,W,H);}else if(ob)drawBg(x,W,H,palById(ob)||palOf(sc,songIdx));else if(bgOf(sc)){const b=bgOf(sc);drawPhoto(x,W,H,b.img,b.d);}else if(ph&&!colorOnly(sc))drawPhoto(x,W,H,ph,LOOK.song.bgDim);else drawBg(x,W,H,palOf(sc,songIdx));
+    if(ob==='black'){x.fillStyle='#000';x.fillRect(0,0,W,H);}else if(ob)drawBg(x,W,H,palById(ob)||palOf(sc,songIdx));else if(bgOf(sc)){const b=bgOf(sc);drawPhoto(x,W,H,b.img,b.d,b.f);}else if(ph&&!colorOnly(sc))drawPhoto(x,W,H,ph,LOOK.song.bgDim);else drawBg(x,W,H,palOf(sc,songIdx));
     return{texts:[],box:null,footer:null,regions:[]};}
   const grp=sc.type==='song'?'song':'word',photo=thOf(thPart(sc))?null:mediaImg(sc.ed==='quote'&&MEDIA.quote?'quote':grp),logo=mediaImg('logo');
-  const sbg=bgOf(sc);if(sbg)drawPhoto(x,W,H,sbg.img,sbg.d);else if(photo&&!colorOnly(sc))drawPhoto(x,W,H,photo,LOOK[grp].bgDim);else drawBg(x,W,H,palOf(sc,songIdx));
+  const sbg=bgOf(sc);if(sbg)drawPhoto(x,W,H,sbg.img,sbg.d,sbg.f);else if(photo&&!colorOnly(sc))drawPhoto(x,W,H,photo,LOOK[grp].bgDim);else drawBg(x,W,H,palOf(sc,songIdx));
   const lb=qLogo(LOOK[grp],logoBox(x,W,H,LOOK[grp],H*FOOT_Y,logo),W,H);if(lb)x.drawImage(logo,lb.x,lb.y,lb.w,lb.h);
   const lay=slideLayout(x,W,H,sc);const SR=[];for(const d of lay.deco||[])if(typeof d==='function')d(x);else shp(x,W,H,LOOK.word,d.k,d.r,d.fill,SR,d.o||{});if(lay.box){const L=LOOK.word,q=shp(x,W,H,L,'box',lay.box,lay.box.fill,SR,lay.box.o||{});lay.box=q?{...lay.box,x:q.x,y:q.y,w:q.w,h:q.h}:null;}
   if(opt.noText)return lay;
@@ -5796,8 +5800,8 @@ function shotGroupEl(g,groups,n0,{cw=480}={}){
   const cur=songColors[key]||(g.type==='word'?'forest':g.type==='info'?'slate':AUTO_SONG[g.songIdx%AUTO_SONG.length]);
   const gw=document.createElement('div');gw.className='sgroup';gw.dataset.t=g.type;
   const head=document.createElement('div');head.className='shead';
-  const s0=g.items[0],gk=bgKeyOf(s0),raw=SBG[gk],off=!!(raw&&raw.off),photoSrc=(raw&&!off?raw:null)||SBG[bgKind(s0)]||MEDIA[g.type==='word'?'word':g.type==='info'?'info':'song'],usesPhoto=!!photoSrc&&!off,isCustom=!usesPhoto&&cur&&cur[0]==='#';
-  head.innerHTML=`<b></b><span class="sw">${photoSrc||off?`<button type="button" class="swph${usesPhoto?' on':''}" data-tip="${usesPhoto?'지금 사진을 쓰고 있어요. 색을 누르면 이 묶음만 색으로 바꿔요':'이 묶음을 다시 사진으로'}" aria-pressed="${usesPhoto}"><i class="ph ph-image" aria-hidden="true"></i><span class="swt">사진</span></button>`:''}${PALS.map(p=>`<button data-p="${p.id}" title="${p.name}" aria-label="${p.name} 배경" style="background:linear-gradient(135deg,${p.c[0]},${p.c[2]})" class="${!usesPhoto&&p.id===cur?'on':''}"></button>`).join('')}<label class="plus${isCustom?' on':''}" title="색 직접 고르기" ${isCustom?`style="background:${cur}"`:''}>+<input type="color" value="${isCustom?cur:'#3b6ea5'}" aria-label="배경색 직접 고르기"></label></span>`;
+  const s0=g.items[0],gk=bgKeyOf(s0),raw=SBG[gk],off=!!(raw&&raw.off),photoSrc=(raw&&!off?raw:null)||SBG[bgKind(s0)]||MEDIA[g.type==='word'?'word':g.type==='info'?'info':'song'],usesPhoto=!!photoSrc&&!off,isCustom=!usesPhoto&&cur&&cur[0]==='#',gTh=thOf(thPart(s0)); // gTh: 테마를 입힌 묶음은 색 대신 밝기·채도 칩
+  head.innerHTML=`<b></b><span class="sw">${photoSrc||off?`<button type="button" class="swph${usesPhoto?' on':''}" data-tip="${usesPhoto?'지금 사진을 쓰고 있어요. 색을 누르면 이 묶음만 색으로 바꿔요':'이 묶음을 다시 사진으로'}" aria-pressed="${usesPhoto}"><i class="ph ph-image" aria-hidden="true"></i><span class="swt">사진</span></button>`:''}${gTh?TONES.map(([v,n])=>`<button type="button" class="tone${(isTone(cur)?cur.slice(3):'')===v?' on':''}" data-tn="${v}" title="${n}" aria-label="배경 ${n}" aria-pressed="${(isTone(cur)?cur.slice(3):'')===v}" style="background:${usesPhoto?'#777':toneHex(gTh.bg,v)};${usesPhoto&&v?`filter:${TONE_F[v]}`:''}"></button>`).join(''):PALS.map(p=>`<button data-p="${p.id}" title="${p.name}" aria-label="${p.name} 배경" style="background:linear-gradient(135deg,${p.c[0]},${p.c[2]})" class="${!usesPhoto&&p.id===cur?'on':''}"></button>`).join('')+`<label class="plus${isCustom?' on':''}" title="색 직접 고르기" ${isCustom?`style="background:${cur}"`:''}>+<input type="color" value="${isCustom?cur:'#3b6ea5'}" aria-label="배경색 직접 고르기"></label>`}</span>`;
   // 사진을 쓰는 묶음에서 색을 고르면 이 묶음만 사진을 빼요. '사진'을 누르면 다시 사진으로 (2026-11-29 호감)
   // 순서·광고는 오른쪽 '바꿀 범위'를 따라요: '이 슬라이드만'이 아니면 모든 순서·광고 묶음에 같이 (2026-11-29 호감: 전체로 해도 한 장만 바뀌던 것)
   const allInfo=g.type==='info'&&!(lookScope==='slide'&&lookSlideKey&&g.items.some(it=>it.ovKey===lookSlideKey)),tg=allInfo?groups.filter(x=>x.type==='info'):[g];
@@ -5809,6 +5813,7 @@ function shotGroupEl(g,groups,n0,{cw=480}={}){
   head.querySelector('input[type=color]')?.addEventListener('input',e=>{toColor();setCol(e.target.value);clearTimeout(window._ct);window._ct=setTimeout(renderShots,120);});
   head.querySelector('b').textContent=g.title;head.querySelector('b').title=g.title;gw.dataset.k=gKey(g);
   head.insertAdjacentHTML('afterbegin',GRIP8+`<span class="stag ${kindOf(g)}">${tagOf(g,groups)}</span>`);
+  head.querySelectorAll('[data-tn]').forEach(bn=>bn.onclick=()=>{setCol(bn.dataset.tn?'tn:'+bn.dataset.tn:'');if(!bn.dataset.tn){if(g.type==='info')for(const x of tg)delete songColors['ℹ'+x.items[0].iid];else delete songColors[key];saveColors();}renderShots();});
   head.querySelectorAll('[data-p]').forEach(bn=>bn.onclick=()=>{const ph=toColor();setCol(bn.dataset.p);renderShots();if(!ph&&allInfo&&tg.length>1)toast('모든 순서·광고 슬라이드에 적용했어요');});
   gw.appendChild(head);
   const grid=document.createElement('div');grid.className='sgrid';const dpr=Math.min(2,devicePixelRatio||1);let n=n0;
@@ -6464,7 +6469,7 @@ function drawInfo(x,W,H,sc,opt){
   const L=KL(LOOK.info,sc.item.k),it0=sc.item,it=it0.k==='sermon'?{k:'cover',title:String(it0.title||'').replace(/\*\*/g,''),band:it0.ref||sermonRef(),time:it0.who||'',note:it0.sub||''}:it0,TH=thOf(it0.k),photo=TH?null:mediaImg('info'),logo=mediaImg('logo'),texts=[];let footer=null,noFoot=false;
   // 테마: 광고 '글 + 사진'은 사진을 오른쪽에만 · 찬양 제목 카드는 고른 배경이 없으면 앱 기본 사진 (2026-11-29)
   const adPh=it0.k==='ad'&&L.lay==='photo',stP=it0.k==='stitle',sbg=bgOf(sc),uc=songColors['ℹ'+sc.iid],PR=[],frOff=(adPh&&hid(L,'adph'))||(stP&&hid(L,'stph'));
-  if(sbg&&(frOff||!adPh&&!stP))drawPhoto(x,W,H,sbg.img,sbg.d);else if(photo&&!colorOnly(sc)&&!adPh&&!stP)drawPhoto(x,W,H,photo,L.bgDim);else drawBg(x,W,H,TH?{th:TH,alt:it0.k==='point',col:thCol(uc)}:palById(uc||'slate')||PALS[0]);
+  if(sbg&&(frOff||!adPh&&!stP))drawPhoto(x,W,H,sbg.img,sbg.d,sbg.f);else if(photo&&!colorOnly(sc)&&!adPh&&!stP)drawPhoto(x,W,H,photo,L.bgDim);else drawBg(x,W,H,TH?{th:TH,alt:it0.k==='point',col:isTone(uc)?toneHex(it0.k==='point'?TH.bg2:TH.bg,uc.slice(3)):thCol(uc)}:palById(noTone(uc)||'slate')||PALS[0]);
   const stImg=stP?(sbg?sbg.img:photo&&!colorOnly(sc)?photo:thImg('sky-3')):null;if(stP)phFrame(x,W,H,L,'stph',{x:0,y:0,w:W,h:H},stImg,PR,sbg?sbg.d:18,TH?TH.bg:'#222');
   const TF=`"${L.font}", "Noto Sans KR", sans-serif`,TW=lookW(L),BF=`"${L.font2}", "Noto Sans KR", serif`,NF=`"${L.noteFont}", "Noto Sans KR", serif`,SANS='"Noto Sans KR", sans-serif';
   const alj=L.align||'center',al=alj==='justify'?'left':alj,axAt=m=>al==='left'?W*m:al==='right'?W*(1-m):W/2,hex=c=>String(c||'#ffffff').replace('#','').toUpperCase();
