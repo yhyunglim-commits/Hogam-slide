@@ -52,7 +52,7 @@ try{
   is('밝은 사진을 고르면 어둡게 값이 같이 들어감',await ev(`await bgOpen(gr('곧 오소서'));await W(400);bgTab='자연·질감';bgList();const o=BGL.find(x=>x.d>=20&&x.cat==='빛과 색');$('bgList').querySelector('[data-b='+o.id+']').click();const r=bgDim===o.d;$('bgDlg').close();return r`));
   // 창
   await ev(`await bgOpen(gr('곧 오소서'))`);await z(900);await shot('1-open.png',S);
-  is('창이 열리고 대림절 그림이 먼저',await ev(`return $('bgDlg').open&&$('bgList').querySelector('[data-b]:not([data-b^="k:"])').dataset.b.startsWith('advent')`));
+  is('창이 열리고 대림절 그림이 먼저',await ev(`return $('bgDlg').open&&$('bgList').querySelector('[data-b]:not([data-b^="k:"]):not([data-b^="m:"])').dataset.b.startsWith('advent')`));
   is('고르기 전엔 화면이 그대로',JSON.stringify(await ev(`return all()`))===JSON.stringify(org));
   await ev(`$('bgList').querySelector('[data-b=advent-5]').click()`);await until(`BGI['advent-5']?.img`);await z(300);await shot('2-pick.png',S);
   is('미리보기만 바뀌고 예배는 그대로',await ev(`const c=$('bgPv').getContext('2d').getImageData(500,300,1,1).data;return c[3]===255&&!Object.keys(SBG).length`)&&JSON.stringify(await ev(`return all()`))===JSON.stringify(org));
@@ -120,9 +120,19 @@ try{
   is('원래 배경으로',await ev(`await bgOpen(gr('곧 오소서'));bgScope='all';bgView();$('bgOff').click();await W(400);return !Object.keys(SBG).length&&!curS().text.includes('"k":"bg"')`)&&(await ev(`return all()`))[0]===org[0]);
   is('이상한 저장 글이 와도 안 깨짐',await ev(`return Object.keys(textBg('〔순서〕 {"k":"bg","v":{"song":{"b":"../../x"},"g:a":{"b":"advent-5","d":999},"z":1}}')).join()==='g:a'&&Object.keys(textBg('〔순서〕 {"k":"bg","v":null}')).length===0`));
   await ev(`document.documentElement.dataset.theme='light';await bgOpen(gr('곧 오소서'));bgTab='절기';bgList()`);await z(900);await shot('6-light.png',S);
-  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true},S);await z(500);await shot('7-phone.png',S);{const m=await ev(`const r=$('bgDlg').getBoundingClientRect(),x=$('bgX').getBoundingClientRect(),vw=visualViewport.width;return {vw,iw:innerWidth,sw:document.documentElement.scrollWidth,l:r.left,r:r.right,x:x.right,wide:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>vw+1&&getComputedStyle(e).position!=='fixed').slice(0,5).map(e=>e.tagName+'#'+e.id+'.'+e.className+':'+Math.round(e.getBoundingClientRect().right))}`);
+  // 움직이는 색 (2026-12-02): 조합 고르기 · 한 색씩 · 빠르기 · 미리보기에서 흐름 · 저장/다시 읽기
+  is('움직이는 색 탭: 조합 8개 · 고르면 색 3개·빠르기 칸',await ev(`await bgOpen(gr('곧 오소서'));await W(300);bgTab='움직이는 색';bgList();const t=[...$('bgList').querySelectorAll('[data-b^="m:"]')];t[1].click();await W(200);const ok=t.length===8&&!$('bgMot').hidden&&$('bgMotC').querySelectorAll('input[type=color]').length===3&&$('bgSpdT').textContent==='보통'&&bgSel===t[1].dataset.b;return ok`));
+  await shot('8-motion.png',S);
+  is('미리보기에서 색이 흐름 (0.5초 사이 그림이 바뀜)',await ev(`const g=()=>[...$('bgPv').getContext('2d').getImageData(0,0,960,540).data.filter((v,i)=>i%4000===0)].join();const a=g();await W(500);return a!==g()`));
+  is('빠르기를 바꾸면 이름이 바뀌고 한 색을 바꾸면 조합이 바뀜',await ev(`$('bgSpd').value=5;$('bgSpd').oninput();const i=$('bgMotC').querySelector('input');i.value='#123456';i.oninput();await W(100);return $('bgSpdT').textContent==='아주 빠르게'&&bgSpd===5&&bgSel.startsWith('m:123456-')`));
+  is('적용하면 이 예배에 색·빠르기 저장 · 다시 읽어도 그대로',await ev(`bgScope='song';$('bgGo').click();await W(400);const e=SBG.song,back=textBg(curS().text).song;return e.b.startsWith('m:123456-')&&e.s===5&&back&&back.b===e.b&&back.s===5`));
+  is('미리보기·내려받기엔 멈춘 장면이 그려짐 (첫 장면과 같은 색)',await ev(`const c=document.createElement('canvas');c.width=640;c.height=360;drawScreen(c,gr('곧 오소서').items[0],0);const a=c.getContext('2d').getImageData(3,3,1,1).data,s=BGI[SBG.song.b].img.getContext('2d').getImageData(3,3,1,1).data;return [0,1,2].every(i=>Math.abs(a[i]-s[i])<4)`));
+  is('이상한 움직이는 색 값은 버리고 빠르기는 1~5로',await ev(`const r=textBg('〔순서〕 {"k":"bg","v":{"song":{"b":"m:12345-abcdef-abcdef"},"word":{"b":"m:111111-222222-333333","s":99},"info":{"b":"m:111111-222222-333333","s":"x"}}}');return !r.song&&r.word.s===5&&r.info.s===3`));
+  await ev(`bgScope='song';await bgOpen(gr('곧 오소서'));bgScope='song';$('bgOff').click();await W(300);return 1`);
+  await ev(`await bgOpen(gr('곧 오소서'));await W(300);bgTab='움직이는 색';bgList();$('bgList').querySelector('[data-b^="m:"]').click();await W(200);return 1`); // 폰 폭 검사를 움직이는 색 칸이 열린 창으로
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true},S);await z(500);await shot('7-phone.png',S);{const m=await ev(`const r=$('bgDlg').getBoundingClientRect(),x=$('bgX').getBoundingClientRect(),vw=visualViewport.width;return {open:$('bgDlg').open&&!$('bgMot').hidden,vw,iw:innerWidth,sw:document.documentElement.scrollWidth,l:r.left,r:r.right,x:x.right,wide:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>vw+1&&getComputedStyle(e).position!=='fixed').slice(0,5).map(e=>e.tagName+'#'+e.id+'.'+e.className+':'+Math.round(e.getBoundingClientRect().right))}`);
    // 폰 화면(390) 기준으로 재요. innerWidth는 페이지가 넓어지면 같이 커져서 못 잡아요 (2026-12-02 × 단추가 화면 밖)
-   is('휴대폰 폭에서 창이 안 넘침',m.iw===390&&m.sw<=390&&m.l>=0&&m.r<=390&&m.x<=390,JSON.stringify(m));}
+   is('휴대폰 폭에서 창이 안 넘침 (움직이는 색 칸 포함)',m.open&&m.iw===390&&m.sw<=390&&m.l>=0&&m.r<=390&&m.x<=390,JSON.stringify(m));}
    // 아래 띠가 미리보기 아래 줄(확대)·오른쪽 꾸밈 칸 끝을 가리지 않게 (2026-12-02)
    await ev(`$('bgDlg').close();return 1`);
    {const bad=[];for(const w of [1440,1280,1000]){await send('Emulation.setDeviceMetricsOverride',{width:w,height:800,deviceScaleFactor:1,mobile:false},S);await z(400);
@@ -132,7 +142,7 @@ try{
      if(r.skip)bad.push('약관 띠가 안 떠 있음');else if(!r.st||!r.pb)bad.push(w+':'+JSON.stringify(r));}
     await send('Emulation.clearDeviceMetricsOverride',{},S);
     is('아래 띠가 미리보기 아래 줄·오른쪽 칸 끝을 안 가림 (폭 3가지)',!bad.length,bad.join(' '));}
-  is('보관함 탭이 추천·모두로 시작하고 모두에는 사진이 다 나옴',await ev(`await bgOpen(null,'song');await new Promise(r=>setTimeout(r,800));const tabs=[...$('bgTabs').children].map(b=>b.textContent);bgTab='모두';bgList();const n=$('bgList').querySelectorAll('[data-b]:not([data-b^="k:"])').length;$('bgDlg').close();bgTab='추천';return tabs[0]==='추천'&&tabs[1]==='모두'&&n===BGL.length+BGC.length`));
+  is('보관함 탭이 추천·모두로 시작하고 모두에는 사진이 다 나옴',await ev(`await bgOpen(null,'song');await new Promise(r=>setTimeout(r,800));const tabs=[...$('bgTabs').children].map(b=>b.textContent);bgTab='모두';bgList();const n=$('bgList').querySelectorAll('[data-b]:not([data-b^="k:"]):not([data-b^="m:"])').length;$('bgDlg').close();bgTab='추천';return tabs[0]==='추천'&&tabs[1]==='모두'&&n===BGL.length+BGC.length`));
   // 2026-12-01: 단추 이름 · 단색(초록 화면·배경 없음·색 고르기) · 사진 칸을 숨긴 찬양 제목 카드에도 배경
   is("단추 이름 '배경 적용'",await ev(`return $('bgGo').textContent.trim()==='배경 적용'`));
   is('추천·모두 탭 맨 앞에 단색 묶음(초록 화면·배경 없음·색 고르기)',await ev(`await bgOpen(gr('곧 오소서'));await W(300);const r=[];for(const t of ['추천','모두']){bgTab=t;bgList();const h=$('bgList').querySelector('h3'),bs=[...$('bgList').querySelectorAll('.bggrid')[0].querySelectorAll('[data-b]')].map(b=>b.textContent.trim());r.push(h.textContent==='단색'&&bs.join()==='초록 화면,배경 없음,색 고르기');}bgTab='절기';bgList();r.push($('bgList').querySelector('h3')?.textContent!=='단색');return r.every(Boolean)`));

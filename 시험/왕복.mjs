@@ -45,7 +45,7 @@ try{
     const gs=songGroups(),song=gs.find(g=>g.type==='song'),word=gs.find(g=>g.type==='word'),info=gs.find(g=>g.type==='info');
     songColors[song.items[0].songKey]='tn:lt';songColors['📖'+word.items[0].ref]='forest';
     // 배경: 사진·단색·교회 사진·묶음만 색(예전 사진 기억)·묶음만 색
-    SBG={song:{b:'advent-5',d:30},word:{b:'k:#112233',d:0},info:{b:'c:abc123',d:56},[bgKeyOf(song.items[0])]:{off:1,was:{b:'advent-5',d:20}},[bgKeyOf(word.items[0])]:{off:1},[bgKeyOf(info.items[0])]:{b:'k:#00b140',d:10}};
+    SBG={song:{b:'advent-5',d:30},word:{b:'m:1b2a4e-4b3f8f-2f6f9f',d:12,s:4},info:{b:'c:abc123',d:56},[bgKeyOf(song.items[0])]:{off:1,was:{b:'advent-5',d:20}},[bgKeyOf(word.items[0])]:{off:1},[bgKeyOf(info.items[0])]:{b:'k:#00b140',d:10}};
     // 이 슬라이드만: 숫자·글자·꾸민 글자 조각·넣은 글상자
     const ok1=song.items[0].ovKey,ok2=info.items[0].ovKey;
     SLIDE_OV[ok1]={size:3.3,align:'left',objs:JSON.stringify([{id:'o1',t:'text',x:10,y:20,s:1.2,text:'넣은 글',color:'#ffffff',font:'Noto Sans KR',weight:700},{id:'o2',t:'shape',kind:'round',x:5,y:5,w:30,h:10,fill:'#112233'}])};

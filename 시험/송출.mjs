@@ -113,6 +113,21 @@ try{
   is('편집으로 돌아가면 지금 나가는 장이 크게 열림',await ev(`const W=ms=>new Promise(r=>setTimeout(r,ms));liveShow();await W(200);const id=LIVE.slides[LIVE.i].id;$('lvEdit').click();await W(400);const L=songGroups().flatMap(g=>g.items.map((sc,n)=>g.items[0].type+(g.chunk??'')+':'+n)),ok=$('slidebox').classList.contains('on')&&L[sbI]===id;closeSlide();liveShow();return ok`));
   const ms=await ev(`const g=songGroups,one=g();window.__g=songGroups;songGroups=()=>one.map(x=>({...x,items:Array(20).fill(x.items[0])}));const t=performance.now(),d=await liveBake();songGroups=g;return Math.round((performance.now()-t))+'ms · '+d.slides.length+'장 · '+(d.slides.reduce((a,s)=>a+s.full.size+s.clear.size+s.green.size+s.thumb.size,0)/1048576).toFixed(1)+'MB'`);console.log('받아 두는 시간',ms);
   is('송출 중에는 다른 탭에서도 맨 위 ON AIR가 보임',await ev(`setPage('song');await new Promise(r=>setTimeout(r,300));const r=$('dlLive').getBoundingClientRect().width>0;setPage('slides');return r`));
+  // 움직이는 색 (2026-12-02): 송출 창에선 뒤 캔버스(m)에서 색이 흐르고 글자 캔버스(c)는 글자만
+  await ev(`liveShow();SBG={song:{b:'m:1b2a4e-4b3f8f-2f6f9f',d:10,s:5}};saveSession();bgChanged();$('dlLive').click();await new Promise(r=>setTimeout(r,300));if(!$('lvChg').classList.contains('hidden'))$('lvApply').click();return 1`);
+  is('움직이는 색 장은 글자만 따로 구워 둠',await until(`LIVE.sig===liveSig()&&LIVE.slides.some(s=>s.motion&&s.text)&&LIVE.slides.filter(s=>s.motion).every(s=>s.text&&s.motion.s===5&&s.motion.d===10)`,15000));
+  const mv=`const m=document.getElementById('m');if(!m||m.style.display==='none')return 'off';const d=m.getContext('2d').getImageData(0,0,640,360).data;let h=0;for(let i=0;i<d.length;i+=404)h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)|0;return h`;
+  const ca=`const d=document.getElementById('c').getContext('2d').getImageData(0,0,1920,1080).data;let z=0,o=0;for(let i=3;i<d.length;i+=4*97)d[i]?o++:z++;return [z,o]`;
+  await ev(`LIVE.bg='pic';LIVE.clear=LIVE.black=false;liveMove(LIVE.slides.findIndex(s=>s.motion&&!s.blank))`);await z(700); // 앞 시험이 초록 배경으로 두고 끝나요
+  {const a=await ev(mv,P);await z(600);const b=await ev(mv,P),[zr,on]=await ev(ca,P);is('송출 창: 뒤에서 색이 흐르고 앞은 글자만 (투명한 곳·글자 둘 다)',a!=='off'&&a!==b&&zr>0&&on>0);}
+  await shot('6-motion.png',P);
+  await key('b','KeyB');is('검은 화면이면 색도 멈추고 숨김',await ev(mv,P)==='off'&&(await pix(P)).endsWith(':0,0,0'));await key('b','KeyB');
+  await key('c','KeyC');{const[zr,on]=await ev(ca,P);is('자막만 지우면 흐르는 색만',await ev(mv,P)!=='off'&&on===0);}await key('c','KeyC');
+  await ev(`$('lvBgGreen').click()`);await z(500);is('초록 배경이면 색 숨김',await ev(mv,P)==='off'&&(await pix(P)).endsWith(':0,177,64'));await ev(`$('lvBgGreen').click()`);await z(300);
+  await ev(`liveMove(LIVE.slides.findIndex(s=>!s.motion))`);await z(500);is('보통 장으로 넘기면 색 숨김 · 그림은 그대로 나감',await ev(mv,P)==='off'&&!(await pix(P)).endsWith(':0,0,0'));
+  await ev(`liveMove(LIVE.slides.findIndex(s=>s.motion&&!s.blank))`);await z(500);is('다시 오면 다시 흐름',await ev(mv,P)!=='off');
+  await ev(`SBG={};saveSession();bgChanged();$('dlLive').click();await new Promise(r=>setTimeout(r,300));if(!$('lvChg').classList.contains('hidden'))$('lvApply').click();return 1`);
+  is('움직이는 색을 빼면 송출 창도 색 숨김',await until(`LIVE.sig===liveSig()&&!LIVE.slides.some(s=>s.motion)`,15000)&&(await z(500),await ev(mv,P))==='off');
   // 하루 지난 것 · 나가기
   await ev(`$('lvEnd').click()`);await z(900);is('끝내면 창이 닫히고 저장한 그림도 지워짐',(await pages()).length===1&&await ev(`return (await liveKv('readonly',o=>o.getAllKeys())).length`)===0);
   await ev(`await liveKv('readwrite',o=>o.put({at:Date.now()-25*3600e3,ch:'x'},'data:x'))`);await open();await z(800);is('하루 지난 그림은 지워짐',await ev(`return (await liveKv('readonly',o=>o.getAllKeys())).length`)===0);
