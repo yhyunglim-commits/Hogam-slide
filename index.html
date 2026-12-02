@@ -5758,18 +5758,19 @@ function shotGroupEl(g,groups,n0,{cw=480}={}){
   const s0=g.items[0],gk=bgKeyOf(s0),raw=SBG[gk],off=!!(raw&&raw.off),photoSrc=(raw&&!off?raw:null)||SBG[bgKind(s0)]||MEDIA[g.type==='word'?'word':g.type==='info'?'info':'song'],usesPhoto=!!photoSrc&&!off,isCustom=!usesPhoto&&cur&&cur[0]==='#',gTh=thOf(thPart(s0)); // gTh: 테마를 입힌 묶음은 색 대신 밝기·채도 칩
   head.innerHTML=`<b></b><span class="sw">${photoSrc||off?`<button type="button" class="swph${usesPhoto?' on':''}" data-tip="${usesPhoto?'지금 사진을 쓰고 있어요. 색을 누르면 이 묶음만 색으로 바꿔요':'이 묶음을 다시 사진으로'}" aria-pressed="${usesPhoto}"><i class="ph ph-image" aria-hidden="true"></i><span class="swt">사진</span></button>`:''}${gTh?TONES.map(([v,n])=>`<button type="button" class="tone${(isTone(cur)?cur.slice(3):'')===v?' on':''}" data-tn="${v}" title="${n}" aria-label="배경 ${n}" aria-pressed="${(isTone(cur)?cur.slice(3):'')===v}" style="background:${usesPhoto?'#777':toneHex(gTh.bg,v)};${usesPhoto&&v?`filter:${TONE_F[v]}`:''}"></button>`).join(''):PALS.map(p=>`<button data-p="${p.id}" title="${p.name}" aria-label="${p.name} 배경" style="background:linear-gradient(135deg,${p.c[0]},${p.c[2]})" class="${!usesPhoto&&p.id===cur?'on':''}"></button>`).join('')+`<label class="plus${isCustom?' on':''}" title="색 직접 고르기" ${isCustom?`style="background:${cur}"`:''}>+<input type="color" value="${isCustom?cur:'#3b6ea5'}" aria-label="배경색 직접 고르기"></label>`}</span>`;
   // 사진을 쓰는 묶음에서 색을 고르면 이 묶음만 사진을 빼요. '사진'을 누르면 다시 사진으로 (2026-11-29 호감)
-  // 순서·광고는 오른쪽 '바꿀 범위'를 따라요: '이 슬라이드만'이 아니면 모든 순서·광고 묶음에 같이 (2026-11-29 호감: 전체로 해도 한 장만 바뀌던 것)
-  const allInfo=g.type==='info'&&!(lookScope==='slide'&&lookSlideKey&&g.items.some(it=>it.ovKey===lookSlideKey)),tg=allInfo?groups.filter(x=>x.type==='info'):[g];
-  const toColor=()=>{const old=SBG,sess=curSess,n={...SBG};let any=false;
+  // 색 동그라미는 늘 이 묶음만. 순서·광고는 바꾼 뒤 알림의 '모든 순서·광고에도'로 전부에 (2026-12-03 호감: 교회 소식만 바꾸려는데 표지까지 바뀌던 것)
+  const infoAll=g.type==='info'?groups.filter(x=>x.type==='info'):[g];
+  const toColor=(tg=[g])=>{const old=SBG,sess=curSess,n={...SBG};let any=false;
     for(const x of tg){const k2=bgKeyOf(x.items[0]),r2=SBG[k2],o2=!!(r2&&r2.off),ph=(r2&&!o2?r2:null)||SBG[bgKind(x.items[0])]||MEDIA[x.type==='word'?'word':x.type==='info'?'info':'song'];if(!ph||o2)continue;n[k2]={off:1,...(r2&&!o2?{was:r2}:{})};any=true;}
-    if(!any)return false;SBG=n;saveSession();bgChanged();toastUndo(allInfo&&tg.length>1?'모든 순서·광고를 사진 대신 색으로 바꿨어요':'이 묶음만 사진 대신 색으로 바꿨어요',()=>{if(curSess!==sess)return;SBG=old;saveSession();bgChanged();});return true;};
-  const setCol=v=>{if(g.type==='info')for(const x of tg)songColors['ℹ'+x.items[0].iid]=v;else songColors[key]=v;saveColors();};
+    if(!any)return false;SBG=n;saveSession();bgChanged();toastUndo(tg.length>1?'모든 순서·광고를 사진 대신 색으로 바꿨어요':'이 묶음만 사진 대신 색으로 바꿨어요',()=>{if(curSess!==sess)return;SBG=old;saveSession();bgChanged();});return true;};
+  const setCol=(v,tg=[g])=>{if(g.type==='info')for(const x of tg){if(v)songColors['ℹ'+x.items[0].iid]=v;else delete songColors['ℹ'+x.items[0].iid];}else if(v)songColors[key]=v;else delete songColors[key];saveColors();};
+  const offerAll=(v,ph)=>{if(!ph&&infoAll.length>1)toastUndo('이 묶음만 바꿨어요',()=>{toColor(infoAll);setCol(v,infoAll);renderShots();toast('모든 순서·광고에 적용했어요');},'모든 순서·광고에도');};
   head.querySelector('.swph')?.addEventListener('click',()=>{if(usesPhoto)return toColor();const n={...SBG};if(raw&&raw.was)n[gk]=raw.was;else delete n[gk];SBG=n;saveSession();bgChanged();});
   head.querySelector('input[type=color]')?.addEventListener('input',e=>{toColor();setCol(e.target.value);clearTimeout(window._ct);window._ct=setTimeout(renderShots,120);});
   head.querySelector('b').textContent=g.title;head.querySelector('b').title=g.title;gw.dataset.k=gKey(g);
   head.insertAdjacentHTML('afterbegin',GRIP8+`<span class="stag ${kindOf(g)}">${tagOf(g,groups)}</span>`);
-  head.querySelectorAll('[data-tn]').forEach(bn=>bn.onclick=()=>{setCol(bn.dataset.tn?'tn:'+bn.dataset.tn:'');if(!bn.dataset.tn){if(g.type==='info')for(const x of tg)delete songColors['ℹ'+x.items[0].iid];else delete songColors[key];saveColors();}renderShots();});
-  head.querySelectorAll('[data-p]').forEach(bn=>bn.onclick=()=>{const ph=toColor();setCol(bn.dataset.p);renderShots();if(!ph&&allInfo&&tg.length>1)toast('모든 순서·광고 슬라이드에 적용했어요');});
+  head.querySelectorAll('[data-tn]').forEach(bn=>bn.onclick=()=>{const v=bn.dataset.tn?'tn:'+bn.dataset.tn:'';setCol(v);renderShots();offerAll(v,false);});
+  head.querySelectorAll('[data-p]').forEach(bn=>bn.onclick=()=>{const ph=toColor();setCol(bn.dataset.p);renderShots();offerAll(bn.dataset.p,ph);});
   gw.appendChild(head);
   const grid=document.createElement('div');grid.className='sgrid';const dpr=Math.min(2,devicePixelRatio||1);let n=n0;
   g.items.forEach(s=>{n++;
@@ -6327,7 +6328,7 @@ function infoScreens(){const out=[],W=1920,H=1080;
   INFO.forEach((it,i)=>{const L=KL(LOOK.info,it.k);if(it.k==='media'){const base={type:'info',ed:'info',ik:'media',iid:it.id,chunk:IBASE+i,title:infoName(it),item:it,cs:0,ce:0,src:[]};for(let p=0;p<Math.max(1,it.np||1);p++)out.push({...base,lines:[],pi:0,page:p,pages:it.np||1,line:i*1000+p});return;}const base={type:'info',ed:'info',ik:it.k,iid:it.id,chunk:IBASE+i,title:infoName(it),item:it,cs:0,ce:0,src:[]};
     let pages=[[]];
     if(it.k==='ad'||it.k==='text'){const cap=L.style==='cap',b=infoBoxR(W,H,L),f=cap?infoCapF(L,W):infoBodyF(L,W),pad=cap?W*.035:W*.035,max=Math.max(1,(cap?L.capLines:L.maxLines)|0),bw=cap?W*.86:b.w;pages=[];
-      let pi=0;for(const para of String(it.body||'').split(/\n[ \t]*\n/)){pi++;const ls=wrapTo(para.split('\n'),f.font,f.sp,bw-pad*2).filter(l=>l!=='');
+      let pi=0;for(const para of infoParas(it.body)){pi++;const ls=wrapTo(para.split('\n'),f.font,f.sp,bw-pad*2).filter(l=>l!=='');
         for(let j=0;j<ls.length;j+=max)pages.push(Object.assign(ls.slice(j,j+max),{pi:pi-1}));}
       if(!pages.length)pages=[[]];}
     pages.forEach((ls,j)=>out.push({...base,lines:[...ls],pi:ls.pi??0,page:j,pages:pages.length,line:i*1000+j}));});
@@ -7000,7 +7001,9 @@ const HFK={head:'head',sub:'sub',footer:'footer',capright:'capRight',itag:'tag1'
 const infoField=(it,k)=>k==='inotice'||k==='cbody'&&it.k==='notice'?'body':k==='isub'?'sub':k==='inote'?(it.k==='sermon'?'ref':noteKey(it)):k==='iband'?(it.k==='sermon'?'date':'band'):k==='itime'?(it.k==='sermon'?'who':'time'):k==='csub'?'sub':k==='cref'?'ref':k==='cwho'?'who':'title';
 // 광고·고백문 글 한 장: 그 문단이 한 장이면 문단 그대로, 여러 장이면 이 장의 줄만
 const isPara=(sc,k)=>k==='ibody'||k==='cbody'&&(sc.item.k==='ad'||sc.item.k==='text');
-function paraOf(sc){const ps=infoScreens().filter(x=>x.iid===sc.iid&&x.pi===sc.pi);return{ps,raw:String(sc.item.body||'').split(/\n[ \t]*\n/)};}
+// 광고·글 문단 나누기: 빈 줄로 나누고 앞뒤 줄바꿈은 떼요. 그리기·편집 칸·저장이 같이 써요 — 따로 하면 빈 줄이 겹친 다음 장의 편집 칸 맨 위에 빈 줄이 생겨요 (2026-12-03)
+const infoParas=body=>String(body||'').split(/\n[ \t]*\n/).map(p=>p.replace(/^\n+|\n+$/g,''));
+function paraOf(sc){const ps=infoScreens().filter(x=>x.iid===sc.iid&&x.pi===sc.pi);return{ps,raw:infoParas(sc.item.body)};}
 const noteKey=it=>it.k==='sermon'?'sub':'note'; // 설교의 작은 글은 부제목 칸
 function edMaster(sc){return $(sc.ed==='song'?'outText':sc.ed==='quote'?'quoteText':'wordText');}
 function editTextOf(k,sc){if(k.startsWith('o:')){const o=objsOf(sc).find(q=>'o:'+q.id===k);return o?String(o.text??''):'';}if(sc.type==='info'&&!HFK[k]){if(isPara(sc,k)){const p=paraOf(sc);return p.ps.length>1?sc.lines.join('\n'):p.raw[sc.pi]||'';}if(sc.item.k==='notice'&&(k==='ihead'||k==='inotice'))return noticeParts(sc.item.body)[k==='ihead'?0:1].replace(/\u2028/g,'\n');const f=infoField(sc.item,k);return sc.item[f]||(f==='ref'?sermonRef():f==='date'?svcDate():'')||'';}

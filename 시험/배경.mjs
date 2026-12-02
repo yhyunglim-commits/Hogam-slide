@@ -67,14 +67,13 @@ try{
      const colored=a1!==a0&&!P().querySelector('.swph.on')&&!!P().querySelector('[data-p=rose].on')&&o0===o1;P().querySelector('.swph').click();await W(500);const back=px(P().querySelector('canvas'))===a0&&!!P().querySelector('.swph.on');
      return JSON.stringify({colored,back})`);
    is('사진 쓰는 묶음에서 색을 누르면 그 묶음만 색, 사진 단추로 다시 사진',r==='{"colored":true,"back":true}');if(r!=='{"colored":true,"back":true}')console.log('  ',r);}
-  // 순서·광고 색 동그라미는 오른쪽 '바꿀 범위'를 따라요: 모든 순서·광고면 전부, '이 슬라이드만'이면 그 묶음만 (2026-11-29 호감)
+  // 순서·광고 색 동그라미는 늘 그 묶음만 · 알림의 '모든 순서·광고에도'를 누르면 전부 (2026-12-03 호감: 교회 소식만 바꾸려는데 표지까지 바뀌던 것)
   {const r=await ev(`setPage('slides');lookSlideKey=null;lookScope='all';renderShots();await W(500);const ids=INFO.map(o=>o.id),G=()=>[...$('shots').querySelectorAll('.sgroup[data-t=info]')];if(G().length<2)return 'info 묶음 부족';
      const save={...songColors},sb={...SBG};for(const id of ids)delete songColors['ℹ'+id];for(const k in SBG)if(k.startsWith('g:')||k==='info')delete SBG[k];renderShots();await W(300);
-     G()[0].querySelector('[data-p=rose]').click();await W(400);const all=ids.every(id=>songColors['ℹ'+id]==='rose');
-     const sc=slideItems().find(s=>s.iid===ids[1]);lookSlideKey=sc.ovKey;lookScope='slide';renderShots();await W(300);G().find(x=>x.querySelector('.shead b').textContent===G()[1].querySelector('.shead b').textContent).querySelector('[data-p=sky]')?.click();await W(400);
-     const one=songColors['ℹ'+ids[1]]==='sky'&&ids.filter(id=>id!==ids[1]).every(id=>songColors['ℹ'+id]==='rose');
-     Object.keys(songColors).forEach(k=>delete songColors[k]);Object.assign(songColors,save);SBG=sb;lookSlideKey=null;lookScope='all';renderShots();return JSON.stringify({all,one})`);
-   is('순서·광고 색: 모든 순서·광고 범위면 전부 바뀜 · 이 슬라이드만이면 그것만',r==='{"all":true,"one":true}');if(r!=='{"all":true,"one":true}')console.log('  ',r);}
+     G()[1].querySelector('[data-p=rose]').click();await W(400);const one=ids.filter(id=>songColors['ℹ'+id]==='rose').length===1;
+     const bt=$('toast').querySelector('.tundo'),label=bt?bt.textContent:'';bt?.click();await W(400);const all=ids.every(id=>songColors['ℹ'+id]==='rose');
+     Object.keys(songColors).forEach(k=>delete songColors[k]);Object.assign(songColors,save);SBG=sb;renderShots();return JSON.stringify({one,label,all})`);
+   const want='{"one":true,"label":"모든 순서·광고에도","all":true}';is('순서·광고 색: 누른 묶음만 바뀜 · 알림 단추로 모든 순서·광고에',r===want);if(r!==want)console.log('  ',r);}
   const pick=(id,scope,g='곧 오소서',d=0)=>ev(`await bgOpen(gr('${g}'));bgSel='${id}';bgDim=${d};bgScope='${scope}';await bgLoad('${id}');bgView();$('bgGo').click();await W(400);return all()`);
   now=await pick('sky-4','song');is('찬양 전체: 찬양만 바뀌고 따로 정한 곡도 같이',now.every((v,i)=>(v!==org[i])===(meta[i].k==='song'))&&await ev(`return Object.keys(SBG).join()==='song'`));
   const before=JSON.stringify(now);now=await pick('nature-1','all','만복의 근원 하나님',30);is('예배 전체: 모두 바뀜',now.every((v,i)=>v!==org[i]));

@@ -84,6 +84,11 @@ try{
   is('설교: 날짜 띠 폭을 정해 두면 자간을 바꿔도 띠는 오른쪽 끝 제자리 · 날짜는 띠 가운데',await bandStay('k_sermon_','bnSpacing'));
   await prep('info:a1','full',true);
   is('표지: 띠 폭을 정해 두면 자간을 바꿔도 띠는 제자리 · 글은 띠 가운데',await bandStay('k_cover_','bnSpacing'));
+  // 광고 글에 빈 줄이 겹쳐 있어도 둘째 장 편집 칸 맨 위에 빈 줄이 안 생김 · 고쳐 저장해도 장 나누기 그대로 (2026-12-03 호감: 누르면 한 줄 내려가던 것)
+  is('광고: 빈 줄이 겹친 다음 장도 편집 칸이 글자부터 · 저장해도 장 그대로',await ev(`const o=INFO.find(o=>o.id==='a3'),b0=o.body;o.body='첫 소식\\n\\n\\n둘째 소식\\n둘째 줄\\n\\n\\n\\n셋째 소식';
+    const ss=()=>infoScreens().filter(s=>s.iid==='a3'),sc=ss()[1],k=isPara(sc,'ibody')?'ibody':'cbody',t=editTextOf(k,sc);
+    inC={sc};saveTextEdit(k,t.replace('둘째 줄','둘째 줄 고침'));inC=null;const after=ss().map(s=>s.lines.join('/')).join('|');o.body=b0;
+    return t==='둘째 소식\\n둘째 줄'&&after==='첫 소식|둘째 소식/둘째 줄 고침|셋째 소식'||JSON.stringify(t)+' '+after`).then(v=>v===true||console.log('    ',v)));
   // 2) 순서 화면
   await prep('info:a2','full',true);await ev(`INFO.find(o=>o.id==='a2').body='대표기도\\n홍길동 장로';drawSlide();await W(300);return 1`);
   is('순서: 순서 이름과 맡은 이가 따로',await ev(`const l=edOf(bigCv).lay,h=l.regions.find(r=>r.k==='ihead'),n=l.regions.find(r=>r.k==='inotice');return !!h&&!!n&&n.y>h.y+h.h*.8`));
