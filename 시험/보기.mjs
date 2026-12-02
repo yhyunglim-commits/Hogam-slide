@@ -81,7 +81,7 @@ try{
   // 5) 2시간이 지나 다시 열면 끝
   await ev(`sessionStorage.setItem('hogam_view',JSON.stringify({id:'${C2}',name:'새빛교회',until:Date.now()-1000}));sessionStorage.setItem('cj_church','${C2}');localStorage.setItem('cj_c:${C2}:sessions','[]')`);
   await load();await fake({r:{}});ev(`await afterLogin(U)`).catch(()=>{});await z(1500);await until(`document.readyState==='complete'&&typeof afterLogin==='function'`);await z(2000);
-  is('2시간이 지났으면 열지 않고 지우고 알림',await ev(`return !sessionStorage.getItem('hogam_view')&&!localStorage.getItem('cj_c:${C2}:sessions')&&$('toast').textContent.includes('2시간이 끝났어요')`));
+  is('2시간이 지났으면 열지 않고 지우고 알림',await until(`!sessionStorage.getItem('hogam_view')&&!localStorage.getItem('cj_c:${C2}:sessions')&&$('toast').textContent.includes('2시간이 끝났어요')`,8000)); // 알림이 늦게 뜰 때가 있어 기다리며 봐요
   // 6) 호감이 아니면 보기 표시를 무시하고 지움
   await ev(`sessionStorage.setItem('hogam_view',JSON.stringify({id:'${C2}',name:'새빛교회',until:Date.now()+3600e3}));sessionStorage.setItem('cj_church','${C2}')`);
   await load();await fake({r:{},sup:false});ev(`await afterLogin(U)`).catch(()=>{});await z(1500);await until(`document.readyState==='complete'&&typeof afterLogin==='function'`);await z(800);

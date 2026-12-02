@@ -43,7 +43,7 @@ const SCREENS={
   양식설정:{go:`setPage('song');await W(300);openFmt()`},
   송출준비:{go:`setPage('slides');await W(400);$('dlLive').click()`,wait:`!$('lvStart').disabled`},
 };
-const SIZES={넓은:{width:1440,height:900,mobile:false},폰:{width:390,height:844,mobile:true}};
+const SIZES={넓은:{width:1440,height:900,mobile:false},중간:{width:1024,height:768,mobile:false},좁은:{width:720,height:900,mobile:false},폰:{width:390,height:844,mobile:true}}; // 중간·좁은: 1101px·760px 경계 사이의 화면 폭 규칙도 보려고
 const THEMES=['light','dark'];
 
 // 보이는 요소마다: 자리 + 최종 스타일 전부 (::before·::after 포함). 애니메이션은 처음 순간에 멈춰요
@@ -52,7 +52,7 @@ const FREEZE=`const top=setTimeout(()=>{},0);for(let i=0;i<=top;i++){clearTimeou
   document.querySelectorAll('#gvl .is-on,#gvl .is-dn,#gvl .is-run,#gvl .is-cur,#gvl .is-flip').forEach(e=>e.classList.remove('is-on','is-dn','is-run','is-cur','is-flip'));
   document.querySelectorAll('#gvl .gvl-in').forEach(b=>b.querySelector('img')?.classList.add('is-on'));document.querySelectorAll('#gvl .gvl-cur,#gvl .gvl-in').forEach(c=>c.removeAttribute('style'));
   document.querySelectorAll('#gvl [data-c]').forEach(x=>{x.textContent=x.dataset.c;x.className='is-on';});document.querySelector('#gvl .gvl-caps button')?.classList.add('is-on');
-  document.querySelectorAll('.gvt').forEach(e=>e.closest('span')?.classList.remove('on','off'));return 1`;
+  document.querySelectorAll('.gvt').forEach(e=>{e.closest('span')?.classList.remove('on','off');e.classList.remove('is-run');});return 1`; // is-run: 글자 효과가 기다리던 타이머가 멈추기 직전에 붙을 때가 있어서
 const COLLECT=`document.getAnimations().forEach(a=>{try{a.pause();a.currentTime=0;}catch(e){}});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const out={},pathOf=e=>{const p=[];for(;e&&e.nodeType===1;e=e.parentElement){let s=e.tagName.toLowerCase();if(e.id){p.unshift(s+'#'+e.id);break;}const sib=e.parentElement?[...e.parentElement.children].filter(x=>x.tagName===e.tagName):[];if(sib.length>1)s+=':'+(sib.indexOf(e)+1);p.unshift(s);}return p.join('>');};
   const pick=cs=>{const o={};for(let i=0;i<cs.length;i++){const k=cs[i];o[k]=cs.getPropertyValue(k);}return o;};
