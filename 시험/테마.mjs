@@ -69,6 +69,10 @@ try{
    is('찬양 방송 자막: 배경이 비고 가사·상자 자리',r.song.a===0&&r.song.ks.includes('lyrics')&&r.song.ks.includes('capbox')&&r.alpha);
    is('참고 구절 태그 자막: 상자·태그·글·구절 이름',['capbox','caphead','cap','capref'].every(k=>r.q.ks.includes(k)));
    is('순서 방송 이름표: 이름 크게·직분 따로',r.n.ks.includes('inotice')&&r.n.texts.some(t=>t.endsWith(':김은혜'))&&r.n.texts.some(t=>t.endsWith(':권사')));
+   // 폭을 손으로 정한 이름표: 이름 길이가 바뀌어도 상자는 가운데 제자리 (2026-12-02: 띠가 밀리던 것과 같은 꼴)
+   {const v=await ev(`const P=LOOK.info,it=ZF(s=>s.ik==='notice')[0].item,b0=it.body;const g=()=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const b=(drawScreen(cv,ZF(s=>s.ik==='notice')[0],0,{}).regions||[]).find(r=>r.k==='cbox');return b?[Math.round(b.x),Math.round(b.w)]:null;};
+      P.k_notice_cbox_w=40;const a=g();it.body=String(b0).split('\\n')[0]+'\\n김 권사';const b=g();it.body=b0;delete P.k_notice_cbox_w;return JSON.stringify([a,b]);`);
+    const[a,b]=JSON.parse(v);is('이름표: 폭을 정해 두면 이름 길이가 바뀌어도 상자는 가운데 제자리',!!a&&!!b&&a[1]===768&&b[1]===768&&a[0]===576&&b[0]===576||console.log('   ',v));}
    await ev(`LOOK.info.style='full';LOOK.song.style='full';thApply('light',{...TH_OPT0});await W(300);return 1`);}
   // 순서·광고: 새 종류 2개 · 광고 글+사진 · 고백문 제목 탭
   {const r=await ev(`addInfo('stitle');Object.assign(INFO[INFO.length-1],{title:'주의 빛 안에',band:'IN YOUR LIGHT',time:'작사·작곡 홍길동',note:'찬양팀'});addInfo('point');Object.assign(INFO[INFO.length-1],{title:'미가가 왕이었습니다',note:'설명 한 줄',band:'사사기 17:6'});saveInfo();await W(500);

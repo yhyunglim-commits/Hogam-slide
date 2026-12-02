@@ -5680,7 +5680,9 @@ const OFF=(L,k,W,H)=>[W*(+L['ox_'+k]||0)/100,H*(+L['oy_'+k]||0)/100];
 // 항목마다 따로 옮긴 만큼 (예전의 묶음 이동 ox_box·ox_lyrics 등은 저장된 예배 모양을 지키려고 그대로 두고, 새로 옮기는 값은 q_에만 써요)
 const QO=(L,k,W,H)=>OFF(L,'q_'+k,W,H),hid=(L,k)=>!!L['hide_'+k];
 // 도형 하나: 저절로 정해진 자리 r에 사람이 바꾼 위치·크기·색을 얹어 그리고, 고를 수 있는 자리를 돌려줘요
-function shp(x,W,H,L,k,r,fill,R,o={}){if(hid(L,k))return null;const[ox,oy]=QO(L,k,W,H),q={k,x:r.x+ox,y:r.y+oy,w:+L[k+'_w']>0?W*L[k+'_w']/100:r.w,h:+L[k+'_h']>0?H*L[k+'_h']/100:r.h,shape:true};
+// 도형 폭: 손으로 정한 폭(_w)이 있으면 그 폭. 그리기와 자리 계산(가운데·오른쪽 맞춤)이 같이 써요 — 따로 셈하면 자간을 바꿀 때 띠가 밀려요 (2026-12-02)
+function shpW(L,k,W,w){return +L[k+'_w']>0?W*L[k+'_w']/100:w;}
+function shp(x,W,H,L,k,r,fill,R,o={}){if(hid(L,k))return null;const[ox,oy]=QO(L,k,W,H),q={k,x:r.x+ox,y:r.y+oy,w:shpW(L,k,W,r.w),h:+L[k+'_h']>0?H*L[k+'_h']/100:r.h,shape:true};
   const rad=L[k+'_r']!=null&&L[k+'_r']!==''?Math.min(q.w,q.h)/2*Math.min(100,+L[k+'_r'])/100:o.r||0,lw=+L[k+'_lw']>0?W*L[k+'_lw']/1000:0,line=lw?{c:L[k+'_lc']||'#ffffff',w:lw}:o.line,sh=+L[k+'_sh']||0;
   shapeDraw(x,q,fill,o.a??1,rad,line,sh,H);R.push(q);return q;}
 // 사진 칸 (테마의 찬양 제목 카드·광고 글+사진, 2026-11-30 호감: "사진이 들어간 부분은 얼마든지 변형"): 도형처럼 옮기기·크기 + 확대(_z)·보이는 자리(_fx·_fy %)·어둡게(_dim)·둥글기·테두리·그림자
@@ -6357,7 +6359,7 @@ function drawInfoCap(x,W,H,sc,opt){
     if(L.plate){ // 테마 이름표: 아래 가운데 이름(크게)·직분 + 순서 이름(작게) · 강조색 밑줄 · 왼쪽 위 예배 이름과 설교 띠 (2026-11-29)
       const TH=thOf('notice'),big=ls.length>1?ls.slice(1).join(' '):ls[0],small=ls.length>1?ls[0]:'',pp=big.trim().split(/\s+/),nm=pp.length>1?pp.slice(0,-1).join(' '):big,role=pp.length>1?pp[pp.length-1]:'';
       const ns=W*L.cSize/100*1.88,rs=ns*.53,ss=ns*.31,nw0=Math.max(700,+BW||700);x.font=`${nw0} ${ns}px ${CF}`;const nw=spacedW(x,nm,ns*.03);x.font=`600 ${rs}px ${CF}`;const rw=role?spacedW(x,role,0)+rs*.35:0;x.font=`500 ${ss}px ${CF}`;const sw=small?spacedW(x,small,ss*.15):0;
-      const pX=W*.032,pT=W*.011,pB=W*.01,aH=W*.0035,bw=Math.max(nw+rw,sw)+pX*2,bh=pT+ns*1.2+(small?ss*1.5:0)+pB+aH,bx=W/2-bw/2+ox,by=H-W*.05-bh+oy,rr=W*.005;
+      const pX=W*.032,pT=W*.011,pB=W*.01,aH=W*.0035,bw=shpW(L,'cbox',W,Math.max(nw+rw,sw)+pX*2),bh=pT+ns*1.2+(small?ss*1.5:0)+pB+aH,bx=W/2-bw/2+ox,by=H-W*.05-bh+oy,rr=W*.005;
       shp(x,W,H,L,'cbox',{x:bx,y:by,w:bw,h:bh},M,R,{a:(L.cbox_a??100)/100,r:rr});
       x.save();x.beginPath();if(x.roundRect)x.roundRect(bx,by,bw,bh,rr);else x.rect(bx,by,bw,bh);x.clip();x.fillStyle=P;x.fillRect(bx,by+bh-aH,bw,aH);x.restore();R.push({k:'cbox2',x:bx,y:by+bh-aH*2,w:bw,h:aH*2,shape:true});
       const sub=TH?TH.sub:mInk,ly=by+pT+ns*.6,lx=bx+bw/2-(nw+rw)/2;el='cbody';
@@ -6432,13 +6434,13 @@ function drawInfo(x,W,H,sc,opt){
   const rect=(rx,ry,rw,rh,fill,a=1,r=0)=>{x.save();x.globalAlpha=a;x.fillStyle=fill;x.beginPath();if(r&&x.roundRect)x.roundRect(rx,ry,rw,rh,r);else x.rect(rx,ry,rw,rh);x.fill();x.restore();};
   const st=p=>{const fs=W*lv(L,p+'Size','info')/100,f=lv(L,p+'Font','info'),w=lv(L,p+'Weight','info'),css=`"${f}", "Noto Sans KR", sans-serif`,sp=fs*lv(L,p+'Spacing','info')/100;return{fs,sp,font:`${w} ${fs}px ${css}`,t:{size:fs,weight:w,family:f,css,color:lv(L,p+'Color','info'),sp}};};
   // 띠: 왼쪽 글(굵게·넓은 자간) + 오른쪽 글
-  const band=(t1,t2,c1,c2,left,top,bh,kind)=>{const A=st('bn'),B=st('tm'),pad=o=>o.fs*W*.022/(W*.0135)*2;x.font=A.font;const w1=t1?spacedW(x,t1,A.sp)+pad(A):0;x.font=B.font;const w2=t2?spacedW(x,t2,B.sp)+pad(B):0;
+  const band=(t1,t2,c1,c2,left,top,bh,kind)=>{const A=st('bn'),B=st('tm'),pad=o=>o.fs*W*.022/(W*.0135)*2;x.font=A.font;const w1=t1?shpW(L,'bandr',W,spacedW(x,t1,A.sp)+pad(A)):0;x.font=B.font;const w2=t2?shpW(L,'band2r',W,spacedW(x,t2,B.sp)+pad(B)):0;
     return{w:w1+w2,draw(lx){if(w1){shp(x,W,H,L,'bandr',{x:lx,y:top,w:w1,h:bh},lv(L,'bandr_c','info'),SR,{a:alp('bandr')});T({kind,lines:[t1],...A.t,align:'center',ax:lx+w1/2,y0:top+bh/2-A.fs*.6,lh:A.fs*1.2,boxW:w1});}
       if(w2){shp(x,W,H,L,'band2r',{x:lx+w1,y:top,w:w2,h:bh},lv(L,'band2r_c','info'),SR,{a:alp('band2r')});T({kind:kind==='iband'?'itime':kind,lines:[t2],...B.t,align:'center',ax:lx+w1+w2/2,y0:top+bh/2-B.fs*.6,lh:B.fs*1.2,boxW:w2});}}};};
   if(it0.k==='sermon'){
     // 오른쪽 위 날짜 띠 · 가운데 큰 제목(배경에서 뽑은 연한 색) · 오른쪽 아래 성경 구절(위)과 설교자(아래)
     const D=st('bn'),dt=String(it0.date||svcDate()||'').trim();
-    if(dt){x.font=D.font;const dw=spacedW(x,dt,D.sp)+D.fs*2.4,dh=D.fs*2.3,dy=H*.095;shp(x,W,H,L,'bandr',{x:W-dw,y:dy,w:dw,h:dh},lv(L,'bandr_c','info'),SR,{a:alp('bandr')});
+    if(dt){x.font=D.font;const dw=shpW(L,'bandr',W,spacedW(x,dt,D.sp)+D.fs*2.4),dh=D.fs*2.3,dy=H*.095;shp(x,W,H,L,'bandr',{x:W-dw,y:dy,w:dw,h:dh},lv(L,'bandr_c','info'),SR,{a:alp('bandr')});
       T({kind:'iband',lines:[dt],...D.t,align:'center',ax:W-dw/2+D.sp/2,y0:dy+dh/2-D.fs*.6,lh:D.fs*1.2,boxW:dw});}
     const tl=(String(it0.title||'').replace(/\*\*/g,'').split('\n').map(l=>l.trim()).filter(Boolean));if(!tl.length)tl.push('설교 제목'); // 제목은 Enter로 여러 줄 (2026-11-28)
     let fs=W*L.size/100,sp=fs*L.spacing/100;x.font=`${TW} ${fs}px ${TF}`;const tw=Math.max(...tl.map(l=>spacedW(x,l,sp)));if(tw>W*.88){fs*=W*.88/tw;sp=fs*L.spacing/100;}const TL=+lv(L,'tLh','info')||1.2,th=fs*TL*tl.length,sa=L.tAlign||'center'; // 제목 줄간격·정렬 (2026-11-29, 기본은 예전 그대로 1.2·가운데)

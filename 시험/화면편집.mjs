@@ -77,6 +77,13 @@ try{
   is('설교: 날짜·구절을 슬라이드에서 고치면 그 칸에 저장',await ev(`const sc=edOf(bigCv).sc;return editTextOf('iband',sc)==='2026.1.25'&&editTextOf('inote',sc)==='창세기 12:1-9'&&editTextOf('itime',sc)==='최기순 목사'&&infoField(sc.item,'iband')==='date'&&infoField(sc.item,'inote')==='ref'`));
   await ev(`INFO.find(o=>o.id==='a4').sub='창세기 강해';drawSlide();await W(200);return 1`);
   is('설교: 부제목을 적으면 제목 아래에',await ev(`const l=edOf(bigCv).lay,t=l.regions.find(r=>r.k==='ititle'),s=l.regions.find(r=>r.k==='isub');return !!s&&s.y>t.y+t.h*.8&&infoField(edOf(bigCv).sc.item,'isub')==='sub'`));
+  // 폭을 손으로 정한 띠: 자간을 바꿔도 띠는 제자리, 글자는 띠 가운데 (2026-12-02 호감: 자간을 줄이면 띠가 밀리던 것)
+  const bandStay=(pre,key)=>ev(`const P=LOOK.info,g=()=>{const l=edOf(bigCv).lay,b=l.regions.find(r=>r.k==='bandr'),t=l.texts.find(t=>t.kind==='iband');return{x:b.x,w:b.w,tc:t.ax};};
+    P['${pre}bandr_w']=40;const out=[];for(const s of [60,0,120]){P['${pre}${key}']=s;drawSlide();await W(200);out.push(g());}delete P['${pre}bandr_w'];delete P['${pre}${key}'];drawSlide();await W(200);
+    return out.every(o=>Math.abs(o.x-out[0].x)<1&&Math.abs(o.w-bigCv.width*.4)<1&&Math.abs(o.tc-(o.x+o.w/2))<bigCv.width*.01)`);
+  is('설교: 날짜 띠 폭을 정해 두면 자간을 바꿔도 띠는 오른쪽 끝 제자리 · 날짜는 띠 가운데',await bandStay('k_sermon_','bnSpacing'));
+  await prep('info:a1','full',true);
+  is('표지: 띠 폭을 정해 두면 자간을 바꿔도 띠는 제자리 · 글은 띠 가운데',await bandStay('k_cover_','bnSpacing'));
   // 2) 순서 화면
   await prep('info:a2','full',true);await ev(`INFO.find(o=>o.id==='a2').body='대표기도\\n홍길동 장로';drawSlide();await W(300);return 1`);
   is('순서: 순서 이름과 맡은 이가 따로',await ev(`const l=edOf(bigCv).lay,h=l.regions.find(r=>r.k==='ihead'),n=l.regions.find(r=>r.k==='inotice');return !!h&&!!n&&n.y>h.y+h.h*.8`));
