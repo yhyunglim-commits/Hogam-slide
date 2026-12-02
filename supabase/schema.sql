@@ -1745,3 +1745,91 @@ create policy "우리 교회 접속 방에만 알려요" on realtime.messages fo
                and realtime.topic() in (select 'online:' || church_id from public.members where user_id = auth.uid() and public.in_church(church_id)))
            or (realtime.messages.extension = 'broadcast'
                and realtime.topic() in (select 'remote:' || church_id from public.members where user_id = auth.uid() and public.in_church(church_id))));
+
+-- ───────────── 21단계 추가 (2026-12-02): OBS 주소 ─────────────
+-- OBS '브라우저 소스'에 넣는 교회 전용 주소. 로그인 없이 지금 송출 중인 장의 '글자만(투명)' 그림 한 장만 받아요.
+-- 열쇠는 만들 때 화면에 한 번만 주고, 서버에는 sha256 값만 둬요. 교회마다 하나 · 새로 만들면 옛 주소는 바로 끊겨요 · 기한 없음.
+-- 열쇠는 24바이트(192비트) 무작위라 맞혀서 들어오는 건 불가능해요. 그래서 틀린 횟수로 막지는 않아요.
+-- 만들기·끊기는 교회 관리자만, 그림 올리기는 그 교회 팀원만. 주소로는 받기만 돼요(화면을 바꿀 수 없어요).
+create table if not exists public.obs_links (
+  church_id  uuid primary key references public.churches on delete cascade,
+  token_hash text not null unique,
+  created_by uuid references auth.users on delete set null,
+  created_at timestamptz not null default now()
+);
+-- 교회마다 지금 그림 한 줄. png가 null이면 아무것도 안 띄워요(송출 끝 · 검은 화면 · 자막 지움)
+create table if not exists public.obs_frames (
+  church_id uuid primary key references public.churches on delete cascade,
+  seq       bigint not null default 0,
+  png       text check (png is null or (png like 'data:image/png;base64,%' and char_length(png) <= 3000000)),
+  at        timestamptz not null default now()
+);
+alter table public.obs_links enable row level security;
+alter table public.obs_frames enable row level security;
+revoke all on public.obs_links, public.obs_frames from public, anon, authenticated;
+
+-- 주소 만들기(관리자): 새 열쇠를 돌려줘요. 옛 열쇠·옛 그림은 지워요
+create or replace function public.obs_link_new() returns text
+language plpgsql security definer set search_path = public as $$
+declare c uuid := public.my_church(); t text;
+begin
+  if c is null or not public.is_admin(c) then raise exception '교회 관리자만 OBS 주소를 만들 수 있어요'; end if;
+  t := translate(encode(extensions.gen_random_bytes(24), 'base64'), '+/', '-_');
+  insert into public.obs_links (church_id, token_hash, created_by) values (c, encode(extensions.digest(t, 'sha256'), 'hex'), auth.uid())
+    on conflict (church_id) do update set token_hash = excluded.token_hash, created_by = excluded.created_by, created_at = now();
+  delete from public.obs_frames where church_id = c;
+  return t;
+end $$;
+-- 주소 끊기(관리자)
+create or replace function public.obs_link_off() returns boolean
+language plpgsql security definer set search_path = public as $$
+declare c uuid := public.my_church();
+begin
+  if c is null or not public.is_admin(c) then raise exception '교회 관리자만 OBS 주소를 끊을 수 있어요'; end if;
+  delete from public.obs_links where church_id = c;
+  delete from public.obs_frames where church_id = c;
+  return true;
+end $$;
+-- 주소가 있는지(팀원): 있으면 송출 컴퓨터가 그림을 올려요
+create or replace function public.obs_link_info() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when public.my_church() is null then null
+    else (select jsonb_build_object('on', true, 'at', created_at) from public.obs_links where church_id = public.my_church()) end;
+$$;
+-- 그림 올리기(팀원): 주소가 없으면 저장하지 않아요. 번호는 서버가 올려요
+create or replace function public.obs_push(p_png text) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare c uuid := public.my_church(); n bigint;
+begin
+  if c is null or not public.in_church(c) then raise exception '팀원만 올릴 수 있어요'; end if;
+  if not exists (select 1 from public.obs_links where church_id = c) then return null; end if;
+  insert into public.obs_frames (church_id, seq, png, at) values (c, 1, p_png, now())
+    on conflict (church_id) do update set seq = public.obs_frames.seq + 1, png = excluded.png, at = now()
+    returning seq into n;
+  return n;
+end $$;
+-- 그림 받기(OBS, 로그인 없음): 열쇠가 맞을 때만. 번호가 같으면 그림은 빼고 돌려줘요(가볍게 자주 물을 수 있게).
+-- 12시간 넘게 안 바뀐 그림은 띄우지 않아요(송출 창을 닫지 않고 끝낸 경우). 쉬는 교회도 안 돼요
+create or replace function public.obs_pull(p_token text, p_seq bigint default -1) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare c uuid; f public.obs_frames;
+begin
+  if p_token is null or char_length(p_token) <> 32 then return jsonb_build_object('ok', false); end if;
+  select l.church_id into c from public.obs_links l join public.churches ch on ch.id = l.church_id
+   where l.token_hash = encode(extensions.digest(p_token, 'sha256'), 'hex') and ch.suspended_at is null;
+  if c is null then return jsonb_build_object('ok', false); end if;
+  select * into f from public.obs_frames where church_id = c;
+  if f.church_id is null or f.at < now() - interval '12 hours' then return jsonb_build_object('ok', true, 'seq', 0, 'png', null); end if;
+  if f.seq = p_seq then return jsonb_build_object('ok', true, 'seq', f.seq, 'same', true); end if;
+  return jsonb_build_object('ok', true, 'seq', f.seq, 'png', f.png);
+end $$;
+revoke execute on function public.obs_link_new(), public.obs_link_off(), public.obs_link_info(), public.obs_push(text), public.obs_pull(text, bigint) from public, anon;
+grant execute on function public.obs_link_new(), public.obs_link_off(), public.obs_link_info(), public.obs_push(text) to authenticated;
+grant execute on function public.obs_pull(text, bigint) to anon, authenticated;
+-- 하루 지난 그림(가사·설교 글이 들어 있어요)은 날마다 지워요
+create or replace function public.clear_old_obs_frames() returns void
+language sql security definer set search_path = public as $$
+  delete from public.obs_frames where at < now() - interval '1 day';
+$$;
+select cron.schedule('hogam-clear-obs-frames', '10 19 * * *', 'select public.clear_old_obs_frames()');
+revoke execute on function public.clear_old_obs_frames() from public, anon, authenticated;

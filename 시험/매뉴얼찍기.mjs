@@ -103,6 +103,11 @@ try{
   await send('Emulation.setDeviceMetricsOverride',{width:1180,height:737,deviceScaleFactor:1.5,mobile:false},S);
   await ev(`$('lvStart').click()`);await z(1800);await ev(`document.activeElement.blur();$('lvClk').textContent='00:05'`);
   await cap('live','다음을 눌러 넘겨요','#lvGo',1178,'#livebox');
+  // OBS (2026-12-02): 관리자가 주소를 만들어 복사해요. 서버 함수는 흉내만
+  await ev(`me={...(me||{}),id:me?.id||'u1',name:me?.name||'관리자',church:CH,role:'admin'};const r0=sb.rpc.bind(sb);sb.rpc=async(f,a)=>f==='obs_link_info'?{data:null,error:null}:f==='obs_link_new'?{data:'Ab3dEf7hIj9kLm1nOp2qRs4tUv6wXy8z',error:null}:f==='obs_push'?{data:1,error:null}:r0(f,a);return 1`);
+  await cap('live','OBS로 방송한다면 OBS 단추를 눌러요','#lvObs',1178,'#livebox');
+  await ev(`$('lvObs').click();await new Promise(r=>setTimeout(r,300));$('obsNew').click();await new Promise(r=>setTimeout(r,500));$('obsUrl').value='https://yhyunglim-commits.github.io/Hogam-slide/obs.html#t=Ab3dEf7hIj9kLm1nOp2qRs4tUv6wXy8z';document.activeElement.blur();return 1`); // 사진엔 실제 사이트 주소 모양으로
+  await cap('live','주소를 복사해 OBS 브라우저 소스에 넣어요','#obsCopy',560,'#obsDlg');
   fs.writeFileSync(path.join(DIR,'list.json'),JSON.stringify(M,null,1));
 }catch(e){console.log('멈춤',e.message);process.exitCode=1;}
 ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(process.exitCode||0);

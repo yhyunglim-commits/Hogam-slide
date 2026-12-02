@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>호감슬라이드 OBS</title>
+<!-- OBS '브라우저 소스'용: 지금 송출 중인 장의 글자만 투명 배경에 띄워요. 주소 뒤 #t=열쇠 (서버로 안 가는 자리) -->
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+img{position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;display:none}
+img.on{display:block}
+/* OBS 밖(보통 브라우저)에서 열면 확인 화면: 투명한 곳을 바둑판으로, 아래에 연결 상태 */
+body.check{background:#2a2a2e repeating-conic-gradient(#3a3a40 0 25%,transparent 0 50%) 0 0/32px 32px}
+#st{display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);margin:0;padding:10px 18px;border-radius:99px;background:rgba(0,0,0,.8);color:#fff;font:500 14px -apple-system,"Malgun Gothic",sans-serif;white-space:nowrap}
+body.check #st{display:block}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<img id="a" alt=""><img id="b" alt="">
+<p id="st">연결하는 중…</p>
+<script>
+'use strict';
+const CFG=window.HOGAM_CONFIG||{},T=(location.hash.match(/[#&]t=([A-Za-z0-9_-]{32})/)||[])[1],inObs=!!window.obsstudio,st=document.getElementById('st');
+if(!inObs)document.body.classList.add('check');
+const say=t=>{st.textContent=t;};
+let seq=-1,cur=document.getElementById('a'),nxt=document.getElementById('b'),fails=0,shown=null;
+// 번호가 바뀌었을 때만 그림이 와요. 송출 중이면 0.3초마다, 아니면 3초마다 물어요
+async function pull(){
+  let wait=3000;
+  try{
+    const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/obs_pull',{method:'POST',cache:'no-store',headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:'Bearer '+CFG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:T,p_seq:seq})});
+    const d=r.ok?await r.json():null;
+    if(!d)throw new Error(r.status);
+    fails=0;
+    if(!d.ok){show(null);say('이 주소는 끊겼어요. 호감슬라이드 송출 화면에서 새 OBS 주소를 받아 주세요');setTimeout(pull,10000);return;}
+    if(!d.same){seq=d.seq;await show(d.png||null);}
+    wait=shown?300:1000; // 송출 중이 아니거나 검은 화면이면 1초마다
+    say(shown?'연결됨 · 송출 중인 글자가 보여요':'연결됨 · 송출을 시작하면 글자가 나와요');
+  }catch(e){fails++;wait=Math.min(10000,1000*fails);say('서버에 닿지 않아요. 인터넷을 확인해 주세요');}
+  setTimeout(pull,wait);
+}
+// 다음 그림을 다 읽은 뒤 바꿔서 깜빡이지 않게
+async function show(png){
+  if(!png){cur.classList.remove('on');shown=null;return;}
+  if(png===shown)return;
+  nxt.src=png;try{await nxt.decode();}catch(e){}
+  nxt.classList.add('on');cur.classList.remove('on');[cur,nxt]=[nxt,cur];shown=png;
+}
+if(!T||!CFG.SUPABASE_URL)say('주소가 올바르지 않아요. 호감슬라이드에서 OBS 주소를 다시 복사해 주세요');else pull();
+</script>
+</body>
+</html>
