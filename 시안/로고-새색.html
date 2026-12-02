@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로고 시안 — 색·재질·글자 새로 (2026-12-02)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+body{margin:0;background:#F4F5F7;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;color:#191F28;-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:24px;margin:0 0 6px}.sub{color:#6B7684;margin:0 0 28px;font-size:14px}
+.opt{display:grid;grid-template-columns:200px 1fr 1fr 150px;gap:14px;align-items:stretch;margin-bottom:18px}
+.tag{background:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.tag b{font-size:20px}.tag span{font-size:13px;color:#6B7684;line-height:1.5}
+.cur .tag b{color:#8B95A1}
+.card{border-radius:18px;display:flex;align-items:center;justify-content:center;gap:14px;padding:26px 20px}
+.light{background:#fff}.dark{background:#1C1C1E}
+.card svg{width:64px;height:64px;flex:none}
+.wm{font-size:30px;white-space:nowrap;line-height:1}
+.dark .wm{color:#fff}
+.tiny{display:grid;grid-template-rows:1fr 1fr;gap:8px}
+.tiny>div{border-radius:14px;display:flex;align-items:center;justify-content:center;gap:12px}
+.tiny svg.s32{width:32px;height:32px}.tiny svg.s16{width:16px;height:16px}
+/* 글자 */
+.wm-cur{font-weight:700;letter-spacing:-.01em}
+.wm-a{font-weight:800;letter-spacing:-.06em}
+.wm-b{font-weight:800;letter-spacing:-.045em}.wm-b i{font-style:normal;font-weight:500;color:#4E5968}.dark .wm-b i{color:#B0B8C1}.wm-b em{font-style:normal;color:#2B66F6}.dark .wm-b em{color:#5B8CFF}
+.wm-c{font-weight:300;letter-spacing:.02em}.wm-c em{font-style:normal;font-weight:800;letter-spacing:-.03em;color:#F04D2E}
+@media (max-width:900px){.opt{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>로고 시안 — 색·재질·글자 새로</h1>
+<p class="sub">세 안 모두 입체·그라데이션·빛 테두리를 빼고 평평한 색 면으로만 그렸어요. 오른쪽 끝은 탭 아이콘 크기(32px·16px)예요.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="#fff"/><rect x="55" y="0" width="10" height="120" fill="#000"/><rect x="0" y="45" width="120" height="10" fill="#000"/></mask>
+    <mask id="cutC" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="#fff"/><rect x="61" y="0" width="9" height="120" fill="#000"/><rect x="0" y="55" width="120" height="9" fill="#000"/></mask>
+    <linearGradient id="cb" gradientUnits="userSpaceOnUse" x1="30" y1="16" x2="88" y2="104"><stop offset="0" stop-color="#6EB1FF"/><stop offset=".5" stop-color="#3586F7"/><stop offset="1" stop-color="#1B57D6"/></linearGradient>
+  </defs>
+  <!-- 지금 로고(비교용, 간단히 옮김) -->
+  <symbol id="m-cur" viewBox="0 0 120 120"><g mask="url(#cut)"><rect x="8" y="16" width="104" height="72" rx="19" fill="url(#cb)"/></g><rect x="39" y="95" width="42" height="9" rx="4.5" fill="url(#cb)"/></symbol>
+  <!-- A 잉크: 받침 없는 화면 한 장, 한 색 -->
+  <symbol id="m-a" viewBox="0 0 120 120"><g mask="url(#cut)"><rect x="6" y="18" width="108" height="74" rx="22" fill="currentColor"/></g></symbol>
+  <!-- B 플랫 블루 + 따뜻한 점 -->
+  <symbol id="m-b" viewBox="0 0 120 120"><g mask="url(#cut)"><rect x="8" y="8" width="104" height="104" rx="30" fill="#2B66F6"/></g><circle cx="60" cy="50" r="9" fill="#FFC531"/></symbol>
+  <!-- C 웜 코랄: 겹친 슬라이드 두 장 -->
+  <symbol id="m-c" viewBox="0 0 120 120"><rect x="6" y="14" width="86" height="62" rx="16" fill="#FFB8A6"/><g mask="url(#cutC)"><rect x="28" y="36" width="86" height="62" rx="16" fill="#F04D2E"/></g></symbol>
+</svg>
+
+<section class="opt cur">
+  <div class="tag"><b>지금</b><span>입체 블루 그라데이션 + 빛 번짐. 비교용.</span></div>
+  <div class="card light"><svg><use href="#m-cur"/></svg><span class="wm wm-cur">호감슬라이드</span></div>
+  <div class="card dark"><svg><use href="#m-cur"/></svg><span class="wm wm-cur">호감슬라이드</span></div>
+  <div class="tiny"><div class="light"><svg class="s32"><use href="#m-cur"/></svg><svg class="s16"><use href="#m-cur"/></svg></div><div class="dark"><svg class="s32"><use href="#m-cur"/></svg><svg class="s16"><use href="#m-cur"/></svg></div></div>
+</section>
+
+<section class="opt">
+  <div class="tag"><b>A · 잉크</b><span>검정 한 색(어두운 화면에선 흰색). 받침을 빼고 화면 한 장만. 글자는 아주 굵고 촘촘하게.</span></div>
+  <div class="card light" style="color:#191F28"><svg><use href="#m-a"/></svg><span class="wm wm-a">호감슬라이드</span></div>
+  <div class="card dark" style="color:#fff"><svg><use href="#m-a"/></svg><span class="wm wm-a">호감슬라이드</span></div>
+  <div class="tiny"><div class="light" style="color:#191F28"><svg class="s32"><use href="#m-a"/></svg><svg class="s16"><use href="#m-a"/></svg></div><div class="dark" style="color:#fff"><svg class="s32"><use href="#m-a"/></svg><svg class="s16"><use href="#m-a"/></svg></div></div>
+</section>
+
+<section class="opt">
+  <div class="tag"><b>B · 플랫 블루</b><span>맑은 파랑 한 색, 둥근 네모 앱 아이콘 모양. 십자 가운데 노란 점 하나(지금의 따뜻한 빛을 평평하게). 글자는 '호감'만 파랑.</span></div>
+  <div class="card light"><svg><use href="#m-b"/></svg><span class="wm wm-b"><em>호감</em><i>슬라이드</i></span></div>
+  <div class="card dark"><svg><use href="#m-b"/></svg><span class="wm wm-b"><em>호감</em><i>슬라이드</i></span></div>
+  <div class="tiny"><div class="light"><svg class="s32"><use href="#m-b"/></svg><svg class="s16"><use href="#m-b"/></svg></div><div class="dark"><svg class="s32"><use href="#m-b"/></svg><svg class="s16"><use href="#m-b"/></svg></div></div>
+</section>
+
+<section class="opt">
+  <div class="tag"><b>C · 웜 코랄</b><span>따뜻한 주황 두 톤. 슬라이드 두 장이 겹친 모양, 앞장에 십자 틈. 글자는 '호감'만 굵게.</span></div>
+  <div class="card light"><svg><use href="#m-c"/></svg><span class="wm wm-c"><em>호감</em>슬라이드</span></div>
+  <div class="card dark"><svg><use href="#m-c"/></svg><span class="wm wm-c"><em>호감</em>슬라이드</span></div>
+  <div class="tiny"><div class="light"><svg class="s32"><use href="#m-c"/></svg><svg class="s16"><use href="#m-c"/></svg></div><div class="dark"><svg class="s32"><use href="#m-c"/></svg><svg class="s16"><use href="#m-c"/></svg></div></div>
+</section>
+</main></body></html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로고 C안 다듬기 — 각도 × 빛줄기 (2026-12-02)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+body{margin:0;background:#F4F5F7;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;color:#191F28;-webkit-font-smoothing:antialiased}
+main{max-width:1280px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:24px;margin:0 0 6px}.sub{color:#6B7684;margin:0 0 24px;font-size:14px}
+.grid{display:grid;grid-template-columns:110px repeat(3,1fr);gap:12px}
+.ch{font-size:13px;color:#6B7684;font-weight:600;padding:0 4px}
+.rh{display:flex;align-items:center;font-size:17px;font-weight:700}
+.cell{background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.big{display:grid;place-items:center;padding:18px 0 10px}.big img{width:120px;height:120px}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#1C1C1E;color:#fff;font-weight:700;font-size:16px}.bar img{width:30px;height:30px}
+.bar.lt{background:#F7F8FA;color:#191F28}
+.ico{display:flex;align-items:center;gap:10px;margin-left:auto}.ico img.s32{width:32px;height:32px}.ico img.s16{width:16px;height:16px}
+.cur{margin-top:28px;display:flex;gap:16px;align-items:center;color:#6B7684;font-size:13px}
+.cur img{width:80px;height:80px}
+</style></head><body><main>
+<h1>로고 C안 다듬기 — 각도 × 빛줄기</h1>
+<p class="sub">이번엔 브라우저 3D가 아니라 기울어진 모양을 그대로 그린 진짜 로고 파일이에요(탭·홈 화면 아이콘에도 그대로 쓸 수 있어요). 칸마다 위는 크게, 아래 두 줄은 어두운·밝은 사이드바와 탭 아이콘(32·16px).</p>
+<div class="grid" id="g"></div>
+<div class="cur"><img src="../brand/logo.svg" alt=""> 비교용: 지금 로고(정면)</div>
+<script>
+const A=[14,20,26],B=[[2,'빛줄기 두 줄'],[1,'빛줄기 한 줄'],[0,'빛줄기 없음 (밝기 차만)']];
+let h='<div></div>'+B.map(b=>`<div class="ch">${b[1]}</div>`).join('');
+for(const a of A){h+=`<div class="rh">${a}°</div>`;for(const [b] of B){const s=`로고-C/c-${a}-${b}.svg`;
+  h+=`<div class="cell"><div class="big"><img src="${s}" alt=""></div>
+  <div class="bar"><img src="${s}" alt="">호감슬라이드<span class="ico"><img class="s32" src="${s}" alt=""><img class="s16" src="${s}" alt=""></span></div>
+  <div class="bar lt"><img src="${s}" alt="">호감슬라이드<span class="ico"><img class="s32" src="${s}" alt=""><img class="s16" src="${s}" alt=""></span></div></div>`;}}
+document.getElementById('g').innerHTML=h;
+</script>
+</main></body></html>

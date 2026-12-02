@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로고 시안 — 화면을 살짝 틀어 비추는 느낌 (2026-12-02)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+body{margin:0;background:#F4F5F7;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;color:#191F28;-webkit-font-smoothing:antialiased}
+main{max-width:1320px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:24px;margin:0 0 6px}.sub{color:#6B7684;margin:0 0 28px;font-size:14px}
+.head,.opt{display:grid;grid-template-columns:180px 1.1fr 1fr 1fr 130px;gap:12px}
+.head{font-size:12px;color:#8B95A1;margin-bottom:8px;padding:0 4px}
+.opt{margin-bottom:14px}
+.tag{background:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tag b{font-size:19px}.tag span{font-size:12.5px;color:#6B7684;line-height:1.5}
+.cur .tag b{color:#8B95A1}
+.card{border-radius:18px;display:flex;align-items:center;justify-content:center;gap:12px;padding:22px 14px}
+.light{background:#fff}.dark{background:#1C1C1E}
+.mk{flex:none;perspective:220px;display:grid;place-items:center}
+.mk svg{display:block;width:100%;height:100%}
+.big .mk{width:130px;height:130px;perspective:300px}.mid .mk{width:56px;height:56px;perspective:130px}.tiny .s32{perspective:74px}.tiny .s16{perspective:37px}
+.wm{font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;line-height:1}.dark .wm{color:#fff}
+.tiny{display:grid;grid-template-rows:1fr 1fr;gap:8px}
+.tiny>div{border-radius:14px;display:flex;align-items:center;justify-content:center;gap:12px}
+.tiny .s32{width:32px;height:32px}.tiny .s16{width:16px;height:16px}
+/* 기울기 */
+.t-a svg{transform:rotateY(-24deg)}
+.t-b svg{transform:rotateY(-24deg) rotateX(8deg)}
+.t-c svg{transform:rotateY(-24deg)}
+@media (max-width:1000px){.head{display:none}.opt{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>로고 시안 — 화면을 살짝 틀어 비추는 느낌</h1>
+<p class="sub">지금 로고 그대로, 화면만 옆으로 살짝 돌렸어요. 시안이라 브라우저 3D로 기울였고, 정하면 로고 파일 자체를 다시 그려요.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="#fff"/><rect x="56.5" y="0" width="7" height="120" fill="#000"/><rect x="0" y="40.5" width="120" height="7" fill="#000"/></mask>
+    <linearGradient id="g0" gradientUnits="userSpaceOnUse" x1="30" y1="16" x2="88" y2="104"><stop offset="0" stop-color="#6EB1FF"/><stop offset=".5" stop-color="#3586F7"/><stop offset="1" stop-color="#1B57D6"/></linearGradient>
+    <linearGradient id="r0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="l0" gradientUnits="userSpaceOnUse" cx="60" cy="44" r="38"><stop offset="0" stop-color="#FFFBEF"/><stop offset=".12" stop-color="#FFF4D6" stop-opacity=".9"/><stop offset=".4" stop-color="#FFE9B0" stop-opacity=".28"/><stop offset="1" stop-color="#FFE9B0" stop-opacity="0"/></radialGradient>
+    <!-- 비스듬히 지나가는 빛줄기 -->
+    <linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="8" y1="16" x2="112" y2="88"><stop offset=".18" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".38"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".56" stop-color="#fff" stop-opacity=".18"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <!-- 빛이 들어오는 쪽(왼쪽)이 밝고 먼 쪽이 어두움 -->
+    <linearGradient id="side" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="112" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0A2A7A" stop-opacity=".22"/></linearGradient>
+  </defs>
+  <symbol id="m0" viewBox="0 0 120 120"><g mask="url(#cut)"><rect x="8" y="16" width="104" height="72" rx="19" fill="url(#g0)"/><rect x="8" y="16" width="104" height="72" rx="19" fill="url(#l0)"/><rect x="8.6" y="16.6" width="102.8" height="70.8" rx="18.4" fill="none" stroke="url(#r0)" stroke-width="1.2"/></g><rect x="39" y="95" width="42" height="9" rx="4.5" fill="url(#g0)"/></symbol>
+  <symbol id="mS" viewBox="0 0 120 120"><g mask="url(#cut)"><rect x="8" y="16" width="104" height="72" rx="19" fill="url(#g0)"/><rect x="8" y="16" width="104" height="72" rx="19" fill="url(#side)"/><rect x="8" y="16" width="104" height="72" rx="19" fill="url(#l0)"/><rect x="8" y="16" width="104" height="72" rx="19" fill="url(#sheen)"/><rect x="8.6" y="16.6" width="102.8" height="70.8" rx="18.4" fill="none" stroke="url(#r0)" stroke-width="1.2"/></g><rect x="39" y="95" width="42" height="9" rx="4.5" fill="url(#g0)"/></symbol>
+</svg>
+
+<div class="head"><span></span><span>크게</span><span>사이드바 (밝은)</span><span>사이드바 (어두운)</span><span>탭 아이콘</span></div>
+<div id="rows"></div>
+<script>
+const R=[
+  ['m0','','지금','비교용. 정면.',1],
+  ['m0','t-a','A · 살짝 돌림','옆으로 24° 돌림. 오른쪽이 가까워 보여요.'],
+  ['m0','t-b','B · 돌림 + 올려다봄','옆으로 돌리고 아래에서 살짝 올려다본 각도. 무대 위 스크린 느낌.'],
+  ['mS','t-c','C · 돌림 + 빛','A에 빛을 더함. 한쪽은 밝고 반대쪽은 살짝 어둡게, 비스듬한 빛줄기 두 줄.'],
+];
+const m=(id,t,c)=>`<span class="mk ${t} ${c||''}"><svg><use href="#${id}"/></svg></span>`;
+document.getElementById('rows').innerHTML=R.map(([id,t,n,d,cur])=>`<section class="opt${cur?' cur':''}">
+  <div class="tag"><b>${n}</b><span>${d}</span></div>
+  <div class="card light big">${m(id,t)}</div>
+  <div class="card light mid">${m(id,t)}<span class="wm">호감슬라이드</span></div>
+  <div class="card dark mid">${m(id,t)}<span class="wm">호감슬라이드</span></div>
+  <div class="tiny"><div class="light">${m(id,t,'s32')}${m(id,t,'s16')}</div><div class="dark">${m(id,t,'s32')}${m(id,t,'s16')}</div></div>
+</section>`).join('');
+</script>
+</main></body></html>

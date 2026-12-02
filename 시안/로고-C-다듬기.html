@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로고 C안 다듬기 2 — 로고 세부 × 옆 글씨 (2026-12-02)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+body{margin:0;background:#F4F5F7;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;color:#191F28;-webkit-font-smoothing:antialiased}
+main{max-width:1400px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:24px;margin:0 0 6px}.sub{color:#6B7684;margin:0 0 24px;font-size:14px}
+.grid{display:grid;grid-template-columns:150px repeat(5,1fr);gap:10px}
+.ch{font-size:13px;color:#6B7684;font-weight:600;padding:0 4px;line-height:1.4}
+.rh{display:flex;flex-direction:column;justify-content:center;gap:6px;font-size:15px;font-weight:700}.rh img{width:88px;height:88px}.rh small{font-weight:400;color:#6B7684;font-size:12px;line-height:1.4}
+.cell{border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.lk{display:flex;align-items:center;gap:8px;padding:18px 14px;background:#fff;justify-content:center}.lk.dk{background:#1C1C1E;color:#fff}
+.lk img{width:40px;height:40px;flex:none}
+.w{font-size:22px;white-space:nowrap;line-height:1}
+.w1{font-weight:700;letter-spacing:-.01em}
+.w2{font-weight:800;letter-spacing:-.05em}
+.w3{font-weight:800;letter-spacing:-.04em}.w3 i{font-style:normal;font-weight:500;color:#6B7684}.dk .w3 i{color:#B0B8C1}
+.w4{font-weight:800;letter-spacing:-.04em}.w4 em{font-style:normal;background:linear-gradient(160deg,#5AA2FF,#2F74F0 55%,#1B57D6);-webkit-background-clip:text;background-clip:text;color:transparent}.dk .w4 em{background:linear-gradient(160deg,#8CC0FF,#4A8DFF)}.dk .w4 em{-webkit-background-clip:text;background-clip:text}
+.w5{font-weight:800;letter-spacing:-.04em;display:inline-block;transform:skewX(-7deg)}
+</style></head><body><main>
+<h1>로고 C안 다듬기 2 — 로고 세부 × 옆 글씨</h1>
+<p class="sub">세 로고 모두 24° · 빛줄기 한 줄. 가로는 옆 글씨 다섯 가지, 칸마다 위는 밝은 화면·아래는 어두운 사이드바예요.</p>
+<div class="grid" id="g"></div>
+<script>
+const L=[['d-1','① 그대로','24° 한 줄 그대로'],['d-2','② 가늘게','십자 틈 가늘게 · 받침 짧게'],['d-3','③ 부드럽게','모서리 더 둥글게 · 빛 번짐 덜 · 받침 짧게']];
+const W=[['w1','가. 지금 글씨','호감슬라이드'],['w2','나. 굵고 촘촘하게','호감슬라이드'],['w3',"다. '호감'만 굵게",'호감<i>슬라이드</i>'],['w4',"라. '호감'을 로고 파랑으로",'<em>호감</em>슬라이드'],['w5','마. 로고처럼 살짝 기울임','호감슬라이드']];
+let h='<div></div>'+W.map(w=>`<div class="ch">${w[1]}</div>`).join('');
+for(const [id,n,d] of L){h+=`<div class="rh"><img src="로고-C/${id}.svg" alt="">${n}<small>${d}</small></div>`;
+  for(const [c,,t] of W)h+=`<div class="cell"><div class="lk"><img src="로고-C/${id}.svg" alt=""><span class="w ${c}">${t}</span></div><div class="lk dk"><img src="로고-C/${id}.svg" alt=""><span class="w ${c}">${t}</span></div></div>`;}
+document.getElementById('g').innerHTML=h;
+</script>
+</main></body></html>
