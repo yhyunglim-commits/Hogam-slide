@@ -2737,7 +2737,9 @@ body.szing,body.szing *{user-select:none!important;-webkit-user-select:none!impo
 .rail #meBox .av{width:30px;height:30px;font-size:13px;border-radius:50%}
 .rail #meBox .mt{gap:1px}.rail #meBox b{font-size:14px}
 .meai{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meai[hidden]{display:none}.meai.lo{color:var(--warn-ink,#b54708)}.meai.no{color:var(--bad,#d92d20)}
-.rail .railfoot .rfrow .railmail{flex:none;width:32px;height:32px;margin:0;padding:0;border:0;background:none;border-radius:9px;display:grid;place-items:center;color:var(--text2);font-size:19px}
+.rail .railfoot .rfrow .railmail{flex:none;width:32px;height:32px;margin:0;padding:0;border:0;background:none;border-radius:9px;display:grid;place-items:center;color:var(--text3);font-size:19px}
+/* 한 줄일 땐 톱니와 같은 높이 (예전 '메일 단추 위 8px'은 접힌 세로 줄에만) 2026-12-02 */
+.rail .railfoot .rfrow #meBox+.railmail{margin-top:0}
 .rail .railfoot .rfrow .railmail:hover{background:var(--glass2,var(--sunken));color:var(--text)}
 .railmail .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .rail .railuse{display:none!important}
@@ -2748,6 +2750,7 @@ body.szing,body.szing *{user-select:none!important;-webkit-user-select:none!impo
   body:not(.railpinned) .rail:not(:hover):not(:focus-within) .railnew{flex-direction:column;gap:6px}
   body:not(.railpinned) .rail:not(:hover):not(:focus-within) .railnew .newsess.conti{width:40px;height:40px}
   body:not(.railpinned) .rail:not(:hover):not(:focus-within) .railfoot .rfrow{flex-direction:column;padding:8px 0 12px}
+  body:not(.railpinned) .rail:not(:hover):not(:focus-within) .railfoot .rfrow #meBox+.railmail{margin-top:8px}
   body:not(.railpinned) .rail:not(:hover):not(:focus-within) .meai{display:none}}
 @media (max-width:1100px){.rail{display:flex;flex-direction:column}.rail>:is(.railtop,.railsec[data-sec=hist]){flex:none}
   .rail [data-sec=lib]:not(.closed){flex:1 1 auto;min-height:110px;display:flex;flex-direction:column}.rail [data-sec=lib]:not(.closed)>*{flex:none}
