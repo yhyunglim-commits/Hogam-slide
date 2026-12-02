@@ -36,6 +36,9 @@ try{
     const mk=(i,name,song,days,by)=>({id:'t'+i,name,text:[song?'주 하나님 지으신 모든 세계\\n내 마음 속에 그리어 볼 때':'',info].filter(Boolean).join(gapStr()),results:song?[{title:song,sections:[{label:'1절',slides:[['주 하나님 지으신 모든 세계']]}]}]:[],verseIn:i%2?'요한복음 3:16':'',bTitle:'',created:now-days*D,updated:now-days*D,by});
     SESS=[mk(1,'11월 22일 주일예배','주 하나님 지으신 모든 세계',8,'윤형림'),mk(2,'11월 25일 수요예배','',5,'장광수'),mk(3,'새벽기도회','은혜 아니면',3,'윤형림'),mk(4,'추수감사 찬양제','나 같은 죄인',40,'윤형림'),mk(5,'11월 15일 주일예배','하나님의 은혜',15,'윤형림'),mk(6,'11월 8일 주일예배','',22,'윤형림'),mk(7,'금요기도회','',1,'윤형림')];
     curSess='t6';loadSession('t6');renderHist();await W(600);return 1`);
+  // 탭·즐겨찾기 아이콘: 앱·약관·개인정보 모든 쪽에 같은 주소(버전 포함)로 연결 (2026-12-02 호감: 사파리가 옛 로고를 기억)
+  {const icons=f=>(fs.readFileSync(path.join(ROOT,f),'utf8').match(/<link rel="(?:icon|apple-touch-icon)"[^>]*>/g)||[]).join('\n'),I=icons('index.html');
+   is('아이콘 연결이 모든 쪽에 같은 버전으로',/\?v=\d+/.test(I)&&I.split('\n').length===4&&['terms.html','terms2.html','privacy.html','privacy2.html'].every(f=>icons(f)===I));}
   // 아래 줄 톱니와 메일 아이콘 높이·색이 같음 (2026-12-02 호감)
   is('아래 줄 톱니와 메일 아이콘이 나란함',await ev(`const g=document.querySelector('.rail .megear i').getBoundingClientRect(),m=document.querySelector('#openMail i').getBoundingClientRect(),c=e=>getComputedStyle(document.querySelector(e)).color;return Math.abs((g.top+g.bottom)-(m.top+m.bottom))<2&&c('.rail .megear i')===c('#openMail i')`));
   // 앱 이름은 '호감슬라이드' 한 가지 (2026-12-02 호감)
