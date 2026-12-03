@@ -325,6 +325,31 @@ try{
      for(const wl of ['box','min','band','bi']){LOOK.word.wLay=wl;lookChanged();await run('word-'+wl);}
      INFO=INFO.filter(o=>o.id!=='st9'&&o.id!=='pt9');renderInfoList();if(window.rs)await rs();return JSON.stringify([...new Set(bad)])`);
    const B=JSON.parse(r);if(B.length)console.log('  ',B.slice(0,20).join(' · '));is('모든 화면: 전체 선택해서 옮기면 모든 항목이 같은 거리만큼',!B.length);}
+  // 광고 항목 (2026-12-03 호감 3번 · 시안/광고입력): 항목 하나 = 한 장 · 첫 줄 굵게(새 광고 기본, 예전 광고는 끔) · 넘어간 장은 굵은 첫 줄을 '(이어서)'와 다시 · 제목은 상자 밖 왼쪽 위(새 예배)
+  {const r=await ev(`if(window.rs)await rs();LOOK.info.style='full';LOOK.info.k_ad_lay='box';LOOK.info.maxLines=6;
+     INFO.push({id:'ad7',k:'ad',title:'교회 소식',fbOn:1,body:'추수감사 바자회\\n예배 후 교육관\\n수익금은 이웃에게\\n\\n성경 통독반\\n하나\\n둘\\n셋\\n넷\\n다섯\\n여섯\\n일곱'},{id:'ad6',k:'ad',title:'옛 광고',body:'첫 줄\\n둘째 줄'});renderInfoList();renderShots();await W(400);
+     const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const S=id=>allShots().filter(s=>s.iid===id),D=s=>drawScreen(cv,s,0,{}),tx=(l,k)=>l.texts.find(t=>t.kind===k),rg=(l,k)=>l.regions.find(r=>r.k===k);
+     const a=S('ad7'),o={장:a.length,hn:a.map(s=>s.hn).join(),hd:a[2]&&a[2].hd&&a[2].hd.join()};
+     {const l=D(a[0]),t=tx(l,'ibody');o.굵게=!!(t.rl&&t.rl[0][0]&&t.rl[0][0][2].weight>=700&&t.rl[0][0][1]===[...'추수감사 바자회'].length&&!(t.rl[1]||[]).length);}
+     {const l=D(a[2]),h=tx(l,'ihd'),b=tx(l,'ibody');o.이어서=!!h&&h.lines[0]==='성경 통독반 (이어서)'&&h.rl[0].length===2&&b.y0>h.y0&&!rg(l,'ihd')&&b.lines.join()==='여섯,일곱';}
+     {const l=D(S('ad6')[0]),t=tx(l,'ibody');o.옛=S('ad6')[0].hn===0&&!t.rl;}
+     INFO.find(x=>x.id==='ad7').fb=[1,0];renderShots();o.끔=S('ad7').map(s=>s.hn).join();INFO.find(x=>x.id==='ad7').fb=null;renderShots();
+     const pos=v=>{LOOK.info.k_ad_tOut=v;const l=D(S('ad7')[0]),h=rg(l,'ihead'),bx=rg(l,'box'),t=tx(l,'ihead');return{bot:h.y+h.h-bx.y,dx:h.x-bx.x,c:t.hex};};
+     o.밖=pos(true);o.안=pos(false);delete LOOK.info.k_ad_tOut;o.기본=[mkLook({}).info.k_ad_tOut,mkLook(lookDiff(mkLook({}))).info.k_ad_tOut,mkLook({info:{footer:'x'}}).info.k_ad_tOut].join();
+     return JSON.stringify(o)`);
+   const o=JSON.parse(r),ok=o.장===3&&o.hn==='1,1,0'&&o.hd==='성경 통독반'&&o.굵게&&o.이어서&&o.옛&&o.끔==='1,0,0'&&o.밖.bot<=0&&o.밖.bot>-60&&o.밖.dx>0&&o.밖.dx<1920*.035&&o.밖.c==='FFFFFF'&&o.안.bot>0&&o.기본==='true,true,false';
+   if(!ok)console.log('  ',r);is('광고: 항목마다 한 장 · 첫 줄 굵게 · 넘어간 장은 굵은 첫 줄 (이어서) · 예전 광고는 그대로 · 제목은 상자 밖(새 예배만)',ok);}
+  // 광고 입력칸: 항목마다 한 칸 · 첫 줄 굵게 칸 · ↑ ↓ × · 항목 더하기 · '작은 머리글'은 '글 + 사진'에서만
+  {const r=await ev(`setPage('info');infoSel=INFO.findIndex(x=>x.id==='ad7');renderInfoAll();await W(200);const B=$('infoEd'),o=INFO[infoSel],q=s=>B.querySelector(s),n=()=>B.querySelectorAll('[data-ab]').length,R={};
+     R.칸=n()===2&&q('[data-ab="0"]').value.startsWith('추수감사')&&q('[data-afb="0"]').checked&&!q('[data-f=band]')&&q('[data-amv="0,-1"]').disabled&&q('[data-amv="1,1"]').disabled;
+     q('[data-amv="0,1"]').click();await W(100);R.아래=o.body.startsWith('성경 통독반')&&B.querySelector('[data-ab="0"]').value.startsWith('성경');
+     B.querySelector('[data-afb="1"]').click();await W(100);R.굵게끔=JSON.stringify(o.fb)==='[1,0]';B.querySelector('[data-amv="1,-1"]').click();await W(100);R.위=o.body.startsWith('추수감사')&&JSON.stringify(o.fb)==='[0,1]';
+     const t=B.querySelector('[data-ab="1"]');t.value='성경 통독반\\n\\n\\n하나';t.dispatchEvent(new Event('input'));R.빈줄=infoParas(o.body).length===2;
+     B.querySelector('[data-aadd]').click();await W(100);R.더하기=n()===3&&infoParas(o.body).length===3&&adBold(o,2)&&document.activeElement===B.querySelector('[data-ab="2"]');
+     B.querySelector('[data-adel="2"]').click();await W(100);R.지우기=n()===2;
+     LOOK.info.k_ad_lay='photo';renderInfoEd();R.머리글=!!B.querySelector('[data-f=band]');LOOK.info.style='cap';renderInfoEd();R.자막=!B.querySelector('[data-f=band]');LOOK.info.style='full';LOOK.info.k_ad_lay='box';
+     INFO=INFO.filter(x=>x.id!=='ad7'&&x.id!=='ad6');infoSel=0;renderInfoAll();setPage('slides');if(window.rs)await rs();return JSON.stringify(R)`);
+   const o=JSON.parse(r),ok=Object.values(o).every(v=>v===true);if(!ok)console.log('  ',r);is('광고 입력칸: 항목마다 한 칸 · 첫 줄 굵게 · ↑ ↓ × · 더하기 · 작은 머리글은 글+사진에서만',ok);}
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.stack);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

@@ -64,10 +64,10 @@ try{
   is('말씀 칸: 고칠 곳 없으면 알림만',await ev(`return !document.querySelector('.edcol .spx')&&$('toast').textContent.includes('고칠 곳이 없어요')`));
   await ev(`FAKE('[{"line":1,"before":"쇼식","after":"소식","type":"오타","reason":"시험"},{"line":2,"before":"예배후","after":"예배 후","type":"띄어쓰기","reason":"시험"}]','[{"id":0,"keep":true,"after":"소식"},{"id":1,"keep":true,"after":"예배 후"}]');
     INFO=[{id:'ad1',k:'ad',title:'교회 쇼식',body:'예배후 모여요\\n둘째 줄'}];infoSel=0;setPage('info');renderInfoAll();await new Promise(r=>setTimeout(r,300));$('infoSpell').click();await new Promise(r=>setTimeout(r,500));return 1`);
-  is('광고 칸: 제목·내용 같이 검사, 칸 이름 표시',await ev(`const b=$('infoEd').querySelector('.spx');return !!b&&b.querySelectorAll('.spi').length===2&&b.textContent.includes('광고 제목')&&b.textContent.includes('광고 내용')`));
+  is('광고 칸: 제목·내용 같이 검사, 칸 이름 표시',await ev(`const b=$('infoEd').querySelector('.spx');return !!b&&b.querySelectorAll('.spi').length===2&&b.textContent.includes('광고 제목')&&b.textContent.includes('광고 항목 1')`));
   await shot('4-ad.png');
   await ev(`$('infoEd').querySelector('.spx [data-all]').click();await new Promise(r=>setTimeout(r,500));return 1`);
-  is('광고 칸: 모두 고치기 → 광고 글에 저장',await ev(`return INFO[0].title==='교회 소식'&&INFO[0].body==='예배 후 모여요\\n둘째 줄'&&$('infoEd').querySelector('[data-f=body]').value.startsWith('예배 후')`));
+  is('광고 칸: 모두 고치기 → 광고 글에 저장',await ev(`return INFO[0].title==='교회 소식'&&INFO[0].body==='예배 후 모여요\\n둘째 줄'&&$('infoEd').querySelector('[data-ab="0"]').value.startsWith('예배 후')`));
   is('광고 아닌 순서엔 단추 없음',await ev(`INFO.push({id:'n1',k:'notice',body:'기도\\n홍길동'});infoSel=1;renderInfoAll();return !$('infoSpell')`));
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.message);}

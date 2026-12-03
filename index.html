@@ -1825,6 +1825,15 @@ input[type=checkbox]{width:18px!important;height:18px!important;flex:none}
 .ied .fld textarea{min-height:90px;resize:vertical;line-height:1.6}
 .ied .fld textarea.big{min-height:260px}
 .ied .fld textarea.two{min-height:0;height:auto} /* 제목·순서 이름: 두 줄 칸 */
+.ied .aditems{display:grid;gap:10px}
+.ied .aditem{border:1px solid var(--line2);border-radius:11px;padding:8px 10px 10px;display:grid;gap:6px;background:var(--sunken)}
+.ied .adtop{display:flex;align-items:center;gap:8px}.ied .adtop .sp{flex:1}
+.ied .adno{font-size:12px;color:var(--text2);min-width:3.2em}
+.ied .adtop .ck{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--text2);font-weight:400}
+.ied .adtop .ib{border:0;background:none;color:var(--text2);width:28px;height:28px;border-radius:7px;display:grid;place-items:center;cursor:pointer}
+.ied .adtop .ib:hover:not(:disabled){background:var(--line);color:var(--text)}.ied .adtop .ib:disabled{opacity:.3;cursor:default}
+.ied .aditem textarea{min-height:84px}
+.ied .adadd{justify-self:start;margin-top:2px}
 .ied .hint2{font-size:12.5px;color:var(--text3);margin:-4px 0 0}
 .ied .chips{display:flex;flex-wrap:wrap;gap:6px}
 .ied .chips button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
@@ -4670,7 +4679,7 @@ const LOOK_DEF={
 };
 LOOK_DEF.quote={...LOOK_DEF.word};
 // 순서·광고 화면 (표지·안내·광고·고백문)
-LOOK_DEF.info={k_cover_font:'Nanum Myeongjo',k_notice_nStack:true,k_sermon_sLay:'b',font:'Noto Sans KR',weight:800,font2:'Gowun Batang',size:8.5,nSize:3.6,bSize:2.5,spacing:-4,lineH:1.6,maxLines:6,align:'center',color:'#ffffff',boxText:'#1d1d1d',box:90,bandColor:'#22455F',band2Color:'#4D7D86',tag1:'주일예배',tag2:'SUNDAY WORSHIP SERVICE',style:'full',capMain:'#C25E1D',capLight:'#E8DECB',cSize:1.7,capLines:4,noteSp:0,noteLh:1.9,bgDim:15,logoPos:'off',logoSize:6,footer:'',footerOn:true,shadowOn:true,shadowAmt:18,strokeOn:false,strokeColor:'#000000',strokeW:4};
+LOOK_DEF.info={k_cover_font:'Nanum Myeongjo',k_notice_nStack:true,k_sermon_sLay:'b',k_ad_tOut:true,font:'Noto Sans KR',weight:800,font2:'Gowun Batang',size:8.5,nSize:3.6,bSize:2.5,spacing:-4,lineH:1.6,maxLines:6,align:'center',color:'#ffffff',boxText:'#1d1d1d',box:90,bandColor:'#22455F',band2Color:'#4D7D86',tag1:'주일예배',tag2:'SUNDAY WORSHIP SERVICE',style:'full',capMain:'#C25E1D',capLight:'#E8DECB',cSize:1.7,capLines:4,noteSp:0,noteLh:1.9,bgDim:15,logoPos:'off',logoSize:6,footer:'',footerOn:true,shadowOn:true,shadowAmt:18,strokeOn:false,strokeColor:'#000000',strokeW:4};
 // 인용 화면은 말씀 화면과 따로 설정 (예전 저장값엔 없으니 말씀 화면 값으로 시작)
 // 예전엔 안 정한 글자가 옆 글자 값을 빌려 써서 같이 바뀌었어요 → 지금 보이는 값으로 굳혀 글자마다 따로 둬요
 const LINK_W={rFont:L=>L.font,rWeight:L=>lookW(L)},LINK_Q={...LINK_W,crSize:L=>+((L.capSize||2.5)*.8).toFixed(4),cgSize:L=>+((L.capSize||2.5)*.8).toFixed(4)};
@@ -4693,7 +4702,7 @@ function footOne(o){for(const k in o.info)if(/^k_[a-z]+_o[xy]_footer$/.test(k))d
 function footSync(){const o=LOOK,prev=FSNAP.get(o);if(prev==null){footOne(o);return;}const ch=FG.filter(g=>footSig(o,g)!==prev);if(!ch.length)return;footCopy(o,ch.includes(lookTab)?lookTab:ch[0]);}
 const mkLook=v=>footOne(freeLook(rawLook(v)));
 // 새 기본값(표지 글꼴 나눔명조·안내 쌓기, 2026-12-03 호감 4·11번): 예전에 저장한 모양(info는 있는데 그 칸이 없음)은 그때 모습 그대로. 그래서 lookDiff는 LOOK_NEW 칸을 늘 적어요
-const LOOK_NEW={k_cover_font:i=>i.font||'Noto Sans KR',k_notice_nStack:()=>false,k_sermon_sLay:()=>''}; // 새로 바꾼 기본값: 예전 저장 모양에 없으면 그때 모습으로
+const LOOK_NEW={k_cover_font:i=>i.font||'Noto Sans KR',k_notice_nStack:()=>false,k_sermon_sLay:()=>'',k_ad_tOut:()=>false}; // 새로 바꾼 기본값: 예전 저장 모양에 없으면 그때 모습으로
 function rawLook(v){v=newFontsAll(v)||{};const I={};if(v.info)for(const k in LOOK_NEW)if(unset(v.info[k]))I[k]=LOOK_NEW[k](v.info);return{song:{...LOOK_DEF.song,...(v.song||{})},word:{...LOOK_DEF.word,...(v.word||{})},quote:{...LOOK_DEF.quote,...(v.quote||v.word||{})},info:{...LOOK_DEF.info,footer:(v.song&&v.song.footer)||LOOK_DEF.song.footer,...(v.info||{}),...I}};}
 // 배경 사진·로고 (이 브라우저에 저장)
 // 예배마다 모양 따로 (2026-11-30 호감): 교회 설정(CH_*)은 예전 예배를 열 때만 써요. 새 예배는 처음 기본 모양 · 곡 색 순서대로 · 교회 기본 배경 사진 없이 시작해요
@@ -4730,7 +4739,7 @@ const FB={
   song:{tFont:L=>L.font,tWeight:L=>lookW(L)>=700?500:400,tColor:()=>'#E9EDF2',tSpacing:()=>12},
   word:{rFont:L=>L.font,rWeight:L=>lookW(L),rSize:()=>2.9,rColor:()=>'#ffffff',hFont:()=>'Noto Sans KR',hWeight:()=>800,hSize:()=>3.1,hColor:()=>'#ffffff',hSpacing:()=>0,sFont:()=>'Noto Sans KR',sWeight:()=>400,sSize:()=>1.35,sColor:()=>'#ffffff',sSpacing:()=>18,bxColor:()=>'#ececee',capbar_c:()=>'#ffffff',capbar_a:()=>96,bxW:()=>71.9,bxH:()=>49,
     crFont:()=>'Noto Sans KR',crWeight:()=>500,crColor:()=>'#ffffff',crSpacing:()=>2,enFont:()=>'Pretendard Variable',enWeight:()=>600,enSize:()=>1.55,enColor:L=>L.rColor||'#7CC4FF',enSpacing:()=>0,cgFont:()=>'Noto Sans KR',cgWeight:()=>500,cgColor:()=>'#ffffff'},
-  info:{tLh:()=>1.2,weight2:()=>400,spacing2:L=>L.spacing,color2:L=>L.color,boxTitle:L=>L.boxText,hdSize:()=>2.6,ntSize:()=>1.35,nt2Size:()=>1.25,ibColor:()=>'#ffffff',bandr_c:L=>L.bandColor,band2r_c:L=>L.band2Color,tagr_c:L=>L.bandColor,tag2r_c:L=>L.band2Color,cbox_c:L=>L.capMain,cwFont:L=>L.cFont,cwWeight:L=>L.cWeight,cwSize:L=>L.cSize,cbox2_c:L=>L.capLight,ibW:()=>86.4,ibH:()=>64,csWeight:()=>500,csSpacing:()=>35,
+  info:{tLh:()=>1.2,weight2:()=>400,spacing2:L=>L.spacing,color2:L=>L.color,boxTitle:L=>L.boxText,toColor:()=>'#ffffff',hdSize:()=>2.6,ntSize:()=>1.35,nt2Size:()=>1.25,ibColor:()=>'#ffffff',bandr_c:L=>L.bandColor,band2r_c:L=>L.band2Color,tagr_c:L=>L.bandColor,tag2r_c:L=>L.band2Color,cbox_c:L=>L.capMain,cwFont:L=>L.cFont,cwWeight:L=>L.cWeight,cwSize:L=>L.cSize,cbox2_c:L=>L.capLight,ibW:()=>86.4,ibH:()=>64,csWeight:()=>500,csSpacing:()=>35,
     chFont:L=>L.cFont,chSize:L=>L.cSize,chWeight:()=>400,
     bnFont:()=>'Noto Sans KR',bnWeight:()=>700,bnSize:()=>1.35,bnColor:()=>'#ffffff',bnSpacing:()=>22,tmFont:()=>'Noto Sans KR',tmWeight:()=>500,tmSize:()=>1.35,tmColor:()=>'#ffffff',tmSpacing:()=>4,
     g1Font:()=>'Noto Sans KR',g1Weight:()=>700,g1Size:()=>1.2375,g1Color:()=>'#ffffff',g1Spacing:()=>0,g2Font:()=>'Noto Sans KR',g2Weight:()=>500,g2Size:()=>1.2375,g2Color:()=>'#ffffff',g2Spacing:()=>16}};
@@ -4792,7 +4801,7 @@ function textElems0(grp,ik,icap,qcap){
   if(ik==='stitle')return[shEl('stph','사진'),{...title,n:'곡 제목',size:'size',color:'color',lineH:'tLh'},elem('band','영어 제목','bn'),elem('time','작사·작곡','tm'),{...note,n:'아래 작은 글',size:'ntSize',lineH:null,align:null}];
   if(ik==='point')return[{...title,n:'요점',size:'size',color:'color',lineH:'tLh'},{...note,n:'설명',size:'ntSize',align:null},elem('band','출처','bn'),elem('time','번호','tm'),FOOT];
   if((ik==='ad'||ik==='text')&&LOOK.info['k_'+ik+'_lay']===(ik==='ad'?'photo':'tab'))return[{...title,size:'hdSize',color:ik==='ad'?'boxTitle':null},{id:'body',n:'내용',font:'font2',weight:'weight2',size:'bSize',color:'boxText',spacing:'spacing2',lineH:'lineH'},ik==='ad'?elem('band','작은 머리글','bn'):elem('time','맡은 이','tm'),...(ik==='text'?[shEl('tagr','제목 탭')]:[shEl('adph','사진')]),FOOT];
-  if(ik==='ad'||ik==='text')return[{...title,size:'hdSize',color:'boxTitle'},{id:'body',n:'내용',font:'font2',weight:'weight2',size:'bSize',color:'boxText',spacing:'spacing2',lineH:'lineH'},elem('tag','머리표 윗줄','g1'),elem('tag2','머리표 아랫줄','g2'),shEl('tagr','머리표 윗띠'),shEl('tag2r','머리표 아랫띠'),FOOT,{id:'box',n:'상자',color:'ibColor',alpha:'box'}];
+  if(ik==='ad'||ik==='text')return[{...title,size:'hdSize',color:ik==='ad'&&KL(LOOK.info,'ad').tOut?'toColor':'boxTitle'},{id:'body',n:'내용',font:'font2',weight:'weight2',size:'bSize',color:'boxText',spacing:'spacing2',lineH:'lineH'},elem('tag','머리표 윗줄','g1'),elem('tag2','머리표 아랫줄','g2'),shEl('tagr','머리표 윗띠'),shEl('tag2r','머리표 아랫띠'),FOOT,{id:'box',n:'상자',color:'ibColor',alpha:'box'}];
   if(ik==='sermon')return[{...title,n:'설교 제목',size:'size',color:'color',align:'tAlign',lineH:'tLh'},elem('isub','부제목','su'),{...note,n:'성경 구절',size:'ntSize',lineH:null,align:null},elem('time','설교자','tm'),elem('band','날짜','bn'),shEl('bandr','날짜 띠'),FOOT];
   return[{...title,size:'size',color:'color',align:'align',lineH:'tLh'},elem('band','띠 왼쪽 글','bn',{align:'bnAlign'}),elem('time','띠 오른쪽 글','tm'),shEl('bandr','띠 왼쪽 도형'),shEl('band2r','띠 오른쪽 도형'),{...note,size:'ntSize'},FOOT];}
 const FPAIRS={song:[['font','weight'],['tFont','tWeight']],word:[['font','weight'],['rFont','rWeight'],['hFont','hWeight'],['sFont','sWeight'],['crFont','crWeight'],['cgFont','cgWeight']],info:[['bnFont','bnWeight'],['tmFont','tmWeight'],['g1Font','g1Weight'],['g2Font','g2Weight'],['csFont','csWeight'],['font','weight'],['font2','weight2'],['cFont','cWeight'],['noteFont','noteWeight']]};
@@ -5065,12 +5074,12 @@ function buildLookUI(){
   if(grp==='info'){ // 모양: 전체 화면 / 방송 자막
     s=sec('look','모양','ph-squares-four');
     {const r=document.createElement('div');r.className='lk lkseg';r.innerHTML=`<div class="seg2" role="radiogroup" aria-label="순서·광고 모양 (모든 순서·광고)"><button type="button" role="radio" data-is="full">전체 화면</button><button type="button" role="radio" data-is="cap">방송 자막</button></div>`;
-      r.querySelectorAll('[data-is]').forEach(b=>{b.setAttribute('aria-checked',(LOOK.info.style||'full')===b.dataset.is);b.onclick=()=>{LOOK.info.style=b.dataset.is;saveLook();buildLookUI();renderInfoList();toast(b.dataset.is==='cap'?'표지 말고는 화면 아래 자막 상자로 보여 줘요 (배경이 비쳐요)':'순서·광고를 전체 화면으로 보여 줘요');};});s.q.appendChild(r);}
+      r.querySelectorAll('[data-is]').forEach(b=>{b.setAttribute('aria-checked',(LOOK.info.style||'full')===b.dataset.is);b.onclick=()=>{LOOK.info.style=b.dataset.is;saveLook();buildLookUI();renderInfoList();renderInfoEd();toast(b.dataset.is==='cap'?'표지 말고는 화면 아래 자막 상자로 보여 줘요 (배경이 비쳐요)':'순서·광고를 전체 화면으로 보여 줘요');};});s.q.appendChild(r);}
     if(L.style==='cap'){hint(s.p,'방송 화면 위에 얹는 자막이에요. 배경이 비치게 나가고, 표지만 전체 화면이에요. 글자 색은 상자 색에 맞춰 저절로 흰색·검정이 돼요.');pairs(s.p);color(s.p,'capMain','진한 상자');color(s.p,'capLight','밝은 상자');}
     else{hint(s.p,'표지·설교·안내는 사진 위에, 광고·고백문은 흰 상자 안에 글자가 놓여요.');slider(s.p,'box',true,'흰 상자 불투명도');}
     {const I=LOOK.info,opt=ik==='ad'&&!ICAP?['ad',[['box','상자'],['photo','글 + 사진']],I.k_ad_lay||'box','광고 배치 (모든 광고)']:ik==='text'&&!ICAP?['text',[['box','상자'],['tab','제목 탭']],I.k_text_lay||'box','고백문 배치 (모든 고백문)']:ik==='notice'&&ICAP?['plate',[['off','기본'],['on','이름표']],I.k_notice_plate?'on':'off','순서 자막 모양 (모든 순서)']:ik==='stitle'?['outline',[['1','외곽선 글자'],['0','채운 글자']],String(I.k_stitle_outline??'1'),'찬양 제목 카드 제목 글자']:null;
      if(opt){const[k,ch,cur,al]=opt,r=document.createElement('div');r.className='lk lkseg';r.innerHTML=`<div class="seg2" role="radiogroup" aria-label="${al}">${ch.map(([v,n])=>`<button type="button" role="radio" data-il="${v}" aria-checked="${cur===v}">${n}</button>`).join('')}</div>`;
-       r.querySelectorAll('[data-il]').forEach(b=>b.onclick=()=>{const v=b.dataset.il;if(k==='plate')I.k_notice_plate=v==='on'?1:'';else if(k==='outline')I.k_stitle_outline=v;else layInfo(k,v);saveLook();buildLookUI();});s.p.appendChild(r);}}}
+       r.querySelectorAll('[data-il]').forEach(b=>b.onclick=()=>{const v=b.dataset.il;if(k==='plate')I.k_notice_plate=v==='on'?1:'';else if(k==='outline')I.k_stitle_outline=v;else layInfo(k,v);saveLook();buildLookUI();if(k==='ad')renderInfoEd();});s.p.appendChild(r);}}}
   if(itemPane(box,{grp,L,slideKey,ik,ICAP,cap,scope,G})){setRib(null);return;}
   // 한 줄 글자 수 (찬양: 자막 양식 · 크게 보기에서 '이 슬라이드만'이면 그 곡만 / 말씀: 말씀 한 줄 글자 수) → 배치에 넣어요
   const charsCtl=g=>{const isW=grp!=='song',songIdx=grp==='song'&&scope==='slide'&&slideKey?results.findIndex(r=>r&&(r.title||'').trim()===slideKey.split(':').slice(1,-1).join(':').trim()):-1;
@@ -5502,7 +5511,7 @@ function thLook(base,t,o){const L=JSON.parse(JSON.stringify(base)),B=t.bold;
   if(has('word'))Object.assign(L.word,W0,WL);
   const q0=L.quote.quoteStyle;if(has('quote')){Object.assign(L.quote,W0,WL,{capSize:2.35,capLineH:1.5,capHex:t.cap,capAlpha:t.capA,capColor:inkOn(t.cap),capMain:t.tag,crFont:t.f1,crWeight:700,crSize:1.25,crColor:inkOn(t.tag),capHi:t.mark,capBottom:6.4});
   L.quote.quoteStyle=o.quote==='tag'&&isCapStyle(q0)?'tag':o.quote!=='tag'&&q0==='tag'?'caption':q0;}
-  const I=L.info,ib={font:t.f1,weight:t.wH,font2:t.fb,color:t.ink,color2:t.sub,boxText:t.ink,boxTitle:t.ink,ibColor:t.panel,box:t.panelA,bandColor:t.band,band2Color:t.acc,shadowOn:false,strokeOn:false,noteFont:t.f1,noteWeight:500,noteColor:t.sub,capMain:t.cap,capLight:t.tag,cbox_a:t.capA};
+  const I=L.info,ib={font:t.f1,weight:t.wH,font2:t.fb,color:t.ink,color2:t.sub,boxText:t.ink,boxTitle:t.ink,toColor:t.ink,ibColor:t.panel,box:t.panelA,bandColor:t.band,band2Color:t.acc,shadowOn:false,strokeOn:false,noteFont:t.f1,noteWeight:500,noteColor:t.sub,capMain:t.cap,capLight:t.tag,cbox_a:t.capA};
   let M={};try{M=JSON.parse(I.thMap||'{}')||{};}catch(e){}if(!I.thMap&&I.thm)for(const[p]of TH_PARTS)M[p]=I.thm;for(const p of TH_KEEP)delete M[p];for(const[p]of TH_PARTS)if(has(p))M[p]=t.id;
   const SP={};for(const ik of TH_IK)if(has(ik))for(const k in ib)SP['k_'+ik+'_'+k]=ib[k];
   if(allI)Object.assign(SP,{fFont:t.f1,fWeight:400,fSize:1.1,fSpacing:60,fColor:t.sub}); // 아래 문구는 순서·광고가 다 같이 써서, 다 고를 때만
@@ -5639,8 +5648,8 @@ function thRender(){const pick=$('thPick'),cur=LOOK.info.thm;pick.innerHTML='';
 function thOpen(id){thSel=THEMES.some(t=>t.id===id)?id:LOOK.info.thm||'light';thO=thCurOpt();hideTip();if(!$('thDlg').open)$('thDlg').showModal();thRender();
   Promise.all(THEMES.map(t=>new Promise(r=>thFonts(t,r)))).then(()=>{if($('thDlg').open)thRender();renderStartThemes();});}
 $('thX').onclick=()=>$('thDlg').close();
-$('thGo').onclick=()=>{$('thDlg').close();thApply(thSel,{...thCurOpt(),parts:[...thO.parts]});};
-$('thOff').onclick=()=>{$('thDlg').close();thOff();};
+$('thGo').onclick=()=>{$('thDlg').close();thApply(thSel,{...thCurOpt(),parts:[...thO.parts]});renderInfoEd();};
+$('thOff').onclick=()=>{$('thDlg').close();thOff();renderInfoEd();};
 // 첫 화면: 이전 예배 밑에 테마 6벌 (누르면 그 테마가 골라진 테마 창이 열려요, 2026-11-29 호감)
 function renderStartThemes(){const box=$('contiThemes');if(!box)return;const cur=LOOK.info.thm;box.innerHTML='';
   for(const t of THEMES){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`${t.n} 테마 미리 보기`);b.innerHTML=`<canvas width="240" height="135" aria-hidden="true"></canvas><span>${esc(t.n)}${t.id===cur?' <em>쓰는 중</em>':''}</span>`;
@@ -6305,7 +6314,7 @@ function newInfo(k){const id='i'+Date.now().toString(36)+Math.random().toString(
   if(k==='cover')return{id,k,title:'주일예배',band:'SUNDAY WORSHIP SERVICE',time:'',note:''};
   if(k==='sermon')return{id,k,title:'',sub:'',ref:'',who:''};
   if(k==='notice')return{id,k,body:INFO_PRESET[0][1],note:''};
-  if(k==='ad')return{id,k,title:'교회 소식',body:''};
+  if(k==='ad')return{id,k,title:'교회 소식',body:'',fbOn:1};
   if(k==='stitle')return{id,k,title:'',band:'',time:'',note:''};
   if(k==='point')return{id,k,time:'POINT 1',title:'',note:'',band:''};
   return{id,k,title:'사도신경',body:''};}
@@ -6330,10 +6339,10 @@ function infoScreens(){const out=[],W=1920,H=1080;
   INFO.forEach((it,i)=>{const L=KL(LOOK.info,it.k);if(it.k==='media'){const base={type:'info',ed:'info',ik:'media',iid:it.id,chunk:IBASE+i,title:infoName(it),item:it,cs:0,ce:0,src:[]};for(let p=0;p<Math.max(1,it.np||1);p++)out.push({...base,lines:[],pi:0,page:p,pages:it.np||1,line:i*1000+p});return;}const base={type:'info',ed:'info',ik:it.k,iid:it.id,chunk:IBASE+i,title:infoName(it),item:it,cs:0,ce:0,src:[]};
     let pages=[[]];
     if(it.k==='ad'||it.k==='text'){const cap=L.style==='cap',b=infoBoxR(W,H,L),f=cap?infoCapF(L,W):infoBodyF(L,W),pad=cap?W*.035:W*.035,max=Math.max(1,(cap?L.capLines:L.maxLines)|0),bw=cap?W*.86:b.w;pages=[];
-      let pi=0;for(const para of infoParas(it.body)){pi++;const ls=wrapTo(para.split('\n'),f.font,f.sp,bw-pad*2).filter(l=>l!=='');
-        for(let j=0;j<ls.length;j+=max)pages.push(Object.assign(ls.slice(j,j+max),{pi:pi-1}));}
+      let pi=0;for(const para of infoParas(it.body)){pi++;const raw=para.split('\n'),fb=adBold(it,pi-1)&&raw.length>1&&raw[0].trim(),hl=fb?wrapTo([raw[0]],boldF(f.font,lv(L,'weight2','info')),f.sp,bw-pad*2).filter(l=>l!==''):[],ls=[...hl,...wrapTo(fb?raw.slice(1):raw,f.font,f.sp,bw-pad*2).filter(l=>l!=='')];
+        for(let j=0;j<ls.length;){const cont=j>0&&hl.length,room=Math.max(1,max-(cont?hl.length:0));pages.push(Object.assign(ls.slice(j,j+room),{pi:pi-1,hn:j?0:hl.length,hd:cont?hl:null}));j+=room;}}
       if(!pages.length)pages=[[]];}
-    pages.forEach((ls,j)=>out.push({...base,lines:[...ls],pi:ls.pi??0,page:j,pages:pages.length,line:i*1000+j}));});
+    pages.forEach((ls,j)=>out.push({...base,lines:[...ls],pi:ls.pi??0,hn:ls.hn||0,hd:ls.hd||null,page:j,pages:pages.length,line:i*1000+j}));});
   return out;}
 // 방송 자막(아래쪽 상자): 배경 없이 상자만 · 표지는 늘 전체 화면
 function infoCapSc(sc){return!!sc&&sc.type==='info'&&!['cover','media','stitle','point'].includes(sc.ik)&&LOOK.info.style==='cap';} // 찬양 제목 카드·설교 요점도 표지처럼 늘 전체 화면
@@ -6401,11 +6410,11 @@ function drawInfoCap(x,W,H,sc,opt){
     const WF=lv(L,'cwFont','info'),WS=W*lv(L,'cwSize','info')/100*.98,WW=lv(L,'cwWeight','info'),segs=[...(ref?[[rb,BW,'cref'],[rr,400]]:[]),...(ref&&it.who?[['   ㅣ   ',300,'cbar']]:[]),...(it.who?[[String(it.who).trim(),WW,'cwho',WF,WS]]:[])]; // 설교자는 한 덩어리·같은 굵기 (2026-11-28)
     if(segs.length){const w=run(segs,bs,P,0,0,0,false,L.cFont);box('cbox2',X0,b2y,w+padX*2,b2h,P);run(segs,bs,pInk,X0+padX,b2y+b2h/2,0,true,L.cFont);}
   }else{
-    const f=infoCapF(L,W),lh=f.fs*Math.max(1.2,L.lineH-.1),pad=W*.035,f19=infoCapF(L,1920),ls=wrapTo(sc.lines||[],f19.font,f19.sp,1920*.79),page=''; // 쪽 번호는 안 붙여요
-    if(it.k==='ad'){const hh=H*.078,bh=Math.max(H*.2,lh*Math.max(1,ls.length)+f.fs*2.4),by=BOT-bh,hy=by-hh,hs=cts*1.15;
+    const f=infoCapF(L,W),lh=f.fs*Math.max(1.2,L.lineH-.1),pad=W*.035,f19=infoCapF(L,1920),ls0=wrapTo(sc.lines||[],f19.font,f19.sp,1920*.79),ls=ls0,page=''; // 쪽 번호는 안 붙여요
+    if(it.k==='ad'){const ls=[...(sc.hd?[...sc.hd.slice(0,-1),sc.hd[sc.hd.length-1]+CONT]:[]),...ls0],hh=H*.078,bh=Math.max(H*.2,lh*Math.max(1,ls.length)+f.fs*2.4),by=BOT-bh,hy=by-hh,hs=cts*1.15;
       box('cbox2',X0,hy,X1-X0,hh,P);box('cbox',X0,by,X1-X0,bh,M);
       el='ctitle';T([(String(it.title||'').trim()||'광고')+page],hs,BW,L.font,TF,pInk,X0+W*.015,hy+hh/2,hs*1.25,'left',hs*L.spacing/100*.5,X1-X0);el='cbody';
-      if(ls.length)T(ls,f.fs,lv(L,'weight2','info'),L.font2,BF,mInk,X0+pad,by+f.fs*1.2+lh*ls.length/2,lh,'left',f.sp,X1-X0-pad*2);}
+      if(ls.length){const w=lv(L,'weight2','info');T(ls,f.fs,w,L.font2,BF,mInk,X0+pad,by+f.fs*1.2+lh*ls.length/2,lh,'left',f.sp,X1-X0-pad*2);const rl=adRuns(ls,sc,w,f.fs);if(rl){const t=texts[texts.length-1];t.rl0=rl;t.rl=rl;}}}
     else{const ns=cts*1.02,foot=ns*2.6,bh=Math.max(H*.3,lh*Math.max(1,ls.length)+f.fs*2.4+foot),by=BOT-bh,name=String(it.title||'').trim();box('cbox',X0,by,X1-X0,bh,M);
       if(ls.length)T(ls,f.fs,lv(L,'weight2','info'),L.font2,BF,mInk,X0+pad*.8,by+(bh-foot)/2+f.fs*.4,lh,'left',f.sp,X1-X0-pad*2);
       if(name||page){el='ctitle';const segs=[[name+page,BW]],w=run(segs,ns,mInk,0,0,0,false);run(segs,ns,mInk,X1-pad*.8-w,BOT-foot/2-ns*.15,0);}
@@ -6444,6 +6453,9 @@ function drawInfo(x,W,H,sc,opt){
   const alj=L.align||'center',al=alj==='justify'?'left':alj,axAt=m=>al==='left'?W*m:al==='right'?W*(1-m):W/2,hex=c=>String(c||'#ffffff').replace('#','').toUpperCase();
   const fx={shadow:L.shadowOn!==false,shAmt:L.shadowAmt??18,stroke:L.strokeOn?{c:L.strokeColor,w:L.strokeW}:null},nv=(k,d)=>L[k]??d,nfx={shadow:nv('noteShadowOn',L.shadowOn!==false),shAmt:nv('noteShadowAmt',L.shadowAmt??18),stroke:nv('noteStrokeOn',L.strokeOn)?{c:nv('noteStrokeColor',L.strokeColor),w:nv('noteStrokeW',L.strokeW)}:null},alB=(L.bnAlign||al).replace('justify','left'),alN=L.noteAlign;
   const T=o=>{texts.push({alpha:1,sp:0,...o,hex:hex(o.color)});},SR=PR,alp=k=>(L[k+'_a']??100)/100;
+  // 광고 글: 첫 줄 굵게 · 넘어간 장은 굵은 첫 줄을 위에 다시(ihd — 보이기만 하고 고치기 칸은 아님, 자리·숨기기는 글(ibody)을 따라요)
+  const TB=o=>{const hd=it0.k==='ad'&&sc.hd||[];T({...o,y0:o.y0+hd.length*o.lh});const rl=it0.k==='ad'&&!hd.length&&adRuns(o.lines,sc,o.weight,o.size);if(rl){const t=texts[texts.length-1];t.rl0=rl;t.rl=rl;}
+    if(hd.length){const ls=[...hd.slice(0,-1),hd[hd.length-1]+CONT];T({...o,kind:'ihd',el:'ibody',lines:ls});const t=texts[texts.length-1];t.rl0=adRuns(ls,sc,o.weight,o.size);t.rl=t.rl0;}};
   // 부제목(su)·설교자(tm)·맡은 이(nb)는 외곽선·그림자를 따로 (정한 적 없으면 제목 값 · 2026-11-30 호감: 제목에 외곽선을 켜면 설교자까지 켜지던 것)
   const efx=p=>({shadow:nv(p+'ShadowOn',L.shadowOn!==false),shAmt:nv(p+'ShadowAmt',L.shadowAmt??18),stroke:nv(p+'StrokeOn',L.strokeOn)?{c:nv(p+'StrokeColor',L.strokeColor),w:nv(p+'StrokeW',L.strokeW)}:null});
   const rect=(rx,ry,rw,rh,fill,a=1,r=0)=>{x.save();x.globalAlpha=a;x.fillStyle=fill;x.beginPath();if(r&&x.roundRect)x.roundRect(rx,ry,rw,rh,r);else x.rect(rx,ry,rw,rh);x.fill();x.restore();};
@@ -6516,7 +6528,7 @@ function drawInfo(x,W,H,sc,opt){
     let y=H*.16;const B=st('bn'),lab=String(it0.band||'').trim();if(lab){T({kind:'iband',lines:[lab],...B.t,align:'left',ax:W*.07,y0:y,lh:B.fs*1.2,boxW:W*.44});y+=B.fs*1.2+H*.03;}
     const hs=W*lv(L,'hdSize','info')/100,hsp=hs*L.spacing/100,hl=wrapTo(String(it0.title||'').split('\n').map(l=>l.trim()).filter(Boolean),`${TW} ${hs}px ${TF}`,hsp,W*.44);
     if(hl.length){T({kind:'ihead',lines:hl,size:hs,weight:TW,family:L.font,css:TF,color:lv(L,'boxTitle','info'),sp:hsp,align:'left',ax:W*.07,y0:y,lh:hs*1.25,boxW:W*.44});y+=hs*1.25*hl.length+H*.05;}
-    const f=infoBodyF(L,W);T({kind:'ibody',lines:sc.lines||[],size:f.fs,weight:lv(L,'weight2','info'),family:L.font2,css:BF,color:L.boxText,sp:f.sp,align:'left',ax:W*.07,y0:y,lh:f.fs*L.lineH,boxW:W*.44});
+    const f=infoBodyF(L,W);TB({kind:'ibody',lines:sc.lines||[],size:f.fs,weight:lv(L,'weight2','info'),family:L.font2,css:BF,color:L.boxText,sp:f.sp,align:'left',ax:W*.07,y0:y,lh:f.fs*L.lineH,boxW:W*.44});
   }else if(it0.k==='text'&&L.lay==='tab'){
     // 고백문 · 제목 탭: 왼쪽 위 비스듬한 탭 + 왼쪽 정렬 글 + 오른쪽 아래 맡은 이
     const tc=lv(L,'tagr_c','info'),hs=W*lv(L,'hdSize','info')/100,hsp=hs*L.spacing/100,name=String(it0.title||'').trim();noFoot=true;
@@ -6526,15 +6538,16 @@ function drawInfo(x,W,H,sc,opt){
     const f=infoBodyF(L,W);T({kind:'ibody',lines:sc.lines||[],size:f.fs,weight:lv(L,'weight2','info'),family:L.font2,css:BF,color:L.boxText,sp:f.sp,align:'left',ax:W*.09,y0:H*.204,lh:f.fs*L.lineH,boxW:W*.82});
     const P=st('tm'),who=String(it0.time||'').trim();if(who)T({kind:'itime',lines:[who],...P.t,align:'right',ax:W*.91,y0:H*.922-P.fs*.6,lh:P.fs*1.2,boxW:W*.5});
   }else{
-    const b=infoBoxR(W,H,L),pad=W*.035,f=infoBodyF(L,W);let f19=infoBodyF(L,1920);const bw19=1920*(lv(L,'ibW','info')/100-.07);let bl=wrapTo(sc.lines||[],f19.font,f19.sp,bw19),bl0=String(it.title||'').trim()?W*lv(L,'hdSize','info')/100*1.2+H*.03:0;
+    const b=infoBoxR(W,H,L),pad=W*.035,f=infoBodyF(L,W);let f19=infoBodyF(L,1920);const bw19=1920*(lv(L,'ibW','info')/100-.07);let bl=wrapTo(sc.lines||[],f19.font,f19.sp,bw19);const tOut=it0.k==='ad'&&!!L.tOut,bl0=String(it.title||'').trim()&&!tOut?W*lv(L,'hdSize','info')/100*1.2+H*.03:0;
     if(Object.keys(SLIDE_OV[sc.ovKey]||{}).some(k=>['bSize','font2','weight2','spacing2','lineH'].includes(k.replace(/^k_[a-z]+_/,''))))for(let z=L.bSize;z>1.2&&f.fs*L.lineH*bl.length>b.h-pad*1.6-bl0;){z*=.96;const L2={...L,bSize:z};Object.assign(f,infoBodyF(L2,W));f19=infoBodyF(L2,1920);bl=wrapTo(sc.lines||[],f19.font,f19.sp,bw19);} // 이 장만 크게 한 글은 상자 안에 맞춰요
     shp(x,W,H,L,'box',b,lv(L,'ibColor','info'),SR,{a:L.box/100,r:H*.022});
     if(L.tag1||L.tag2){const right=b.x+b.w,G1=st('g1'),G2=st('g2'),th=G=>G.fs*.048/.022;
       [[L.tag2,L.band2Color,b.y-th(G2),G2,'itag2'],[L.tag1,L.bandColor,b.y-(L.tag2?th(G2):0)-th(G1),G1,'itag']].forEach(([t,c,top,G,kind])=>{if(!t)return;x.font=G.font;const tw=spacedW(x,t,G.sp)+G.fs*W*.024/(W*.012375);
         const sk=kind==='itag'?'tagr':'tag2r';shp(x,W,H,L,sk,{x:right-tw,y:top,w:tw,h:th(G)},lv(L,sk+'_c','info'),SR,{a:alp(sk)});T({kind,lines:[t],...G.t,align:'center',ax:right-tw/2,y0:top+th(G)/2-G.fs*.6,lh:G.fs*1.2,boxW:tw});});}
     const hs=W*lv(L,'hdSize','info')/100,head=it.title||'';
-    if(head.trim())T({kind:'ihead',lines:[head],size:hs,weight:TW,family:L.font,css:TF,color:lv(L,'boxTitle','info'),sp:hs*L.spacing/100,align:'left',ax:b.x+pad,y0:b.y+pad*.8,lh:hs*1.2,boxW:b.w-pad*2});
-    T({kind:'ibody',lines:bl,size:f.fs,weight:lv(L,'weight2','info'),family:L.font2,css:`"${L.font2}", "Noto Sans KR", serif`,color:L.boxText,sp:f.sp,align:'left',ax:b.x+pad,y0:b.y+pad*.8+(head.trim()?hs*1.2+H*.03:0),lh:f.fs*L.lineH,boxW:b.w-pad*2});
+    // 광고 제목: 새 모양은 흰 상자 밖 왼쪽 위 · 머리띠 아랫줄 높이 · 왼쪽 끝은 상자 끝과 글 사이 (2026-12-03 호감 3번 시안)
+    if(head.trim())T({kind:'ihead',lines:[head],size:hs,weight:TW,family:L.font,css:TF,color:lv(L,tOut?'toColor':'boxTitle','info'),sp:hs*L.spacing/100,align:'left',lh:hs*1.2,boxW:b.w-pad*2,...(tOut?{ax:b.x+W*.015,y0:b.y-hs*1.2-W*.004,...fx}:{ax:b.x+pad,y0:b.y+pad*.8})});
+    TB({kind:'ibody',lines:bl,size:f.fs,weight:lv(L,'weight2','info'),family:L.font2,css:`"${L.font2}", "Noto Sans KR", serif`,color:L.boxText,sp:f.sp,align:'left',ax:b.x+pad,y0:b.y+pad*.8+(head.trim()&&!tOut?hs*1.2+H*.03:0),lh:f.fs*L.lineH,boxW:b.w-pad*2});
   }
   if(L.footerOn&&L.footer&&!noFoot){const[fx2,fy]=OFF(L,'footer',W,H);footer={text:L.footer,y:H*FOOT_Y+fy,dx:fx2,st:footSt(L,W)};}
   footer=qFoot(L,footer,W,H);const lb=qLogo(L,logoBox(x,W,H,L,H*FOOT_Y,logo),W,H);if(lb)x.drawImage(logo,lb.x,lb.y,lb.w,lb.h);
@@ -6542,7 +6555,7 @@ function drawInfo(x,W,H,sc,opt){
   if(opt.noText)return lay;
   drawTexts(x,lay.texts,opt&&opt.hide);
   if(footer&&!(opt&&opt.hide==='footer'))drawFooter(x,W,H,footer.text,footer.y,footer.dx||0,footer.st);
-  lay.regions=mergeRegs([...layRegions(x,W,H,lay,lb),...SR]); // 설교자 이름과 '목사'처럼 두 토막으로 그린 항목은 하나로
+  lay.regions=mergeRegs([...layRegions(x,W,H,lay,lb).filter(r=>r.k!=='ihd'),...SR]); // 설교자 이름과 '목사'처럼 두 토막으로 그린 항목은 하나로
   return lay;
 }
 function mergeRegs(rs){const o=[];for(const r of rs){const q=o.find(z=>z.k===r.k&&!r.shape&&!z.shape);if(!q){o.push(r);continue;}const R=Math.max(q.x+q.w,r.x+r.w),B=Math.max(q.y+q.h,r.y+r.h);q.x=Math.min(q.x,r.x);q.y=Math.min(q.y,r.y);q.w=R-q.x;q.h=B-q.y;}return o;}
@@ -6572,7 +6585,7 @@ const IFIELDS={
   media:[['title','이름','input','예) 선교 영상']],
   stitle:[['title','곡 제목','two','예) 주의 빛 안에'],['band','영어 제목','input','예) IN YOUR LIGHT'],['time','작사·작곡','input','예) 작사·작곡 홍길동'],['note','아래 작은 글','input','예) 호감교회 찬양팀']],
   point:[['time','번호','input','예) POINT 1'],['title','요점','two','예) 미가의 집에서는 미가가 왕이었습니다.'],['note','설명','area','줄마다 한 줄씩'],['band','출처','input','예) 사사기 17:4-6']],
-  ad:[['band','작은 머리글','input','예) NEWS (테마 ‘글 + 사진’ 배치에서 보여요)'],['title','광고 제목','input','예) 교회 소식'],['body','광고 내용','big','빈 줄을 넣으면 다음 장으로 넘어가요. 길면 저절로 나눠요.']],
+  ad:[['band','작은 머리글','input','예) NEWS'],['title','광고 제목','input','예) 교회 소식'],['body','광고 항목','items','첫 줄은 굵게 보여요. 길면 저절로 다음 장으로 넘어가요.']],
   text:[['title','이름','input','예) 사도신경'],['time','맡은 이','input','예) 김은혜 권사 (테마 ‘제목 탭’ 배치에서 오른쪽 아래에 보여요)'],['body','고백문','big','복사해 붙여 넣으세요. 빈 줄을 넣으면 다음 장으로 넘어가요.']]};
 // 순서 화면 글은 body 한 칸(첫 줄 = 순서 이름, 나머지 = 맡은 이)에 저장하고, 편집은 두 칸으로 나눠요
 const NOTICE_F={nhead:1,nwho:2};
@@ -6582,7 +6595,7 @@ function renderInfoEd(){const box=$('infoEd');if(!box)return;const o=INFO[infoSe
   let h='';
   if(o.k==='notice')h+=`<div class="fld"><span>자주 쓰는 안내</span><div class="chips">${INFO_PRESET.map(([n],i)=>`<button type="button" data-pre="${i}">${n}</button>`).join('')}</div></div>`;
   if(o.k==='text')h+=`<div class="fld"><span>보관한 고백문</span><div class="chips">${ILIB.length?ILIB.map((t,i)=>`<span class="libc"><button type="button" data-lib="${i}">${esc(t.title)}</button><em role="button" tabindex="0" data-libx="${i}" aria-label="${esc(t.title)} 보관함에서 빼기" title="보관함에서 빼기">×</em></span>`).join(''):'<p class="hint2">한 번 붙여 넣고 ‘보관’을 누르면 다음 주부터 골라 써요.</p>'}</div></div>`;
-  for(const[k,lab,t,ph]of IFIELDS[o.k])h+=`<label class="fld"><span>${lab}</span>${t==='input'?`<input type="text" data-f="${k}" placeholder="${esc(ph)}">`:`<textarea data-f="${k}" class="${t==='big'?'big':t==='two'?'two':''}"${t==='two'?' rows="2"':''} placeholder="${esc(ph)}"></textarea>`}</label>`;
+  for(const[k,lab,t,ph]of IFIELDS[o.k])if(t==='items')h+=adItemsHtml(o,lab,ph);else if(!(o.k==='ad'&&k==='band'&&!adBandOn()))h+=`<label class="fld"><span>${lab}</span>${t==='input'?`<input type="text" data-f="${k}" placeholder="${esc(ph)}">`:`<textarea data-f="${k}" class="${t==='big'?'big':t==='two'?'two':''}"${t==='two'?' rows="2"':''} placeholder="${esc(ph)}"></textarea>`}</label>`;
   if(o.k==='media')h+=`<p class="hint">${o.mk==='video'?`동영상${o.dur>0?` · ${Math.floor(o.dur/60)}분 ${o.dur%60}초`:''} · 이 컴퓨터에만 저장돼요. 다른 컴퓨터에서는 첫 장면만 보여요.`:o.mk==='pdf'?`PDF ${o.np}쪽 · 쪽마다 한 장이에요.`:'이미지 한 장이에요.'}</p>
     <label class="fld"><span>화면 맞춤</span><select data-mf="fit"><option value="contain">전체가 보이게</option><option value="cover">화면을 꽉 채우게</option></select></label>
     ${o.mk==='video'?`<label class="fld"><span>처음 소리 크기 (%)</span><input type="number" min="0" max="100" step="5" data-mf="vol"></label><label class="ck"><input type="checkbox" data-mf="loop"> 끝나면 처음부터 다시</label>`:''}
@@ -6596,9 +6609,22 @@ function renderInfoEd(){const box=$('infoEd');if(!box)return;const o=INFO[infoSe
   box.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{o.body=INFO_PRESET[+b.dataset.pre][1];saveInfo();});
   box.querySelectorAll('[data-lib]').forEach(b=>b.onclick=()=>{const t=ILIB[+b.dataset.lib];if(!t)return;o.title=t.title;o.body=t.body;saveInfo();});
   box.querySelectorAll('[data-libx]').forEach(b=>b.onclick=()=>{const t=ILIB[+b.dataset.libx];if(!t||!confirm(`‘${t.title}’을 보관함에서 뺄까요? 팀 모두의 보관함에서 빠져요.`))return;ILIB.splice(+b.dataset.libx,1);store.set('infoLib',ILIB);teamSet('infoLib');renderInfoEd();});
-  $('infoSpell')?.addEventListener('click',()=>spellRun($('infoSpell'),box,[['title','광고 제목'],['body','광고 내용']].map(([f,label])=>({el:box.querySelector(`[data-f=${f}]`),label})),'ad'));
+  if(o.k==='ad')adItemsWire(box,o);
+  $('infoSpell')?.addEventListener('click',()=>spellRun($('infoSpell'),box,[{el:box.querySelector('[data-f=title]'),label:'광고 제목'},...[...box.querySelectorAll('[data-ab]')].map((el,i)=>({el,label:`광고 항목 ${i+1}`}))],'ad'));
   $('infoKeep')?.addEventListener('click',()=>{const title=(o.title||'').trim(),body=(o.body||'').trim();if(!title||!body){toast('이름과 고백문을 먼저 채워 주세요');return;}
     const i=ILIB.findIndex(t=>t.title===title);if(i>=0)ILIB[i]={title,body};else ILIB.push({title,body});store.set('infoLib',ILIB);teamSet('infoLib');renderInfoEd();toast(`‘${title}’을 보관했어요`);});}
+// 광고 입력칸: 항목마다 한 칸(첫 줄 굵게 · ↑ ↓ ×). 저장은 예전처럼 광고 내용 한 칸에 빈 줄로 나눠서, 첫 줄 굵게만 항목별로 fb (2026-12-03 호감 3번)
+// '작은 머리글'은 '글 + 사진' 배치에서만 보여서 그때만 칸을 보여요 (호감 2번)
+const adBandOn=()=>KL(LOOK.info,'ad').lay==='photo'&&LOOK.info.style!=='cap';
+const adParas=o=>{const a=infoParas(o.body);if(!a.length)a.push('');return a;};
+function adItemsHtml(o,lab,ph){const ps=adParas(o),n=ps.length,ib=(i,d,ic,t)=>`<button type="button" class="ib" data-amv="${i},${d}" aria-label="항목 ${i+1} ${t}" title="${t}"${d<0&&!i||d>0&&i===n-1?' disabled':''}><i class="ph ${ic}" aria-hidden="true"></i></button>`;
+  return`<div class="fld"><span>${lab} <small class="hint2">· 항목마다 한 장</small></span><div class="aditems">${ps.map((p,i)=>`<div class="aditem"><div class="adtop"><span class="adno">항목 ${i+1}</span><label class="ck"><input type="checkbox" data-afb="${i}"${adBold(o,i)?' checked':''}> 첫 줄 굵게</label><span class="sp"></span>${ib(i,-1,'ph-arrow-up','위로')}${ib(i,1,'ph-arrow-down','아래로')}<button type="button" class="ib" data-adel="${i}" aria-label="항목 ${i+1} 지우기" title="지우기"><i class="ph ph-x" aria-hidden="true"></i></button></div><textarea data-ab="${i}" rows="4" aria-label="광고 항목 ${i+1}" placeholder="${esc(ph)}">${esc(p)}</textarea></div>`).join('')}</div><button type="button" class="btn sm adadd" data-aadd><i class="ph ph-plus" aria-hidden="true"></i> 항목 더하기</button></div>`;}
+function adItemsWire(box,o){const fbAll=n=>Array.from({length:n},(_,i)=>adBold(o,i)?1:0),put=(a,f)=>{o.body=a.join('\n\n');o.fb=f;};
+  box.querySelectorAll('[data-ab]').forEach(el=>el.oninput=()=>{const a=adParas(o),i=+el.dataset.ab;a[i]=el.value.replace(/\n[ \t]*\n+/g,'\n').replace(/^\n+|\n+$/g,'');o.fb=fbAll(a.length);o.body=a.join('\n\n');clearTimeout(renderInfoEd.t);renderInfoEd.t=setTimeout(()=>saveInfo(true),250);}); // 빈 줄은 한 칸 안에선 안 써요(빈 줄 = 다음 항목)
+  box.querySelectorAll('[data-afb]').forEach(el=>el.onchange=()=>{const f=fbAll(adParas(o).length);f[+el.dataset.afb]=el.checked?1:0;o.fb=f;saveInfo(true);});
+  box.querySelectorAll('[data-amv]').forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.amv.split(',').map(Number),j=i+d,a=adParas(o),f=fbAll(a.length);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];[f[i],f[j]]=[f[j],f[i]];put(a,f);saveInfo();box.querySelector(`[data-amv="${j},${d}"]:not(:disabled)`)?.focus();});
+  box.querySelectorAll('[data-adel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.adel,a=adParas(o),f=fbAll(a.length),was={body:o.body,fb:o.fb};a.splice(i,1);f.splice(i,1);put(a,f);saveInfo();if(was.body.trim()!==o.body.trim())toastUndo(`항목 ${i+1}을 지웠어요`,()=>{Object.assign(o,was);saveInfo();});});
+  box.querySelector('[data-aadd]')?.addEventListener('click',()=>{const a=adParas(o),f=fbAll(a.length);if(a.length===1&&!a[0].trim()){box.querySelector('[data-ab]')?.focus();return;}a.push('');f.push(1);put(a,f);saveInfo();const t=box.querySelectorAll('[data-ab]');t[t.length-1]?.focus();});}
 function renderInfoAll(){renderInfoList();renderInfoEd();}
 document.querySelectorAll('[data-ia]').forEach(b=>b.onclick=()=>addInfo(b.dataset.ia));
 $('mediaIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';await mediaImport(f);};
@@ -7020,6 +7046,15 @@ const infoField=(it,k)=>k==='inotice'||k==='cbody'&&it.k==='notice'?'body':k==='
 // 광고·고백문 글 한 장: 그 문단이 한 장이면 문단 그대로, 여러 장이면 이 장의 줄만
 const isPara=(sc,k)=>k==='ibody'||k==='cbody'&&(sc.item.k==='ad'||sc.item.k==='text');
 // 광고·글 문단 나누기: 빈 줄로 나누고 앞뒤 줄바꿈은 떼요. 그리기·편집 칸·저장이 같이 써요 — 따로 하면 빈 줄이 겹친 다음 장의 편집 칸 맨 위에 빈 줄이 생겨요 (2026-12-03)
+// 광고 항목마다 첫 줄 굵게 (2026-12-03 호감 3번): fb[i]가 없으면 fbOn(새 광고 1, 예전 광고는 없음 → 끔)
+const adBold=(it,i)=>{if(!it||it.k!=='ad')return false;const v=(it.fb||[])[i];return v===undefined||v===null?!!it.fbOn:!!v;};
+const boldW=w=>+w>=600?900:700,boldF=(font,w)=>font.replace(/^\d+/,boldW(w));
+// 광고 한 장의 글 토막: 첫 장은 첫 줄 굵게(hn), 넘어간 장은 위에 다시 보인 굵은 첫 줄(hd) + 작은 '(이어서)'
+const CONT=' (이어서)';
+function adRuns(lines,sc,w,fs){const hd=sc.hd||[],head=hd.length?hd:(sc.lines||[]).slice(0,sc.hn||0),rl=headRuns(lines,head,w);if(!rl)return null;
+  if(hd.length){const i=hd.length-1,a=[...hd[i]].length;rl[i]=[...rl[i],[a,[...lines[i]].length,{weight:w,size:fs*.62}]];}return rl;}
+// 굵게 그릴 앞 글자 수만큼 줄마다 [시작,끝,{굵기}] (띄어쓰기는 안 셈 — runsFor와 같은 규칙)
+function headRuns(lines,head,w){let n=[...head.join('')].filter(c=>!/\s/.test(c)).length;if(!n)return null;return lines.map(l=>{if(n<=0)return[];const a=[...l];let k=0,e=0;for(;e<a.length&&k<n;e++)if(!/\s/.test(a[e]))k++;n-=k;return e?[[0,e,{weight:boldW(w)}]]:[];});}
 const infoParas=body=>String(body||'').split(/\n[ \t]*\n/).map(p=>p.replace(/^\n+|\n+$/g,''));
 function paraOf(sc){const ps=infoScreens().filter(x=>x.iid===sc.iid&&x.pi===sc.pi);return{ps,raw:infoParas(sc.item.body)};}
 const noteKey=it=>it.k==='sermon'?'sub':'note'; // 설교의 작은 글은 부제목 칸
