@@ -301,6 +301,27 @@ try{
      const a=px();drawScreen(cv,allShots().find(x=>x.ik==='cover'),0,{});const cov=[...cv.getContext('2d').getImageData(3,3,1,1).data.slice(0,3)].join();
      songColors['ℹst8']=PALS[3].id;const b=px();delete songColors['ℹst8'];INFO=INFO.filter(o=>o.id!=='st8');renderInfoList();if(window.rs)await rs();return JSON.stringify({a,b,cov})`);
    const o=JSON.parse(r),ok=!o.a.ph&&o.a.c===o.cov&&o.b.c!==o.a.c;if(!ok)console.log('  ',r);is('찬양 제목 카드: 고른 배경이 없으면 사진 없이 색 배경 · 색 동그라미로 바뀜',ok);}
+  // 찬양 제목 카드 방송 자막 (2026-12-03 호감 9번): 순서·광고가 방송 자막이면 아래 자막 세 모양(띠 두 줄·이름표·글만) 중 고른 것 · 설교 요점은 그대로 전체 화면
+  {const r=await ev(`if(window.rs)await rs();INFO.push({id:'st9',k:'stitle',title:'주의 빛 안에',band:'IN YOUR LIGHT',time:'작사·작곡 홍길동',note:'호감교회 찬양팀'});renderInfoList();renderShots();await W(400);
+     const I=LOOK.info,s0=I.style,c0=I.k_stitle_stCap,cv=document.createElement('canvas');cv.width=1920;cv.height=1080;
+     const g=()=>{const l=drawScreen(cv,allShots().find(s=>s.iid==='st9'),0,{}),q={};for(const r of l.regions)q[r.k]=[r.x/1920,r.y/1080,(r.x+r.w)/1920,(r.y+r.h)/1080].map(v=>+v.toFixed(3));return{q,a:cv.getContext('2d').getImageData(960,200,1,1).data[3]};};
+     const full=g();I.style='cap';const out={full};for(const v of ['band','plate','text']){I.k_stitle_stCap=v;out[v]=g();}
+     out.el=Object.fromEntries(['band','plate','text'].map(v=>{I.k_stitle_stCap=v;return[v,textElems('info','stitle',true).map(e=>e.id).join()];}));
+     // 모양 칸 단추: 세 개 · 누르면 저장
+     setPage('info');await W(300);infoSel=INFO.findIndex(o=>o.id==='st9');lookTab='info';lookSlideKey=null;I.k_stitle_stCap='band';buildLookUI();await W(100);const bs=[...$('lookCtl').querySelectorAll('[aria-label^="찬양 제목 카드 방송 자막 모양"] [data-il]')];out.btn=bs.map(b=>b.textContent).join('/');bs.find(b=>b.dataset.il==='plate')?.click();out.saved=I.k_stitle_stCap;
+     // 왼쪽 입력칸에서 고르면 그 글의 도구 (전체 화면·방송 자막 둘 다)
+     const selK=async f=>{renderInfoEd();await W(150);const el=$('infoEd').querySelector('[data-f='+f+']');if(!el)return'칸 없음';el.focus();el.setSelectionRange(0,2);el.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));await W(150);return lookRun&&lookRun.k;};
+     out.selCap=[await selK('title'),await selK('band'),await selK('time')].join();I.style='full';out.selFull=[await selK('title'),await selK('band'),await selK('note')].join();lookRun=null;
+     out.point=infoCapSc({type:'info',ik:'point'})||(I.style='cap',infoCapSc({type:'info',ik:'point'}));
+     I.style=s0;if(c0===undefined)delete I.k_stitle_stCap;else I.k_stitle_stCap=c0;INFO=INFO.filter(o=>o.id!=='st9');infoSel=0;renderInfoList();setPage('slides');if(window.rs)await rs();return JSON.stringify(out)`);
+   const o=JSON.parse(r),B=o.band.q,P=o.plate.q,T=o.text.q,in1=v=>v&&v[1]>.7&&v[3]<.96;
+   const ok=!!o.full.q.ititle&&!o.full.q.ctitle&&o.full.a===255
+     &&o.band.a===0&&in1(B.ctitle)&&in1(B.iband)&&in1(B.itime)&&in1(B.inote)&&B.cbox&&B.cbox2&&Math.abs(B.cbox[0]-.07)<.01&&B.itime[1]>B.ctitle[3]&&B.iband[0]>B.ctitle[2]-.01
+     &&o.plate.a===0&&in1(P.ctitle)&&in1(P.iband)&&in1(P.itime)&&!P.inote&&Math.abs((P.ctitle[0]+P.ctitle[2])/2-.5)<.02&&P.iband[1]>P.ctitle[3]-.01
+     &&o.text.a===0&&in1(T.ctitle)&&in1(T.inote)&&in1(T.iband)&&!T.cbox&&T.cbox2&&T.ctitle[0]<.12&&T.inote[3]<=T.ctitle[1]+.01&&T.iband[1]>=T.ctitle[3]-.01
+     &&o.el.band==='title,band,time,note,cbox,cbox2'&&o.el.plate==='title,band,time,cbox,cbox2'&&o.el.text==='title,band,time,note,cbox2'
+     &&o.btn==='띠 두 줄/이름표/글만'&&o.saved==='plate'&&o.selCap==='ctitle,iband,itime'&&o.selFull==='ititle,iband,inote'&&o.point===false;
+   if(!ok)console.log('  ',r);is('찬양 제목 카드: 방송 자막이면 띠 두 줄·이름표·글만 중 고른 모양 · 단추 저장 · 입력칸 고르기 · 설교 요점은 전체 화면',ok);}
   // 표지 글 기본 글꼴 나눔명조 (2026-12-03 호감 4번): 새 모양·다시 열기는 나눔명조, 예전에 저장한 모양은 그때 글꼴 그대로
   {const r=await ev(`if(window.rs)await rs();const f=v=>mkLook(v).info.k_cover_font,cv=document.createElement('canvas');cv.width=960;cv.height=540;
      const sc=allShots().find(s=>s.ik==='cover'),t=(drawScreen(cv,sc,0,{}).texts||[]).find(t=>t.kind==='ititle');

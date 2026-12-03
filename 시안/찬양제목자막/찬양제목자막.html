@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 — 찬양 제목 카드 방송 자막</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;800;900&display=swap">
+<style>
+/* 순서·광고를 '방송 자막'으로 고른 예배에서 찬양 제목 카드가 어떻게 보일지. 배경 사진 = 카메라 화면 자리 (자막은 투명 바탕 위에 얹힘) */
+:root{--M:#C25E1D;--P:#E8DECB;--ui:"Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#1c1c1e;color:#f2f2f4;font:14px/1.6 var(--ui);padding:18px}
+h1{font-size:18px;margin:0 0 4px}.note{color:#a6a6ad;margin:0 0 16px;max-width:90ch}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+figure{margin:0}figcaption{margin-top:6px}figcaption b{font-size:15px}figcaption p{margin:2px 0 0;color:#a6a6ad}
+.sc{position:relative;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;border-radius:6px;background:#333 url(../../brand/bg/nature-2.webp) center/cover}
+.sc::before{content:"카메라 화면";position:absolute;left:1.5cqw;top:1.2cqw;font-size:1.1cqw;color:#fff9;letter-spacing:.1em}
+.ink{color:#fff}
+/* 지금: 전체 화면 카드가 카메라를 덮음 */
+.now{background:#2b3d4f}.now::before{content:"카메라가 가려짐";color:#fff9}
+.now .t{position:absolute;left:0;right:0;top:36%;text-align:center;font:900 7.6cqw/1.2 var(--ui);color:transparent;-webkit-text-stroke:.12cqw #fff;letter-spacing:-.2cqw}
+.now .e{position:absolute;left:0;right:0;top:53%;text-align:center;font:800 2.3cqw var(--ui);letter-spacing:.25cqw}
+.now .m{position:absolute;left:0;right:0;top:62%;text-align:center;font:600 1.35cqw var(--ui)}
+.now .n{position:absolute;left:0;right:0;top:80%;text-align:center;font:800 1.1cqw var(--ui);color:#F2C14E;letter-spacing:.2cqw}
+/* A 띠 두 줄 — 설교 자막과 같은 꼴 */
+.a1{position:absolute;left:7%;bottom:calc(7% + 6.6cqw*.5625 + .7cqw*.5625);height:calc(8.8cqw*.5625);background:var(--M);display:flex;align-items:center;gap:1.6cqw;padding:0 2.3cqw}
+.a1 b{font:800 2.6cqw var(--ui);letter-spacing:-.05cqw}.a1 i{font:400 1.3cqw var(--ui);font-style:normal;letter-spacing:.15cqw;opacity:.9}
+.a1 .ic{font-size:1.9cqw;opacity:.85}
+.a2{position:absolute;left:7%;bottom:7%;height:calc(6.6cqw*.5625);background:var(--P);color:#1d1d1d;display:flex;align-items:center;padding:0 1.9cqw;font:400 1.6cqw var(--ui)}
+.a2 .bar{opacity:.5;padding:0 1.2cqw}
+/* B 이름표 — 순서 이름표와 같은 꼴 */
+.b{position:absolute;left:50%;bottom:5cqw;transform:translateX(-50%);background:var(--M);border-radius:.5cqw;overflow:hidden;padding:1.1cqw 3.2cqw 1.35cqw;text-align:center}
+.b::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.35cqw;background:var(--P)}
+.b b{display:block;font:800 3.2cqw/1.2 var(--ui)}.b small{display:block;font:500 1cqw/1.5 var(--ui);letter-spacing:.15cqw;opacity:.85}
+/* C 글만 — 상자 없이 왼쪽 막대 */
+.c{position:absolute;left:6%;bottom:9%;padding-left:1.4cqw;border-left:.45cqw solid var(--P);text-shadow:0 .15cqw .6cqw #000a}
+.c small{display:block;font:700 1cqw var(--ui);letter-spacing:.3cqw;color:var(--P)}
+.c b{display:block;font:800 3.6cqw/1.15 var(--ui)}.c i{display:block;font:400 1.3cqw/1.6 var(--ui);font-style:normal;opacity:.9}
+.pick{display:inline-block;background:#0a84ff;color:#fff;border-radius:6px;padding:0 6px;font-size:12px;margin-left:6px}
+</style></head><body>
+<h1>찬양 제목 카드 — 방송 자막 모양 (요청 9번)</h1>
+<p class="note">순서·광고를 '방송 자막'으로 고른 예배에서, 찬양 제목 카드도 카메라 화면을 가리지 않고 아래 자막으로 나오게 하는 시안이에요. 넣은 글은 그대로 써요: 곡 제목 · 영어 제목 · 작사·작곡 · 아래 작은 글. 색은 다른 방송 자막처럼 진한 색·밝은 색 두 가지(배경 색 동그라미를 따라 바뀜).</p>
+<div class="grid">
+<figure><div class="sc now"><div class="t">주의 빛 안에</div><div class="e">IN YOUR LIGHT</div><div class="m">작사·작곡 홍길동</div><div class="n">호감교회 찬양팀</div></div>
+<figcaption><b>지금</b><p>방송 자막을 골라도 찬양 제목 카드는 전체 화면이라 카메라가 가려져요.</p></figcaption></figure>
+
+<figure><div class="sc"><div class="a1 ink"><span class="ic">♪</span><b>주의 빛 안에</b><i>IN YOUR LIGHT</i></div><div class="a2">작사·작곡 홍길동<span class="bar">ㅣ</span>호감교회 찬양팀</div></div>
+<figcaption><b>A. 띠 두 줄</b><span class="pick">추천</span><p>설교 자막과 같은 꼴 — 왼쪽 아래 진한 띠에 곡 제목·영어 제목, 밑 밝은 띠에 작사·작곡과 작은 글. 방송 화면이 한 벌처럼 보여요.</p></figcaption></figure>
+
+<figure><div class="sc"><div class="b ink"><b>주의 빛 안에</b><small>IN YOUR LIGHT · 작사·작곡 홍길동</small></div></div>
+<figcaption><b>B. 이름표</b><p>순서 이름표와 같은 꼴 — 아래 가운데 작은 판, 밑줄 강조. 짧고 단정하지만 '아래 작은 글'은 들어갈 자리가 없어 빠져요.</p></figcaption></figure>
+
+<figure><div class="sc"><div class="c ink"><small>NOW WORSHIP · 호감교회 찬양팀</small><b>주의 빛 안에</b><i>IN YOUR LIGHT · 작사·작곡 홍길동</i></div></div>
+<figcaption><b>C. 글만 (상자 없이)</b><p>상자 없이 그림자 글 + 왼쪽 막대. 가장 가볍지만 밝은 카메라 화면에선 글이 덜 읽혀요.</p></figcaption></figure>
+</div>
+</body></html>

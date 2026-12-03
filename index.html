@@ -4752,7 +4752,7 @@ const SDEF={font:'Pretendard Variable',weight:800,size:8.2,spacing:-1,bnFont:'Pr
 // 순서 화면(대표기도 등) 기본값: 위는 순서 이름(아주 굵게), 아래는 맡은 이(보통, 60% 크기), 가운데 정렬. 바꾸면 그 값이 이겨요
 const NDEF={font:'Pretendard Variable',weight:800,hdSize:6,font2:'Pretendard Variable',weight2:500,nSize:3.6,spacing2:0,align:'center'};
 // 찬양 제목 카드 · 설교 요점 기본값 (테마 시안 2·9번, 2026-11-29)
-const KDEF={sermon:SDEF,notice:NDEF,stitle:{font:'Pretendard Variable',weight:800,size:7.6,spacing:-2.6,tLh:1.2,color:'#ffffff',bnFont:'Pretendard Variable',bnWeight:800,bnSize:2.3,bnSpacing:11,bnColor:'#ffffff',tmFont:'Pretendard Variable',tmWeight:600,tmSize:1.35,tmSpacing:0,tmColor:'#ffffff',noteFont:'Pretendard Variable',noteWeight:800,ntSize:1.1,noteSp:18,noteColor:'#F2C14E'},
+const KDEF={sermon:SDEF,notice:NDEF,stitle:{font:'Pretendard Variable',weight:800,size:7.6,spacing:-2.6,tLh:1.2,color:'#ffffff',bnFont:'Pretendard Variable',bnWeight:800,bnSize:2.3,bnSpacing:11,bnColor:'#ffffff',tmFont:'Pretendard Variable',tmWeight:600,tmSize:1.35,tmSpacing:0,tmColor:'#ffffff',noteFont:'Pretendard Variable',noteWeight:800,ntSize:1.1,noteSp:18,noteColor:'#F2C14E',ctSize:2.2,sbFont:'Pretendard Variable',sbWeight:400,sbSize:1.3,sbSpacing:12,smFont:'Pretendard Variable',smWeight:400,smSize:1.5,smSpacing:0,snFont:'Pretendard Variable',snWeight:500,snSize:1.4,snSpacing:0},
   point:{font:'Pretendard Variable',weight:800,size:5,spacing:-3,tLh:1.3,color:'#ffffff',noteFont:'Pretendard Variable',noteWeight:500,ntSize:2.2,noteLh:1.6,noteSp:0,noteColor:'#ffffff',bnFont:'Pretendard Variable',bnWeight:500,bnSize:1.3,bnSpacing:0,bnColor:'#C8C8C8',tmFont:'Pretendard Variable',tmWeight:700,tmSize:1.3,tmSpacing:15,tmColor:'#7CC4FF'}};
 function KL(L,ik){const o={...L},p='k_'+ik+'_',D=KDEF[ik];if(D)for(const k in D){const v=L[p+k];if(v===undefined||v===null||v==='')o[k]=D[k];}for(const k in L)if(k.startsWith(p)){const v=L[k];if(v!==undefined&&v!==null&&v!=='')o[k.slice(p.length)]=v;}return o;}
 // 한 장만 바꾼 설정(예전엔 같이 쓰던 키로 적혀 있을 수 있어요)도 그 종류 키로 읽어요
@@ -4795,6 +4795,7 @@ function textElems0(grp,ik,icap,qcap){
   const title={id:'title',n:'제목',font:'font',weight:'weight',spacing:'spacing'},note={id:'note',n:'작은 글',font:'noteFont',weight:'noteWeight',color:'noteColor',spacing:'noteSp',lineH:'noteLh',align:'noteAlign'};
   if(icap){const small={id:'body',n:ik==='notice'?'안내 글':'작은 글',font:'cFont',weight:'cWeight',size:'cSize'};
     const cb=shEl('cbox','자막 상자'),cb2=shEl('cbox2','둘째 상자');if(ik==='notice')return[{id:'title',n:'순서 내용',font:'chFont',weight:'chWeight',size:'chSize',color:'chColor'},{...small,n:'맡은 이',color:'cbColor'},cb,...(LOOK.info.k_notice_plate?[{...cb2,n:'이름표 밑줄·위 띠'}]:[])];
+    if(ik==='stitle'){const st=KL(LOOK.info,'stitle').stCap||'band';return[{...title,n:'곡 제목',font:'cFont',weight:'cWeight',size:'ctSize',color:'ctColor'},elem('band','영어 제목','sb'),elem('time','작사·작곡','sm'),...(st==='plate'?[]:[elem('note','아래 작은 글','sn')]),st==='text'?{...cb2,n:'왼쪽 막대'}:{...cb,n:st==='plate'?'이름표':'제목 띠'},...(st==='band'?[{...cb2,n:'아래 띠'}]:st==='plate'?[{...cb2,n:'이름표 밑줄'}]:[])];}
     if(ik==='sermon')return[{...title,size:'ctSize',color:'ctColor'},elem('csub','부제목','cs'),{...small,n:'구절',color:'cbColor'},{id:'cwho',n:'설교자',font:'cwFont',weight:'cwWeight',size:'cwSize',color:'cwColor'},{...cb,n:'제목 상자'},{...cb2,n:'구절 상자'}];
     return[{...title,weight:'cWeight',size:'ctSize',color:'ctColor',spacing:ik==='ad'?'spacing':null},{id:'body',n:'내용',font:'font2',weight:'weight2',size:'cSize',color:'cbColor',spacing:'spacing2',lineH:'lineH'},cb,...(ik==='ad'?[{...cb2,n:'제목 상자'}]:[])];}
   if(ik==='notice')return[{...title,n:'순서 내용',size:'hdSize',color:'color',align:'tAlign',lineH:'tLh'},{id:'body',n:'맡은 이',font:'font2',weight:'weight2',size:'nSize',color:'color2',spacing:'spacing2',lineH:'lineH',align:'align'},{...note,n:'안내 글',size:'nt2Size'},FOOT];
@@ -4805,7 +4806,7 @@ function textElems0(grp,ik,icap,qcap){
   if(ik==='sermon')return[{...title,n:'설교 제목',size:'size',color:'color',align:'tAlign',lineH:'tLh'},elem('isub','부제목','su'),{...note,n:'성경 구절',size:'ntSize',lineH:null,align:null},elem('time','설교자','tm'),elem('band','날짜','bn'),shEl('bandr','날짜 띠'),FOOT];
   return[{...title,size:'size',color:'color',align:'align',lineH:'tLh'},elem('band','띠 왼쪽 글','bn',{align:'bnAlign'}),elem('time','띠 오른쪽 글','tm'),shEl('bandr','띠 왼쪽 도형'),shEl('band2r','띠 오른쪽 도형'),{...note,size:'ntSize'},FOOT];}
 const FPAIRS={song:[['font','weight'],['tFont','tWeight']],word:[['font','weight'],['rFont','rWeight'],['hFont','hWeight'],['sFont','sWeight'],['crFont','crWeight'],['cgFont','cgWeight']],info:[['bnFont','bnWeight'],['tmFont','tmWeight'],['g1Font','g1Weight'],['g2Font','g2Weight'],['csFont','csWeight'],['font','weight'],['font2','weight2'],['cFont','cWeight'],['noteFont','noteWeight']]};
-const SZR={enSize:[.8,4,.05],chSize:[1.1,2.8,.05],...Object.fromEntries(['bandr','band2r','tagr','tag2r','cbox','cbox2','capbox','caphead','capbar'].map(k=>[k+'_a',[0,100,1]])),ctSize:[1.1,2.8,.05],noteSp:[-30,60,1],noteLh:[1,3,.02],rSize:[1.5,4.5,.05],hSize:[1.5,5,.05],fSize:[.6,4,.05],sSize:[.6,5,.05],crSize:[.8,5,.05],cgSize:[.8,5,.05],hdSize:[1.2,12,.05],ntSize:[.6,5,.05],nt2Size:[.6,5,.05],csSize:[.5,4,.05],bnSize:[.6,4,.05],tmSize:[.6,4,.05],g1Size:[.6,4,.05],g2Size:[.6,4,.05],fSpacing:[-30,120,1],tSpacing:[-30,60,1],spacing2:[-30,60,1]}; // 새 키의 범위 (나머지는 LOOK_CTRLS)
+const SZR={enSize:[.8,4,.05],chSize:[1.1,2.8,.05],...Object.fromEntries(['bandr','band2r','tagr','tag2r','cbox','cbox2','capbox','caphead','capbar'].map(k=>[k+'_a',[0,100,1]])),ctSize:[1.1,2.8,.05],noteSp:[-30,60,1],noteLh:[1,3,.02],rSize:[1.5,4.5,.05],hSize:[1.5,5,.05],fSize:[.6,4,.05],sSize:[.6,5,.05],crSize:[.8,5,.05],cgSize:[.8,5,.05],hdSize:[1.2,12,.05],ntSize:[.6,5,.05],nt2Size:[.6,5,.05],csSize:[.5,4,.05],bnSize:[.6,4,.05],tmSize:[.6,4,.05],g1Size:[.6,4,.05],g2Size:[.6,4,.05],sbSize:[.6,4,.05],smSize:[.6,4,.05],snSize:[.6,4,.05],fSpacing:[-30,120,1],tSpacing:[-30,60,1],spacing2:[-30,60,1]}; // 새 키의 범위 (나머지는 LOOK_CTRLS)
 // 오른쪽 칸(세로)인지: 크게 보기 옆, 또는 넓은 화면
 const LKMQ=matchMedia('(min-width:1101px)'),lookVert=()=>!!$('lookBox').closest('#sbSet')||LKMQ.matches;
 LKMQ.addEventListener('change',()=>{buildLookUI();setPbH?.();});
@@ -5070,16 +5071,16 @@ function buildLookUI(){
   const hint=(g,t)=>{const p=document.createElement('p');p.className='lkhint lkwide';p.textContent=t;g.appendChild(p);return p;};
   const V=k=>lv(L,k,grp);
   let s;
-  const ik=grp==='info'?((slideKey&&(INFO.find(o=>o.id===slideKey.split(':')[1])||{}).k)||(INFO[infoSel]||{}).k||'notice'):null,ICAP=grp==='info'&&L.style==='cap'&&ik!=='cover'; // 표지는 늘 전체 화면
+  const ik=grp==='info'?((slideKey&&(INFO.find(o=>o.id===slideKey.split(':')[1])||{}).k)||(INFO[infoSel]||{}).k||'notice'):null,ICAP=grp==='info'&&L.style==='cap'&&!['cover','media','point'].includes(ik); // 표지·설교 요점은 늘 전체 화면 (infoCapSc와 같은 규칙)
   if(grp==='info'){ // 모양: 전체 화면 / 방송 자막
     s=sec('look','모양','ph-squares-four');
     {const r=document.createElement('div');r.className='lk lkseg';r.innerHTML=`<div class="seg2" role="radiogroup" aria-label="순서·광고 모양 (모든 순서·광고)"><button type="button" role="radio" data-is="full">전체 화면</button><button type="button" role="radio" data-is="cap">방송 자막</button></div>`;
-      r.querySelectorAll('[data-is]').forEach(b=>{b.setAttribute('aria-checked',(LOOK.info.style||'full')===b.dataset.is);b.onclick=()=>{LOOK.info.style=b.dataset.is;saveLook();buildLookUI();renderInfoList();renderInfoEd();toast(b.dataset.is==='cap'?'표지 말고는 화면 아래 자막 상자로 보여 줘요 (배경이 비쳐요)':'순서·광고를 전체 화면으로 보여 줘요');};});s.q.appendChild(r);}
-    if(L.style==='cap'){hint(s.p,'방송 화면 위에 얹는 자막이에요. 배경이 비치게 나가고, 표지만 전체 화면이에요. 글자 색은 상자 색에 맞춰 저절로 흰색·검정이 돼요.');pairs(s.p);color(s.p,'capMain','진한 상자');color(s.p,'capLight','밝은 상자');}
+      r.querySelectorAll('[data-is]').forEach(b=>{b.setAttribute('aria-checked',(LOOK.info.style||'full')===b.dataset.is);b.onclick=()=>{LOOK.info.style=b.dataset.is;saveLook();buildLookUI();renderInfoList();renderInfoEd();toast(b.dataset.is==='cap'?'표지·설교 요점 말고는 화면 아래 자막 상자로 보여 줘요 (배경이 비쳐요)':'순서·광고를 전체 화면으로 보여 줘요');};});s.q.appendChild(r);}
+    if(L.style==='cap'){hint(s.p,'방송 화면 위에 얹는 자막이에요. 배경이 비치게 나가고, 표지·설교 요점만 전체 화면이에요. 글자 색은 상자 색에 맞춰 저절로 흰색·검정이 돼요.');pairs(s.p);color(s.p,'capMain','진한 상자');color(s.p,'capLight','밝은 상자');}
     else{hint(s.p,'표지·설교·안내는 사진 위에, 광고·고백문은 흰 상자 안에 글자가 놓여요.');slider(s.p,'box',true,'흰 상자 불투명도');}
-    {const I=LOOK.info,opt=ik==='ad'&&!ICAP?['ad',[['box','상자'],['photo','글 + 사진']],I.k_ad_lay||'box','광고 배치 (모든 광고)']:ik==='text'&&!ICAP?['text',[['box','상자'],['tab','제목 탭']],I.k_text_lay||'box','고백문 배치 (모든 고백문)']:ik==='notice'&&ICAP?['plate',[['off','기본'],['on','이름표']],I.k_notice_plate?'on':'off','순서 자막 모양 (모든 순서)']:ik==='stitle'?['outline',[['1','외곽선 글자'],['0','채운 글자']],String(I.k_stitle_outline??'1'),'찬양 제목 카드 제목 글자']:null;
+    {const I=LOOK.info,opt=ik==='ad'&&!ICAP?['ad',[['box','상자'],['photo','글 + 사진']],I.k_ad_lay||'box','광고 배치 (모든 광고)']:ik==='text'&&!ICAP?['text',[['box','상자'],['tab','제목 탭']],I.k_text_lay||'box','고백문 배치 (모든 고백문)']:ik==='notice'&&ICAP?['plate',[['off','기본'],['on','이름표']],I.k_notice_plate?'on':'off','순서 자막 모양 (모든 순서)']:ik==='stitle'&&ICAP?['stcap',[['band','띠 두 줄'],['plate','이름표'],['text','글만']],I.k_stitle_stCap||'band','찬양 제목 카드 방송 자막 모양 (모든 찬양 제목 카드)']:ik==='stitle'?['outline',[['1','외곽선 글자'],['0','채운 글자']],String(I.k_stitle_outline??'1'),'찬양 제목 카드 제목 글자']:null;
      if(opt){const[k,ch,cur,al]=opt,r=document.createElement('div');r.className='lk lkseg';r.innerHTML=`<div class="seg2" role="radiogroup" aria-label="${al}">${ch.map(([v,n])=>`<button type="button" role="radio" data-il="${v}" aria-checked="${cur===v}">${n}</button>`).join('')}</div>`;
-       r.querySelectorAll('[data-il]').forEach(b=>b.onclick=()=>{const v=b.dataset.il;if(k==='plate')I.k_notice_plate=v==='on'?1:'';else if(k==='outline')I.k_stitle_outline=v;else layInfo(k,v);saveLook();buildLookUI();if(k==='ad')renderInfoEd();});s.p.appendChild(r);}}}
+       r.querySelectorAll('[data-il]').forEach(b=>b.onclick=()=>{const v=b.dataset.il;if(k==='plate')I.k_notice_plate=v==='on'?1:'';else if(k==='outline')I.k_stitle_outline=v;else if(k==='stcap')I.k_stitle_stCap=v;else layInfo(k,v);saveLook();buildLookUI();if(k==='ad')renderInfoEd();});s.p.appendChild(r);}}}
   if(itemPane(box,{grp,L,slideKey,ik,ICAP,cap,scope,G})){setRib(null);return;}
   // 한 줄 글자 수 (찬양: 자막 양식 · 크게 보기에서 '이 슬라이드만'이면 그 곡만 / 말씀: 말씀 한 줄 글자 수) → 배치에 넣어요
   const charsCtl=g=>{const isW=grp!=='song',songIdx=grp==='song'&&scope==='slide'&&slideKey?results.findIndex(r=>r&&(r.title||'').trim()===slideKey.split(':').slice(1,-1).join(':').trim()):-1;
@@ -6345,7 +6346,7 @@ function infoScreens(){const out=[],W=1920,H=1080;
     pages.forEach((ls,j)=>out.push({...base,lines:[...ls],pi:ls.pi??0,hn:ls.hn||0,hd:ls.hd||null,page:j,pages:pages.length,line:i*1000+j}));});
   return out;}
 // 방송 자막(아래쪽 상자): 배경 없이 상자만 · 표지는 늘 전체 화면
-function infoCapSc(sc){return!!sc&&sc.type==='info'&&!['cover','media','stitle','point'].includes(sc.ik)&&LOOK.info.style==='cap';} // 찬양 제목 카드·설교 요점도 표지처럼 늘 전체 화면
+function infoCapSc(sc){return!!sc&&sc.type==='info'&&!['cover','media','point'].includes(sc.ik)&&LOOK.info.style==='cap';} // 설교 요점은 표지처럼 늘 전체 화면 (찬양 제목 카드는 2026-12-03부터 방송 자막도)
 let _sref={k:null,v:''};
 function sermonRef(){const k=$('wordText').value;if(_sref.k===k)return _sref.v;const w=parseScreens().find(s=>s.type==='word'&&s.ed!=='quote');_sref={k,v:(w&&w.ref)||''};return _sref.v;}
 const inkOn=hex=>{const n=parseInt(String(hex||'#000000').replace('#','').padEnd(6,'0').slice(0,6),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255>.6?'#1d1d1d':'#ffffff';};
@@ -6409,6 +6410,32 @@ function drawInfoCap(x,W,H,sc,opt){
     const ref=String(it.ref||sermonRef()||'').trim(),[rb,rr]=split1(ref),bs=cs*.98;
     const WF=lv(L,'cwFont','info'),WS=W*lv(L,'cwSize','info')/100*.98,WW=lv(L,'cwWeight','info'),segs=[...(ref?[[rb,BW,'cref'],[rr,400]]:[]),...(ref&&it.who?[['   ㅣ   ',300,'cbar']]:[]),...(it.who?[[String(it.who).trim(),WW,'cwho',WF,WS]]:[])]; // 설교자는 한 덩어리·같은 굵기 (2026-11-28)
     if(segs.length){const w=run(segs,bs,P,0,0,0,false,L.cFont);box('cbox2',X0,b2y,w+padX*2,b2h,P);run(segs,bs,pInk,X0+padX,b2y+b2h/2,0,true,L.cFont);}
+  }else if(it.k==='stitle'){
+    // 찬양 제목 카드 방송 자막 (2026-12-03 호감 9번, 시안/찬양제목자막/): 띠 두 줄(설교 자막 꼴) · 이름표(순서 이름표 꼴, 아래 작은 글 없음) · 글만(상자 없이 왼쪽 막대)
+    const lay=L.stCap||'band',one=v=>String(v||'').replace(/\s*\n\s*/g,' ').trim(),title=one(it.title)||'곡 제목',eb=one(it.band),tm=one(it.time),nt=one(it.note);
+    const S=p=>{const f=lv(L,p+'Font','info'),w=lv(L,p+'Weight','info'),c=L[p+'Color'];return{f,w,css:`"${f}", "Noto Sans KR", sans-serif`,size:W*lv(L,p+'Size','info')/100,sp:lv(L,p+'Spacing','info')||0,c:c&&c!=='auto'?c:null};};
+    const A=S('sb'),B=S('sm'),N=S('sn'),tsz=W*L.ctSize/100*({band:1.2,plate:1.45,text:1.65}[lay]||1.2),tsp=tsz*L.spacing/100*.5,mw=(t,s,sz)=>meas(t,sz||s.size,s.w,s.css,(sz||s.size)*s.sp/100);
+    const put=(e,t,s,c,ax,yMid,al,sz)=>{if(!t)return 0;el=e;const z=sz||s.size,w=mw(t,s,z);T([t],z,s.w,s.f,s.css,s.c||c,ax,yMid,z*1.25,al||'left',z*s.sp/100,w+z);return w;};
+    const tw=meas(title,tsz,BW,CF,tsp),putT=(c,ax,yMid,al)=>{el='ctitle';T([title],tsz,BW,L.cFont,CF,c,ax,yMid,tsz*1.25,al||'left',tsp,tw+tsz);};
+    if(lay==='plate'){
+      const k=.78,sl=[eb,tm].filter(Boolean),dot=' · ',ws=sl.map((t,i)=>mw(t,i||!eb?B:A,(i||!eb?B:A).size*k)),dw=sl.length>1?meas(dot,B.size*k,400,B.css):0,sw=ws.reduce((a,b)=>a+b,0)+dw,ss=Math.max(A.size,B.size)*k;
+      const pX=W*.032,pT=W*.011,pB=W*.0135,aH=W*.0035,bw=shpW(L,'cbox',W,Math.max(tw,sw)+pX*2),bh=pT+tsz*1.2+(sl.length?ss*1.5:0)+pB+aH,bx=W/2-bw/2+ox,by=H-W*.05-bh+oy,rr=W*.005;
+      shp(x,W,H,L,'cbox',{x:bx,y:by,w:bw,h:bh},M,R,{a:(L.cbox_a??100)/100,r:rr});
+      x.save();x.beginPath();if(x.roundRect)x.roundRect(bx,by,bw,bh,rr);else x.rect(bx,by,bw,bh);x.clip();x.fillStyle=P;x.fillRect(bx,by+bh-aH,bw,aH);x.restore();R.push({k:'cbox2',x:bx,y:by+bh-aH*2,w:bw,h:aH*2,shape:true});
+      putT(L.ctColor||mInk,bx+bw/2,by+pT+tsz*.6,'center');
+      let sx=bx+bw/2-sw/2;const sy=by+pT+tsz*1.2+ss*.75;if(eb){put('iband',eb,A,mInk,sx,sy,'left',A.size*k);sx+=ws[0];}if(eb&&tm){el='cbar';T([dot],B.size*k,400,B.f,B.css,mInk,sx,sy,B.size*k*1.25,'left',0,dw);sx+=dw;}if(tm)put('itime',tm,B,mInk,sx,sy,'left',B.size*k);}
+    else if(lay==='text'){
+      const ink='#ffffff',lx=W*.06+ox,bar=W*.0045,tx=lx+bar+W*.014,h1=nt?N.size*1.5:0,h2=tsz*1.15,h3=eb||tm?Math.max(A.size,B.size)*1.6:0,top=H*.91+oy-(h1+h2+h3);
+      shp(x,W,H,L,'cbox2',{x:lx,y:top,w:bar,h:h1+h2+h3},P,R,{a:(L.cbox2_a??100)/100});
+      const n0=texts.length;let y=top;if(nt){put('inote',nt,N,P,tx,y+h1/2);y+=h1;}putT(L.ctColor||ink,tx,y+h2/2);y+=h2;
+      if(eb||tm){let sx=tx;const sm=Math.max(A.size,B.size),dot=' · ';if(eb)sx+=put('iband',eb,A,ink,sx,y+h3/2);if(eb&&tm){el='cbar';const dw=meas(dot,B.size,400,B.css);T([dot],B.size,400,B.f,B.css,ink,sx,y+h3/2,B.size*1.25,'left',0,dw);sx+=dw;}if(tm)put('itime',tm,B,ink,sx,y+h3/2);}
+      for(let i=n0;i<texts.length;i++)Object.assign(texts[i],{shadow:true,shAmt:45});} // 상자가 없으니 그림자로 읽히게
+    else{ // 띠 두 줄
+      const padX=W*.023,b1h=H*.088,b2h=H*.066,gap=H*.007,low=!!(tm||nt),b2y=BOT-b2h,b1y=low?b2y-gap-b1h:BOT-b1h,ic=tsz*.75,icw=meas('♪',ic,400,CF),g=W*.012,ew=eb?mw(eb,A):0,b1w=padX*2+icw+g+tw+(eb?W*.016+ew:0);
+      box('cbox',X0,b1y,b1w,b1h,M);let cx=X0+padX;el='cbar';T(['♪'],ic,400,L.cFont,CF,L.ctColor||mInk,cx,b1y+b1h/2,ic*1.25,'left',0,icw);cx+=icw+g;putT(L.ctColor||mInk,cx,b1y+b1h/2);cx+=tw+W*.016;if(eb)put('iband',eb,A,mInk,cx,b1y+b1h/2+tsz*.06);
+      if(low){const bar='   ㅣ   ',bwid=tm&&nt?meas(bar,B.size,300,B.css):0,w=(tm?mw(tm,B):0)+bwid+(nt?mw(nt,N):0),p2=W*.019;box('cbox2',X0,b2y,w+p2*2,b2h,P);let sx=X0+p2;const ym=b2y+b2h/2;
+        if(tm)sx+=put('itime',tm,B,pInk,sx,ym);if(bwid){el='cbar';T([bar],B.size,300,B.f,B.css,pInk,sx,ym,B.size*1.25,'left',0,bwid);sx+=bwid;}if(nt)put('inote',nt,N,pInk,sx,ym);}}
+    el='cbody';
   }else{
     const f=infoCapF(L,W),lh=f.fs*Math.max(1.2,L.lineH-.1),pad=W*.035,f19=infoCapF(L,1920),ls0=wrapTo(sc.lines||[],f19.font,f19.sp,1920*.79),ls=ls0,page=''; // 쪽 번호는 안 붙여요
     if(it.k==='ad'){const ls=[...(sc.hd?[...sc.hd.slice(0,-1),sc.hd[sc.hd.length-1]+CONT]:[]),...ls0],hh=H*.078,bh=Math.max(H*.2,lh*Math.max(1,ls.length)+f.fs*2.4),by=BOT-bh,hy=by-hh,hs=cts*1.15;
@@ -6420,7 +6447,7 @@ function drawInfoCap(x,W,H,sc,opt){
       if(name||page){el='ctitle';const segs=[[name+page,BW]],w=run(segs,ns,mInk,0,0,0,false);run(segs,ns,mInk,X1-pad*.8-w,BOT-foot/2-ns*.15,0);}
       }
   }
-  {const[na,nb]=OFF(L,'inotice',W,H);if(na||nb)for(const t of texts)if(t.el==='inotice'){t.ax+=na;t.y0+=nb;}} // 맡은 이는 전체 화면과 같은 위치 키 (끌기·크기 바꾸기 자리 맞춤, 2026-11-30)
+  for(const k of ['inotice','inote']){const[na,nb]=OFF(L,k,W,H);if(na||nb)for(const t of texts)if(t.el===k){t.ax+=na;t.y0+=nb;}} // 찬양 제목 카드 아래 작은 글(inote)도 같은 자기 위치 키 · 맡은 이는 전체 화면과 같은 위치 키 (끌기·크기 바꾸기 자리 맞춤, 2026-11-30)
   {const q=qTexts(L,texts,W,H);texts.length=0;texts.push(...q);}
   // 글 항목마다 자리를 따로 (여러 토막으로 그린 줄은 하나로 묶어요)
   for(const t of texts){if(t.el==='cbar')continue;x.font=`${t.weight} ${t.size}px ${t.css}`;const w=Math.max(...t.lines.map(l=>spacedW(x,l,t.sp))),q={x:t.align==='center'?t.ax-w/2:t.ax,y:t.y0,w,h:t.lh*t.lines.length},o=R.find(r=>r.k===t.el);
@@ -7141,7 +7168,7 @@ function infoSelRun(el){const a=el.selectionStart,b=el.selectionEnd;if(b<=a)retu
   const scs=slideItems().filter(s=>s.type==='info'&&s.iid===o.id);if(!scs.length)return;const cap=infoCapSc(scs[0]);let k,pre=v.slice(0,a);
   if(o.k==='notice'&&NOTICE_F[f]){if(cap){k='cbody';if(f==='nwho')pre=noticeParts(o.body)[0]+'\n'+pre;}else k=f==='nhead'?'ihead':'inotice';}
   else if(o.k==='sermon')k=cap?{title:'ctitle',sub:'csub',ref:'cref',who:'cwho'}[f]:{title:'ititle',sub:'isub',ref:'inote',who:'itime',date:'iband'}[f];
-  else if(o.k==='cover')k={title:'ititle',band:'iband',time:'itime',note:'inote'}[f];
+  else if(o.k==='cover'||o.k==='point'||o.k==='stitle')k={title:cap?'ctitle':'ititle',band:'iband',time:'itime',note:'inote'}[f]; // 찬양 제목 카드·설교 요점도 표지와 같은 칸 이름 (예전엔 광고 칸 이름으로 잘못 잡던 것)
   else k=cap?(f==='title'?'ctitle':'cbody'):(f==='title'?'ihead':'ibody');
   if(!k)return;const q=t.replace(/\s+/g,''),sc=scs.find(s=>(s.lines||[]).join('').replace(/\s+/g,'').includes(q))||scs[0];runFromEditor(sc,k,t,pre);}
 ['mouseup','keyup'].forEach(ev=>{$('outText').addEventListener(ev,e=>{if(ev==='keyup'&&!e.shiftKey)return;songSelRun();});$('wEd').addEventListener(ev,e=>{if(ev==='keyup'&&!e.shiftKey)return;wordSelRun();});
