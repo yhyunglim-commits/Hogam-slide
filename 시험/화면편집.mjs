@@ -274,13 +274,13 @@ try{
      const px=(id,k)=>{const l=drawScreen(cv,allShots().find(s=>s.iid===id),0,{}),q=l.regions.find(r=>r.k===k);if(!q)return null;return hx(cv.getContext('2d').getImageData(Math.round(q.x+4),Math.round(q.y+3),1,1).data);};
      const near=(a,b)=>!!a&&!!b&&[1,3,5].every(i=>Math.abs(parseInt(a.substr(i,2),16)-parseInt(b.substr(i,2),16))<=6);
      const o={};o.b0=px('a1','bandr');songColors['ℹa1']='sunset';songColors['ℹa3']='sunset';const C=ucCombo(allShots().find(s=>s.iid==='a1'));
-     o.b1=px('a1','bandr');o.b2=px('a1','band2r');o.t1=px('a3','tagr');o.t2=px('a3','tag2r');LOOK.info.k_cover_bandr_c='#123456';o.man=px('a1','bandr');delete LOOK.info.k_cover_bandr_c;
+     o.b1=px('a1','bandr');o.b2=px('a1','band2r');o.t1=px('a3','tagr');o.t2=px('a3','tag2r');LOOK.info.k_cover_bandr_c='#123456';LOOK.info.bandColor='#2f6fd1';o.all=px('a1','bandr');delete LOOK.info.k_cover_bandr_c;LOOK.info.bandColor='#22455F';const sa=allShots().find(s=>s.iid==='a1');SLIDE_OV[sa.ovKey]={...(SLIDE_OV[sa.ovKey]||{}),k_cover_bandr_c:'#123456'};o.man=px('a1','bandr');delete SLIDE_OV[sa.ovKey].k_cover_bandr_c;
      LOOK.info.style='cap';lookChanged();await W(200);o.cap=px('a3','cbox');delete songColors['ℹa1'];delete songColors['ℹa3'];LOOK.info.style='full';lookChanged();
      const sb0=SBG;SBG={...SBG,'g:ℹa3':{b:'k:#3a5a8c',d:0}};const C2=comboOf('#3a5a8c',shade('#3a5a8c',.2));o.solid=px('a3','tagr');o.solidOk=near(o.solid,C2.dk);
      SBG={...sb0,'g:ℹa3':{b:'k:#00b140',d:0}};o.green=px('a3','tagr');
      await bgLoad('sky-3');SBG={...sb0,'g:ℹa1':{b:'sky-3',d:20}};await W(200);const s1=allShots().find(s=>s.iid==='a1'),C3=ucCombo(s1);o.photo=px('a1','bandr');o.photoOk=!!C3&&near(o.photo,C3.dk)&&!near(o.photo,'#22455f');SBG=sb0;if(window.rs)await rs();
-     return JSON.stringify({o,C,ok:near(o.b0,'#22455f')&&near(o.b1,C.dk)&&near(o.b2,C.lt)&&near(o.t1,C.dk)&&near(o.t2,C.lt)&&near(o.man,'#123456')&&near(o.cap,C.cm)&&o.solidOk&&near(o.green,'#22455f')&&o.photoOk})`);
-   const o=JSON.parse(r);if(!o.ok)console.log('  ',r);is('색 조합: 색 동그라미·보관함 단색·사진 → 표지 띠·머리표·방송 자막이 진한·밝은 조합 · 초록 화면·손으로 바꾼 색·안 고른 묶음은 그대로',o.ok);}
+     return JSON.stringify({o,C,ok:near(o.b0,'#22455f')&&near(o.b1,C.dk)&&near(o.b2,C.lt)&&near(o.t1,C.dk)&&near(o.t2,C.lt)&&near(o.all,C.dk)&&near(o.man,'#123456')&&near(o.cap,C.cm)&&o.solidOk&&near(o.green,'#22455f')&&o.photoOk})`);
+   const o=JSON.parse(r);if(!o.ok)console.log('  ',r);is('색 조합: 색 동그라미·보관함 단색·사진 → 표지 띠·머리표·방송 자막이 진한·밝은 조합 · 전체 띠 색보다 이김 · 초록 화면·이 슬라이드에만 고른 띠 색·안 고른 묶음은 그대로',o.ok);}
   // 설교 제목 새 배치 (2026-12-03 호감 12번 시안 B): 새 예배는 제목 정가운데 · 작은 글 위 · 본문·설교자 아래 오른쪽 차례로 · 예전 예배는 그대로
   {const r=await ev(`if(window.rs)await rs();const f=v=>mkLook(v).info.k_sermon_sLay,cv=document.createElement('canvas');cv.width=1920;cv.height=1080;
      const g=()=>{const l=drawScreen(cv,allShots().find(s=>s.iid==='a4'),0,{}),q=k=>{const r=l.regions.find(r=>r.k===k);return r&&{cy:(r.y+r.h/2)/1080,top:r.y/1080,bot:(r.y+r.h)/1080,r:(r.x+r.w)/1920};};return{t:q('ititle'),s:q('isub'),n:q('inote'),w:q('itime')};};
