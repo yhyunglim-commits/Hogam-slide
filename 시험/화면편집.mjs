@@ -63,7 +63,7 @@ try{
     return JSON.stringify({keys:l.regions.map(r=>r.k).sort().join(),tc:Math.abs(t.x+t.w/2-W/2)/W,ty:(t.y+t.h/2)/H,dr:(b.x+b.w)/W,dy:(b.y+b.h/2)/H,dIn:d.x>=b.x&&d.x+d.w<=b.x+b.w+1,wr:(w.x+w.w)/W,nr:(n.x+n.w)/W,nb:(n.y+n.h)/H,wy:w.y/H,date:l.texts.find(x=>x.kind==='iband').lines[0]})`);
   const S1=JSON.parse(L1);
   is('설교: 날짜·제목·구절·설교자·날짜 띠가 따로 (부제목은 없으면 안 보임)',S1.keys==='bandr,footer,iband,inote,itime,ititle');
-  is('설교: 제목은 가운데(높이 44% 근처)',S1.tc<.01&&S1.ty>.4&&S1.ty<.48);
+  is('설교: 제목은 정가운데(새 예배 배치, 12-03)',S1.tc<.01&&S1.ty>.47&&S1.ty<.53);
   is('설교: 날짜 띠는 오른쪽 위 끝에 붙고 날짜 글자는 띠 안',S1.dr>.999&&S1.dy<.2&&S1.dIn);
   is('설교: 날짜는 예배 이름에서 (만든 날 기준 연도) 2026.1.25',S1.date==='2026.1.25');
   is('설교: 설교자는 오른쪽 아래(끝 92%), 구절은 바로 위 줄 (오른쪽 끝을 맞춤)',Math.abs(S1.wr-.92)<.01&&Math.abs(S1.nr-.92)<.01&&S1.nb<=S1.wy+.001&&S1.wy-S1.nb<.05);
@@ -71,12 +71,12 @@ try{
   is('설교: 설교자 크기를 바꿔도 구절 자리는 그대로',await ev(`const g=()=>JSON.stringify(edOf(bigCv).lay.regions.find(r=>r.k==='inote'));const a=g();LOOK.info.k_sermon_tmSize=6;drawSlide();await W(200);const b=g(),w=edOf(bigCv).lay.texts.find(t=>t.kind==='itime').size;delete LOOK.info.k_sermon_tmSize;drawSlide();await W(200);return a===b&&Math.abs(w-bigCv.width*.06)<1`));
   is('설교: 설교자 블록 지정이 그 글자에 먹음',await ev(`const sc=edOf(bigCv).sc,ov=SLIDE_OV[sc.ovKey]||(SLIDE_OV[sc.ovKey]={});ov.runs=JSON.stringify([{k:'itime',t:'목사',n:0,s:{size:1.5,color:'#ff0000'}}]);drawSlide();await W(200);const t=edOf(bigCv).lay.texts.find(t=>t.kind==='itime'),seg=t.rl&&t.rl[0]&&t.rl[0][0];delete ov.runs;drawSlide();await W(200);return !!seg&&seg[0]===4&&seg[1]===6&&seg[2].color==='#ff0000'`));
   is('설교: 이름과 "목사"는 한 항목',await ev(`return edOf(bigCv).lay.regions.filter(r=>r.k==='itime').length===1`));
-  is('설교: 기본값은 설교에만 (Pretendard 아주 굵게 · 8.2) · 표지는 그대로',await ev(`return lv(LOOK.info,'k_sermon_size','info')===8.2&&lv(LOOK.info,'k_sermon_weight','info')===800&&lv(LOOK.info,'k_cover_size','info')===lv(LOOK.info,'size','info')&&KL(LOOK.info,'cover').font===LOOK.info.font`));
+  is('설교: 기본값은 설교에만 (Pretendard 아주 굵게 · 8.2) · 표지 크기는 그대로 · 표지 글꼴은 나눔명조(12-03)',await ev(`return lv(LOOK.info,'k_sermon_size','info')===8.2&&lv(LOOK.info,'k_sermon_weight','info')===800&&lv(LOOK.info,'k_cover_size','info')===lv(LOOK.info,'size','info')&&KL(LOOK.info,'cover').font==='Nanum Myeongjo'`));
   is('설교: 제목 색은 배경에서 뽑은 연한 색 (정하면 그 색)',await ev(`const t=edOf(bigCv).lay.texts.find(x=>x.kind==='ititle');const a=/^hsl\\(/.test(t.color);LOOK.info.k_sermon_color='#ff0000';drawSlide();await W(200);const b=edOf(bigCv).lay.texts.find(x=>x.kind==='ititle').color==='#ff0000';delete LOOK.info.k_sermon_color;drawSlide();await W(200);return a&&b`));
   is('설교: 항목 이름이 설교에 맞게 (날짜·설교자·성경 구절·날짜 띠)',await ev(`const sc=edOf(bigCv).sc,l=edOf(bigCv).lay;return ['iband','itime','inote','bandr'].map(k=>edName(l.regions.find(r=>r.k===k),sc)).join()==='날짜,설교자,성경 구절,날짜 띠 (도형)'`));
   is('설교: 날짜·구절을 슬라이드에서 고치면 그 칸에 저장',await ev(`const sc=edOf(bigCv).sc;return editTextOf('iband',sc)==='2026.1.25'&&editTextOf('inote',sc)==='창세기 12:1-9'&&editTextOf('itime',sc)==='최기순 목사'&&infoField(sc.item,'iband')==='date'&&infoField(sc.item,'inote')==='ref'`));
   await ev(`INFO.find(o=>o.id==='a4').sub='창세기 강해';drawSlide();await W(200);return 1`);
-  is('설교: 부제목을 적으면 제목 아래에',await ev(`const l=edOf(bigCv).lay,t=l.regions.find(r=>r.k==='ititle'),s=l.regions.find(r=>r.k==='isub');return !!s&&s.y>t.y+t.h*.8&&infoField(edOf(bigCv).sc.item,'isub')==='sub'`));
+  is('설교: 부제목을 적으면 제목 위에(새 예배 배치, 12-03)',await ev(`const l=edOf(bigCv).lay,t=l.regions.find(r=>r.k==='ititle'),s=l.regions.find(r=>r.k==='isub');return !!s&&s.y+s.h<t.y+t.h*.2&&infoField(edOf(bigCv).sc.item,'isub')==='sub'`));
   // 폭을 손으로 정한 띠: 자간을 바꿔도 띠는 제자리, 글자는 띠 가운데 (2026-12-02 호감: 자간을 줄이면 띠가 밀리던 것)
   const bandStay=(pre,key)=>ev(`const P=LOOK.info,g=()=>{const l=edOf(bigCv).lay,b=l.regions.find(r=>r.k==='bandr'),t=l.texts.find(t=>t.kind==='iband');return{x:b.x,w:b.w,tc:t.ax};};
     P['${pre}bandr_w']=40;const out=[];for(const s of [60,0,120]){P['${pre}${key}']=s;drawSlide();await W(200);out.push(g());}delete P['${pre}bandr_w'];delete P['${pre}${key}'];drawSlide();await W(200);
@@ -95,7 +95,7 @@ try{
   is('순서: 기본은 순서 이름 아주 굵게 · 맡은 이 보통·60% · 한 덩어리 같은 굵기 · 가운데',await ev(`const l=edOf(bigCv).lay,h=l.texts.find(t=>t.kind==='ihead'),ns=l.texts.filter(t=>t.kind==='inotice');return +h.weight===800&&ns.length===1&&Math.abs(ns[0].size/h.size-.6)<.01&&ns[0].lines.join()==='홍길동 장로'&&+ns[0].weight===500&&ns[0].align==='center'&&Math.abs(ns[0].ax-bigCv.width/2)<2`));
   is('순서: 맡은 이 앞 글자를 블록으로 줄이면 뒤 글자가 따라와 가운데 맞춤',await ev(`INFO.find(o=>o.id==='a2').body='특별찬양\\n옥수교회 윤광웅 장로';drawSlide();await W(200);const g=()=>edOf(bigCv).lay.regions.find(r=>r.k==='inotice');const a=g();const sc=edOf(bigCv).sc,ov=SLIDE_OV[sc.ovKey]||(SLIDE_OV[sc.ovKey]={});ov.runs=JSON.stringify([{k:'inotice',t:'옥수교회',n:0,s:{size:1.5}}]);drawSlide();await W(200);const t=edOf(bigCv).lay.texts.find(t=>t.kind==='inotice'),cv=bigCv,x=cv.getContext('2d');let L=0,R=0;const d=x.getImageData(0,0,cv.width,cv.height).data,r=g(),y0=Math.round(t.y0),y1=Math.round(t.y0+t.lh);let gap=0,run=0;for(let X=0;X<cv.width;X++){let hit=false;for(let Y=y0;Y<y1;Y+=2){const q=(Y*cv.width+X)*4;if(d[q]>235&&d[q+1]>235&&d[q+2]>235){hit=true;break;}}if(hit){if(!L)L=X;R=X;if(L)gap=Math.max(gap,run);run=0;}else if(L)run++;}delete ov.runs;drawSlide();await W(200);return !!t.rl&&Math.abs((L+R)/2-cv.width/2)<cv.width*.02&&(R-L)<a.w&&gap<t.size*.8`));
   is('순서: 맡은 이를 눌러 고치면 글 상자가 한 줄 그대로 (줄이 안 깨짐)',await ev(`startInline('inotice');await W(150);const ta=RICH?$('sbRich'):$('sbInl'),v=RICH?ta.innerText:ta.value,r=edOf(bigCv).lay.regions.find(r=>r.k==='inotice'),z=bigCv.getBoundingClientRect().width/bigCv.width;const ok=!ta.hidden&&v==='옥수교회 윤광웅 장로'&&ta.getBoundingClientRect().width>=r.w*z&&ta.scrollHeight<r.h*z*1.6;endInline(false);INFO.find(o=>o.id==='a2').body='대표기도\\n홍길동 장로';drawSlide();await W(200);return ok`));
-  is('순서: 이름 붙여 부름 (순서 이름 · 맡은 이)',await ev(`const sc=edOf(bigCv).sc,l=edOf(bigCv).lay;return edName(l.regions.find(r=>r.k==='ihead'),sc)==='순서 이름'&&edName(l.regions.find(r=>r.k==='inotice'),sc)==='맡은 이'`));
+  is('순서: 이름 붙여 부름 (순서 내용 · 맡은 이 · 안내 글, 12-03)',await ev(`const sc=edOf(bigCv).sc,l=edOf(bigCv).lay;return edName(l.regions.find(r=>r.k==='ihead'),sc)==='순서 내용'&&edName(l.regions.find(r=>r.k==='inotice'),sc)==='맡은 이'&&edName(l.regions.find(r=>r.k==='inote'),sc)==='안내 글'`));
   is('순서: 따로 고쳐도 한 칸에 합쳐 저장',await ev(`const sc=edOf(bigCv).sc;inC={sc,big:true};saveTextEdit('ihead','특별찬양');const a=INFO.find(o=>o.id==='a2').body;inC={sc:edOf(bigCv).sc,big:true};saveTextEdit('inotice','호산나 찬양대');const b=INFO.find(o=>o.id==='a2').body;inC=null;return a==='특별찬양\\n홍길동 장로'&&b==='특별찬양\\n호산나 찬양대'`));
   is('순서: 기본값을 바꾸면 그 값이 이김',await ev(`LOOK.info.k_notice_hdSize=4;drawSlide();await W(200);const h=edOf(bigCv).lay.texts.find(t=>t.kind==='ihead');const ok=Math.abs(h.size-bigCv.width*.04)<1;delete LOOK.info.k_notice_hdSize;return ok`));
   await ev(`closeSlide();return 1`);
@@ -269,6 +269,59 @@ try{
    for(const type of ['rawKeyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'z',code:'KeyZ',windowsVirtualKeyCode:90,modifiers:4},S);await z(300);
    const r2=await ev(`const back=!!RICH&&!richRead().some(x=>x.s.color==='#ff0000');endInline(false);closeSlide();if(window.rs)await rs();return back`);
    is('꾸민 모양 칸: 색을 바꾼 뒤 도구에 포커스가 있어도 ⌘Z로 되돌림',JSON.parse(r).red&&r2===true);if(!(JSON.parse(r).red&&r2===true))console.log('  ',r,r2);}
+  // 색 조합 (2026-12-03 호감 1·4·7번): 배경 색 동그라미 → 표지 띠·머리표·방송 자막이 그 색의 진한·밝은 조합 · 손으로 바꾼 색은 그대로 · 안 고르면 그대로
+  {const r=await ev(`if(window.rs)await rs();const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const hx=d=>'#'+[...d.slice(0,3)].map(v=>v.toString(16).padStart(2,'0')).join('');
+     const px=(id,k)=>{const l=drawScreen(cv,allShots().find(s=>s.iid===id),0,{}),q=l.regions.find(r=>r.k===k);if(!q)return null;return hx(cv.getContext('2d').getImageData(Math.round(q.x+4),Math.round(q.y+3),1,1).data);};
+     const near=(a,b)=>!!a&&!!b&&[1,3,5].every(i=>Math.abs(parseInt(a.substr(i,2),16)-parseInt(b.substr(i,2),16))<=6);
+     const o={};o.b0=px('a1','bandr');songColors['ℹa1']='sunset';songColors['ℹa3']='sunset';const C=ucCombo(allShots().find(s=>s.iid==='a1'));
+     o.b1=px('a1','bandr');o.b2=px('a1','band2r');o.t1=px('a3','tagr');o.t2=px('a3','tag2r');LOOK.info.k_cover_bandr_c='#123456';o.man=px('a1','bandr');delete LOOK.info.k_cover_bandr_c;
+     LOOK.info.style='cap';lookChanged();await W(200);o.cap=px('a3','cbox');delete songColors['ℹa1'];delete songColors['ℹa3'];if(window.rs)await rs();
+     return JSON.stringify({o,C,ok:near(o.b0,'#22455f')&&near(o.b1,C.dk)&&near(o.b2,C.lt)&&near(o.t1,C.dk)&&near(o.t2,C.lt)&&near(o.man,'#123456')&&near(o.cap,C.cm)})`);
+   const o=JSON.parse(r);if(!o.ok)console.log('  ',r);is('색 조합: 색 동그라미 → 표지 띠·머리표·방송 자막이 진한·밝은 조합 · 손으로 바꾼 색·안 고른 묶음은 그대로',o.ok);}
+  // 설교 제목 새 배치 (2026-12-03 호감 12번 시안 B): 새 예배는 제목 정가운데 · 작은 글 위 · 본문·설교자 아래 오른쪽 차례로 · 예전 예배는 그대로
+  {const r=await ev(`if(window.rs)await rs();const f=v=>mkLook(v).info.k_sermon_sLay,cv=document.createElement('canvas');cv.width=1920;cv.height=1080;
+     const g=()=>{const l=drawScreen(cv,allShots().find(s=>s.iid==='a4'),0,{}),q=k=>{const r=l.regions.find(r=>r.k===k);return r&&{cy:(r.y+r.h/2)/1080,top:r.y/1080,bot:(r.y+r.h)/1080,r:(r.x+r.w)/1920};};return{t:q('ititle'),s:q('isub'),n:q('inote'),w:q('itime')};};
+     const a=g();LOOK.info.k_sermon_sLay='';const b=g();
+     return JSON.stringify({새:f({}),다시:f(lookDiff(mkLook({}))),옛:f({info:{footer:'x'}}),a,b})`);
+   const o=JSON.parse(r),a=o.a,ok=o.새==='b'&&o.다시==='b'&&o.옛===''&&Math.abs(a.t.cy-.5)<.01&&a.s.bot<a.t.top&&a.n.top>a.t.bot&&a.w.top>a.n.bot&&a.w.bot<.92&&Math.abs(a.n.r-a.w.r)<.02&&Math.abs(o.b.t.cy-.44)<.01&&o.b.s.top>o.b.t.bot;
+   if(!ok)console.log('  ',r);is('설교 제목: 새 예배는 제목 정가운데·작은 글 위·본문·설교자 아래 차례로 · 예전 예배는 그대로',ok);}
+  // 안내 쌓기 (2026-12-03 호감 11번): 새 예배는 순서 내용 정가운데 · 맡은 이·안내 글이 아래로 차례로 · 예전 예배는 안내 글 구석 · 칸 이름
+  {const r=await ev(`if(window.rs)await rs();const f=v=>mkLook(v).info.k_notice_nStack,cv=document.createElement('canvas');cv.width=1920;cv.height=1080;
+     const g=()=>{const l=drawScreen(cv,allShots().find(s=>s.iid==='a2'),0,{}),q=k=>{const r=l.regions.find(r=>r.k===k);return r&&{cy:(r.y+r.h/2)/1080,cx:(r.x+r.w/2)/1920,top:r.y/1080,bot:(r.y+r.h)/1080};};return{h:q('ihead'),n:q('inotice'),t:q('inote')};};
+     const a=g();LOOK.info.k_notice_nStack=false;const b=g();
+     return JSON.stringify({새:f({}),다시:f(lookDiff(mkLook({}))),옛:f({info:{footer:'x'}}),a,b,이름:IFIELDS.notice.map(x=>x[1]).join('/')})`);
+   const o=JSON.parse(r),a=o.a,ok=o.새===true&&o.다시===true&&o.옛===false&&Math.abs(a.h.cy-.5)<.02&&a.n.top>a.h.bot&&a.t.top>a.n.bot&&a.t.bot<.95&&Math.abs(a.t.cx-.5)<.05&&Math.abs(o.b.t.cx-.5)>.3&&o.이름==='순서 내용/맡은 이/안내 글';
+   if(!ok)console.log('  ',r);is('안내: 새 예배는 순서 내용 정가운데·맡은 이·안내 글 차례로 · 예전 예배는 안내 글 구석 · 칸 이름',ok);}
+  // 찬양 제목 카드 기본 배경 (2026-12-03 호감 9번): 고른 배경이 없으면 사진 대신 색 배경 · 색 동그라미로 바뀜
+  {const r=await ev(`if(window.rs)await rs();INFO.push({id:'st8',k:'stitle',title:'곡 제목',band:'ENGLISH TITLE'});renderInfoList();renderShots();await W(400);
+     const s=allShots().find(s=>s.iid==='st8'),cv=document.createElement('canvas');cv.width=480;cv.height=270;const px=()=>{const l=drawScreen(cv,allShots().find(x=>x.iid==='st8'),0,{});return{ph:l.regions.some(r=>r.k==='stph'),c:[...cv.getContext('2d').getImageData(3,3,1,1).data.slice(0,3)].join()};};
+     const a=px();drawScreen(cv,allShots().find(x=>x.ik==='cover'),0,{});const cov=[...cv.getContext('2d').getImageData(3,3,1,1).data.slice(0,3)].join();
+     songColors['ℹst8']=PALS[3].id;const b=px();delete songColors['ℹst8'];INFO=INFO.filter(o=>o.id!=='st8');renderInfoList();if(window.rs)await rs();return JSON.stringify({a,b,cov})`);
+   const o=JSON.parse(r),ok=!o.a.ph&&o.a.c===o.cov&&o.b.c!==o.a.c;if(!ok)console.log('  ',r);is('찬양 제목 카드: 고른 배경이 없으면 사진 없이 색 배경 · 색 동그라미로 바뀜',ok);}
+  // 표지 글 기본 글꼴 나눔명조 (2026-12-03 호감 4번): 새 모양·다시 열기는 나눔명조, 예전에 저장한 모양은 그때 글꼴 그대로
+  {const r=await ev(`if(window.rs)await rs();const f=v=>mkLook(v).info.k_cover_font,cv=document.createElement('canvas');cv.width=960;cv.height=540;
+     const sc=allShots().find(s=>s.ik==='cover'),t=(drawScreen(cv,sc,0,{}).texts||[]).find(t=>t.kind==='ititle');
+     return JSON.stringify({새:f({}),다시:f(lookDiff(mkLook({}))),옛차이:f({info:{footer:'x'}}),옛글꼴:f({info:{font:'Gowun Batang'}}),정함:f({info:{font:'Gowun Batang',k_cover_font:'Noto Serif KR'}}),그림:t&&t.family})`);
+   const o=JSON.parse(r),ok=o.새==='Nanum Myeongjo'&&o.다시==='Nanum Myeongjo'&&o.옛차이==='Noto Sans KR'&&o.옛글꼴==='Gowun Batang'&&o.정함==='Noto Serif KR'&&o.그림==='Nanum Myeongjo';if(!ok)console.log('  ',r);
+   is('표지 글꼴: 새 모양·저장 뒤 다시 열기는 나눔명조 · 예전 저장 모양은 그때 글꼴',ok);}
+  // 고른 글자 꾸밈 (2026-12-03 호감 8번): 장마다 같은 제목은 같은 항목 모든 장에 · 장마다 다른 본문은 그 장만
+  {const r=await ev(`if(window.rs)await rs();INFO.push({id:'tx9',k:'text',title:'사도신경 APOSTLE CREED',body:'전능하사 천지를 만드신\\n\\n하나님 아버지를 내가 믿사오며'});renderInfoList();renderShots();await W(500);
+     const ss=allShots().filter(s=>s.iid==='tx9');if(ss.length<2)return '장 '+ss.length;openSlide(allShots().findIndex(s=>s.ovKey===ss[0].ovKey));await W(500);
+     const tk=edOf(bigCv).lay.regions.map(r=>r.k).find(k=>k==='ihead'||k==='ititle'),red=async k=>{startInline(k);await W(300);if(!RICH)return false;$('sbRich').focus();richSetSel([0,4]);richSelDone();richApply('color','#ff0000');endInline(true);await W(400);return true;};
+     const a=await red(tk),b=await red('ibody'),R=o=>runParse((SLIDE_OV[o.ovKey]||{}).runs);
+     const o={a,b,tk,t0:R(ss[0]).some(r=>r.k===tk&&r.s.color==='#ff0000'),t1:R(ss[1]).some(r=>r.k===tk&&r.s.color==='#ff0000'),b0:R(ss[0]).some(r=>r.k==='ibody'),b1:R(ss[1]).some(r=>r.k==='ibody')};
+     closeSlide();INFO=INFO.filter(o=>o.id!=='tx9');renderInfoList();if(window.rs)await rs();return JSON.stringify(o)`);
+   const o=JSON.parse(r.startsWith('{')?r:'{}'),ok=o.a&&o.b&&o.t0&&o.t1&&o.b0&&!o.b1;if(!ok)console.log('  ',r);is('고백문: 첫 장 제목을 꾸미면 다른 장 제목도 · 본문 꾸밈은 그 장만',ok);}
+  // 전체 선택 이동 (2026-12-03 호감 6번): 모든 화면·배치에서 움직일 수 있는 항목을 다 골라 옮기면 전부 같은 거리만큼 (작은 글이 혼자 남던 것)
+  {const r=await ev(`if(window.rs)await rs();INFO.push({id:'st9',k:'stitle',title:'곡 제목',band:'ENGLISH TITLE',time:'작사 홍길동',note:'작은 글'},{id:'pt9',k:'point',title:'첫째 요점',note:'설명 한 줄\\n둘째 줄',band:'요 3:16',time:'1'});LOOK.word.head='오늘의 말씀';renderInfoList();
+     const bad=[],cv=document.createElement('canvas');cv.width=1920;cv.height=1080;
+     const reg=s=>Object.fromEntries((drawScreen(cv,s,0,{}).regions||[]).filter(r=>MOVK[r.k]).map(r=>[r.k,r.x]));
+     const run=async name=>{renderShots();await W(300);for(const s of allShots().filter(s=>!s.blank&&s.type!=='blank')){const a=reg(s),ks=Object.keys(a);if(!ks.length)continue;edNudge(s,ks,5,0);const b=reg(s);edNudge(s,ks,-5,0);
+       for(const k of ks)if(!(k in b)||Math.abs(b[k]-a[k]-96)>2)bad.push(name+':'+(s.ik||s.type)+':'+k+'='+(k in b?Math.round(b[k]-a[k]):'없음'));}};
+     for(const st of ['full','cap']){LOOK.info.style=st;lookChanged();await run('info-'+st);}
+     for(const wl of ['box','min','band','bi']){LOOK.word.wLay=wl;lookChanged();await run('word-'+wl);}
+     INFO=INFO.filter(o=>o.id!=='st9'&&o.id!=='pt9');renderInfoList();if(window.rs)await rs();return JSON.stringify([...new Set(bad)])`);
+   const B=JSON.parse(r);if(B.length)console.log('  ',B.slice(0,20).join(' · '));is('모든 화면: 전체 선택해서 옮기면 모든 항목이 같은 거리만큼',!B.length);}
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.stack);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);
