@@ -9318,7 +9318,8 @@ $('obsOff').onclick=async()=>{if(!confirm('주소를 끊으면 OBS에 아무것�
 let liveMo=null,liveMoRaf=0,liveMoW=null,liveMoAt=0;
 function liveMotion(m){const w=liveWin;liveMo=m;const cv=w&&!w.closed?w.document.getElementById('m'):null;if(!cv)return;
   cv.style.display=m?'block':'none';if(!m||liveMoRaf&&liveMoW===w)return; // 창을 새로 열었으면 새로 돌려요
-  liveMoW=w;const tick=now=>{if(liveMoW===w)liveMoRaf=0;if(!liveMo||w.closed||liveWin!==w||liveMoW!==w){if(liveWin!==w||!liveMo)cv.style.display='none';return;}
+  liveMoW=w;liveMoAt=-1e9;const tick=now=>{ // 창마다 시계(now)가 0부터라, 앞 창 시간이 남으면 새 창은 그만큼 안 그려졌어요 (2026-12-04 호감: 다시 연 송출 창에서 안 움직임)
+    if(liveMoW===w)liveMoRaf=0;if(!liveMo||w.closed||liveWin!==w||liveMoW!==w){if(liveWin!==w||!liveMo)cv.style.display='none';return;}
     if(now-liveMoAt>30){liveMoAt=now;motionFrame(cv.getContext('2d'),cv.width,cv.height,liveMo,now/1000);}liveMoRaf=w.requestAnimationFrame(tick);};
   liveMoRaf=w.requestAnimationFrame(tick);}
 function liveMove(i){if(!LIVE)return;LIVE.i=Math.max(0,Math.min(LIVE.slides.length-1,i));LIVE.black=LIVE.clear=false;liveNow();}

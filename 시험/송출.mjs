@@ -128,6 +128,12 @@ try{
   await ev(`liveMove(LIVE.slides.findIndex(s=>s.motion&&!s.blank))`);await z(500);is('다시 오면 다시 흐름',await ev(mv,P)!=='off');
   await ev(`SBG={};saveSession();bgChanged();$('dlLive').click();await new Promise(r=>setTimeout(r,300));if(!$('lvChg').classList.contains('hidden'))$('lvApply').click();return 1`);
   is('움직이는 색을 빼면 송출 창도 색 숨김',await until(`LIVE.sig===liveSig()&&!LIVE.slides.some(s=>s.motion)`,15000)&&(await z(500),await ev(mv,P))==='off');
+  // 끝내고 다시 송출해도 흐름 (2026-12-04 호감: 다시 연 송출 창에서 안 움직임 — 앞 창 시계가 남아 새 창은 그만큼 안 그렸던 것). 말씀에 넣은 색도
+  await ev(`SBG={song:{b:'m:1b2a4e-4b3f8f-2f6f9f',s:3},word:{b:'m:3b1d45-8e3a5a-c46a3a',s:3}};saveSession();bgChanged();$('dlLive').click();await new Promise(r=>setTimeout(r,300));if(!$('lvChg').classList.contains('hidden'))$('lvApply').click();return 1`);
+  await until(`LIVE&&LIVE.sig===liveSig()`,15000);await ev(`$('lvEnd').click()`);await z(1200);
+  await ev(`setPage('slides');$('dlLive').click()`);await until(`!$('lvStart').disabled`);await ev(`$('lvStart').click()`);await z(1500);pt=await popT();P=await attach(pt.targetId);await z(400);
+  for(const t of ['song','word']){await ev(`LIVE.bg='pic';LIVE.clear=LIVE.black=false;liveMove(LIVE.slides.findIndex((s,i)=>s.motion&&!s.blank&&LIVE.slides[i].id.startsWith('${t}')));return 1`);await z(600);
+    const a=await ev(mv,P);await z(600);const b=await ev(mv,P);is(`끝내고 다시 연 송출 창에서도 색이 흐름 (${t==='song'?'찬양':'말씀'})`,a!=='off'&&a!==0&&a!==b);}
   // 하루 지난 것 · 나가기
   await ev(`$('lvEnd').click()`);await z(900);is('끝내면 창이 닫히고 저장한 그림도 지워짐',(await pages()).length===1&&await ev(`return (await liveKv('readonly',o=>o.getAllKeys())).length`)===0);
   await ev(`await liveKv('readwrite',o=>o.put({at:Date.now()-25*3600e3,ch:'x'},'data:x'))`);await open();await z(800);is('하루 지난 그림은 지워짐',await ev(`return (await liveKv('readonly',o=>o.getAllKeys())).length`)===0);
