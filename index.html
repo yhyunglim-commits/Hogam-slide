@@ -4762,7 +4762,7 @@ const ikOf=ok=>{const id=String(ok).split(':')[1];return(INFO.find(o=>o.id===id)
 function ovDel(pre,k){const m=k.match(/^k_([a-z]+)_(.+)$/);for(const ok in SLIDE_OV)if(ok.startsWith(pre)){const o=SLIDE_OV[ok];delete o[k];if(m&&ikOf(ok)===m[1])delete o[m[2]];}}
 // 다른 항목이 기본값으로 빌려 보는 설정: 바꾸기 직전에 빌려 보던 쪽을 지금 보이는 값으로 굳혀서 같이 안 바뀌게
 const al0=L=>L.align||'center';
-const DEPF={align:{tAlign:al0,bnAlign:al0,noteAlign:(L,ik)=>ik==='notice'?(al0(L)==='left'?'right':'left'):al0(L)},
+const DEPF={align:{tAlign:al0,bnAlign:al0,noteAlign:(L,ik)=>ik==='notice'?(L.nStack?'center':al0(L)==='left'?'right':'left'):al0(L)},
   cFont:{cwFont:L=>L.cFont,chFont:L=>L.cFont},cWeight:{cwWeight:L=>L.cWeight},cSize:{cwSize:L=>L.cSize,chSize:L=>L.cSize},cbColor:{chColor:L=>L.cbColor||'auto'},
   ...(()=>{const F={shadowOn:L=>L.shadowOn!==false,shadowAmt:L=>L.shadowAmt??18,strokeOn:L=>!!L.strokeOn,strokeColor:L=>L.strokeColor,strokeW:L=>L.strokeW},o={};for(const n in F){o[n]={};for(const p of['note','su','tm','nb'])o[n][p+n[0].toUpperCase()+n.slice(1)]=F[n];}return o;})()};
 // T: 쓸 곳, k: 쓸 키(종류 키일 수 있음), view: 지금 보이는 설정, ik: 순서·광고 종류
@@ -6520,7 +6520,7 @@ function drawInfo(x,W,H,sc,opt){
     const HL=+lv(L,'tLh','info')||1.2,gap=H*.03,hh=hs*HL*hn,tot=hh+(ls.length?gap+lh*ls.length:0),top=stk?Math.max(H*.06,Math.min(H*.5-hh/2,H*.92-tot-(nl.length?gap2+nlh*nl.length:0))):H*.46-tot/2,ax=axAt(.08),[nox,noy]=OFF(L,'inotice',W,H);
     if(hd){const ta=L.tAlign||alj,tx=ta==='left'?W*.08:ta==='right'?W*.92:W/2;T({kind:'ihead',lines:hl,size:hs,weight:TW,family:L.font,css:TF,color:L.color,sp:hsp,align:ta,ax:tx,y0:top,lh:hs*HL,boxW:W*.86,...fx});}
     if(ls.length)T({kind:'inotice',lines:ls,size:fs,weight:w2,family:L.font2,css:BF,color:c2,sp,align:alj,ax:ax+nox,y0:top+hs*HL*hn+gap+noy,lh,boxW:W*.84,...efx('nb')});
-    if(nl.length&&stk){const[nx,ny]=OFF(L,'inote',W,H),na=alN||al;T({kind:'inote',lines:nl,size:ns,weight:L.noteWeight,family:L.noteFont,css:NF,color:L.noteColor,sp:ns*L.noteSp/100,align:na,ax:(na==='left'?W*.08:na==='right'?W*.92:W/2)+nx,y0:top+tot+gap2+ny,lh:nlh,boxW:W*.84,...nfx});}
+    if(nl.length&&stk){const[nx,ny]=OFF(L,'inote',W,H),na=alN||'center';/* 안내 글 정렬은 따로 — 맡은 이 정렬을 따라가지 않게 (2026-12-03 호감) */T({kind:'inote',lines:nl,size:ns,weight:L.noteWeight,family:L.noteFont,css:NF,color:L.noteColor,sp:ns*L.noteSp/100,align:na,ax:(na==='left'?W*.08:na==='right'?W*.92:W/2)+nx,y0:top+tot+gap2+ny,lh:nlh,boxW:W*.84,...nfx});}
     else if(nl.length){const[nx,ny]=OFF(L,'inote',W,H),na=alN||(al==='left'?'right':'left');T({kind:'inote',lines:nl,size:ns,weight:L.noteWeight,family:L.noteFont,css:NF,color:L.noteColor,sp:ns*L.noteSp/100,align:na,ax:(na==='left'?W*.05:na==='right'?W*.95:W/2)+nx,y0:H*.86-nlh*nl.length+ny,lh:nlh,boxW:W*.4,...nfx});}
   }else if(adPh){
     // 광고 · 글 + 사진: 왼쪽 글, 오른쪽 사진(이 묶음에 고른 배경 → 없으면 앱 기본 사진)
