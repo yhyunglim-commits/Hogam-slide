@@ -6340,8 +6340,8 @@ function infoScreens(){const out=[],W=1920,H=1080;
   INFO.forEach((it,i)=>{const L=KL(LOOK.info,it.k);if(it.k==='media'){const base={type:'info',ed:'info',ik:'media',iid:it.id,chunk:IBASE+i,title:infoName(it),item:it,cs:0,ce:0,src:[]};for(let p=0;p<Math.max(1,it.np||1);p++)out.push({...base,lines:[],pi:0,page:p,pages:it.np||1,line:i*1000+p});return;}const base={type:'info',ed:'info',ik:it.k,iid:it.id,chunk:IBASE+i,title:infoName(it),item:it,cs:0,ce:0,src:[]};
     let pages=[[]];
     if(it.k==='ad'||it.k==='text'){const cap=L.style==='cap',b=infoBoxR(W,H,L),f=cap?infoCapF(L,W):infoBodyF(L,W),pad=cap?W*.035:W*.035,max=Math.max(1,(cap?L.capLines:L.maxLines)|0),bw=cap?W*.86:b.w;pages=[];
-      let pi=0;for(const para of infoParas(it.body)){pi++;const raw=para.split('\n'),fb=adBold(it,pi-1)&&raw.length>1&&raw[0].trim(),hl=fb?wrapTo([raw[0]],boldF(f.font,lv(L,'weight2','info')),f.sp,bw-pad*2).filter(l=>l!==''):[],ls=[...hl,...wrapTo(fb?raw.slice(1):raw,f.font,f.sp,bw-pad*2).filter(l=>l!=='')];
-        for(let j=0;j<ls.length;){const cont=j>0&&hl.length,room=Math.max(1,max-(cont?hl.length:0));pages.push(Object.assign(ls.slice(j,j+room),{pi:pi-1,hn:j?0:hl.length,hd:cont?hl:null}));j+=room;}}
+      let pi=0;for(const para of infoParas(it.body)){pi++;const raw=para.split('\n'),fb=adBold(it,pi-1)&&raw.length>1&&raw[0].trim(),hl=fb?wrapTo([raw[0]],boldF(f.font,lv(L,'weight2','info')),f.sp,bw-pad*2).filter(l=>l!==''):[],ls=[...hl,...(fb?raw.slice(1):raw).flatMap(l=>l===BL?['']:wrapTo([l],f.font,f.sp,bw-pad*2).filter(l=>l!==''))]; // BL = 항목 안 빈 줄 (한 줄 띄움)
+        for(let j=0;j<ls.length;){if(j&&ls[j]===''){j++;continue;}const cont=j>0&&hl.length,room=Math.max(1,max-(cont?hl.length:0));pages.push(Object.assign(ls.slice(j,j+room),{pi:pi-1,hn:j?0:hl.length,hd:cont?hl:null}));j+=room;}}
       if(!pages.length)pages=[[]];}
     pages.forEach((ls,j)=>out.push({...base,lines:[...ls],pi:ls.pi??0,hn:ls.hn||0,hd:ls.hd||null,page:j,pages:pages.length,line:i*1000+j}));});
   return out;}
@@ -6645,9 +6645,9 @@ function renderInfoEd(){const box=$('infoEd');if(!box)return;const o=INFO[infoSe
 const adBandOn=()=>KL(LOOK.info,'ad').lay==='photo'&&LOOK.info.style!=='cap';
 const adParas=o=>{const a=infoParas(o.body);if(!a.length)a.push('');return a;};
 function adItemsHtml(o,lab,ph){const ps=adParas(o),n=ps.length,ib=(i,d,ic,t)=>`<button type="button" class="ib" data-amv="${i},${d}" aria-label="항목 ${i+1} ${t}" title="${t}"${d<0&&!i||d>0&&i===n-1?' disabled':''}><i class="ph ${ic}" aria-hidden="true"></i></button>`;
-  return`<div class="fld"><span>${lab} <small class="hint2">· 항목마다 한 장</small></span><div class="aditems">${ps.map((p,i)=>`<div class="aditem"><div class="adtop"><span class="adno">항목 ${i+1}</span><label class="ck"><input type="checkbox" data-afb="${i}"${adBold(o,i)?' checked':''}> 첫 줄 굵게</label><span class="sp"></span>${ib(i,-1,'ph-arrow-up','위로')}${ib(i,1,'ph-arrow-down','아래로')}<button type="button" class="ib" data-adel="${i}" aria-label="항목 ${i+1} 지우기" title="지우기"><i class="ph ph-x" aria-hidden="true"></i></button></div><textarea data-ab="${i}" rows="4" aria-label="광고 항목 ${i+1}" placeholder="${esc(ph)}">${esc(p)}</textarea></div>`).join('')}</div><button type="button" class="btn sm adadd" data-aadd><i class="ph ph-plus" aria-hidden="true"></i> 항목 더하기</button></div>`;}
+  return`<div class="fld"><span>${lab} <small class="hint2">· 항목마다 한 장</small></span><div class="aditems">${ps.map((p,i)=>`<div class="aditem"><div class="adtop"><span class="adno">항목 ${i+1}</span><label class="ck"><input type="checkbox" data-afb="${i}"${adBold(o,i)?' checked':''}> 첫 줄 굵게</label><span class="sp"></span>${ib(i,-1,'ph-arrow-up','위로')}${ib(i,1,'ph-arrow-down','아래로')}<button type="button" class="ib" data-adel="${i}" aria-label="항목 ${i+1} 지우기" title="지우기"><i class="ph ph-x" aria-hidden="true"></i></button></div><textarea data-ab="${i}" rows="4" aria-label="광고 항목 ${i+1}" placeholder="${esc(ph)}">${esc(adShow(p))}</textarea></div>`).join('')}</div><button type="button" class="btn sm adadd" data-aadd><i class="ph ph-plus" aria-hidden="true"></i> 항목 더하기</button></div>`;}
 function adItemsWire(box,o){const fbAll=n=>Array.from({length:n},(_,i)=>adBold(o,i)?1:0),put=(a,f)=>{o.body=a.join('\n\n');o.fb=f;};
-  box.querySelectorAll('[data-ab]').forEach(el=>el.oninput=()=>{const a=adParas(o),i=+el.dataset.ab;a[i]=el.value.replace(/\n[ \t]*\n+/g,'\n').replace(/^\n+|\n+$/g,'');o.fb=fbAll(a.length);o.body=a.join('\n\n');clearTimeout(renderInfoEd.t);renderInfoEd.t=setTimeout(()=>saveInfo(true),250);}); // 빈 줄은 한 칸 안에선 안 써요(빈 줄 = 다음 항목)
+  box.querySelectorAll('[data-ab]').forEach(el=>el.oninput=()=>{const a=adParas(o),i=+el.dataset.ab;a[i]=adEnc(el.value);o.fb=fbAll(a.length);o.body=a.join('\n\n');clearTimeout(renderInfoEd.t);renderInfoEd.t=setTimeout(()=>saveInfo(true),250);}); // 칸 안 빈 줄은 BL로 (빈 줄 = 다음 항목이라)
   box.querySelectorAll('[data-afb]').forEach(el=>el.onchange=()=>{const f=fbAll(adParas(o).length);f[+el.dataset.afb]=el.checked?1:0;o.fb=f;saveInfo(true);});
   box.querySelectorAll('[data-amv]').forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.amv.split(',').map(Number),j=i+d,a=adParas(o),f=fbAll(a.length);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];[f[i],f[j]]=[f[j],f[i]];put(a,f);saveInfo();box.querySelector(`[data-amv="${j},${d}"]:not(:disabled)`)?.focus();});
   box.querySelectorAll('[data-adel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.adel,a=adParas(o),f=fbAll(a.length),was={body:o.body,fb:o.fb};a.splice(i,1);f.splice(i,1);put(a,f);saveInfo();if(was.body.trim()!==o.body.trim())toastUndo(`항목 ${i+1}을 지웠어요`,()=>{Object.assign(o,was);saveInfo();});});
@@ -7082,6 +7082,8 @@ function adRuns(lines,sc,w,fs){const hd=sc.hd||[],head=hd.length?hd:(sc.lines||[
   if(hd.length){const i=hd.length-1,a=[...hd[i]].length;rl[i]=[...rl[i],[a,[...lines[i]].length,{weight:w,size:fs*.62}]];}return rl;}
 // 굵게 그릴 앞 글자 수만큼 줄마다 [시작,끝,{굵기}] (띄어쓰기는 안 셈 — runsFor와 같은 규칙)
 function headRuns(lines,head,w){let n=[...head.join('')].filter(c=>!/\s/.test(c)).length;if(!n)return null;return lines.map(l=>{if(n<=0)return[];const a=[...l];let k=0,e=0;for(;e<a.length&&k<n;e++)if(!/\s/.test(a[e]))k++;n-=k;return e?[[0,e,{weight:boldW(w)}]]:[];});}
+// 광고 항목 안 빈 줄 (2026-12-04 호감): 빈 줄은 '다음 항목'이라, 항목 안 빈 줄은 BL 한 글자 줄로 저장해요
+const BL='\u2028',adEnc=v=>{const a=String(v).split('\n');while(a.length&&!a[0].trim())a.shift();while(a.length&&!a[a.length-1].trim())a.pop();return a.map(l=>l.trim()?l:BL).join('\n');},adShow=p=>String(p).split(BL).join('');
 const infoParas=body=>String(body||'').split(/\n[ \t]*\n/).map(p=>p.replace(/^\n+|\n+$/g,''));
 function paraOf(sc){const ps=infoScreens().filter(x=>x.iid===sc.iid&&x.pi===sc.pi);return{ps,raw:infoParas(sc.item.body)};}
 const noteKey=it=>it.k==='sermon'?'sub':'note'; // 설교의 작은 글은 부제목 칸
@@ -7089,7 +7091,7 @@ function edMaster(sc){return $(sc.ed==='song'?'outText':sc.ed==='quote'?'quoteTe
 // 고른 글자 꾸밈: 같은 항목의 다른 장에 똑같은 글(고백문 제목 등)이면 그 장들에도 같이 (2026-12-03 호감 8번). 장마다 다른 본문은 그 장만
 function runSync(sc,k){if(!sc||sc.type!=='info'||k.startsWith('o:')||isPara(sc,k))return;const t=editTextOf(k,sc),mine=runParse((SLIDE_OV[sc.ovKey]||{}).runs).filter(r=>r.k===k);
   for(const x of allShots().filter(x=>x.type==='info'&&x.iid===sc.iid&&x.ovKey&&x.ovKey!==sc.ovKey&&editTextOf(k,x)===t)){const o=SLIDE_OV[x.ovKey]||{},a=[...runParse(o.runs).filter(r=>r.k!==k),...mine];if(a.length){o.runs=JSON.stringify(a);SLIDE_OV[x.ovKey]=o;}else if(SLIDE_OV[x.ovKey]){delete o.runs;if(!Object.keys(o).length)delete SLIDE_OV[x.ovKey];}}}
-function editTextOf(k,sc){if(k.startsWith('o:')){const o=objsOf(sc).find(q=>'o:'+q.id===k);return o?String(o.text??''):'';}if(sc.type==='info'&&!HFK[k]){if(isPara(sc,k)){const p=paraOf(sc);return p.ps.length>1?sc.lines.join('\n'):p.raw[sc.pi]||'';}if(sc.item.k==='notice'&&(k==='ihead'||k==='inotice'))return noticeParts(sc.item.body)[k==='ihead'?0:1].replace(/\u2028/g,'\n');const f=infoField(sc.item,k);return sc.item[f]||(f==='ref'?sermonRef():f==='date'?svcDate():'')||'';}
+function editTextOf(k,sc){if(k.startsWith('o:')){const o=objsOf(sc).find(q=>'o:'+q.id===k);return o?String(o.text??''):'';}if(sc.type==='info'&&!HFK[k]){if(isPara(sc,k)){const p=paraOf(sc);return adShow(p.ps.length>1?sc.lines.join('\n'):p.raw[sc.pi]||'');}if(sc.item.k==='notice'&&(k==='ihead'||k==='inotice'))return noticeParts(sc.item.body)[k==='ihead'?0:1].replace(/\u2028/g,'\n');const f=infoField(sc.item,k);return sc.item[f]||(f==='ref'?sermonRef():f==='date'?svcDate():'')||'';}
   if(k==='en')return enOf(sc).t;
   if(k==='title')return sc.title||'';if(k==='ref'||k==='capref')return SLIDE_OV[sc.ovKey]?.refT||sc.ref||'';const grp=sc.type==='song'||sc.type==='info'?sc.type:k==='capright'?'quote':'word';if(HFK[k])return LOOK[grp][HFK[k]]||'';
 return(sc.lines||[]).join('\n');}
@@ -7164,15 +7166,25 @@ function wordSelRun(){const ed=$('wEd'),a=ed.selectionStart,b=ed.selectionEnd;if
   if(hits.length>1){const ml=m.value.split('\n'),edl=ed.value.slice(0,a).split('\n'),col=edl[edl.length-1].length,lineTxt=ed.value.split('\n')[edl.length-1]||'',all=ml.slice(sc.cs,sc.ce+1).join('').replace(/\s+/g,''),bef=(ml.slice(sc.cs,li).join('')+lineTxt.slice(0,col)).replace(/\s+/g,''),want=all.length?bef.length/all.length*flat.length:0;at=hits.reduce((x,y)=>Math.abs(y-want)<Math.abs(x-want)?y:x);}
   runFromEditor(sc,'body',t,flat.slice(0,at));}
 // 순서·광고 글 칸: 칸 이름으로 항목을 정해요
+// 여러 장으로 나뉘는 글(광고 항목·고백문): 칸 안 자리 a가 들어간 장과, 그 장 글에서 a 앞부분 (띄어쓰기 빼고 센 글자 수로 장을 찾아요)
+function infoParaAt(el,o,a){const v=el.value,ab=el.dataset.ab;let pi,bef;
+  if(ab!=null){pi=+ab;bef=v.slice(0,a);}else if(o.k==='text'&&el.dataset.f==='body'){const seg=v.slice(0,a).split(/\n[ \t]*\n/);pi=seg.length-1;bef=seg[pi];}else return null;
+  const scs=slideItems().filter(s=>s.type==='info'&&s.iid===o.id&&s.pi===pi);if(!scs.length)return null;const flat=x=>String(x).replace(/\s+/g,'');let n=flat(bef).length;
+  for(const sc of scs){const t=flat((sc.lines||[]).join(''));if(n<=t.length&&(n<t.length||sc===scs[scs.length-1]))return{sc,pre:t.slice(0,n)};n-=t.length;}
+  return{sc:scs[scs.length-1],pre:''};}
 function infoSelRun(el){const a=el.selectionStart,b=el.selectionEnd;if(b<=a)return;const t=el.value.slice(a,b);if(!t.trim())return;const o=INFO[infoSel];if(!o)return;const f=el.dataset.f,v=el.value;
   const scs=slideItems().filter(s=>s.type==='info'&&s.iid===o.id);if(!scs.length)return;const cap=infoCapSc(scs[0]);let k,pre=v.slice(0,a);
+  const pa=infoParaAt(el,o,a);
+  if(pa){const q=t.replace(/\s+/g,'');if(!pa.sc.lines.join('').replace(/\s+/g,'').slice(pa.pre.length).startsWith(q)){toast('고른 글자가 두 장에 걸쳐 있어요. 한 장 안의 글만 골라 주세요');return;}return runFromEditor(pa.sc,cap?'cbody':'ibody',t,pa.pre);}
   if(o.k==='notice'&&NOTICE_F[f]){if(cap){k='cbody';if(f==='nwho')pre=noticeParts(o.body)[0]+'\n'+pre;}else k=f==='nhead'?'ihead':'inotice';}
   else if(o.k==='sermon')k=cap?{title:'ctitle',sub:'csub',ref:'cref',who:'cwho'}[f]:{title:'ititle',sub:'isub',ref:'inote',who:'itime',date:'iband'}[f];
   else if(o.k==='cover'||o.k==='point'||o.k==='stitle')k={title:cap?'ctitle':'ititle',band:'iband',time:'itime',note:'inote'}[f]; // 찬양 제목 카드·설교 요점도 표지와 같은 칸 이름 (예전엔 광고 칸 이름으로 잘못 잡던 것)
   else k=cap?(f==='title'?'ctitle':'cbody'):(f==='title'?'ihead':'ibody');
   if(!k)return;const q=t.replace(/\s+/g,''),sc=scs.find(s=>(s.lines||[]).join('').replace(/\s+/g,'').includes(q))||scs[0];runFromEditor(sc,k,t,pre);}
+// 순서·광고 칸을 눌러 커서를 두면 미리보기가 그 장으로 (2026-12-04 호감: 마우스만 올릴 땐 안 움직여요)
+function infoFollow(el){const o=INFO[infoSel];if(!o)return;const pa=infoParaAt(el,o,el.selectionStart),sc=pa?pa.sc:slideItems().find(s=>s.type==='info'&&s.iid===o.id);const k=sc?shotKey(sc):null;if(k===PVF.info)return;PVF.info=k;markFollow('info');}
 ['mouseup','keyup'].forEach(ev=>{$('outText').addEventListener(ev,e=>{if(ev==='keyup'&&!e.shiftKey)return;songSelRun();});$('wEd').addEventListener(ev,e=>{if(ev==='keyup'&&!e.shiftKey)return;wordSelRun();});
-  $('infoEd').addEventListener(ev,e=>{const el=e.target.closest?.('[data-f]');if(!el||ev==='keyup'&&!e.shiftKey)return;infoSelRun(el);});});
+  $('infoEd').addEventListener(ev,e=>{const el=e.target.closest?.('[data-f],[data-ab]');if(!el||el.tagName!=='TEXTAREA'&&el.tagName!=='INPUT')return;infoFollow(el);if(ev==='keyup'&&!e.shiftKey)return;infoSelRun(el);});});
 const selInfo=()=>{const ta=$('sbInl'),a=ta.selectionStart,b=ta.selectionEnd;if(!sbEditK||!inC||b<=a)return null;const v=ta.value,t=v.slice(a,b);if(!t.trim())return null;const q=t.replace(/\s+/g,''),pre=v.slice(0,a).replace(/\s+/g,'');let n=0,p=-1;while((p=(pre+q).indexOf(q,p+1))>=0&&p<pre.length)n++;return{k:sbEditK,ov:inC.sc.ovKey,t:t.trim(),n};};
 const sameRun=(a,b)=>!!a&&!!b&&a.k===b.k&&a.ov===b.ov&&a.t===b.t&&a.n===b.n;
 // 고르기를 마치는 순간 오른쪽을 '고른 글자만' 도구로 바꿔 둬요. 누를 때 바꾸면 그 누름이 바뀌기 전 '항목 전체' 단추에 먹어요 (2026-11-28)
@@ -7298,7 +7310,7 @@ const hfOvDel=(grp,k)=>({song:['s:'],info:['i:'],word:['w:','q:'],quote:['q:']}[
 function saveTextEdit(k,v){const C=inC;if(!C)return;const sc=C.sc;
   if(k.startsWith('o:')){const b=objsOf(sc).find(q=>'o:'+q.id===k);objEdit(sc,k.slice(2),o=>({...o,text:v}));saveLookStep();toast('글자를 고쳤어요');inAfter(C);return;}
   if(sc.type==='info'&&!HFK[k]){const it=INFO.find(o=>o.id===sc.iid)||sc.item;let f,nv;
-    if(isPara(sc,k)){const p=paraOf(sc),one=x=>x.replace(/\n[ \t]*\n+/g,'\n').replace(/^\n+|\n+$/g,'');f='body';p.raw[sc.pi]=p.ps.length>1?p.ps.map(x=>x.page===sc.page?one(v):x.lines.join('\n')).filter(Boolean).join('\n'):v.replace(/^\n+|\n+$/g,'');nv=p.raw.join('\n\n');}
+    if(isPara(sc,k)){const p=paraOf(sc),one=it.k==='ad'?adEnc:x=>x.replace(/\n[ \t]*\n+/g,'\n').replace(/^\n+|\n+$/g,'');f='body';p.raw[sc.pi]=p.ps.length>1?p.ps.map(x=>x.page===sc.page?one(v):one(x.lines.join('\n'))).filter(Boolean).join('\n'):it.k==='ad'?adEnc(v):v.replace(/^\n+|\n+$/g,'');nv=p.raw.join('\n\n');}
     else if(it.k==='notice'&&(k==='ihead'||k==='inotice')){const[h,r]=noticeParts(it.body);f='body';nv=k==='ihead'?[v.split('\n').map(l=>l.trim()).filter(Boolean).join('\u2028'),r].filter(Boolean).join('\n'):[h,v.replace(/^\n+|\n+$/g,'')].filter(Boolean).join('\n');}
     else{f=infoField(it,k);nv=f==='body'||f==='note'?v:mlTitle(sc,k)?v.split('\n').map(l=>l.trim()).filter(Boolean).join('\n'):v.replace(/\n+/g,' ').trim();}
     const b=it[f]||'';it[f]=nv;noteText({iid:it.id,f,b,a:nv});saveInfo();toast('글자를 고쳤어요');setTimeout(()=>inAfter(C),60);return;}

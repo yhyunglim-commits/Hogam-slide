@@ -371,6 +371,24 @@ try{
      LOOK.info.k_ad_lay='photo';renderInfoEd();R.머리글=!!B.querySelector('[data-f=band]');LOOK.info.style='cap';renderInfoEd();R.자막=!B.querySelector('[data-f=band]');LOOK.info.style='full';LOOK.info.k_ad_lay='box';
      INFO=INFO.filter(x=>x.id!=='ad7'&&x.id!=='ad6');infoSel=0;renderInfoAll();setPage('slides');if(window.rs)await rs();return JSON.stringify(R)`);
    const o=JSON.parse(r),ok=Object.values(o).every(v=>v===true);if(!ok)console.log('  ',r);is('광고 입력칸: 항목마다 한 칸 · 첫 줄 굵게 · ↑ ↓ × · 더하기 · 작은 머리글은 글+사진에서만',ok);}
+  // 광고 항목 칸 (2026-12-04 호감): 칸 안 빈 줄 · 글자를 고르면 그 장의 '고른 글자만' · 칸을 누르면 미리보기가 그 장으로 · 고백문 둘째 문단도
+  {const r=await ev(`const long=Array.from({length:14},(_,i)=>'넘어가는 줄 '+(i+1)+'번째 글입니다').join('\\n');
+     INFO.push({id:'ad8',k:'ad',title:'교회 소식',body:'첫 소식\\n내용\\n\\n둘째',fb:[1,1],fbOn:1},{id:'tx8',k:'text',title:'고백문',body:'가나다 하나\\n\\n라마바 둘'});setPage('info');infoSel=INFO.findIndex(x=>x.id==='ad8');renderInfoAll();await W(300);
+     const B=$('infoEd'),o=INFO[infoSel],R={},q=s=>B.querySelector(s),S=()=>slideItems().filter(s=>s.iid==='ad8'),up=(el,a,b)=>{el.focus();el.setSelectionRange(a,b);el.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));};
+     let t=q('[data-ab="1"]');t.value='둘째 소식\\n\\n빈 줄 뒤';t.dispatchEvent(new Event('input'));await W(400);
+     R.빈줄저장=infoParas(o.body).length===2&&o.body.includes('\\u2028');R.빈줄장=JSON.stringify(S().find(s=>s.pi===1).lines)==='["둘째 소식","","빈 줄 뒤"]';
+     renderInfoEd();R.빈줄칸=q('[data-ab="1"]').value==='둘째 소식\\n\\n빈 줄 뒤';
+     R.빈줄위편집=editTextOf('ibody',S().find(s=>s.pi===1))==='둘째 소식\\n\\n빈 줄 뒤';
+     lookRun=null;t=q('[data-ab="1"]');up(t,t.value.indexOf('빈 줄'),t.value.indexOf('빈 줄')+5);await W(400);
+     R.고르기=!!lookRun&&lookRun.k==='ibody'&&lookRun.t==='빈 줄 뒤'&&lookRun.ov===S().find(s=>s.pi===1).ovKey&&$('lookCtl').textContent.includes('고른 글자만');
+     t=q('[data-ab="1"]');t.value='긴 소식\\n'+long;t.dispatchEvent(new Event('input'));await W(400);const p2=S().filter(s=>s.pi===1);R.여러장=p2.length>1;
+     const w=p2[1].lines[0],i=t.value.indexOf(w);lookRun=null;up(t,i,i+w.length);await W(400);R.둘째장=!!lookRun&&lookRun.ov===p2[1].ovKey&&lookRun.n===0;
+     const fol=()=>$('pvInfo').querySelector('.shotw.follow')?.dataset.k;up(t,1,1);await W(200);R.따라가기첫=fol()===shotKey(p2[0]);up(t,i+1,i+1);await W(200);R.따라가기둘=fol()===shotKey(p2[1]);
+     t=q('[data-ab="0"]');up(t,1,1);await W(200);R.따라가기항목=fol()===shotKey(S()[0]);
+     infoSel=INFO.findIndex(x=>x.id==='tx8');renderInfoAll();await W(300);t=$('infoEd').querySelector('[data-f=body]');lookRun=null;up(t,t.value.indexOf('라마바'),t.value.indexOf('라마바')+3);await W(400);
+     const T2=slideItems().find(s=>s.iid==='tx8'&&s.pi===1);R.고백문=!!lookRun&&lookRun.ov===T2.ovKey&&lookRun.n===0&&lookRun.k==='ibody';
+     INFO=INFO.filter(x=>x.id!=='ad8'&&x.id!=='tx8');infoSel=0;renderInfoAll();setPage('slides');if(window.rs)await rs();return JSON.stringify(R)`);
+   const o=JSON.parse(r),ok=Object.values(o).every(v=>v===true);if(!ok)console.log('  ',r);is('광고 항목 칸: 칸 안 빈 줄 · 고른 글자만(넘어간 장도) · 누르면 미리보기가 그 장으로 · 고백문 둘째 문단',ok);}
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.stack);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);
