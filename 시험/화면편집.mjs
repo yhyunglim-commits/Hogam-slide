@@ -389,6 +389,16 @@ try{
      const T2=slideItems().find(s=>s.iid==='tx8'&&s.pi===1);R.고백문=!!lookRun&&lookRun.ov===T2.ovKey&&lookRun.n===0&&lookRun.k==='ibody';
      INFO=INFO.filter(x=>x.id!=='ad8'&&x.id!=='tx8');infoSel=0;renderInfoAll();setPage('slides');if(window.rs)await rs();return JSON.stringify(R)`);
    const o=JSON.parse(r),ok=Object.values(o).every(v=>v===true);if(!ok)console.log('  ',r);is('광고 항목 칸: 칸 안 빈 줄 · 고른 글자만(넘어간 장도) · 누르면 미리보기가 그 장으로 · 고백문 둘째 문단',ok);}
+  // 왼쪽 입력칸 단축키 (2026-12-04 호감): 고른 글자에 ⌘B·⌘I·⌘U, 커서는 칸에 그대로 · 찬양 자막 칸도
+  {await ev(`INFO.push({id:'ad9',k:'ad',title:'교회 소식',body:'수요 예배\\n매주 수요일 저녁',fb:[1],fbOn:1});setPage('info');infoSel=INFO.findIndex(x=>x.id==='ad9');renderInfoAll();await W(300);
+     const t=$('infoEd').querySelector('[data-ab="0"]'),i=t.value.indexOf('수요일');t.focus();t.setSelectionRange(i,i+3);return 1`);
+   const rs9=`const sc=slideItems().find(s=>s.iid==='ad9');return JSON.stringify(runParse((SLIDE_OV[sc.ovKey]||{}).runs).filter(r=>r.t==='수요일').map(r=>r.s))`;
+   await keys('b',4);await z(300);const b1=await ev(rs9);await keys('i',4);await z(300);const i1=await ev(rs9);await keys('b',4);await z(300);const b2=await ev(rs9);
+   const foc=await ev(`return document.activeElement===$('infoEd').querySelector('[data-ab="0"]')`);
+   await ev(`INFO=INFO.filter(x=>x.id!=='ad9');infoSel=0;renderInfoAll();setPage('song');await W(400);const ta=$('outText'),i=ta.value.indexOf('찬송');ta.focus();ta.setSelectionRange(i,i+2);return 1`);
+   await keys('u',4);await z(300);const u1=await ev(`return JSON.stringify(Object.values(SLIDE_OV).flatMap(o=>runParse(o.runs)).filter(r=>r.t==='찬송').map(r=>r.s))`);
+   const W1=JSON.parse(b1),ok=W1.length===1&&+W1[0].weight>=600&&JSON.parse(i1)[0]?.it===true&&!(+JSON.parse(b2)[0]?.weight>=600)&&foc&&JSON.parse(u1)[0]?.un===true;
+   if(!ok)console.log('  ',b1,i1,b2,foc,u1);is('왼쪽 입력칸: 고른 글자에 ⌘B·⌘I·⌘U (다시 누르면 풀림) · 커서는 칸에 · 찬양 자막 칸도',ok);await ev(`setPage('slides');if(window.rs)await rs();return 1`);}
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.stack);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);
