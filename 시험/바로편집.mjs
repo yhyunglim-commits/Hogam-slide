@@ -78,14 +78,15 @@ try{
       await click(pt);
       if(!await ev(`return ED&&ED.keys.join()==='${k}'&&EDB().hidden&&document.querySelectorAll('.edfr').length===1&&document.querySelectorAll('.edfr i').length===8`)){badSel.push(tag);continue;}
       // 크기
+      const inK=await ev(`const l=edOf(CV).lay;return isShape('${k}')?shpIn(l.regions,l.regions.find(r=>r.k==='${k}')):[]`);
       const before=await ev(`return regs(CV)`),a=await ev(`return handle('se')`),sz=await ev(`return edSizes(edOf(CV).sc,'${k}').map(x=>edVal(edOf(CV).sc,x))`);
       const bw=await ev(`const b=CV.getBoundingClientRect();return[b.width,b.height]`),r0=before[k];
       await drag(a,[a[0]+Math.max(14,r0[2]*bw[0]*.25),a[1]+(await ev(`return isShape('${k}')`)?14:0)]);await z(250);
       if(!big)await ev(`window.CV=cvOf('${p}')`);
       const after=await ev(`return CV?regs(CV):null`),sz2=await ev(`return CV?edSizes(edOf(CV).sc,'${k}').map(x=>edVal(edOf(CV).sc,x)):[]`);
-      // 다른 항목은 제자리 (상자는 안의 글이 다시 나뉘니 빼고)
+      // 다른 항목은 제자리 (상자는 안의 글이 다시 나뉘니 빼고 · 띠·자막 상자 안의 글은 띠 가운데로 같이 옮겨요, 2026-12-04)
       if(after&&k!=='box'&&k!=='cap'){ // 자막 글은 커지면 띠가 위로 늘어나요
-        const mv=Object.keys(before).filter(q=>q!==k&&!(/안내 자막/.test(tag)&&['ihead','inotice'].includes(k)&&['ihead','inotice'].includes(q))&&after[q]&&Math.hypot(after[q][0]-before[q][0],after[q][1]-before[q][1])>.004);if(mv.length)badRest.push(tag+' → '+mv);}
+        const mv=Object.keys(before).filter(q=>q!==k&&!inK.includes(q)&&!(/안내 자막/.test(tag)&&['ihead','inotice'].includes(k)&&['ihead','inotice'].includes(q))&&after[q]&&Math.hypot(after[q][0]-before[q][0],after[q][1]-before[q][1])>.004);if(mv.length)badRest.push(tag+' → '+mv);}
       const grown=sz2.some((v,i)=>v>sz[i]+.01),r1=after&&after[k],stay=!r1||['cap','capref','capright'].includes(k)||Math.abs(r1[0]-r0[0])<.006&&Math.abs(r1[1]-r0[1])<.011;
       if(!grown||!stay)badSize.push(tag+(grown?' 자리 밀림 '+JSON.stringify([r0,r1]):' 안 커짐 '+sz+'→'+sz2));
       // 끌면 그 항목만 움직임

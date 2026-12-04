@@ -82,8 +82,24 @@ try{
     P['${pre}bandr_w']=40;const out=[];for(const s of [60,0,120]){P['${pre}${key}']=s;drawSlide();await W(200);out.push(g());}delete P['${pre}bandr_w'];delete P['${pre}${key}'];drawSlide();await W(200);
     return out.every(o=>Math.abs(o.x-out[0].x)<1&&Math.abs(o.w-bigCv.width*.4)<1&&Math.abs(o.tc-(o.x+o.w/2))<bigCv.width*.01)`);
   is('설교: 날짜 띠 폭을 정해 두면 자간을 바꿔도 띠는 오른쪽 끝 제자리 · 날짜는 띠 가운데',await bandStay('k_sermon_','bnSpacing'));
+  is('설교: 날짜 띠 높이를 키워도 날짜는 띠 세로 가운데',await ev(`const P=LOOK.info,g=()=>{const l=edOf(bigCv).lay,b=l.regions.find(r=>r.k==='bandr'),t=l.texts.find(t=>t.kind==='iband');return{b:b.y+b.h/2,t:t.y0+t.lh*t.lines.length/2,h:b.h};};
+    drawSlide();await W(200);const a=g();P.k_sermon_bandr_h=a.h/bigCv.height*100*3;drawSlide();await W(200);const c=g();delete P.k_sermon_bandr_h;drawSlide();await W(200);
+    return Math.abs(c.h-a.h*3)<2&&Math.abs(c.t-c.b)<bigCv.height*.01`));
+  // 끌어서 크기 바꾸기: 위쪽 점(띠가 위로 늘며 아래 끝 제자리)·아래쪽 점 모두 날짜가 띠 가운데에 남음 (전엔 '고르지 않은 것은 제자리'가 글자를 붙잡음)
+  {const mid=`const l=edOf(bigCv).lay,b=l.regions.find(r=>r.k==='bandr'),t=l.texts.find(t=>t.kind==='iband');return [b.y,b.y+b.h,b.y+b.h/2,t.y0+t.lh*t.lines.length/2];`;
+   const clean=`const o=SLIDE_OV[edOf(bigCv).sc.ovKey]||{};for(const T of [LOOK.info,o])for(const k of Object.keys(T))if(/bandr|iband/.test(k)&&!/_c$|_a$/.test(k))delete T[k];edClear();drawSlide();await W(200);return 1`;
+   await ev(clean);const res=[];
+   for(const[h,dy]of[['n',-50],['s',50]]){await click(await ev(`return at(bigCv,'bandr')`));await z(250);const a=JSON.parse(await ev(`return JSON.stringify((()=>{${mid}})())`));
+     const p=await ev(`return handle('${h}')`);await drag(p,[p[0],p[1]+dy]);const c=JSON.parse(await ev(`return JSON.stringify((()=>{${mid}})())`));
+     res.push({h,grew:c[1]-c[0]>a[1]-a[0]+20,keep:h==='n'?Math.abs(c[1]-a[1])<3:Math.abs(c[0]-a[0])<3,mid:Math.abs(c[3]-c[2])<6,a,c});await ev(clean);}
+   is('설교 날짜 띠: 위·아래 점을 끌어 높이를 바꿔도 날짜는 띠 세로 가운데 · 맞은편 끝은 제자리',res.every(r=>r.grew&&r.keep&&r.mid)||console.log('   ',JSON.stringify(res)));}
   await prep('info:a1','full',true);
   is('표지: 띠 폭을 정해 두면 자간을 바꿔도 띠는 제자리 · 글은 띠 가운데',await bandStay('k_cover_','bnSpacing'));
+  // 높이를 손으로 정한 띠: 글자는 띠 세로 가운데 (2026-12-04, 폭과 같은 꼴 — 전엔 원래 높이 기준이라 위로 붙음)
+  const bandMid=pre=>ev(`const P=LOOK.info,g=()=>{const l=edOf(bigCv).lay,b=l.regions.find(r=>r.k==='bandr'),t=l.texts.find(t=>t.kind==='iband');return{b:b.y+b.h/2,t:t.y0+t.lh*t.lines.length/2,h:b.h};};
+    drawSlide();await W(200);const a=g();P['${pre}bandr_h']=a.h/bigCv.height*100*3;drawSlide();await W(200);const c=g();delete P['${pre}bandr_h'];drawSlide();await W(200);
+    return Math.abs(c.h-a.h*3)<2&&Math.abs(c.t-c.b)<bigCv.height*.01`);
+  is('표지: 띠 높이를 키워도 글은 띠 세로 가운데',await bandMid('k_cover_'));
   // 광고 글에 빈 줄이 겹쳐 있어도 둘째 장 편집 칸 맨 위에 빈 줄이 안 생김 · 고쳐 저장해도 장 나누기 그대로 (2026-12-03 호감: 누르면 한 줄 내려가던 것)
   is('광고: 빈 줄이 겹친 다음 장도 편집 칸이 글자부터 · 저장해도 장 그대로',await ev(`const o=INFO.find(o=>o.id==='a3'),b0=o.body;o.body='첫 소식\\n\\n\\n둘째 소식\\n둘째 줄\\n\\n\\n\\n셋째 소식';
     const ss=()=>infoScreens().filter(s=>s.iid==='a3'),sc=ss()[1],k=isPara(sc,'ibody')?'ibody':'cbody',t=editTextOf(k,sc);

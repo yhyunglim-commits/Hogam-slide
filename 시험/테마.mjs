@@ -73,6 +73,13 @@ try{
    {const v=await ev(`const P=LOOK.info,it=ZF(s=>s.ik==='notice')[0].item,b0=it.body;const g=()=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const b=(drawScreen(cv,ZF(s=>s.ik==='notice')[0],0,{}).regions||[]).find(r=>r.k==='cbox');return b?[Math.round(b.x),Math.round(b.w)]:null;};
       P.k_notice_cbox_w=40;const a=g();it.body=String(b0).split('\\n')[0]+'\\n김 권사';const b=g();it.body=b0;delete P.k_notice_cbox_w;return JSON.stringify([a,b]);`);
     const[a,b]=JSON.parse(v);is('이름표: 폭을 정해 두면 이름 길이가 바뀌어도 상자는 가운데 제자리',!!a&&!!b&&a[1]===768&&b[1]===768&&a[0]===576&&b[0]===576||console.log('   ',v));}
+   // 높이를 손으로 정한 자막 상자: 글자는 상자와 같이 세로 가운데로 (2026-12-04, 폭과 같은 꼴 — 전엔 원래 높이 기준이라 위에 붙음)
+   {const v=await ev(`const C=[['찬양',s=>s.type==='song',LOOK.song,'capbox_h','capbox','lyrics'],['말씀 태그',s=>s.ed==='quote',LOOK.quote,'capbox_h','capbox','cap'],['순서 이름표',s=>s.ik==='notice',LOOK.info,'k_notice_cbox_h','cbox','inotice'],
+       ['설교',s=>s.ik==='sermon',LOOK.info,'k_sermon_cbox_h','cbox','ctitle'],['설교 아래 띠',s=>s.ik==='sermon',LOOK.info,'k_sermon_cbox2_h','cbox2','cref'],['광고 머리',s=>s.ik==='ad',LOOK.info,'k_ad_cbox2_h','cbox2','ctitle'],['광고 상자',s=>s.ik==='ad',LOOK.info,'k_ad_cbox_h','cbox','cbody']];
+     const g=(sc,b,t)=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const R=drawScreen(cv,sc,0,{}).regions||[],q=R.find(r=>r.k===b),u=R.find(r=>r.k===t);return q&&u?{h:q.h,d:(u.y+u.h/2)-(q.y+q.h/2)}:null;};
+     const bad=[];for(const[n,f,P,k,b,t]of C){const sc=ZF(f)[0];if(!sc){bad.push(n+':화면 없음');continue;}const a=g(sc,b,t);if(!a){bad.push(n+':자리 없음');continue;}P[k]=a.h/1080*100*2.5;const c=g(sc,b,t);delete P[k];
+       if(!c||Math.abs(c.h-a.h*2.5)>2||Math.abs(c.d-a.d)>1080*.01)bad.push(n+':'+JSON.stringify([a,c]));}return bad.join(' | ');`);
+    is('자막 상자 높이를 키워도 글자는 상자 세로 가운데 그대로 (찬양·말씀 태그·이름표·설교 두 띠·광고 머리·상자)',!v||console.log('   ',v));}
    await ev(`LOOK.info.style='full';LOOK.song.style='full';thApply('light',{...TH_OPT0});await W(300);return 1`);}
   // 순서·광고: 새 종류 2개 · 광고 글+사진 · 고백문 제목 탭
   {const r=await ev(`addInfo('stitle');Object.assign(INFO[INFO.length-1],{title:'주의 빛 안에',band:'IN YOUR LIGHT',time:'작사·작곡 홍길동',note:'찬양팀'});addInfo('point');Object.assign(INFO[INFO.length-1],{title:'미가가 왕이었습니다',note:'설명 한 줄',band:'사사기 17:6'});saveInfo();await W(500);

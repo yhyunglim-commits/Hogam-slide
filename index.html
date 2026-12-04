@@ -5336,7 +5336,7 @@ function drawCaption(x,W,H,sc,opt={}){
   const gc=songColors['📖'+(sc.ref||'')],pc=gc?(gc[0]==='#'?gc:(palById(gc)||{c:[]}).c[0]):null,oc=(SLIDE_OV[sc.ovKey]||{}).capHex;
   const hx=String(oc||pc||L.capHex||'#0E6874').replace('#',''),cn=parseInt(hx.length===3?hx.replace(/./g,'$&$&'):hx,16);
   const R=[],QR=k=>QO(L,k,W,H),[rx,ry]=QR('capref'),[gx,gy]=QR('capright'),[tx0,ty0]=QR('cap'),shR=!hid(L,'capref'),shG=L.capRight&&!hid(L,'capright'),shT=!hid(L,'cap');
-  shp(x,W,H,L,'capbox',{x:0,y:by,w:W,h:bh},`rgba(${cn>>16},${cn>>8&255},${cn&255},${(L.capAlpha??84)/100})`,R);
+  const cD=shpDY(L,'capbox',H,bh);shp(x,W,H,L,'capbox',{x:0,y:by,w:W,h:bh},`rgba(${cn>>16},${cn>>8&255},${cn&255},${(L.capAlpha??84)/100})`,R);
   shp(x,W,H,L,'capbar',{x:W*.03,y:by,w:Math.max(2,W*.0045),h:bh},L.capbar_c?rgbaOf(L.capbar_c,(L.capbar_a??96)/100):`rgba(255,255,255,${(L.capbar_a??96)/100})`,R);
   const ls=W*(L.capSize||2.5)/100*.8;x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=ls*.25;
   const A=capSt(L,'cr',W,500,2),B=capSt(L,'cg',W,500,22);
@@ -5346,12 +5346,12 @@ function drawCaption(x,W,H,sc,opt={}){
   let hi=false;const sp=fs*(L.spacing||0)/100,tc=L.capColor||'#ffffff';
   if(L.shadowOn){x.shadowColor=`rgba(0,0,0,${(L.shadowAmt??18)/100})`;x.shadowBlur=fs*.15;x.shadowOffsetY=fs*.04;}
   let tw=0;if(shT)lines.forEach((l,i)=>{tw=Math.max(tw,spacedW(x,dec(l.replace(/\*\*/g,''),i,lines.length),sp));});
-  if(shT&&opt.hide!=='cap')lines.forEach((l,i)=>{let t=(i===0?'“ ':'')+l+(i===lines.length-1?' ”':''),cx=padX+tx0;const y=by+padY+lh*(i+.5)+ty0;
+  if(shT&&opt.hide!=='cap')lines.forEach((l,i)=>{let t=(i===0?'“ ':'')+l+(i===lines.length-1?' ”':''),cx=padX+tx0;const y=by+padY+cD+lh*(i+.5)+ty0;
     t.split('**').forEach((seg,k)=>{if(k>0)hi=!hi;if(!seg)return;
       if(L.strokeOn){x.lineJoin='round';x.miterLimit=2;x.strokeStyle=L.strokeColor;x.lineWidth=fs*L.strokeW/100*2;drawSpaced(x,seg,cx,y,sp,'left',true);}
       x.fillStyle=hi?'#FFE58A':tc;cx+=drawSpaced(x,seg,cx,y,sp,'left')+sp;});});
   x.shadowColor='transparent';x.shadowOffsetY=0;
-  if(shT)R.push({k:'cap',x:padX+tx0,y:by+padY+ty0,w:tw,h:lh*lines.length});x.font=A.font;
+  if(shT)R.push({k:'cap',x:padX+tx0,y:by+padY+cD+ty0,w:tw,h:lh*lines.length});x.font=A.font;
   if(shR)R.push({k:'capref',x:padX+rx,y:by-A.fs*1.5+ry,w:spacedW(x,L.refT||sc.ref||'',A.sp),h:A.fs*1.3,st:A});
   if(shG){x.font=B.font;const w=spacedW(x,L.capRight,B.sp);R.push({k:'capright',x:W-W*.03-w+gx,y:by-B.fs*1.5+gy,w,h:B.fs*1.3,st:B});}
   return{texts:[],box:null,footer:null,caption:true,regions:R};
@@ -5363,17 +5363,17 @@ function drawBox2(x,W,H,sc,opt,L,lines,fs,lh,wt,WF){
   const X0=W*.07+ox,BW=W*.86,pad=W*.035,padY=fs*.95,BOT=H-H*(L.capBottom??3)/100+oy;
   const bh=padY*2+lh*Math.max(1,lines.length),by=BOT-bh,A=capSt(L,'cr',W,700,2,.975,pInk),B=capSt(L,'cg',W,500,10,.975,pInk),hh=H*.072,hy=by-hh;
   const R=[],QR=k=>QO(L,k,W,H),[rx,ry]=QR('capref'),[gx,gy]=QR('capright'),[tx0,ty0]=QR('cap'),shR=!hid(L,'capref'),shG=L.capRight&&!hid(L,'capright'),shT=!hid(L,'cap');
-  shp(x,W,H,L,'caphead',{x:X0,y:hy,w:BW,h:hh},P,R,{a:(L.caphead_a??100)/100});shp(x,W,H,L,'capbox',{x:X0,y:by,w:BW,h:bh},M,R,{a:(L.capbox_a??100)/100});x.textBaseline='middle';
+  const hD=shpDY(L,'caphead',H,hh),cD=shpDY(L,'capbox',H,bh);shp(x,W,H,L,'caphead',{x:X0,y:hy,w:BW,h:hh},P,R,{a:(L.caphead_a??100)/100});shp(x,W,H,L,'capbox',{x:X0,y:by,w:BW,h:bh},M,R,{a:(L.capbox_a??100)/100});x.textBaseline='middle';
   x.font=A.font;x.fillStyle=A.color;
-  if(shR&&opt.hide!=='capref')drawSpaced(x,L.refT||sc.ref||'',X0+W*.018+rx,hy+hh/2+ry,A.sp,'left');
-  let rw=0;if(shG){x.font=B.font;rw=spacedW(x,L.capRight,B.sp);x.fillStyle=B.color;if(opt.hide!=='capright')drawSpaced(x,L.capRight,X0+BW-W*.018-rw+gx,hy+hh/2+gy,B.sp,'left');}
+  if(shR&&opt.hide!=='capref')drawSpaced(x,L.refT||sc.ref||'',X0+W*.018+rx,hy+hh/2+hD+ry,A.sp,'left');
+  let rw=0;if(shG){x.font=B.font;rw=spacedW(x,L.capRight,B.sp);x.fillStyle=B.color;if(opt.hide!=='capright')drawSpaced(x,L.capRight,X0+BW-W*.018-rw+gx,hy+hh/2+hD+gy,B.sp,'left');}
   x.font=`${wt} ${fs}px ${WF}`;const sp=fs*(L.spacing||0)/100,hiC=mInk==='#ffffff'?'#FFE58A':'#9A3412';let hi=false;
   let tw=0;if(shT)lines.forEach((l,i)=>{tw=Math.max(tw,spacedW(x,(i===0?'“ ':'')+l.replace(/\*\*/g,'')+(i===lines.length-1?' ”':''),sp));});
-  if(shT&&opt.hide!=='cap')lines.forEach((l,i)=>{const t=(i===0?'“ ':'')+l+(i===lines.length-1?' ”':''),y=by+padY+lh*(i+.5)+ty0;let cx=X0+pad+tx0;
+  if(shT&&opt.hide!=='cap')lines.forEach((l,i)=>{const t=(i===0?'“ ':'')+l+(i===lines.length-1?' ”':''),y=by+padY+cD+lh*(i+.5)+ty0;let cx=X0+pad+tx0;
     t.split('**').forEach((seg,k)=>{if(k>0)hi=!hi;if(!seg)return;x.fillStyle=hi?hiC:mInk;cx+=drawSpaced(x,seg,cx,y,sp,'left')+sp;});});
   x.font=A.font;
-  if(shT)R.push({k:'cap',x:X0+pad+tx0,y:by+padY+ty0,w:tw,h:lh*lines.length});if(shR)R.push({k:'capref',x:X0+W*.018+rx,y:hy+hh/2-A.fs*.65+ry,w:spacedW(x,L.refT||sc.ref||'',A.sp),h:A.fs*1.3,st:A});
-  if(shG)R.push({k:'capright',x:X0+BW-W*.018-rw+gx,y:hy+hh/2-B.fs*.65+gy,w:rw,h:B.fs*1.3,st:B});
+  if(shT)R.push({k:'cap',x:X0+pad+tx0,y:by+padY+cD+ty0,w:tw,h:lh*lines.length});if(shR)R.push({k:'capref',x:X0+W*.018+rx,y:hy+hh/2+hD-A.fs*.65+ry,w:spacedW(x,L.refT||sc.ref||'',A.sp),h:A.fs*1.3,st:A});
+  if(shG)R.push({k:'capright',x:X0+BW-W*.018-rw+gx,y:hy+hh/2+hD-B.fs*.65+gy,w:rw,h:B.fs*1.3,st:B});
   return{texts:[],box:null,footer:null,caption:true,regions:R};
 }
 let SLIDE_OV=freeOv(store.get('slideOv',{}),LOOK_RAW);store.set('slideOv',SLIDE_OV);store.set('look',LOOK);
@@ -5596,7 +5596,7 @@ function drawSongCap(x,W,H,sc,opt){x.clearRect(0,0,W,H);const L=LOOK.song,R=[],l
   const fs=W*(L.capSize||2.5)/100,F=`"${L.font}", "Noto Sans KR", sans-serif`,wt=lookW(L),sp=fs*(L.spacing||0)/100*.5,lh=fs*1.4,BW=W*.64,px=W*.026,py=W*.016;
   const lines=wrapTo(lines0,`${wt} ${fs}px ${F}`,sp,BW-px*2),bh=py*2+lh*lines.length,by=H-W*.036-bh;
   shp(x,W,H,L,'capbox',{x:W/2-BW/2,y:by,w:BW,h:bh},rgbaOf(L.capHex||'#183078',(L.capAlpha??88)/100),R,{r:W*.006});
-  const c=L.capColor||'#ffffff',t={kind:'lyrics',lines,size:fs,weight:wt,family:L.font,css:F,color:c,hex:c.replace('#','').toUpperCase(),alpha:1,sp,align:'center',ax:W/2,y0:by+py,lh,boxW:BW-px*2};
+  const c=L.capColor||'#ffffff',t={kind:'lyrics',lines,size:fs,weight:wt,family:L.font,css:F,color:c,hex:c.replace('#','').toUpperCase(),alpha:1,sp,align:'center',ax:W/2,y0:by+py+shpDY(L,'capbox',H,bh),lh,boxW:BW-px*2};
   const lay={texts:qTexts(L,[t],W,H),box:null,footer:null,caption:true};if(opt.noText){lay.regions=R;return lay;}drawTexts(x,lay.texts,opt.hide);
   const q=lay.texts[0];x.font=fontOf(t);const w=Math.max(...lines.map(l=>spacedW(x,l,sp)));lay.regions=[...(q?[{k:'lyrics',x:q.ax-w/2,y:q.y0,w,h:lh*lines.length}]:[]),...R];return lay;}
 // 참고 구절 방송 자막 · 구절 태그: 둥근 자막 상자 왼쪽 위에 구절 이름 태그, **강조**는 테마 강조색
@@ -5604,12 +5604,12 @@ function drawTagCap(x,W,H,sc,opt,L,lines,fs,lh,wt,WF){
   const R=[],QR=k=>QO(L,k,W,H),[rx,ry]=QR('capref'),[tx0,ty0]=QR('cap'),shR=!hid(L,'capref'),shT=!hid(L,'cap'),X0=W*.06,BW=W*.88,px=W*.026,py=W*.016,bh=py*2+lh*Math.max(1,lines.length),by=H-H*(L.capBottom??6.4)/100-bh;
   const A=capSt(L,'cr',W,700,2),ref=L.refT||sc.ref||'',tagC=L.capMain||'#3D7BFF',ink=L.capColor||'#ffffff';x.font=A.font;const tw=ref&&shR?spacedW(x,ref,A.sp)+A.fs*1.6:0,th=A.fs*1.75;
   shp(x,W,H,L,'capbox',{x:X0,y:by,w:BW,h:bh},rgbaOf(L.capHex||'#183078',(L.capAlpha??88)/100),R,{r:W*.006});
-  if(tw)shp(x,W,H,L,'caphead',{x:X0+rx,y:by-th+ry,w:tw,h:th},tagC,R,{r:W*.004,a:(L.caphead_a??100)/100});
-  x.textBaseline='middle';x.font=A.font;x.fillStyle=L.crColor||inkOn(tagC);if(tw&&opt.hide!=='capref')drawSpaced(x,ref,X0+rx+A.fs*.8,by-th/2+ry,A.sp,'left');
+  const cD=shpDY(L,'capbox',H,bh),hD=shpDY(L,'caphead',H,th);if(tw)shp(x,W,H,L,'caphead',{x:X0+rx,y:by-th+ry,w:tw,h:th},tagC,R,{r:W*.004,a:(L.caphead_a??100)/100});
+  x.textBaseline='middle';x.font=A.font;x.fillStyle=L.crColor||inkOn(tagC);if(tw&&opt.hide!=='capref')drawSpaced(x,ref,X0+rx+A.fs*.8,by-th/2+hD+ry,A.sp,'left');
   const sp=fs*(L.spacing||0)/100,hiC=L.capHi||'#FFE58A',f=w=>`${w} ${fs}px ${WF}`;let hi=false,tw2=0;x.font=f(wt);
   if(shT)lines.forEach(l=>{tw2=Math.max(tw2,spacedW(x,l.replace(/\*\*/g,''),sp));});
-  if(shT&&opt.hide!=='cap')lines.forEach((l,i)=>{const y=by+py+lh*(i+.5)+ty0;let cx=X0+px+tx0;l.split('**').forEach((seg,k)=>{if(k>0)hi=!hi;if(!seg)return;x.fillStyle=hi?hiC:ink;x.font=f(hi?Math.max(+wt||600,800):wt);cx+=drawSpaced(x,seg,cx,y,sp,'left')+sp;});});
-  if(shT)R.push({k:'cap',x:X0+px+tx0,y:by+py+ty0,w:tw2,h:lh*lines.length});x.font=A.font;
+  if(shT&&opt.hide!=='cap')lines.forEach((l,i)=>{const y=by+py+cD+lh*(i+.5)+ty0;let cx=X0+px+tx0;l.split('**').forEach((seg,k)=>{if(k>0)hi=!hi;if(!seg)return;x.fillStyle=hi?hiC:ink;x.font=f(hi?Math.max(+wt||600,800):wt);cx+=drawSpaced(x,seg,cx,y,sp,'left')+sp;});});
+  if(shT)R.push({k:'cap',x:X0+px+tx0,y:by+py+cD+ty0,w:tw2,h:lh*lines.length});x.font=A.font;
   if(tw)R.push({k:'capref',x:X0+rx+A.fs*.8,y:by-th+ry,w:tw-A.fs*1.6,h:th,st:A});
   return{texts:[],box:null,footer:null,caption:true,regions:R};}
 // 테마 창: 6벌 고르기 · 순서마다 배치 고르기 · 보기 글로 미리보기 (입히기 전엔 아무것도 안 바뀌어요)
@@ -5694,7 +5694,10 @@ const QO=(L,k,W,H)=>OFF(L,'q_'+k,W,H),hid=(L,k)=>!!L['hide_'+k];
 // 도형 하나: 저절로 정해진 자리 r에 사람이 바꾼 위치·크기·색을 얹어 그리고, 고를 수 있는 자리를 돌려줘요
 // 도형 폭: 손으로 정한 폭(_w)이 있으면 그 폭. 그리기와 자리 계산(가운데·오른쪽 맞춤)이 같이 써요 — 따로 셈하면 자간을 바꿀 때 띠가 밀려요 (2026-12-02)
 function shpW(L,k,W,w){return +L[k+'_w']>0?W*L[k+'_w']/100:w;}
-function shp(x,W,H,L,k,r,fill,R,o={}){if(hid(L,k))return null;const[ox,oy]=QO(L,k,W,H),q={k,x:r.x+ox,y:r.y+oy,w:shpW(L,k,W,r.w),h:+L[k+'_h']>0?H*L[k+'_h']/100:r.h,shape:true};
+// 높이도 같은 규칙 · 글자는 늘어난 만큼의 절반을 더해 띠 세로 가운데로 (2026-12-04)
+function shpH(L,k,H,h){return +L[k+'_h']>0?H*L[k+'_h']/100:h;}
+const shpDY=(L,k,H,h)=>(shpH(L,k,H,h)-h)/2;
+function shp(x,W,H,L,k,r,fill,R,o={}){if(hid(L,k))return null;const[ox,oy]=QO(L,k,W,H),q={k,x:r.x+ox,y:r.y+oy,w:shpW(L,k,W,r.w),h:shpH(L,k,H,r.h),shape:true};
   const rad=L[k+'_r']!=null&&L[k+'_r']!==''?Math.min(q.w,q.h)/2*Math.min(100,+L[k+'_r'])/100:o.r||0,lw=+L[k+'_lw']>0?W*L[k+'_lw']/1000:0,line=lw?{c:L[k+'_lc']||'#ffffff',w:lw}:o.line,sh=+L[k+'_sh']||0;
   shapeDraw(x,q,fill,o.a??1,rad,line,sh,H);R.push(q);return q;}
 // 사진 칸 (테마의 찬양 제목 카드·광고 글+사진, 2026-11-30 호감: "사진이 들어간 부분은 얼마든지 변형"): 도형처럼 옮기기·크기 + 확대(_z)·보이는 자리(_fx·_fy %)·어둡게(_dim)·둥글기·테두리·그림자
@@ -5979,10 +5982,12 @@ function objResize(e,h,c0,k){const{cv,sc}=c0,W=cv.width,H=cv.height,id=k.slice(2
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);}
 // 모서리 점을 끌어 크기 조절: 맞은편 모서리는 제자리. 본문 상자만 고르면 상자만 커지고 줄을 다시 나눠요
 const EDORD=['box','cbox','cap','lyrics','ititle','inotice'];
+// 띠·자막 상자 안의 글(가운데가 도형 안): 도형 크기를 끌어 바꾸면 같이 옮겨 띠 가운데에 남아요 (2026-12-04)
+const shpIn=(rs,b)=>b?rs.filter(r=>!isShape(r.k)&&!r.shape&&MOVK[r.k]&&r.x+r.w/2>=b.x&&r.x+r.w/2<=b.x+b.w&&r.y+r.h/2>=b.y&&r.y+r.h/2<=b.y+b.h).map(r=>r.k):[];
 function edResize(e,h){if(e.button)return;e.preventDefault();e.stopPropagation();const c0=edCtx();if(!c0)return;if(ED.keys.length===1&&ED.keys[0].startsWith('o:'))return objResize(e,h,c0,ED.keys[0]);const{cv,sc}=c0,W=cv.width,H=cv.height,tab=tabOf(sc),keys=[...ED.keys].filter(k=>!k.startsWith('o:')).sort((a,b)=>(EDORD.indexOf(b)>=0)-(EDORD.indexOf(a)>=0));
   const R0=Object.fromEntries(keys.map(k=>[k,{...c0.lay.regions.find(r=>r.k===k)}])),rs=Object.values(R0);
   const L=Math.min(...rs.map(r=>r.x)),Rt=Math.max(...rs.map(r=>r.x+r.w)),T=Math.min(...rs.map(r=>r.y)),B=Math.max(...rs.map(r=>r.y+r.h)),w=Rt-L,hh=B-T,we=h.includes('w'),no=h.includes('n'),hasX=/[ew]/.test(h),hasY=/[ns]/.test(h),ax=we?Rt:L,ay=no?B:T;
-  const only=keys.length===1&&isShape(keys[0]),boxIn=only&&keys[0]==='box'?['body','ihead','ibody']:[],rest=Object.fromEntries(c0.lay.regions.filter(r=>!keys.includes(r.k)&&MOVK[r.k]&&!boxIn.includes(r.k)).map(r=>[r.k,{x:r.x,y:r.y}])),sk=[...new Set(keys.flatMap(k=>edSizes(sc,k)))],S0=Object.fromEntries(sk.map(k=>{const v=+edVal(sc,k);if(v>0)return[k,v];const o=R0[k.slice(0,-2)];return[k,k.endsWith('_w')?o.w/W*100:o.h/H*100];})),[x0,y0]=edPt(cv,e),tg=e.currentTarget;let moved=false;
+  const only=keys.length===1&&isShape(keys[0]),boxIn=!only?[]:keys[0]==='box'?['body','ihead','ibody']:shpIn(c0.lay.regions,R0[keys[0]]),rest=Object.fromEntries(c0.lay.regions.filter(r=>!keys.includes(r.k)&&MOVK[r.k]&&!boxIn.includes(r.k)).map(r=>[r.k,{x:r.x,y:r.y}])),sk=[...new Set(keys.flatMap(k=>edSizes(sc,k)))],S0=Object.fromEntries(sk.map(k=>{const v=+edVal(sc,k);if(v>0)return[k,v];const o=R0[k.slice(0,-2)];return[k,k.endsWith('_w')?o.w/W*100:o.h/H*100];})),[x0,y0]=edPt(cv,e),tg=e.currentTarget;let moved=false;
   const lim=k=>/_[wh]$/.test(k)?[.3,100]:k==='bxW'||k==='ibW'?[20,98]:k==='bxH'||k==='ibH'?[10,90]:sizeRange(tab,k),clamp=(k,v)=>{const[a,b]=lim(k);return+Math.min(b,Math.max(a,v)).toFixed(4);};
   const draw=()=>{edDraw(cv);return edOf(cv).lay.regions;};
   const mv=ev=>{const[x,y]=edPt(cv,ev),dx=(x-x0)*(we?-1:1),dy=(y-y0)*(no?-1:1);if(!moved&&Math.hypot(x-x0,y-y0)<4*W/cv.getBoundingClientRect().width)return;moved=true;let f=1;
@@ -6365,7 +6370,7 @@ function ucL(L,sc){const C=ucCombo(sc);if(!C)return L;const o={...L},ov=SLIDE_OV
 function drawInfoCap(x,W,H,sc,opt){
   const L=ucL(KL(LOOK.info,sc.item.k),sc),it=sc.item,texts=[],R=[];x.clearRect(0,0,W,H);
   const TF=`"${L.font}", "Noto Sans KR", sans-serif`,TW=lookW(L),BW=L.cWeight,CF=`"${L.cFont}", "Noto Sans KR", sans-serif`,BF=`"${L.font2}", "Noto Sans KR", serif`;
-  const M=lv(L,'cbox_c','info')||'#C25E1D',P=lv(L,'cbox2_c','info')||'#E8DECB',mInk=inkOn(M),pInk=inkOn(P),box=(k,bx,by,bw,bh,fill,line)=>shp(x,W,H,L,k,{x:bx,y:by,w:bw,h:bh},fill,R,{a:(L[k+'_a']??100)/100,line}),hex=c=>String(c).replace('#','').toUpperCase();
+  const M=lv(L,'cbox_c','info')||'#C25E1D',P=lv(L,'cbox2_c','info')||'#E8DECB',mInk=inkOn(M),pInk=inkOn(P),box=(k,bx,by,bw,bh,fill,line)=>(shp(x,W,H,L,k,{x:bx,y:by,w:bw,h:bh},fill,R,{a:(L[k+'_a']??100)/100,line}),shpDY(L,k,H,bh)),hex=c=>String(c).replace('#','').toUpperCase();
   const[ox,oy]=OFF(L,'cbox',W,H),cs=W*L.cSize/100,cts=W*L.ctSize/100,X0=W*.07+ox,X1=W*.93+ox,BOT=H*.93+oy;
   const rect=(rx,ry,rw,rh,fill)=>{x.fillStyle=fill;x.fillRect(rx,ry,rw,rh);};
   // 글자 색을 직접 정했으면 그 색, 아니면 상자 색에 맞춰 흰색·검정
@@ -6385,31 +6390,31 @@ function drawInfoCap(x,W,H,sc,opt){
       const TH=thOf('notice'),big=ls.length>1?ls.slice(1).join(' '):ls[0],small=ls.length>1?ls[0]:'',pp=big.trim().split(/\s+/),nm=pp.length>1?pp.slice(0,-1).join(' '):big,role=pp.length>1?pp[pp.length-1]:'';
       const ns=W*L.cSize/100*1.88,rs=ns*.53,ss=ns*.31,nw0=Math.max(700,+BW||700);x.font=`${nw0} ${ns}px ${CF}`;const nw=spacedW(x,nm,ns*.03);x.font=`600 ${rs}px ${CF}`;const rw=role?spacedW(x,role,0)+rs*.35:0;x.font=`500 ${ss}px ${CF}`;const sw=small?spacedW(x,small,ss*.15):0;
       const pX=W*.032,pT=W*.011,pB=W*.01,aH=W*.0035,bw=shpW(L,'cbox',W,Math.max(nw+rw,sw)+pX*2),bh=pT+ns*1.2+(small?ss*1.5:0)+pB+aH,bx=W/2-bw/2+ox,by=H-W*.05-bh+oy,rr=W*.005;
-      shp(x,W,H,L,'cbox',{x:bx,y:by,w:bw,h:bh},M,R,{a:(L.cbox_a??100)/100,r:rr});
-      x.save();x.beginPath();if(x.roundRect)x.roundRect(bx,by,bw,bh,rr);else x.rect(bx,by,bw,bh);x.clip();x.fillStyle=P;x.fillRect(bx,by+bh-aH,bw,aH);x.restore();R.push({k:'cbox2',x:bx,y:by+bh-aH*2,w:bw,h:aH*2,shape:true});
-      const sub=TH?TH.sub:mInk,ly=by+pT+ns*.6,lx=bx+bw/2-(nw+rw)/2;el='cbody';
+      shp(x,W,H,L,'cbox',{x:bx,y:by,w:bw,h:bh},M,R,{a:(L.cbox_a??100)/100,r:rr});const dy=shpDY(L,'cbox',H,bh),bh1=bh+dy*2;
+      x.save();x.beginPath();if(x.roundRect)x.roundRect(bx,by,bw,bh1,rr);else x.rect(bx,by,bw,bh1);x.clip();x.fillStyle=P;x.fillRect(bx,by+bh1-aH,bw,aH);x.restore();R.push({k:'cbox2',x:bx,y:by+bh1-aH*2,w:bw,h:aH*2,shape:true});
+      const sub=TH?TH.sub:mInk,ly=by+dy+pT+ns*.6,lx=bx+bw/2-(nw+rw)/2;el='cbody';
       el='inotice';T([nm],ns,nw0,L.cFont,CF,mInk,lx,ly,ns*1.2,'left',ns*.03,nw+ns);texts[texts.length-1].mix=1;if(role){T([role],rs,600,L.cFont,CF,mInk,lx+nw+rs*.35,ly+ns*.12,rs*1.2,'left',0,rw+rs);texts[texts.length-1].mix=1;}
-      el='ihead';if(small)T([small],ss,500,L.cFont,CF,sub,bx+bw/2,by+pT+ns*1.2+ss*.75,ss*1.3,'center',ss*.15,sw+ss);el='cbody';
+      el='ihead';if(small)T([small],ss,500,L.cFont,CF,sub,bx+bw/2,by+dy+pT+ns*1.2+ss*.75,ss*1.3,'center',ss*.15,sw+ss);el='cbody';
       let ty=W*.026;const tg=String(LOOK.info.tag1||'').trim(),sm=INFO.find(o=>o.k==='sermon'),s2=sm?[String(sm.title||'').replace(/\*\*/g,'').replace(/\s*\n\s*/g,' ').trim(),String(sm.ref||sermonRef()||'').trim()].filter(Boolean).join(' · '):'',tx=W*.03;
       const pill=(t,fs,fill,a,ink,pw,ph)=>{x.font=`700 ${fs}px ${CF}`;const w=spacedW(x,t,0)+pw*2,h=fs*1.3+ph*2;x.save();x.globalAlpha=a;x.fillStyle=fill;x.beginPath();if(x.roundRect)x.roundRect(tx,ty,w,h,W*.003);else x.rect(tx,ty,w,h);x.fill();x.restore();x.fillStyle=ink;x.textBaseline='middle';drawSpaced(x,t,tx+pw,ty+h/2,0,'left');ty+=h+W*.003;};
       if(tg)pill(tg,W*.009,P,1,inkOn(P),W*.007,W*.0015);if(s2)pill(s2,W*.0115,M,(L.cbox_a??100)/100,mInk,W*.008,W*.003);}
     else if(ls.length===2&&[...ls[1]].length<=18){ // 이름표: 순서   맡은 이 (맡은 이는 한 덩어리·같은 굵기, 2026-11-28. 굵기는 '안내 글 굵기'를 따름)
       const chF=lv(L,'chFont','info'),segs=[[ls[0],+L.chWeight||400,'ihead',chF,W*lv(L,'chSize','info')/100*1.1],['   ',400,'cbar'],[ls[1],BW,'inotice']];
       const w=run(segs,fs,M,0,0,0,false,L.cFont),bw=w+padX*2,bh=fs*2.9,bx=W/2-bw/2+ox,by=BOT-bh,lw=Math.max(2,H*.0024);
-      box('cbox',bx,by,bw,bh,M,{c:'rgba(255,255,255,.92)',w:lw});
-      run(segs,fs,mInk,bx+padX,by+bh/2,0,true,L.cFont);}
+      const dy=box('cbox',bx,by,bw,bh,M,{c:'rgba(255,255,255,.92)',w:lw});
+      run(segs,fs,mInk,bx+padX,by+bh/2+dy,0,true,L.cFont);}
     else{const lh=fs*1.55,wt=i=>i===0&&ls.length>1?BW:400,bw=Math.min(W*.86,Math.max(...ls.map((l,i)=>meas(l,fs,wt(i),CF)))+padX*2),bh=lh*ls.length+fs*1.6,bx=W/2-bw/2+ox,by=BOT-bh;
-      box('cbox',bx,by,bw,bh,M);if(ls.length>1){el='ihead';const chF=lv(L,'chFont','info');T([ls[0]],W*lv(L,'chSize','info')/100*1.1,+L.chWeight||wt(0),chF,`"${chF}", "Noto Sans KR", sans-serif`,mInk,W/2+ox,by+fs*.8+lh*.5,lh,'center',0,bw);}el='inotice';const rest=ls.length>1?ls.slice(1):ls;T(rest,fs,400,L.cFont,CF,mInk,W/2+ox,by+fs*.8+lh*(ls.length>1?1:0)+lh*rest.length/2,lh,'center',0,bw);el='cbody';}
+      const dy=box('cbox',bx,by,bw,bh,M);if(ls.length>1){el='ihead';const chF=lv(L,'chFont','info');T([ls[0]],W*lv(L,'chSize','info')/100*1.1,+L.chWeight||wt(0),chF,`"${chF}", "Noto Sans KR", sans-serif`,mInk,W/2+ox,by+dy+fs*.8+lh*.5,lh,'center',0,bw);}el='inotice';const rest=ls.length>1?ls.slice(1):ls;T(rest,fs,400,L.cFont,CF,mInk,W/2+ox,by+dy+fs*.8+lh*(ls.length>1?1:0)+lh*rest.length/2,lh,'center',0,bw);el='cbody';}
   }else if(it.k==='sermon'){
     const ts=cts*1.25,ss=W*L.csSize/100,ssp=ss*lv(L,'csSpacing','info')/100,SF=`"${L.csFont}", "Noto Sans KR", sans-serif`,SW=lv(L,'csWeight','info'),padX=W*.019,title=String(it.title||'').replace(/\s*\n\s*/g,' ').trim()||'설교 제목',tsp=ts*L.spacing/100*.5;
     const tsegs=title.includes('**')?title.split('**').map((t,i)=>[t,i%2?Math.max(700,TW):300]):[[title,TW]]; // ** 사이만 굵게
     const tw=run(tsegs,ts,M,0,0,tsp,false),sw=it.sub?meas(it.sub,ss,SW,SF,ssp):0;
     const b1h=H*.088,b1w=Math.max(W*.42,tw+(sw?sw+W*.03:0)+padX*2.4),b2h=H*.066,gap=H*.007,b2y=BOT-b2h,b1y=b2y-gap-b1h;
-    el='ctitle';box('cbox',X0,b1y,b1w,b1h,M);run(tsegs,ts,mInk,X0+padX*1.2,b1y+b1h/2,tsp);
-    el='csub';if(sw)T([it.sub],ss,SW,L.csFont,SF,mInk,X0+padX*1.2+tw+W*.03,b1y+b1h/2,ss*1.3,'left',ssp,sw+ss);el='cbody';
+    el='ctitle';const d1=box('cbox',X0,b1y,b1w,b1h,M);run(tsegs,ts,mInk,X0+padX*1.2,b1y+b1h/2+d1,tsp);
+    el='csub';if(sw)T([it.sub],ss,SW,L.csFont,SF,mInk,X0+padX*1.2+tw+W*.03,b1y+b1h/2+d1,ss*1.3,'left',ssp,sw+ss);el='cbody';
     const ref=String(it.ref||sermonRef()||'').trim(),[rb,rr]=split1(ref),bs=cs*.98;
     const WF=lv(L,'cwFont','info'),WS=W*lv(L,'cwSize','info')/100*.98,WW=lv(L,'cwWeight','info'),segs=[...(ref?[[rb,BW,'cref'],[rr,400]]:[]),...(ref&&it.who?[['   ㅣ   ',300,'cbar']]:[]),...(it.who?[[String(it.who).trim(),WW,'cwho',WF,WS]]:[])]; // 설교자는 한 덩어리·같은 굵기 (2026-11-28)
-    if(segs.length){const w=run(segs,bs,P,0,0,0,false,L.cFont);box('cbox2',X0,b2y,w+padX*2,b2h,P);run(segs,bs,pInk,X0+padX,b2y+b2h/2,0,true,L.cFont);}
+    if(segs.length){const w=run(segs,bs,P,0,0,0,false,L.cFont);const d2=box('cbox2',X0,b2y,w+padX*2,b2h,P);run(segs,bs,pInk,X0+padX,b2y+b2h/2+d2,0,true,L.cFont);}
   }else if(it.k==='stitle'){
     // 찬양 제목 카드 방송 자막 (2026-12-03 호감 9번, 시안/찬양제목자막/): 띠 두 줄(설교 자막 꼴) · 이름표(순서 이름표 꼴, 아래 작은 글 없음) · 글만(상자 없이 왼쪽 막대)
     const lay=L.stCap||'band',one=v=>String(v||'').replace(/\s*\n\s*/g,' ').trim(),title=one(it.title)||'곡 제목',eb=one(it.band),tm=one(it.time),nt=one(it.note);
@@ -6420,10 +6425,10 @@ function drawInfoCap(x,W,H,sc,opt){
     if(lay==='plate'){
       const k=.78,sl=[eb,tm].filter(Boolean),dot=' · ',ws=sl.map((t,i)=>mw(t,i||!eb?B:A,(i||!eb?B:A).size*k)),dw=sl.length>1?meas(dot,B.size*k,400,B.css):0,sw=ws.reduce((a,b)=>a+b,0)+dw,ss=Math.max(A.size,B.size)*k;
       const pX=W*.032,pT=W*.011,pB=W*.0135,aH=W*.0035,bw=shpW(L,'cbox',W,Math.max(tw,sw)+pX*2),bh=pT+tsz*1.2+(sl.length?ss*1.5:0)+pB+aH,bx=W/2-bw/2+ox,by=H-W*.05-bh+oy,rr=W*.005;
-      shp(x,W,H,L,'cbox',{x:bx,y:by,w:bw,h:bh},M,R,{a:(L.cbox_a??100)/100,r:rr});
-      x.save();x.beginPath();if(x.roundRect)x.roundRect(bx,by,bw,bh,rr);else x.rect(bx,by,bw,bh);x.clip();x.fillStyle=P;x.fillRect(bx,by+bh-aH,bw,aH);x.restore();R.push({k:'cbox2',x:bx,y:by+bh-aH*2,w:bw,h:aH*2,shape:true});
-      putT(L.ctColor||mInk,bx+bw/2,by+pT+tsz*.6,'center');
-      let sx=bx+bw/2-sw/2;const sy=by+pT+tsz*1.2+ss*.75;if(eb){put('iband',eb,A,mInk,sx,sy,'left',A.size*k);sx+=ws[0];}if(eb&&tm){el='cbar';T([dot],B.size*k,400,B.f,B.css,mInk,sx,sy,B.size*k*1.25,'left',0,dw);sx+=dw;}if(tm)put('itime',tm,B,mInk,sx,sy,'left',B.size*k);}
+      shp(x,W,H,L,'cbox',{x:bx,y:by,w:bw,h:bh},M,R,{a:(L.cbox_a??100)/100,r:rr});const dy=shpDY(L,'cbox',H,bh),bh1=bh+dy*2;
+      x.save();x.beginPath();if(x.roundRect)x.roundRect(bx,by,bw,bh1,rr);else x.rect(bx,by,bw,bh1);x.clip();x.fillStyle=P;x.fillRect(bx,by+bh1-aH,bw,aH);x.restore();R.push({k:'cbox2',x:bx,y:by+bh1-aH*2,w:bw,h:aH*2,shape:true});
+      putT(L.ctColor||mInk,bx+bw/2,by+dy+pT+tsz*.6,'center');
+      let sx=bx+bw/2-sw/2;const sy=by+dy+pT+tsz*1.2+ss*.75;if(eb){put('iband',eb,A,mInk,sx,sy,'left',A.size*k);sx+=ws[0];}if(eb&&tm){el='cbar';T([dot],B.size*k,400,B.f,B.css,mInk,sx,sy,B.size*k*1.25,'left',0,dw);sx+=dw;}if(tm)put('itime',tm,B,mInk,sx,sy,'left',B.size*k);}
     else if(lay==='text'){
       const ink='#ffffff',lx=W*.06+ox,bar=W*.0045,tx=lx+bar+W*.014,h1=nt?N.size*1.5:0,h2=tsz*1.15,h3=eb||tm?Math.max(A.size,B.size)*1.6:0,top=H*.91+oy-(h1+h2+h3);
       shp(x,W,H,L,'cbox2',{x:lx,y:top,w:bar,h:h1+h2+h3},P,R,{a:(L.cbox2_a??100)/100});
@@ -6432,19 +6437,19 @@ function drawInfoCap(x,W,H,sc,opt){
       for(let i=n0;i<texts.length;i++)Object.assign(texts[i],{shadow:true,shAmt:45});} // 상자가 없으니 그림자로 읽히게
     else{ // 띠 두 줄
       const padX=W*.023,b1h=H*.088,b2h=H*.066,gap=H*.007,low=!!(tm||nt),b2y=BOT-b2h,b1y=low?b2y-gap-b1h:BOT-b1h,ic=tsz*.75,icw=meas('♪',ic,400,CF),g=W*.012,ew=eb?mw(eb,A):0,b1w=padX*2+icw+g+tw+(eb?W*.016+ew:0);
-      box('cbox',X0,b1y,b1w,b1h,M);let cx=X0+padX;el='cbar';T(['♪'],ic,400,L.cFont,CF,L.ctColor||mInk,cx,b1y+b1h/2,ic*1.25,'left',0,icw);cx+=icw+g;putT(L.ctColor||mInk,cx,b1y+b1h/2);cx+=tw+W*.016;if(eb)put('iband',eb,A,mInk,cx,b1y+b1h/2+tsz*.06);
-      if(low){const bar='   ㅣ   ',bwid=tm&&nt?meas(bar,B.size,300,B.css):0,w=(tm?mw(tm,B):0)+bwid+(nt?mw(nt,N):0),p2=W*.019;box('cbox2',X0,b2y,w+p2*2,b2h,P);let sx=X0+p2;const ym=b2y+b2h/2;
+      const d1=box('cbox',X0,b1y,b1w,b1h,M);let cx=X0+padX;el='cbar';T(['♪'],ic,400,L.cFont,CF,L.ctColor||mInk,cx,b1y+b1h/2+d1,ic*1.25,'left',0,icw);cx+=icw+g;putT(L.ctColor||mInk,cx,b1y+b1h/2+d1);cx+=tw+W*.016;if(eb)put('iband',eb,A,mInk,cx,b1y+b1h/2+d1+tsz*.06);
+      if(low){const bar='   ㅣ   ',bwid=tm&&nt?meas(bar,B.size,300,B.css):0,w=(tm?mw(tm,B):0)+bwid+(nt?mw(nt,N):0),p2=W*.019;const d2=box('cbox2',X0,b2y,w+p2*2,b2h,P);let sx=X0+p2;const ym=b2y+b2h/2+d2;
         if(tm)sx+=put('itime',tm,B,pInk,sx,ym);if(bwid){el='cbar';T([bar],B.size,300,B.f,B.css,pInk,sx,ym,B.size*1.25,'left',0,bwid);sx+=bwid;}if(nt)put('inote',nt,N,pInk,sx,ym);}}
     el='cbody';
   }else{
     const f=infoCapF(L,W),lh=f.fs*Math.max(1.2,L.lineH-.1),pad=W*.035,f19=infoCapF(L,1920),ls0=wrapTo(sc.lines||[],f19.font,f19.sp,1920*.79),ls=ls0,page=''; // 쪽 번호는 안 붙여요
     if(it.k==='ad'){const ls=[...(sc.hd?[...sc.hd.slice(0,-1),sc.hd[sc.hd.length-1]+CONT]:[]),...ls0],hh=H*.078,bh=Math.max(H*.2,lh*Math.max(1,ls.length)+f.fs*2.4),by=BOT-bh,hy=by-hh,hs=cts*1.15;
-      box('cbox2',X0,hy,X1-X0,hh,P);box('cbox',X0,by,X1-X0,bh,M);
-      el='ctitle';T([(String(it.title||'').trim()||'광고')+page],hs,BW,L.font,TF,pInk,X0+W*.015,hy+hh/2,hs*1.25,'left',hs*L.spacing/100*.5,X1-X0);el='cbody';
-      if(ls.length){const w=lv(L,'weight2','info');T(ls,f.fs,w,L.font2,BF,mInk,X0+pad,by+f.fs*1.2+lh*ls.length/2,lh,'left',f.sp,X1-X0-pad*2);const rl=adRuns(ls,sc,w,f.fs);if(rl){const t=texts[texts.length-1];t.rl0=rl;t.rl=rl;}}}
-    else{const ns=cts*1.02,foot=ns*2.6,bh=Math.max(H*.3,lh*Math.max(1,ls.length)+f.fs*2.4+foot),by=BOT-bh,name=String(it.title||'').trim();box('cbox',X0,by,X1-X0,bh,M);
-      if(ls.length)T(ls,f.fs,lv(L,'weight2','info'),L.font2,BF,mInk,X0+pad*.8,by+(bh-foot)/2+f.fs*.4,lh,'left',f.sp,X1-X0-pad*2);
-      if(name||page){el='ctitle';const segs=[[name+page,BW]],w=run(segs,ns,mInk,0,0,0,false);run(segs,ns,mInk,X1-pad*.8-w,BOT-foot/2-ns*.15,0);}
+      const hD=box('cbox2',X0,hy,X1-X0,hh,P),dy=box('cbox',X0,by,X1-X0,bh,M);
+      el='ctitle';T([(String(it.title||'').trim()||'광고')+page],hs,BW,L.font,TF,pInk,X0+W*.015,hy+hh/2+hD,hs*1.25,'left',hs*L.spacing/100*.5,X1-X0);el='cbody';
+      if(ls.length){const w=lv(L,'weight2','info');T(ls,f.fs,w,L.font2,BF,mInk,X0+pad,by+dy+f.fs*1.2+lh*ls.length/2,lh,'left',f.sp,X1-X0-pad*2);const rl=adRuns(ls,sc,w,f.fs);if(rl){const t=texts[texts.length-1];t.rl0=rl;t.rl=rl;}}}
+    else{const ns=cts*1.02,foot=ns*2.6,bh=Math.max(H*.3,lh*Math.max(1,ls.length)+f.fs*2.4+foot),by=BOT-bh,name=String(it.title||'').trim(),dy=box('cbox',X0,by,X1-X0,bh,M);
+      if(ls.length)T(ls,f.fs,lv(L,'weight2','info'),L.font2,BF,mInk,X0+pad*.8,by+dy+(bh-foot)/2+f.fs*.4,lh,'left',f.sp,X1-X0-pad*2);
+      if(name||page){el='ctitle';const segs=[[name+page,BW]],w=run(segs,ns,mInk,0,0,0,false);run(segs,ns,mInk,X1-pad*.8-w,BOT+dy-foot/2-ns*.15,0);}
       }
   }
   for(const k of ['inotice','inote']){const[na,nb]=OFF(L,k,W,H);if(na||nb)for(const t of texts)if(t.el===k){t.ax+=na;t.y0+=nb;}} // 찬양 제목 카드 아래 작은 글(inote)도 같은 자기 위치 키 · 맡은 이는 전체 화면과 같은 위치 키 (끌기·크기 바꾸기 자리 맞춤, 2026-11-30)
@@ -6489,13 +6494,13 @@ function drawInfo(x,W,H,sc,opt){
   const st=p=>{const fs=W*lv(L,p+'Size','info')/100,f=lv(L,p+'Font','info'),w=lv(L,p+'Weight','info'),css=`"${f}", "Noto Sans KR", sans-serif`,sp=fs*lv(L,p+'Spacing','info')/100;return{fs,sp,font:`${w} ${fs}px ${css}`,t:{size:fs,weight:w,family:f,css,color:lv(L,p+'Color','info'),sp}};};
   // 띠: 왼쪽 글(굵게·넓은 자간) + 오른쪽 글
   const band=(t1,t2,c1,c2,left,top,bh,kind)=>{const A=st('bn'),B=st('tm'),pad=o=>o.fs*W*.022/(W*.0135)*2;x.font=A.font;const w1=t1?shpW(L,'bandr',W,spacedW(x,t1,A.sp)+pad(A)):0;x.font=B.font;const w2=t2?shpW(L,'band2r',W,spacedW(x,t2,B.sp)+pad(B)):0;
-    return{w:w1+w2,draw(lx){if(w1){shp(x,W,H,L,'bandr',{x:lx,y:top,w:w1,h:bh},lv(L,'bandr_c','info'),SR,{a:alp('bandr')});T({kind,lines:[t1],...A.t,align:'center',ax:lx+w1/2,y0:top+bh/2-A.fs*.6,lh:A.fs*1.2,boxW:w1});}
-      if(w2){shp(x,W,H,L,'band2r',{x:lx+w1,y:top,w:w2,h:bh},lv(L,'band2r_c','info'),SR,{a:alp('band2r')});T({kind:kind==='iband'?'itime':kind,lines:[t2],...B.t,align:'center',ax:lx+w1+w2/2,y0:top+bh/2-B.fs*.6,lh:B.fs*1.2,boxW:w2});}}};};
+    return{w:w1+w2,draw(lx){if(w1){shp(x,W,H,L,'bandr',{x:lx,y:top,w:w1,h:bh},lv(L,'bandr_c','info'),SR,{a:alp('bandr')});T({kind,lines:[t1],...A.t,align:'center',ax:lx+w1/2,y0:top+bh/2+shpDY(L,'bandr',H,bh)-A.fs*.6,lh:A.fs*1.2,boxW:w1});}
+      if(w2){shp(x,W,H,L,'band2r',{x:lx+w1,y:top,w:w2,h:bh},lv(L,'band2r_c','info'),SR,{a:alp('band2r')});T({kind:kind==='iband'?'itime':kind,lines:[t2],...B.t,align:'center',ax:lx+w1+w2/2,y0:top+bh/2+shpDY(L,'band2r',H,bh)-B.fs*.6,lh:B.fs*1.2,boxW:w2});}}};};
   if(it0.k==='sermon'){
     // 오른쪽 위 날짜 띠 · 가운데 큰 제목(배경에서 뽑은 연한 색) · 오른쪽 아래 성경 구절(위)과 설교자(아래)
     const D=st('bn'),dt=String(it0.date||svcDate()||'').trim();
     if(dt){x.font=D.font;const dw=shpW(L,'bandr',W,spacedW(x,dt,D.sp)+D.fs*2.4),dh=D.fs*2.3,dy=H*.095;shp(x,W,H,L,'bandr',{x:W-dw,y:dy,w:dw,h:dh},lv(L,'bandr_c','info'),SR,{a:alp('bandr')});
-      T({kind:'iband',lines:[dt],...D.t,align:'center',ax:W-dw/2+D.sp/2,y0:dy+dh/2-D.fs*.6,lh:D.fs*1.2,boxW:dw});}
+      T({kind:'iband',lines:[dt],...D.t,align:'center',ax:W-dw/2+D.sp/2,y0:dy+dh/2+shpDY(L,'bandr',H,dh)-D.fs*.6,lh:D.fs*1.2,boxW:dw});}
     const tl=(String(it0.title||'').replace(/\*\*/g,'').split('\n').map(l=>l.trim()).filter(Boolean));if(!tl.length)tl.push('설교 제목'); // 제목은 Enter로 여러 줄 (2026-11-28)
     let fs=W*L.size/100,sp=fs*L.spacing/100;x.font=`${TW} ${fs}px ${TF}`;const tw=Math.max(...tl.map(l=>spacedW(x,l,sp)));if(tw>W*.88){fs*=W*.88/tw;sp=fs*L.spacing/100;}const TL=+lv(L,'tLh','info')||1.2,th=fs*TL*tl.length,sa=L.tAlign||'center'; // 제목 줄간격·정렬 (2026-11-29, 기본은 예전 그대로 1.2·가운데)
     const set=LOOK.info.k_sermon_color||(SLIDE_OV[sc.ovKey]||{}).k_sermon_color,tc=set||bgTint(x,W,H);
@@ -6570,7 +6575,7 @@ function drawInfo(x,W,H,sc,opt){
     shp(x,W,H,L,'box',b,lv(L,'ibColor','info'),SR,{a:L.box/100,r:H*.022});
     if(L.tag1||L.tag2){const right=b.x+b.w,G1=st('g1'),G2=st('g2'),th=G=>G.fs*.048/.022;
       [[L.tag2,L.band2Color,b.y-th(G2),G2,'itag2'],[L.tag1,L.bandColor,b.y-(L.tag2?th(G2):0)-th(G1),G1,'itag']].forEach(([t,c,top,G,kind])=>{if(!t)return;x.font=G.font;const tw=spacedW(x,t,G.sp)+G.fs*W*.024/(W*.012375);
-        const sk=kind==='itag'?'tagr':'tag2r';shp(x,W,H,L,sk,{x:right-tw,y:top,w:tw,h:th(G)},lv(L,sk+'_c','info'),SR,{a:alp(sk)});T({kind,lines:[t],...G.t,align:'center',ax:right-tw/2,y0:top+th(G)/2-G.fs*.6,lh:G.fs*1.2,boxW:tw});});}
+        const sk=kind==='itag'?'tagr':'tag2r';shp(x,W,H,L,sk,{x:right-tw,y:top,w:tw,h:th(G)},lv(L,sk+'_c','info'),SR,{a:alp(sk)});T({kind,lines:[t],...G.t,align:'center',ax:right-tw/2,y0:top+th(G)/2+shpDY(L,sk,H,th(G))-G.fs*.6,lh:G.fs*1.2,boxW:tw});});}
     const hs=W*lv(L,'hdSize','info')/100,head=it.title||'';
     // 광고 제목: 새 모양은 흰 상자 밖 왼쪽 위 · 머리띠 아랫줄 높이 · 왼쪽 끝은 상자 끝과 글 사이 (2026-12-03 호감 3번 시안)
     if(head.trim())T({kind:'ihead',lines:[head],size:hs,weight:TW,family:L.font,css:TF,color:lv(L,tOut?'toColor':'boxTitle','info'),sp:hs*L.spacing/100,align:'left',lh:hs*1.2,boxW:b.w-pad*2,...(tOut?{ax:b.x+W*.015,y0:b.y-hs*1.2-W*.004,...fx}:{ax:b.x+pad,y0:b.y+pad*.8})});
