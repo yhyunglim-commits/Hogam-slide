@@ -1685,6 +1685,13 @@ drop policy if exists "호감은 연 동안 곡을 읽기만" on public.songs;
 create policy "호감은 연 동안 곡을 읽기만" on public.songs for select using (public.super_viewing(church_id));
 drop policy if exists "호감은 연 동안 설정을 읽기만" on public.team_settings;
 create policy "호감은 연 동안 설정을 읽기만" on public.team_settings for select using (public.super_viewing(church_id));
+-- 예배 첫 장 그림(22단계)이 먼저 올라가 있으면 그것도 읽기만
+do $$ begin
+  if to_regclass('public.service_thumbs') is not null then
+    drop policy if exists "호감은 연 동안 예배 그림을 읽기만" on public.service_thumbs;
+    create policy "호감은 연 동안 예배 그림을 읽기만" on public.service_thumbs for select using (public.super_viewing(church_id));
+  end if;
+end $$;
 
 create or replace function public.clear_old_super_views() returns void
 language sql security definer set search_path = public as $$
@@ -1833,3 +1840,49 @@ language sql security definer set search_path = public as $$
 $$;
 select cron.schedule('hogam-clear-obs-frames', '10 19 * * *', 'select public.clear_old_obs_frames()');
 revoke execute on function public.clear_old_obs_frames() from public, anon, authenticated;
+
+-- ───────────── 22단계 추가 (2026-12-04): 예배 첫 장 미리보기를 서버에 ─────────────
+-- 예배 보관함의 첫 장 그림(384×216 JPEG)을 팀원·다른 기기와 같이 봐요. 보관함 창을 열 때만 받아요.
+-- 예배 표에 안 넣는 까닭: 넣으면 그림만 바뀌어도 판 번호·편집 기록·실시간 알림이 움직여요.
+-- 예배가 지워지면(휴지통 30일 · 교회 삭제) 같이 지워져요.
+create table if not exists public.service_thumbs (
+  id         text primary key references public.services on delete cascade,
+  church_id  uuid not null default public.my_church() references public.churches on delete cascade,
+  thumb      text not null check (char_length(thumb) <= 80000 and thumb like 'data:image/jpeg;base64,%'),
+  updated_at timestamptz not null default now()
+);
+create index if not exists service_thumbs_church on public.service_thumbs (church_id);
+alter table public.service_thumbs enable row level security;
+revoke all on public.service_thumbs from public, anon, authenticated;
+grant select, insert, update, delete on public.service_thumbs to authenticated;
+grant select, insert, update, delete on public.service_thumbs to service_role;
+-- 우리 교회 예배의 그림만: 남의 교회 예배 번호에 그림을 걸 수 없어요
+drop policy if exists "우리 교회 예배 그림만 써요" on public.service_thumbs;
+create policy "우리 교회 예배 그림만 써요" on public.service_thumbs for all
+  using (public.in_church(church_id))
+  with check (public.in_church(church_id) and exists (select 1 from public.services s where s.id = service_thumbs.id and s.church_id = service_thumbs.church_id));
+-- 호감 읽기 전용 보기(18단계)가 있으면 그림도 읽기만. 18단계가 나중에 올라가면 18단계 쪽에서 만들어요
+do $$ begin
+  if to_regprocedure('public.super_viewing(uuid)') is not null then
+    drop policy if exists "호감은 연 동안 예배 그림을 읽기만" on public.service_thumbs;
+    create policy "호감은 연 동안 예배 그림을 읽기만" on public.service_thumbs for select using (public.super_viewing(church_id));
+  end if;
+end $$;
+-- 고친 때는 서버가 적어요
+create or replace function public.stamp_thumb() returns trigger
+language plpgsql set search_path = public as $$
+begin new.updated_at := now(); return new; end $$;
+drop trigger if exists service_thumbs_stamp on public.service_thumbs;
+create trigger service_thumbs_stamp before insert or update on public.service_thumbs for each row execute function public.stamp_thumb();
+-- 용량: 그림도 '예배'에 더해요 (칸 이름은 그대로)
+create or replace function public.church_bytes(c uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'media',    (select coalesce(sum(pg_column_size(value)), 0) from public.team_settings where church_id = c and key like 'media.%'),
+    'settings', (select coalesce(sum(pg_column_size(value)), 0) from public.team_settings where church_id = c and key not like 'media.%'),
+    'services', (select coalesce(sum(coalesce(pg_column_size(text), 0) + coalesce(pg_column_size(results), 0) + coalesce(pg_column_size(verse_in), 0)), 0) from public.services where church_id = c)
+              + (select coalesce(sum(pg_column_size(thumb)), 0) from public.service_thumbs where church_id = c),
+    'songs',    (select coalesce(sum(coalesce(pg_column_size(result), 0) + coalesce(pg_column_size(thumb), 0)), 0) from public.songs where church_id = c),
+    'log',      (select coalesce(sum(coalesce(pg_column_size(before), 0) + coalesce(pg_column_size(summary), 0)), 0) from public.edit_log where church_id = c));
+$$;
+revoke execute on function public.church_bytes(uuid) from public, anon, authenticated;

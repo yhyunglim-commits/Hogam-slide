@@ -85,6 +85,8 @@ try{
   is('열기: 그 예배가 열림',await ev(`return curSess==='t4'&&$('docTitle').value==='추수감사 찬양제'&&!$('svbox').classList.contains('on')`));
   // 첫 장 미리보기
   is('첫 장 미리보기를 이 기기에 저장',await ev(`svThumbNow();return /^data:image\\/jpeg/.test(STHUMB.t4||'')`));
+  // 서버에서 받은 것까지 쌓여도 이 기기엔 목록에 있는 최근 60개까지만 (저장 공간이 차면 예배 저장이 막혀서)
+  is('이 기기 미리보기는 목록에 있는 것만 · 60개까지',await ev(`for(let i=0;i<90;i++)STHUMB['x'+i]='data:image/jpeg;base64,AA';thumbSave();const s=store.get('sthumb',{}),k=Object.keys(s);return k.length<=61&&!!s.t4&&!k.some(x=>/^x/.test(x))`));
   await ev(`openSv();await W(200);return 1`);
   is('창 목록과 자세히에 미리보기가 보임',await ev(`return !!$('svAll').querySelector('[data-id=t4] img.th')&&$('svDetail').querySelector('img.svbig')!==null`));
   await key('Escape');await z(200);
