@@ -8735,7 +8735,7 @@ function payKind(k){PAYKIND=k;$('payDlg').querySelectorAll('.paypick button').fo
   $('payTitle').textContent=k==='ai'?'충전 신청':'용량 추가 신청';
   $('payS2').textContent=k==='ai'?'보낸 사람 이름을 적고 ‘신청하기’를 눌러 주세요. AI 5번이 바로 열려요.':'보낸 사람 이름을 적고 ‘신청하기’를 눌러 주세요.';
   $('payS3').textContent=k==='ai'?'호감이 입금을 확인하면 나머지 45번이 들어와요.':'호감이 입금을 확인하면 사진·로고 용량이 50MB 늘어나요.';
-  $('payFine').innerHTML=(k==='ai'?'입금이 확인되지 않으면 신청이 취소되고, 먼저 쓴 횟수는 남은 횟수에서 빠져요. 충전한 AI는 7일 안에 한 번도 안 썼으면 전액, 그 뒤엔 남은 횟수만큼 돌려드려요.':'용량 추가는 7일 안에 기본 20MB를 넘기지 않았으면 전액 돌려드려요. 한 번 늘린 용량은 다른 교회로 옮길 수 없어요.')+' <a href="terms.html" target="_blank" rel="noopener">이용약관</a>';}
+  $('payFine').innerHTML=(k==='ai'?'입금이 확인되지 않으면 신청이 취소되고, 먼저 쓴 횟수는 남은 횟수에서 빠져요. 충전한 AI는 들어온 날부터 7일 안에 한 번도 안 썼으면 전액, 그 뒤엔 남은 만큼 돌려드려요(무료 횟수부터 빠져요).':'용량 추가는 늘어난 날부터 7일 안에 기본 20MB를 넘기지 않았으면 전액 돌려드려요. 늘린 용량을 쓰기 시작하면 돌려드리지 않아요. 한 번 늘린 용량은 다른 교회로 옮길 수 없어요.')+' <a href="terms.html" target="_blank" rel="noopener">이용약관</a>';}
 function openPay(k='ai'){if(!me)return;closeSet();closeRail();if($('chDlg').open)$('chDlg').close();if($('tmDlg').open)$('tmDlg').close();
   $('paySub').textContent=`${CHURCHES.find(x=>x.id===me.church)?.name||''} · 신청한 팀원 ${me.name||''}`;$('payErr').textContent='';$('payName').value=me.name||'';
   $('payAcct').textContent=PAY_ACCT;$('payTo').textContent='받는 사람 '+PAY_TO;payKind(k);$('payDlg').showModal();$('payName').focus();}

@@ -52,11 +52,13 @@ try{
   await ev(`R.ai_left=${AQ()};await aiLeft(true);[...document.querySelectorAll('.aimore')].find(e=>!e.hidden).querySelector('button').click();await new Promise(r=>setTimeout(r,200))`);
   is('충전 신청 → 신청 창 (AI 50번 골라짐 · 교회·신청한 팀원 · 입금자에 내 이름)',await ev(`return $('payDlg').open&&$('payTitle').textContent==='충전 신청'&&$('payDlg').querySelector('[data-k=ai]').getAttribute('aria-pressed')==='true'&&$('paySub').textContent==='호감교회 · 신청한 팀원 김목자'&&$('payName').value==='김목자'`));
   is('입금 계좌·받는 사람·5천 원 · AI 5번 먼저 안내',await ev(`const t=$('payDlg').textContent;return t.includes('토스뱅크 1002-6805-7619')&&t.includes('윤형림(호감)')&&t.includes('5,000원')&&t.includes('AI 5번이 바로 열려요')&&t.includes('45번')`));
+  is('환불 안내(약관 2판 3-2와 같게): 들어온 날부터 7일 · 무료 횟수부터 빠짐 · 이용약관 링크',await ev(`const t=$('payFine').textContent;return t.includes('들어온 날부터 7일')&&t.includes('무료 횟수부터')&&!!$('payFine').querySelector('a[href="terms.html"]')`));
   await shot('1-pay-ai.png');
   await ev(`window.CB='';navigator.clipboard.writeText=async t=>{CB=t;};$('payCopy').click();await new Promise(r=>setTimeout(r,100))`);
   is('복사하면 계좌 번호만',await ev(`return CB==='1002-6805-7619'`));
   await ev(`$('payDlg').querySelector('[data-k=mb]').click()`);
   is('용량을 고르면 제목·안내가 바뀜',await ev(`return $('payTitle').textContent==='용량 추가 신청'&&$('payS3').textContent.includes('50MB')&&!$('payS2').textContent.includes('5번')&&$('payFine').textContent.includes('20MB')`));
+  is('용량 환불 안내: 늘린 용량을 쓰기 시작하면 환불 없음 (사기 전에 알려야 효력)',await ev(`return $('payFine').textContent.includes('쓰기 시작하면 돌려드리지 않아요')`));
   await ev(`$('payDlg').querySelector('[data-k=ai]').click();$('payName').value='  ';$('payGo').click();await new Promise(r=>setTimeout(r,100))`);
   is('입금자 이름이 없으면 막고 서버를 안 부름',await ev(`return $('payErr').textContent.includes('입금자')`)&&!(await called('pay_request')));
   await ev(`R.pay_request={ok:false,error:'입금 확인 중인 신청이 있어요. 확인이 끝난 뒤 다시 신청해 주세요'};$('payName').value='김 입금';$('payGo').click();await new Promise(r=>setTimeout(r,200))`);
