@@ -54,6 +54,10 @@ const why=new Map(); // 죽은 줄 → 이기는 줄 하나
 const dead=decls.filter(d=>{if(/@keyframes/.test(d.r.ctx)||!d.lh.length)return false;
   return d.sels.every(p=>d.lh.every(l=>{const w=(byLh.get(l)||[]).find(w=>beats(w,d,p));if(w)why.set(d,w);return !!w;}));});
 console.log(`크롬이 버리는 선언 ${decls.filter(d=>!d.ok).length}개 (이 줄들은 뒤에 있어도 앞 줄을 못 이겨요)`);
+// 틀린 문법(예: font:600 13px inherit)은 어느 브라우저에서도 안 먹혀요. -webkit-·-moz- 옛 이름은 다른 브라우저용이라 빼요 (2026-12-04)
+const wrong=decls.filter(d=>!d.ok&&!d.prop.startsWith('-')&&!NEW.test(d.val));
+for(const d of wrong)console.log(`  실패 틀린 선언 ${src.slice(0,S0+d.start).split('\n').length}줄 ${d.r.sel.slice(0,40)} { ${d.prop}: ${d.val.slice(0,60)} }`);
+if(wrong.length)process.exitCode=1;else console.log('통과 틀린 선언 0개');
 const lineOf=o=>src.slice(0,S0+o).split('\n').length;
 console.log(`CSS 선언 ${decls.length}개 중 확실히 안 쓰이는 줄 ${dead.length}개`);
 // --merge: 같은 조건·같은 선택자 규칙이 여러 번 나오면 앞 규칙의 줄들을 다음 규칙 맨 앞으로 옮겨 하나로 (node 시험/죽은CSS.mjs --merge [--fix])
@@ -82,7 +86,7 @@ if(process.argv.includes('--merge')){
     if(clash)console.log(`  못 합침 ${lineOf(A.open)}줄 → ${lineOf(B.open)}줄 ${A.sel.trim().slice(0,40)} (사이 ${lineOf(clash.start)}줄 ${clash.r.sel.trim().slice(0,30)} { ${clash.prop} })`);
     else moves.push([A,B]);}
   console.log(`같은 선택자 규칙 ${moves.length}쌍을 합칠 수 있어요`);
-  if(!FIX){for(const[A,B]of moves)console.log(`  ${lineOf(A.open)}줄 → ${lineOf(B.open)}줄 ${A.sel.trim().slice(0,60)}`);process.exit(0);}
+  if(!FIX){for(const[A,B]of moves)console.log(`  ${lineOf(A.open)}줄 → ${lineOf(B.open)}줄 ${A.sel.trim().slice(0,60)}`);process.exit(process.exitCode||0);}
   // 앞 규칙의 몸통을 뒤 규칙의 { 바로 뒤에 넣고, 앞 규칙(선택자 포함, 앞 주석은 남김)은 지워요.
   // 같은 규칙이 '받는 쪽'이자 '옮겨지는 쪽'이면, 받은 글이 함께 옮겨지도록 앞쪽 규칙부터 차례로 처리해요
   let out=css;const order=[...moves].sort((x,y)=>x[0].open-y[0].open);const shift=[];const pos=p=>shift.reduce((q,s)=>p>=s.at?q+s.d:q,p);
@@ -91,8 +95,8 @@ if(process.argv.includes('--merge')){
     out=out.slice(0,ob+1)+body+out.slice(ob+1);shift.push({at:B.open+1,d:body.length});
     out=out.slice(0,a0)+out.slice(a1);shift.push({at:A.close+1,d:-(a1-a0)});}
   out=out.replace(/@media[^{;}]*\{\s*\}/g,'');
-  fs.writeFileSync(F,src.slice(0,S0)+out+src.slice(S1));console.log(`합쳤어요: ${moves.length}쌍`);process.exit(0);}
-if(!FIX){const all=process.argv.includes('--all');for(const d of all?dead:dead.slice(0,60)){const w=why.get(d);console.log(`  ${lineOf(d.start)}줄 ${d.r.sel.slice(0,50)} { ${d.prop}: ${d.val.slice(0,40)}${d.imp?' !important':''} }`+(w&&w.r!==d.r?`  ← ${lineOf(w.start)}줄 ${w.r.sel.slice(0,40)} { ${w.prop}${w.imp?' !important':''} }${w.r.ctx?' ['+w.r.ctx.slice(0,30)+']':''}`:''));}if(!all&&dead.length>60)console.log('  … (--all 로 전부)');process.exit(0);}
+  fs.writeFileSync(F,src.slice(0,S0)+out+src.slice(S1));console.log(`합쳤어요: ${moves.length}쌍`);process.exit(process.exitCode||0);}
+if(!FIX){const all=process.argv.includes('--all');for(const d of all?dead:dead.slice(0,60)){const w=why.get(d);console.log(`  ${lineOf(d.start)}줄 ${d.r.sel.slice(0,50)} { ${d.prop}: ${d.val.slice(0,40)}${d.imp?' !important':''} }`+(w&&w.r!==d.r?`  ← ${lineOf(w.start)}줄 ${w.r.sel.slice(0,40)} { ${w.prop}${w.imp?' !important':''} }${w.r.ctx?' ['+w.r.ctx.slice(0,30)+']':''}`:''));}if(!all&&dead.length>60)console.log('  … (--all 로 전부)');process.exit(process.exitCode||0);}
 // 뒤에서부터 지우고, 그 때문에 비게 된 규칙도 지워요
 let out=css;const emptied=new Set();
 for(const d of [...dead].sort((x,y)=>y.start-x.start))out=out.slice(0,d.start)+out.slice(d.end);
