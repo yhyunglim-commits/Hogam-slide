@@ -247,7 +247,7 @@ begin
     (0,'','select count(*) from services where id=''adm-2''','1','예배는 교회에 남음'),
     (0,'','select count(*) from members where user_id=''{u}2''','0','팀원 명단에서 빠짐'),
     (0,'','select count(*) from consents where user_id=''{u}2''','0','동의 기록도 지움'),
-    (0,'','select string_agg(name,'','' order by name) from members','남관리자,두곳','다른 교회 팀원은 그대로'),
+    (0,'','select string_agg(name,'','' order by name) from members where church_id in (''{a}'',''{b}'')','남관리자,두곳','다른 교회 팀원은 그대로'),
     (0,'','with x as (update edit_log set at=now()-interval ''366 days'' where church_id=''{a}'' returning 1) select (count(*)>0)::text from x','true','(편집 기록을 1년 전으로)'),
     (0,'','select clear_old_edit_log()::text','%','(날마다 정리)'),
     (0,'','select count(*) from edit_log where church_id=''{a}''','0','1년 지난 편집 기록은 지움'),
@@ -265,7 +265,8 @@ begin
     (-1,'','select super_home()','ERR:%','로그인 안 하면 못 봄'),
     (5,'','select (super_home()->>''ai_service'')','3000','마스터는 관리 홈 숫자를 봄'),
     (5,'','select jsonb_array_length(super_home()->''ai_days'')::text','14','최근 14일'),
-    (5,'','select (super_home()->>''people'')::int = (select count(distinct user_id) from members)','true','팀원 수 = 교회에 속한 사람 수'),
+    (0,'','select count(distinct user_id)::text from members','_%','(모든 교회의 팀원 수 · 시험 서버의 다른 계정도 셈)'),
+    (5,'','select (super_home()->>''people'') = ''{code}''','true','팀원 수 = 교회에 속한 사람 수'),
     (5,'','select (super_home()->>''agreed'')::int <= (super_home()->>''people'')::int','true','동의한 사람은 팀원 수를 넘지 않음'),
     (5,'','select jsonb_array_length(super_home()->''log'') <= 5','true','마스터 기록은 최근 5개')
   ) as x(who, church, sql, want, label) loop
@@ -279,7 +280,7 @@ begin
     end;
     reset role;
     if got in ('t','f') then got := case got when 't' then 'true' else 'false' end; end if;
-    if t.want = '________' then code := got; end if;
+    if t.want in ('________','_%') then code := got; end if; -- _% = 아무 값이나 담기
     n := n + 1;
     if got is null or got not like replace(replace(t.want, '{a}', ca), '{b}', cb) then
       if not (got is null and t.want = '%') then bad := bad || E'\n실패 · ' || t.label || ' · ' || coalesce(got, '(빈 값)'); end if;

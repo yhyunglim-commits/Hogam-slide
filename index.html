@@ -339,7 +339,7 @@ details.look[open] summary::before{transform:rotate(45deg)}
 .tip .tl{font-size:12px;color:#98a2b3;margin-top:6px}
 .tip ol{margin:2px 0 0;padding-left:18px}
 .tip p{margin:2px 0 0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);opacity:0;transition:opacity .2s;pointer-events:none;z-index:70}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);opacity:0;transition:opacity .2s;pointer-events:none;z-index:70}
 .toast.on{opacity:1}
 
 /* hidden legacy views (format engine stays in code) */
@@ -480,7 +480,7 @@ details.look[open] summary::before{transform:rotate(45deg)}
 .shotx:hover{background:#e5484d}
 @media (hover:none){.shotx{opacity:1;transform:none}}
 .toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px}
-.tundo{border:0;background:transparent;font:inherit;font-weight:700;cursor:pointer;padding:0}
+.tundo{border:0;background:transparent;font:inherit;font-weight:700;cursor:pointer;padding:0;white-space:nowrap;flex:none}
 
 /* 함께 쓰기 */
 .mebox{display:flex;align-items:center;gap:10px}
@@ -8142,8 +8142,13 @@ async function saveToLib(s,{auto=false}={}){
   if(!s.thumb&&s.pages&&s.pages[0])s.thumb=await makeThumb(s.pages[0].blob);
   LIB[t]={...(ex||{}),title:t,result:{...s.result,title:t},thumb:s.thumb||ex?.thumb||null,saved:Date.now(),by:me?.name||'',vby:null,vat:null};
   delete LIB[t]._txt;renderLib();
-  if(sb&&me){const {error}=await sb.from('songs').upsert({title:t,result:LIB[t].result,thumb:LIB[t].thumb});if(error)netErr(error);}
+  if(sb&&me)await libSend(t);
 }
+// 팀 곡 보관함에 올리거나 지워요. 못 하면 LIB_BAD에 적어 두고, 인터넷이 돌아오면 resendFailed가 다시 보내요
+const LIB_BAD={};
+async function libSend(t){const s=LIB[t];
+  const {error}=s?await sb.from('songs').upsert({title:t,result:s.result,thumb:s.thumb}):await sb.from('songs').delete().eq('title',t);
+  if(error){LIB_BAD[t]=1;netErr(error);}else delete LIB_BAD[t];}
 // ---- 보관함 찾기: 제목 · 초성(ㅎㅅㅇ) · 가사 · 찬송가 번호 ----
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const chosung=s=>[...s].map(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c;}).join('');
@@ -8178,7 +8183,7 @@ function renderLib(){
     li.innerHTML=`${it.thumb?`<img class="th" src="${esc(it.thumb)}" alt="">`:'<span class="th"></span>'}<div class="t"><b></b><span>${okBadge(it)}${it.hymn?`${it.hymn}장 · `:''}${it._lyr?'가사에서 찾음 · ':''}${usedTxt(it._u)}</span></div><button class="ib" aria-label="보관함에서 지우기" title="보관함에서 지우기">×</button>`;
     li.querySelector('b').textContent=it.title;li.title='눌러서 이번 예배에 추가';
     li.onclick=e=>{if(e.target.closest('.ib'))return;addFromLib(it.title);closeRail();};
-    li.querySelector('.ib').onclick=async()=>{if(!confirm(`‘${it.title}’을 팀 곡 보관함에서 지울까요?`))return;delete LIB[it.title];renderLib();if(sb&&me){const {error}=await sb.from('songs').delete().eq('title',it.title);if(error)netErr(error);}};
+    li.querySelector('.ib').onclick=async()=>{if(!confirm(`‘${it.title}’을 팀 곡 보관함에서 지울까요?`))return;delete LIB[it.title];renderLib();if(sb&&me)await libSend(it.title);};
     ul.appendChild(li);});
 }
 $('libSearch').addEventListener('input',renderLib);
@@ -8223,7 +8228,7 @@ function renderLibDetail(){
     const {error}=await sb.from('songs').update({verified_at:on?new Date().toISOString():null}).eq('title',t);
     if(error){Object.assign(LIB[t],old);renderLibAll();renderLibDetail();toast(/verified/.test(error.message||'')?'관리자가 4단계 SQL을 실행하면 쓸 수 있어요':'저장하지 못했어요');}else toast(on?'가사를 확인했다고 표시했어요':'확인 표시를 지웠어요');};
   $('ldDel').onclick=async()=>{if(!confirm(`‘${t}’을 팀 곡 보관함에서 지울까요? 편집 기록의 ‘되살리기’로 다시 살릴 수 있어요.`))return;delete LIB[t];libSel=null;renderLib();renderLibAll();renderLibDetail();
-    const {error}=await sb.from('songs').delete().eq('title',t);if(error)netErr(error);};
+    await libSend(t);};
 }
 // 곡 데이터 → 고칠 수 있는 글 ([섹션] 줄 + 빈 줄로 화면 구분)
 function resultToText(r){return(r?.sections||[]).map(s=>(s.label?`[${s.label}]\n`:'')+s.slides.map(sl=>sl.join('\n')).join('\n\n')).join('\n\n');}
@@ -8323,7 +8328,8 @@ function renderSteps(){
 /* ======================== 함께 쓰기: 로그인 · 공유 보관함 · 편집 기록 ======================== */
 const nameToEmail=n=>'u'+[...new TextEncoder().encode(n)].map(b=>b.toString(16).padStart(2,'0')).join('')+'@hogamslide.app';
 const normName=n=>String(n||'').trim().replace(/\s+/g,' ');
-function netErr(e){console.warn(e);checkIn();toast('서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요');}
+let netQuiet=false; // 다시 보내기 중에는 실패해도 안내를 또 띄우지 않아요
+function netErr(e){console.warn(e);checkIn();if(!netQuiet)toast('서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요');}
 const rowToSong=r=>({title:r.title,result:r.result,thumb:safeImg(r.thumb),saved:Date.parse(r.updated_at),by:r.updated_by_name||'',hymn:r.hymn??null,vby:r.verified_by||null,vat:r.verified_at?Date.parse(r.verified_at):null});
 const rowToSess=r=>({id:r.id,name:r.name,text:r.text,results:r.results||[],verseIn:r.verse_in||'',bTitle:r.b_title||'',dirty:!!r.dirty,created:Date.parse(r.created_at),updated:Date.parse(r.updated_at),by:r.updated_by_name||'',ver:r.version??null,...(r.deleted_at?{del:Date.parse(r.deleted_at),delBy:r.deleted_by_name||''}:{})});
 // 고칠 때마다 1.2초 모아서 서버에 보내요. 나가거나 탭을 닫을 때는 기다리지 않고 바로 보내요.
@@ -8655,7 +8661,8 @@ async function flushAll(){if(VIEW)return'';
   if(TEAM.on)await Promise.all([...new Set([...Object.keys(TEAM.t),...Object.keys(TEAM.bad)])].map(teamSend));
   for(let i=0;sending&&i<100;i++)await new Promise(r=>setTimeout(r,100));
   if(Object.keys(clash).length)return'팀원과 겹친 글이 있어요. 위 노란 안내에서 먼저 골라 주세요';
-  if(sending||Object.keys(failed).length||Object.keys(TEAM.bad).length)return'서버에 저장하지 못해서 교회를 바꾸지 않았어요. 인터넷 연결을 확인해 주세요';
+  await Promise.all(Object.keys(LIB_BAD).map(libSend));
+  if(sending||Object.keys(failed).length||Object.keys(TEAM.bad).length||Object.keys(LIB_BAD).length)return'서버에 저장하지 못해서 교회를 바꾸지 않았어요. 인터넷 연결을 확인해 주세요';
   return'';}
 async function goChurch(id,bt){if(bt)bt.disabled=true;
   const why=me?await flushAll().catch(()=>'서버에 저장하지 못해서 교회를 바꾸지 않았어요'):'';
@@ -9050,7 +9057,17 @@ async function checkIn(now){if(!sb||!me||VIEW||(!now&&Date.now()-chkAt<5000))ret
   const m=a.data.find(x=>x.church_id===my.church),c=b.data.find(x=>x.id===my.church);
   if(!m)return showGone('removed');if(c?.suspended_at)return showGone('suspended',my.church);
   if(my.role!==m.role){my.role=m.role;renderTrash();}renderChurch();}
-setInterval(()=>{if(document.visibilityState==='visible')checkIn();},60000);
+setInterval(()=>{if(document.visibilityState==='visible')checkIn();resendFailed();},60000);
+// 끊겼다 이어지면 못 올린 예배 글·교회 모양·팀 곡을 바로 다시 보내요. 와이파이만 잡히고 인터넷이 안 될 때도 있어서 위에서 1분마다도 해 봐요
+let resending=false;
+async function resendFailed(){
+  if(!sb||!me||VIEW||resending)return;const ids=Object.keys(failed).filter(id=>!clash[id]),ks=TEAM.on?Object.keys(TEAM.bad):[],ts=Object.keys(LIB_BAD);
+  if(!ids.length&&!ks.length&&!ts.length)return;resending=true;netQuiet=true;
+  try{ids.forEach(id=>{if(!pushC[id])pushC[id]=failed[id];});
+    await Promise.all([...ids.map(sendSession),...ks.map(teamSend),...ts.map(libSend)]);}
+  finally{resending=false;netQuiet=false;}
+  if(!Object.keys(failed).length&&!(TEAM.on&&Object.keys(TEAM.bad).length)&&!Object.keys(LIB_BAD).length)toast('다시 연결돼서 저장했어요');}
+addEventListener('online',()=>setTimeout(resendFailed,1500));
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkIn();});
 function showGone(why,church){liveWipe();
   const left=[];

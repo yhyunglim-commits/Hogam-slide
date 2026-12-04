@@ -76,7 +76,8 @@ try{
   is('모양이 없는 예전 예배는 교회 모양을 따라감',await ev(`return LOOK.song[NK]===LOOK_DEF.song[NK]+7`));
   // 복사해서 새 예배로
   await ev(`svCopyAll=false;svCopy(SESS.find(x=>x.id==='old2'));await W(500);return 1`);
-  is('예전 예배를 복사하면 교회 모양·색·배경 사진도 같이',await ev(`const l=LINE();return curSess!=='old2'&&!!l&&l.m&&same(LOOK,mkLook(CHL))&&MEDIA.song===PH&&l.c['주 하나님 지으신 모든 세계']==='sunset'`));
+  // 12-03 결정: 복사로 만든 새 예배는 안내 쌓기·설교 제목 새 배치로 (그 두 칸만 다름)
+  is('예전 예배를 복사하면 교회 모양·색·배경 사진도 같이 (안내 쌓기·설교 새 배치만 새 예배 기준)',await ev(`const l=LINE();const w=mkLook(CHL);w.info.k_notice_nStack=true;w.info.k_sermon_sLay='b';return curSess!=='old2'&&!!l&&l.m&&same(LOOK,w)&&MEDIA.song===PH&&l.c['주 하나님 지으신 모든 세계']==='sunset'`));
   await ev(`svCopyAll=true;svCopy(SESS.find(x=>x.id===NEWID));await W(500);return 1`);
   is('모양을 바꾼 새 예배를 복사하면 그 모양 그대로',await ev(`return curSess!==NEWID&&LOOK.song[NK]===LOOK_DEF.song[NK]+3&&col()==='dawn'&&MEDIA.song===null`));
   // 되돌리기는 그 예배 안에서
