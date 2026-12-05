@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>첫 화면 새 판 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Serif+KR:wght@700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.2/src/regular/style.css">
+<style>
+/* 2026-12-05 호감: 첫 화면이 'AI가 만든 티' → 시안 3개. 지금 화면과 나란히 비교 */
+*{box-sizing:border-box;margin:0}
+body{background:#0e0e10;color:#ececee;font:15px/1.5 "Pretendard Variable",system-ui,sans-serif;padding:40px 0 80px;word-break:keep-all}
+.wrap{width:1080px;margin:0 auto}
+h1.page{font-size:26px;font-weight:700;margin-bottom:6px}
+p.lead{color:#9a9aa2;margin-bottom:36px}
+.opt{margin-bottom:64px}
+.opt>h2{font-size:20px;font-weight:700;margin-bottom:4px}
+.opt>h2 small{font-weight:500;color:#8a8a92;font-size:14px;margin-left:8px}
+.opt>.why{color:#a6a6ae;font-size:14px;margin-bottom:14px;max-width:820px}
+.now img{width:100%;border-radius:14px;display:block}
+/* 창 */
+.dlg{background:#1b1b1d;border:1px solid #2c2c30;border-radius:16px;overflow:hidden;min-height:600px;display:flex;flex-direction:column;box-shadow:0 30px 80px -30px #000}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid #26262a;font-size:14px;color:#a0a0a8}
+.bar i{font-size:18px}
+.body{flex:1;display:flex;min-height:0}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:12px 22px;border-top:1px solid #26262a;font-size:13px;color:#8e8e96}
+.foot a{color:#c9c9d0;text-decoration:none}
+.chk{display:inline-flex;gap:8px;align-items:center}.chk b{width:16px;height:16px;border-radius:4px;border:1.5px solid #55555c;display:inline-block}
+/* 예배 제목 = 문서 제목 */
+.ttl{font-size:30px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:#fff;display:flex;align-items:center;gap:10px}
+.ttl i{font-size:17px;color:#6c6c74}
+.date{color:#8e8e96;font-size:14px;margin-top:4px}
+.date em{font-style:normal;color:#7fb2ff;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;font-weight:600;font-size:14px;border:0;font-family:inherit;cursor:pointer}
+.pri{background:#3d8bff;color:#fff}
+.sec{background:#2a2a2e;color:#e6e6ea}
+.lnk{color:#b9b9c0;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#55555c}
+/* 미니 슬라이드 */
+.sl{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8%}
+.sl .tg{position:absolute;top:7%;right:5%;width:15%;height:5%;border-radius:1px}
+.sl .k{font-size:.42em;opacity:.75;margin-bottom:.5em;letter-spacing:.04em}
+.sl .t{font-weight:800;font-size:1em;letter-spacing:-.02em;line-height:1.2}
+.sl .r{position:absolute;right:6%;bottom:12%;text-align:right;font-size:.36em;line-height:1.5;opacity:.85}
+.sl .r b{display:block;font-weight:700}
+.light{background:#F4F3EF;color:#1D2733}.light .tg{background:#2C5A86}.light .r b{color:#2C5A86}
+.dark{background:#1E2A26;color:#F2EFE6}.dark .tg{background:#E6B04A}.dark .r b{color:#E6B04A}
+.paper{background:#F1E7D6;color:#3A2A1E;font-family:"Gowun Batang",serif}.paper .tg{background:#B0552A}.paper .r b{color:#B0552A}
+.navy{background:radial-gradient(120% 90% at 50% 40%,#203172,#131F45);color:#fff}.navy .tg{background:#7CC4FF}.navy .r b{color:#7CC4FF}
+.violet{background:#2A2730;color:#F1EEF5;font-family:"Noto Serif KR",serif}.violet .tg{background:#C3AEF0}.violet .r b{color:#C3AEF0}
+.coral{background:#121212;color:#fff}.coral .t{font-weight:900}.coral .tg{background:#FF5A3C}.coral .r b{color:#FF5A3C}
+.mint{background:#E9F3EC;color:#1E3A2E}.mint .tg{background:#2E8B57}.mint .r b{color:#2E8B57}
+.sky{background:#EAF2FB;color:#14304F}.sky .tg{background:#2F7BE0}.sky .r b{color:#2F7BE0}
+/* 가사 장 (이전 예배 그림) */
+.ly{background:#16161a;color:#fff}.ly .t{font-weight:700;font-size:.62em;line-height:1.5}
+/* 테마 카드 */
+.th{font-size:13px;color:#c4c4cb}
+.th .sl{border:1px solid rgba(255,255,255,.06)}
+.th.on .sl{outline:2px solid #3d8bff;outline-offset:2px}
+.th span{display:flex;justify-content:space-between;margin-top:7px}
+.th span em{font-style:normal;color:#7fb2ff;font-size:12px}
+/* 이전 예배 목록 */
+.side{width:268px;border-right:1px solid #26262a;padding:18px 16px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.side h4{font-size:13px;font-weight:600;color:#8e8e96;margin:0 6px 8px}
+.srch{height:36px;border-radius:9px;background:#232327;display:flex;align-items:center;gap:8px;padding:0 10px;color:#6f6f77;font-size:13px;margin-bottom:10px}
+.rec{display:flex;gap:11px;align-items:center;padding:7px 6px;border-radius:9px}
+.rec:hover,.rec.hv{background:#242428}
+.rec .sl{width:76px;flex:none;font-size:9px;border-radius:5px;padding:6%}
+.rec b{display:block;font-weight:600;font-size:14px;color:#ededf0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.rec small{color:#85858d;font-size:12px}
+.rec small em{font-style:normal;color:#7fb2ff;font-weight:600}
+/* A */
+.mainA{flex:1;padding:26px 30px 24px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.drop{border-radius:14px;background:#222226;border:1px solid #2e2e33;padding:26px 28px;display:flex;align-items:center;gap:24px}
+.drop .ic{width:56px;height:56px;border-radius:14px;background:#2b2b30;display:grid;place-items:center;font-size:26px;color:#cfd3dc;flex:none}
+.drop h3{font-size:18px;font-weight:700;color:#fff}
+.drop p{color:#9a9aa2;font-size:14px;margin-top:3px}
+.drop .act{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;color:#d0d0d6}
+.sec-h a{font-weight:500;color:#8e8e96;font-size:13px;text-decoration:none}
+.grid6{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.grid6 .sl{font-size:13px}.grid6{gap:12px 14px}.mainA{gap:16px}
+/* B */
+.mainB{flex:1;padding:24px 30px 24px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.topB{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.topB .acts{display:flex;gap:8px;align-items:center}
+.gridB{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 16px}
+.gridB .sl{font-size:19px}
+.gridB .th.on .pick{display:flex}
+.pick{display:none;position:absolute;inset:auto 8px 8px auto}
+.thw{position:relative}
+.badge{position:absolute;left:8px;top:8px;background:#3d8bff;color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px}
+/* C */
+.mainC{flex:1;padding:22px 34px 24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.dropC{display:flex;align-items:center;gap:14px;height:56px;border-radius:12px;background:#222226;border:1px solid #2e2e33;padding:0 10px 0 18px;color:#a6a6ae;font-size:14px}
+.dropC i{font-size:20px;color:#cfd3dc}
+.dropC .btn{margin-left:auto;height:38px}
+.rowC{display:grid;grid-template-columns:1.25fr repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.card{font-size:13px;color:#c4c4cb}
+.card .sl{font-size:13px}
+.card b{display:block;color:#ededf0;font-size:14px;font-weight:600;margin-top:8px}
+.card small{color:#85858d;font-size:12px}
+.card.big .sl{font-size:18px}
+.card.big b{font-size:16px}
+.ctaC{display:flex;gap:8px;margin-top:10px}
+.ctaC .btn{height:34px;font-size:13px;padding:0 12px}
+.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.strip .sl{font-size:8px;border-radius:5px}
+.strip .th{font-size:11.5px}
+.note{font-size:12px;color:#6f6f77;margin-top:10px}
+</style>
+</head>
+<body><div class="wrap">
+<h1 class="page">첫 화면(예배 준비하기) 새 판 시안</h1>
+<p class="lead">지금 화면과 시안 3개를 나란히 봐요. 슬라이드 그림의 설교 제목·본문은 예시예요. 실제로는 이번 주 예배 내용이 들어가요.</p>
+
+<section class="opt now"><h2>지금</h2><p class="why">같은 크기 카드 3개 · 가운데 정렬 아이콘 · 테마는 맨 아래 작게 · 이전 예배는 글만.</p>
+<img src="첫화면-새판-지금.png" alt="지금 첫 화면"></section>
+
+<!-- ============ A ============ -->
+<section class="opt"><h2>A. 한 칸으로 시작 <small>토스 · Gamma</small></h2>
+<p class="why">할 일은 하나: 주보·콘티를 놓는 칸. 사진·PDF·글 어느 것이든 같은 칸에 넣어요. '양식으로 직접 쓰기'는 작은 글로. 테마는 이번 주 설교 제목으로 크게, 이전 예배는 첫 장 그림과 함께.</p>
+<div class="dlg">
+ <div class="bar"><span>예배 준비하기</span><i class="ph ph-x"></i></div>
+ <div class="body">
+  <aside class="side"><h4>이전 예배</h4><div class="srch"><i class="ph ph-magnifying-glass"></i>예배 이름 · 곡 제목</div>
+   <div class="rec hv"><div class="sl light"><div class="tg"></div><div class="t" style="font-size:.95em">은혜 위에 은혜</div></div><div><b>12월 6일 주일예배</b><small><em>이번 주</em> · 1곡</small></div></div>
+   <div class="rec"><div class="sl ly"><div class="t">주님 큰 영광 받으소서<br>홀로 찬양 받으소서</div></div><div><b>12월 2일 수요예배</b><small>12/4 금 · 3곡 · 말씀</small></div></div>
+   <div class="rec"><div class="sl navy"><div class="tg"></div><div class="t" style="font-size:.8em">오순절 100주년</div></div><div><b>한국오순절100주년 기념대회 준비…</b><small>12/2 수 · 7곡 · 말씀</small></div></div>
+   <div class="rec"><div class="sl ly"><div class="t">약할 때 강함 되시네</div></div><div><b>11월 29일 주일예배</b><small>11/28 토 · 4곡 · 말씀</small></div></div>
+  </aside>
+  <div class="mainA">
+   <div><div class="ttl">12월 6일 주일예배 <i class="ph ph-pencil-simple"></i></div><div class="date"><em>이번 주</em> · 12월 6일 일요일</div></div>
+   <div class="drop"><div class="ic"><i class="ph ph-tray-arrow-down"></i></div>
+    <div><h3>주보나 콘티를 여기에 놓으세요</h3><p>사진·PDF를 끌어다 놓거나, 글을 복사해 ⌘V로 붙여 넣어도 돼요.<br>찬양 가사·말씀·순서를 알아서 나눠요.</p></div>
+    <div class="act"><button class="btn pri"><i class="ph ph-upload-simple"></i>파일 고르기</button><a class="lnk">양식으로 직접 쓰기</a></div></div>
+   <div class="sec-h">디자인 테마<a>14벌 모두 보기 →</a></div>
+   <div class="grid6">
+    <div class="th on"><div class="sl light"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><span>여백<em>쓰는 중</em></span></div>
+    <div class="th"><div class="sl dark"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><span>칠판</span></div>
+    <div class="th"><div class="sl paper"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><span>따뜻한 종이</span></div>
+    <div class="th"><div class="sl navy"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><span>방송 네이비</span></div>
+    <div class="th"><div class="sl violet"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><span>보랏빛 묵상</span></div>
+    <div class="th"><div class="sl coral"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><span>청년 코랄</span></div>
+    <div class="th"><div class="sl mint"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><span>새싹 민트</span></div>
+    <div class="th"><div class="sl sky"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><span>맑은 하늘</span></div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><a>빈 화면으로 시작</a><span class="chk"><b></b>오늘 하루 안 보기</span></div>
+</div></section>
+
+<!-- ============ B ============ -->
+<section class="opt"><h2>B. 테마가 주인공 <small>키노트 · Pitch</small></h2>
+<p class="why">처음 보는 사람에게 '결과가 이렇게 예쁘다'를 먼저 보여 줘요. 테마 6벌이 이번 주 설교 제목으로 크게. 넣기 단추는 오른쪽 위 하나. 이전 예배 목록은 왼쪽에 그대로.</p>
+<div class="dlg">
+ <div class="bar"><span>예배 준비하기</span><i class="ph ph-x"></i></div>
+ <div class="body">
+  <aside class="side"><h4>이전 예배</h4><div class="srch"><i class="ph ph-magnifying-glass"></i>예배 이름 · 곡 제목</div>
+   <div class="rec"><div class="sl light"><div class="tg"></div><div class="t" style="font-size:.95em">은혜 위에 은혜</div></div><div><b>12월 6일 주일예배</b><small><em>이번 주</em> · 1곡</small></div></div>
+   <div class="rec"><div class="sl ly"><div class="t">주님 큰 영광 받으소서<br>홀로 찬양 받으소서</div></div><div><b>12월 2일 수요예배</b><small>12/4 금 · 3곡 · 말씀</small></div></div>
+   <div class="rec"><div class="sl navy"><div class="tg"></div><div class="t" style="font-size:.8em">오순절 100주년</div></div><div><b>한국오순절100주년 기념대회 준비…</b><small>12/2 수 · 7곡 · 말씀</small></div></div>
+   <div class="rec"><div class="sl ly"><div class="t">약할 때 강함 되시네</div></div><div><b>11월 29일 주일예배</b><small>11/28 토 · 4곡 · 말씀</small></div></div>
+  </aside>
+  <div class="mainB">
+   <div class="topB"><div><div class="ttl">12월 6일 주일예배 <i class="ph ph-pencil-simple"></i></div><div class="date"><em>이번 주</em> · 테마를 고르고 주보나 콘티를 넣으세요</div></div>
+    <div class="acts"><a class="lnk" style="margin-right:8px">직접 쓰기</a><button class="btn pri"><i class="ph ph-tray-arrow-down"></i>주보·콘티 넣기</button></div></div>
+   <div class="gridB">
+    <div class="th on thw"><div class="sl light"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><i class="badge">쓰는 중</i><span>여백<em>밝은 미니멀</em></span></div>
+    <div class="th thw"><div class="sl dark"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><span>칠판<em>어두운 결 + 금색</em></span></div>
+    <div class="th thw"><div class="sl paper"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><span>따뜻한 종이<em>크림 종이 + 바탕체</em></span></div>
+    <div class="th thw"><div class="sl navy"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><span>방송 네이비<em>깊은 남색 + 하늘색</em></span></div>
+    <div class="th thw"><div class="sl violet"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><span>보랏빛 묵상<em>숯색 + 보라</em></span></div>
+    <div class="th thw"><div class="sl coral"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><span>청년 코랄<em>검정 + 코랄</em></span></div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><a>빈 화면으로 시작 · 테마 14벌 모두 보기</a><span class="chk"><b></b>오늘 하루 안 보기</span></div>
+</div></section>
+
+<!-- ============ C ============ -->
+<section class="opt"><h2>C. 지난 예배에서 이어서 <small>Figma 최근 파일 · Planning Center</small></h2>
+<p class="why">교회는 매주 비슷한 예배를 만들어요. 이번 주 예배를 크게, 지난 예배는 그림 카드로 — 누르면 '이어서'나 '복사해서 새 예배로'. 넣기 칸은 위에 한 줄로 얇게. 왼쪽 목록이 없어서 화면이 넓어요.</p>
+<div class="dlg">
+ <div class="bar"><span>예배 준비하기</span><i class="ph ph-x"></i></div>
+ <div class="body">
+  <div class="mainC">
+   <div><div class="ttl">12월 6일 주일예배 <i class="ph ph-pencil-simple"></i></div><div class="date"><em>이번 주</em> · 12월 6일 일요일</div></div>
+   <div class="dropC"><i class="ph ph-tray-arrow-down"></i>주보·콘티 사진이나 PDF를 끌어다 놓거나, 글을 ⌘V로 붙여 넣으세요<button class="btn pri">파일 고르기</button></div>
+   <div class="sec-h">이어서 하거나 복사해서 시작<a>예배 모두 보기 · 검색 →</a></div>
+   <div class="rowC">
+    <div class="card big"><div class="sl light"><div class="tg"></div><div class="k">요한복음 1:16</div><div class="t">은혜 위에 은혜</div><div class="r"><b>요한복음 1:16</b>홍길동 목사</div></div><b>12월 6일 주일예배</b><small><em style="font-style:normal;color:#7fb2ff;font-weight:600">이번 주</em> · 1곡 · 12/3 목에 고침</small>
+     <div class="ctaC"><button class="btn pri">이어서 만들기</button></div></div>
+    <div class="card"><div class="sl ly"><div class="t">주님 큰 영광 받으소서<br>홀로 찬양 받으소서</div></div><b>12월 2일 수요예배</b><small>3곡 · 말씀</small></div>
+    <div class="card"><div class="sl navy"><div class="tg"></div><div class="t" style="font-size:.85em">오순절 100주년</div></div><b>오순절100주년 기념대회</b><small>7곡 · 말씀</small></div>
+    <div class="card"><div class="sl ly"><div class="t">약할 때 강함 되시네</div></div><b>11월 29일 주일예배</b><small>4곡 · 말씀</small></div>
+   </div>
+   <div class="sec-h" style="margin-top:4px">디자인 테마<a>모두 보기 →</a></div>
+   <div class="strip">
+    <div class="th on"><div class="sl light"><div class="tg"></div><div class="t">은혜 위에 은혜</div></div><span>여백</span></div>
+    <div class="th"><div class="sl dark"><div class="tg"></div><div class="t">은혜 위에 은혜</div></div><span>칠판</span></div>
+    <div class="th"><div class="sl paper"><div class="tg"></div><div class="t">은혜 위에 은혜</div></div><span>따뜻한 종이</span></div>
+    <div class="th"><div class="sl navy"><div class="tg"></div><div class="t">은혜 위에 은혜</div></div><span>방송 네이비</span></div>
+    <div class="th"><div class="sl violet"><div class="tg"></div><div class="t">은혜 위에 은혜</div></div><span>보랏빛</span></div>
+    <div class="th"><div class="sl coral"><div class="tg"></div><div class="t">은혜 위에 은혜</div></div><span>청년 코랄</span></div>
+    <div class="th"><div class="sl mint"><div class="tg"></div><div class="t">은혜 위에 은혜</div></div><span>새싹 민트</span></div>
+    <div class="th"><div class="sl sky"><div class="tg"></div><div class="t">은혜 위에 은혜</div></div><span>맑은 하늘</span></div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><a>빈 화면으로 시작</a><span class="chk"><b></b>오늘 하루 안 보기</span></div>
+</div></section>
+<p class="note">공통: 남색 칸 없앰 · 강조색은 파랑 하나 · 아이콘은 꼭 필요한 곳만 · 예배 제목은 상자 대신 큰 제목(눌러서 고침).</p>
+</div></body></html>

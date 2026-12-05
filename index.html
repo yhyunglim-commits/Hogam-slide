@@ -1847,26 +1847,37 @@ input[type=checkbox]{width:18px!important;height:18px!important;flex:none}
 /* 첫 화면: 예배 제목 + 콘티 창 + 이전 예배 목록 (뒤 작업 화면은 탭 제목만 남기고 비워 보여요) */
 .contic .cwrap{display:flex;min-height:0;flex:1 1 auto}.contic .cmain{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0}
 #contibox.start .contic{width:min(1000px,100%)}
-.contic .cstart{display:flex;align-items:center;gap:10px;padding:0 20px 12px;flex-wrap:wrap}
-.contic .cstart label{font-size:13px;font-weight:600;color:var(--text2)}
-.contic .cstart input{flex:1 1 220px;min-width:0;font-size:18px;font-weight:700;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--text)}
+/* 첫 화면 새 판 (2026-12-05 호감: 시안 A + C의 '이어서 만들기' · 시안/첫화면-새판.html) — 예배 제목은 상자 대신 문서 제목처럼 */
+.contic .cstart{display:flex;align-items:center;padding:2px 20px 14px 11px}
+.contic .cstart label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.contic .cstart input{flex:1 1 220px;min-width:0;height:46px;font-size:28px;font-weight:750;letter-spacing:-.02em;line-height:1.3;padding:0 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text)}
+.contic .cstart input:hover{border-color:var(--line)}.contic .cstart input:focus{border-color:var(--pri);background:var(--surface);outline:0}
+.cwk{display:flex;align-items:center;gap:14px;padding:10px 12px 10px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.cwk .hth{width:96px}.cwk b{display:block;font-size:15px;font-weight:700;color:var(--text)}.cwk small{font-size:12.5px;color:var(--text3)}.cwk .btn{margin-left:auto;flex:none}
+.hth{display:block;aspect-ratio:16/9;border-radius:5px;overflow:hidden;background:var(--sunken);box-shadow:0 0 0 1px var(--line)}.hth img{width:100%;height:100%;object-fit:cover;display:block}
+.cpick3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cpick3 button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:132px;padding:18px 18px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--sunken);color:var(--text);font:inherit;text-align:left;cursor:pointer;word-break:keep-all}
+.cpick3 button:hover,.cpick3 button:focus-visible,.cpick3.over button{border-color:var(--pri);background:var(--drop-h)}
+.cpick3 i{font-size:26px;color:var(--text2);margin-bottom:8px}.cpick3 b{font-size:16px;font-weight:700}.cpick3 span{font-size:13px;color:var(--text2);line-height:1.5}.cpick3 small{font-size:12px;color:var(--text3);margin-top:auto;padding-top:4px}
+@media (max-width:760px){.cpick3{grid-template-columns:1fr}.cpick3 button{min-height:0}.contic .cstart input{font-size:22px;height:38px}}
 .contic .chist{flex:0 0 260px;border-right:1px solid var(--line);padding:2px 14px 18px 20px;overflow:auto;min-height:0}
 .contic .chist h3{font-size:13px;font-weight:700;color:var(--text2);margin:0 0 8px}
 .contic .chist ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.contic .chist li button{width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:8px 10px;cursor:pointer;color:var(--text);display:flex;flex-direction:column;gap:2px}
+.contic .chist li>button{width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:7px 8px;cursor:pointer;color:var(--text);display:grid;grid-template-columns:68px minmax(0,1fr);column-gap:10px;row-gap:1px;align-items:center}
+.contic .chist li .hth{grid-row:span 2}
 .contic .chist li button:hover,.contic .chist li button:focus-visible{background:var(--sunken)}
 .contic .chist li b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.contic .chist li small{font-size:12px;color:var(--text3)}
+.contic .chist li small{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .contic .chist .tag{display:inline-block;font-style:normal;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px;background:var(--sunken);color:var(--text2)}
 .contic .chist .tag.wk{background:var(--blue,#007AFF);color:#fff}
 .contic .chist .empty{font-size:13px;color:var(--text3);padding:8px 10px}
-.contic .chist li{position:relative}.contic .chist .hacts{position:absolute;top:50%;right:6px;transform:translateY(-50%);display:flex;gap:4px;opacity:0;pointer-events:none;transition:opacity .12s}
+.contic .chist li{position:relative}.contic .chist .hacts{position:absolute;top:50%;right:4px;transform:translateY(-50%);display:flex;gap:4px;opacity:0;pointer-events:none;transition:opacity .12s;padding:4px 2px 4px 22px;border-radius:0 10px 10px 0;background:linear-gradient(to right,transparent,var(--sunken) 20px)} /* 2026-12-05 호감: 올려도 글이 밀리지 않고 아이콘이 위에 뜸 */
 .contic .chist li:hover .hacts,.contic .chist li:focus-within .hacts{opacity:1;pointer-events:auto}
 .contic .chist .hacts .ib{width:28px;height:28px;padding:0;gap:0;flex:0 0 auto;border:0;border-radius:8px;background:var(--surface);color:var(--text2);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 1px var(--line)}.contic .chist .hacts .ib:hover{background:var(--sunken);color:var(--text)}.contic .chist .hacts [data-del]:hover{color:var(--bad)}
-.contic .chist li:hover>button,.contic .chist li:focus-within>button{padding-right:72px}.contic .chist li.ren .hacts{display:none}#lookBox .tp-head .lksw .lkall{font-size:12px;color:var(--text3);margin-right:6px;white-space:nowrap}.contic .chist li.ren>button{padding-right:10px}
+.contic .chist li.ren .hacts{display:none}#lookBox .tp-head .lksw .lkall{font-size:12px;color:var(--text3);margin-right:6px;white-space:nowrap}
 .contic .chist .hren{font:inherit;font-size:14px;font-weight:600;width:100%;box-sizing:border-box;padding:3px 6px;border:1px solid var(--blue,#007AFF);border-radius:6px;background:var(--surface);color:var(--text)}
 body.starting #v-home>:not(header.doc){visibility:hidden}
-@media (max-width:760px){.cpick3{grid-template-columns:1fr!important}.contic .cpick3 button{min-height:0;padding:18px 16px;gap:4px}.contic .cwrap{flex-direction:column}.contic .chist{flex:none;border-right:0;border-top:1px solid var(--line);padding:14px 20px 16px;order:1}
+@media (max-width:760px){.contic .cwrap{flex-direction:column}.contic .chist{flex:none;border-right:0;border-top:1px solid var(--line);padding:14px 20px 16px;order:1}
   #contibox.start .contic{overflow:auto}#contibox.start .contic .cwrap,#contibox.start .contic .cmain,#contibox.start .contic .cbody,#contibox.start .contic .cpane{flex:none;overflow:visible}#contibox.start .contic .cform{overflow:visible}}
 .contic .cbody{padding:4px 20px 18px;display:flex;flex-direction:column;gap:10px;min-height:0;flex:1 1 auto;overflow:hidden}
 .contic .clist{overflow:auto;min-height:0;flex:1 1 auto}
@@ -1889,10 +1900,6 @@ body:has(.logbox.on,.fmtbox.on,#slidebox.on,#lightbox.on) header.doc{z-index:40!
 #contiBlank{margin-left:-12px} /* 맨 아래 왼쪽 (하루 안 보기는 오른쪽 끝, 2026-11-30) */
 #contiHistQ{width:100%;box-sizing:border-box;height:36px;margin-bottom:8px;font-size:14px}
 #contiHomeP:focus{outline:0!important;box-shadow:none!important}
-.cpick3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.cpick3 button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-height:260px;padding:58px 16px 20px;border:1.5px solid var(--line);border-radius:14px;background:var(--pri-soft);color:var(--text);font:inherit;text-align:center;cursor:pointer;word-break:keep-all}
-.cpick3 button:hover,.cpick3 button:focus-visible,.cpick3 button.over{border-color:var(--pri);background:var(--drop-h)}
-.cpick3 i{font-size:40px;color:var(--pri);margin-bottom:6px}.cpick3 b{font-size:17px;font-weight:700}.cpick3 span{font-size:14px;color:var(--text2);line-height:1.5}.cpick3 small{font-size:12px;color:var(--text3)}
 .cbig{position:relative;display:flex;align-items:center;justify-content:center;min-height:300px;padding:20px;box-sizing:border-box;border:1.5px dashed var(--drop-line);border-radius:14px;background:var(--pri-soft);cursor:pointer;overflow:auto;flex:1 1 auto}
 .cbig:hover,.cbig.over,.cbig:focus-within{border-color:var(--pri)}.cbig.over{background:var(--drop-h)}
 .cbig>input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -2788,7 +2795,8 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 .thgrid{padding:14px 24px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;align-content:start}.thgrid figure{margin:0;display:grid;gap:5px;position:relative}.thgrid figure:not(.keep){cursor:pointer}.thck{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);color:transparent;display:grid;place-items:center;padding:0;cursor:pointer;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.4);z-index:1}.thck[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}.thparts .thall{font-weight:600;padding-right:10px;border-right:1px solid var(--line)}
 .thgrid canvas{width:100%;aspect-ratio:16/9;border-radius:7px;display:block;box-shadow:0 0 0 1px var(--line);background:#000}.thgrid figcaption{font-size:12.5px;color:var(--text2)}.thgrid figure.off canvas{opacity:.45}
 canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
-.cthemes{margin-top:22px}.cthemes h3{font-size:13px;font-weight:700;color:var(--text2);margin:0 0 8px}.chthm{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 60px)/6.5);gap:10px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}@media(max-width:860px){.chthm{grid-auto-columns:calc((100% - 30px)/3.5)}}
+.cthemes{margin-top:8px}.cthemes h3{font-size:13px;font-weight:700;color:var(--text2);margin:0}.cth-h{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}.cth-h button{display:inline-flex;align-items:center;gap:3px;border:0;background:none;padding:2px 0;font:inherit;font-size:12.5px;line-height:1;color:var(--text3);cursor:pointer}.cth-h button i{font-size:13px;line-height:1}.cth-h button:hover{color:var(--text)}
+#contibox .chthm{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px;overflow:visible}#contibox .chthm button.on canvas{box-shadow:0 0 0 2px var(--pri)}@media(max-width:760px){#contibox .chthm{grid-template-columns:repeat(2,minmax(0,1fr))}}.chthm{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 60px)/6.5);gap:10px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}@media(max-width:860px){.chthm{grid-auto-columns:calc((100% - 30px)/3.5)}}
 .contic .cfoot #contiOffL{min-height:36px;margin-left:auto}.chthm button{border:0;background:none;padding:3px;border-radius:9px;cursor:pointer;display:grid;gap:4px;font:inherit;color:var(--text2);font-size:12px;text-align:left}
 .chthm button:hover,.chthm button:focus-visible{background:var(--sunken)}
 @media(max-width:860px){.thbody{height:auto;overflow:auto}.thbody>.thgrid{overflow:visible}}
@@ -3312,15 +3320,16 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <div class="cwrap">
     <aside class="chist" id="contiHist" hidden aria-label="이전 예배"><h3>이전 예배</h3><input type="search" id="contiHistQ" placeholder="예배 이름 · 곡 제목" aria-label="이전 예배 찾기" autocomplete="off"><ul id="contiHistList"></ul></aside>
     <div class="cmain">
-    <div class="cstart" id="contiStartTop" hidden><label for="contiName">예배 제목</label><input type="text" id="contiName" autocomplete="off" placeholder="예) 11월 23일 주일예배"></div>
+    <div class="cstart" id="contiStartTop" hidden><label for="contiSvcTitle">예배 제목</label><input type="text" id="contiSvcTitle" name="svc-title" autocomplete="off" data-form-type="other" placeholder="예) 11월 23일 주일예배"></div>
     <div class="cbody" id="contiStep1">
       <div class="cpane" id="contiHomeP" tabindex="-1">
-      <div class="cpick3">
+      <div class="cwk" id="contiWk" hidden></div>
+      <div class="cpick3" id="contiDrop0">
         <button type="button" id="contiCardImg"><i class="ph ph-image" aria-hidden="true"></i><b>이미지 넣기</b><span>찬양콘티, 예배순서지를 올려주세요.</span><small>JPG, PDF, PNG</small></button>
         <button type="button" data-cm="paste"><i class="ph ph-clipboard-text" aria-hidden="true"></i><b>글 붙여넣기</b><span>찬양콘티, 예배순서를 붙여 넣어주세요.</span></button>
         <button type="button" data-cm="form"><i class="ph ph-pencil-simple-line" aria-hidden="true"></i><b>양식 작성하기</b><span>양식에 따라 직접 작성해주세요.</span></button>
       </div>
-      <section class="cthemes" aria-labelledby="contiThT"><h3 id="contiThT">디자인 테마</h3><div class="chthm" id="contiThemes"></div></section>
+      <section class="cthemes" aria-labelledby="contiThT"><div class="cth-h"><h3 id="contiThT">디자인 테마</h3><button type="button" id="contiThAll">모두 보기 <i class="ph ph-arrow-right" aria-hidden="true"></i></button></div><div class="chthm" id="contiThemes"></div></section>
       <div class="cfoot"><button type="button" class="btn ghost" id="contiBlank" hidden>빈 화면으로 시작</button><label class="ck" id="contiOffL" hidden><input type="checkbox" id="contiOff"><span>오늘 하루 안 보기</span></label></div>
       </div>
       <div class="cpane" id="contiImgP" hidden>
@@ -5629,8 +5638,9 @@ const TH_SAMPLE=[
  ['표지',()=>thI('cover',{title:'감사주일',band:'THANKSGIVING',time:'주일예배 오전 11시',note:''})]];
 const TH_COVER=TH_SAMPLE.findIndex(x=>x[0]==='설교 표지'); // 테마 카드 그림 (표지는 테마를 안 입어서 설교 표지로)
 // 지금 설정을 잠깐 테마로 바꿔 그리고 바로 돌려놔요 (자막처럼 배경이 비는 장은 사진 위에 보여요)
-function thDraw(cv,t,o,sc,patch){const keep=LOOK,kc=songColors;let cap=false;LOOK=mkLook(thLook(keep,t,o));if(patch)patch(LOOK);songColors={};
-  try{cv.getContext('2d').clearRect(0,0,cv.width,cv.height);cap=capSc(sc);drawScreen(cv,sc,0,{pv:1});}catch(e){console.warn('테마 미리보기',e);}finally{LOOK=keep;songColors=kc;}
+// 테마 그림은 이번 예배에 고른 배경 없이 테마 원래 모습으로 (2026-12-05 호감: 고른 배경이 깔려 7벌이 다 같은 색으로 보였음)
+function thDraw(cv,t,o,sc,patch){const keep=LOOK,kc=songColors,ks=SBG;let cap=false;LOOK=mkLook(thLook(keep,t,o));if(patch)patch(LOOK);songColors={};SBG={};
+  try{cv.getContext('2d').clearRect(0,0,cv.width,cv.height);cap=capSc(sc);drawScreen(cv,sc,0,{pv:1});}catch(e){console.warn('테마 미리보기',e);}finally{LOOK=keep;songColors=kc;SBG=ks;}
   cv.classList.toggle('thph',cap);}
 function thRender(){const pick=$('thPick'),cur=LOOK.info.thm;pick.innerHTML='';
   for(const t of THEMES){const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',t.id===thSel);
@@ -5649,12 +5659,21 @@ function thRender(){const pick=$('thPick'),cur=LOOK.info.thm;pick.innerHTML='';
 function thOpen(id){thSel=THEMES.some(t=>t.id===id)?id:LOOK.info.thm||'light';thO=thCurOpt();hideTip();if(!$('thDlg').open)$('thDlg').showModal();thRender();
   Promise.all(THEMES.map(t=>new Promise(r=>thFonts(t,r)))).then(()=>{if($('thDlg').open)thRender();renderStartThemes();});}
 $('thX').onclick=()=>$('thDlg').close();
-$('thGo').onclick=()=>{$('thDlg').close();thApply(thSel,{...thCurOpt(),parts:[...thO.parts]});renderInfoEd();};
+$('thGo').onclick=()=>{$('thDlg').close();const parts=[...thO.parts];thBgAsk(parts);thApply(thSel,{...thCurOpt(),parts});renderInfoEd();};
+// 테마를 입힐 곳에 이번 예배에 고른 배경 사진이 있으면 어느 쪽을 쓸지 물어요 (그대로 두면 테마 색 대신 그 사진이 보여요)
+const thBgKind=p=>p==='song'?'song':p==='word'||p==='quote'?'word':'info',sbgKind=k=>k.startsWith('g:📖')?'word':k.startsWith('g:ℹ')?'info':k.startsWith('g:')?'song':k;
+function thBgAsk(parts){const ks=new Set(parts.map(thBgKind)),hit=Object.keys(SBG).filter(k=>SBG[k]&&SBG[k].b&&ks.has(sbgKind(k)));
+  if(!hit.length||!confirm('이번 예배에 고른 배경 사진이 있어요.\n\n확인: 테마 배경으로 바꿔요\n취소: 고른 배경 사진은 그대로 둬요'))return;
+  const n={...SBG};hit.forEach(k=>delete n[k]);SBG=n;saveSession();bgChanged();}
 $('thOff').onclick=()=>{$('thDlg').close();thOff();renderInfoEd();};
 // 첫 화면: 이전 예배 밑에 테마 6벌 (누르면 그 테마가 골라진 테마 창이 열려요, 2026-11-29 호감)
+// 2026-12-05: 8벌만 두 줄로 · 쓰는 테마는 꼭 넣고 · 그림은 이번 예배 설교 제목으로 (없으면 예시)
 function renderStartThemes(){const box=$('contiThemes');if(!box)return;const cur=LOOK.info.thm;box.innerHTML='';
-  for(const t of THEMES){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`${t.n} 테마 미리 보기`);b.innerHTML=`<canvas width="240" height="135" aria-hidden="true"></canvas><span>${esc(t.n)}${t.id===cur?' <em>쓰는 중</em>':''}</span>`;
-    b.onclick=()=>{closeConti();thOpen(t.id);};box.appendChild(b);thDraw(b.querySelector('canvas'),t,{...thOpt(),parts:null},TH_SAMPLE[TH_COVER][1]());}}
+  let list=THEMES.slice(0,8);if(cur&&!list.some(t=>t.id===cur)){const c=THEMES.find(t=>t.id===cur);if(c)list=[...list.slice(0,7),c];}
+  const sm=(typeof INFO!=='undefined'?INFO:[]).find(o=>o.k==='sermon'&&String(o.title||'').trim()),sc=sm?thI('sermon',{title:String(sm.title).replace(/\*\*/g,''),sub:sm.sub||'',ref:sm.ref||sermonRef()||'',who:sm.who||''}):TH_SAMPLE[TH_COVER][1]();
+  for(const t of list){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`${t.n} 테마 미리 보기`);b.innerHTML=`<canvas width="240" height="135" aria-hidden="true"></canvas><span>${esc(t.n)}${t.id===cur?' <em>쓰는 중</em>':''}</span>`;
+    b.classList.toggle('on',t.id===cur);b.onclick=()=>{closeConti();thOpen(t.id);};box.appendChild(b);thDraw(b.querySelector('canvas'),t,{...thOpt(),parts:null},sc);}}
+$('contiThAll').onclick=()=>{closeConti();thOpen(LOOK.info.thm);};
 function drawScreen0(cv,sc,songIdx,opt={}){
   const W=cv.width,H=cv.height,x=cv.getContext('2d');x.textBaseline='middle';
   if(sc.type==='info')return drawInfo(x,W,H,sc,opt);
@@ -6739,30 +6758,36 @@ function openConti(){closeRail();hideTip();$('contibox').classList.add('on');$('
   const has=!!(combinedText().trim()||songs.length);$('contiNew').checked=has;$('contiNewL').hidden=!has;setTimeout(()=>$('contiHomeP').focus(),30);}
 // 창이 떠 있는 동안 뒤(위 표시줄·왼쪽 목록)는 흐리고 눌리지 않아요
 function contiInert(on){document.querySelectorAll('#v-home,#rail').forEach(e=>e.inert=on);}
-function closeConti(){$('contibox').classList.remove('on');contiInert(false);if(startMode){startMode=false;document.body.classList.remove('starting');$('contibox').classList.remove('start');$('contiStartTop').hidden=$('contiHist').hidden=$('contiBlank').hidden=$('contiOffL').hidden=true;$('contiTitle').innerHTML='지금 예배에 순서 넣기';}}
+function closeConti(){$('contibox').classList.remove('on');contiInert(false);if(startMode){startMode=false;document.body.classList.remove('starting');$('contibox').classList.remove('start');$('contiStartTop').hidden=$('contiHist').hidden=$('contiBlank').hidden=$('contiOffL').hidden=true;$('contiTitle').innerHTML='지금 예배에 순서 넣기';$('contiWk').hidden=true;}}
 // 첫 화면: 로그인하면 늘 떠요. 예배 제목을 적고 콘티를 넣거나, 왼쪽 이전 예배를 눌러 이어서 해요
 var startMode=false;
 // '오늘 하루 안 보기': 이 기기에서 밤 12시까지 새로고침해도 저절로 안 떠요 (새 예배 자막 만들기를 누르면 떠요)
 const startOff=()=>store.get('startOff','')===new Date().toLocaleDateString('sv');
 $('contiOff').onchange=e=>store.set('startOff',e.target.checked?new Date().toLocaleDateString('sv'):'');
 function openStart(){openConti();startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start');$('contiTitle').textContent='예배 준비하기';
-  $('contiStartTop').hidden=$('contiHist').hidden=$('contiBlank').hidden=$('contiOffL').hidden=false;$('contiOff').checked=startOff();$('contiNewL').hidden=true;$('contiName').value=sundayName();$('contiHistQ').value='';renderStartHist();}
+  $('contiStartTop').hidden=$('contiHist').hidden=$('contiBlank').hidden=$('contiOffL').hidden=false;$('contiOff').checked=startOff();$('contiNewL').hidden=true;$('contiSvcTitle').value=sundayName();$('contiHistQ').value='';renderStartHist();}
 $('contiHistQ').oninput=renderStartHist;
 // 새 예배로 시작: 지금 예배가 비어 있으면 그걸 쓰고, 아니면 새로 만들어요
-function startNew(){if(combinedText().trim()||songs.length)newSessClick();$('docTitle').value=$('contiName').value.trim()||sundayName();fitTitle();saveSession();}
+function startNew(){if(combinedText().trim()||songs.length)newSessClick();$('docTitle').value=$('contiSvcTitle').value.trim()||sundayName();fitTitle();saveSession();}
 // 저절로 만들어진 빈 예배는 기록에 안 보여요 (이름을 바꿨으면 보여요)
 const inHist=c=>hasWork(c)||c.name!==sundayName();
 // 빈 예배는 지워도 휴지통 목록에 안 보여요
 const inTrash=r=>!!r.del&&hasWork(r);
 const hasWork=c=>!!(c.text||(c.results&&c.results.length)||c.verseIn);
-function renderStartHist(){const ul=$('contiHistList');if(!ul)return;try{renderStartThemes();}catch(e){}
+// 이전 예배 첫 장 그림 (없으면 빈 칸)
+const histThumb=c=>{const u=safeImg(STHUMB[c.id]);return `<span class="hth" aria-hidden="true">${u?`<img src="${u}" alt="">`:''}</span>`;};
+// 이번 주 예배가 이미 있으면 위에 '이어서 만들기' (시안 C)
+function renderStartWk(){const box=$('contiWk'),wk=startMode&&SESS.filter(c=>c.name===sundayName()&&hasWork(c)).sort((a,b)=>b.updated-a.updated)[0];box.hidden=!wk;if(!wk)return;const n=(wk.results||[]).length;
+  box.innerHTML=`${histThumb(wk)}<div><b></b><small>이번 주 · ${n?`${n}곡`:'곡 없음'}${wk.verseIn?' · 말씀':''} · ${fmtDate(wk.updated)}에 고침</small></div><button type="button" class="btn pri">이어서 만들기</button>`;box.querySelector('b').textContent=wk.name;
+  box.querySelector('button').onclick=()=>{closeConti();if(wk.id!==curSess){saveSession();loadSession(wk.id);}toast(`‘${wk.name}’을 열었어요`);};}
+function renderStartHist(){const ul=$('contiHistList');if(!ul)return;try{renderStartThemes();}catch(e){}renderStartWk();
   const q=normT($('contiHistQ').value);
   let list=[...SESS].filter(hasWork).sort((a,b)=>b.updated-a.updated);
   list=q?list.filter(c=>[c.name,...(c.results||[]).map(r=>r.title)].some(t=>normT(t).includes(q))):list.slice(0,10);
   if(!list.length){ul.innerHTML=`<li class="empty">${q?'찾는 예배가 없어요':'아직 기록이 없어요'}</li>`;return;}
   ul.innerHTML='';list.forEach(c=>{const n=(c.results||[]).length,li=document.createElement('li'),b=document.createElement('button');b.type='button';
-    const tags=(c.name===sundayName()?'<i class="tag wk">이번 주</i>':'')+(c.by&&me&&c.by!==me.name?`<i class="tag">팀원 ${esc(c.by)}</i>`:'');
-    b.innerHTML=`<b></b><small>${tags}${fmtDate(c.updated)} · ${n?`${n}곡`:'곡 없음'}${c.verseIn?' · 말씀':''}</small>`;b.querySelector('b').textContent=c.name;
+    const tags=(c.name===sundayName()?'<i class="tag wk">이번 주</i>':'')+(c.by&&me&&c.by!==me.name?`<i class="tag">${esc(c.by)}</i>`:'');
+    b.innerHTML=`${histThumb(c)}<b></b><small>${tags}${fmtDate(c.updated)} · ${n?`${n}곡`:'곡 없음'}${c.verseIn?' · 말씀':''}</small>`;b.querySelector('b').textContent=c.name;
     b.onclick=()=>{closeConti();if(c.id!==curSess){saveSession();loadSession(c.id);}toast(`‘${c.name}’을 열었어요`);};li.appendChild(b);
     // 마우스를 올리면 복제·삭제 (2026-12-01 호감)
     const a=document.createElement('span');a.className='hacts';a.innerHTML=`<button type="button" class="ib" data-dup aria-label="‘${esc(c.name)}’ 복제" data-tip="복제"><i class="ph ph-copy" aria-hidden="true"></i></button><button type="button" class="ib" data-del aria-label="‘${esc(c.name)}’ 삭제" data-tip="삭제 (휴지통)"><i class="ph ph-trash" aria-hidden="true"></i></button>`;a.hidden=!!VIEW;
@@ -6792,7 +6817,7 @@ async function addContiFiles(files){for(const f of files){try{const pg=await fil
   renderContiFiles();if(CPG.length&&contiMode!=='image')setContiMode('image');}
 $('contiCardImg').onclick=()=>CPG.length?setContiMode('image'):$('contiPick').click();
 $('contiPick').onchange=()=>{addContiFiles([...$('contiPick').files]);$('contiPick').value='';};
-for(const el of[$('contiDrop'),$('contiCardImg')]){
+for(const el of[$('contiDrop'),$('contiDrop0')]){
   ['dragenter','dragover'].forEach(e=>el.addEventListener(e,ev=>{ev.preventDefault();el.classList.add('over');}));
   ['dragleave','drop'].forEach(e=>el.addEventListener(e,ev=>{ev.preventDefault();el.classList.remove('over');}));
   el.addEventListener('drop',ev=>addContiFiles([...ev.dataTransfer.files]));}
@@ -6800,7 +6825,7 @@ $('contiIn').oninput=contiReady;
 // 박스가 열려 있을 때 붙여 넣으면 사진은 박스로, 글은 글 칸으로
 addEventListener('paste',ev=>{if(!$('contibox').classList.contains('on')||$('contiStep1').hidden||contiMode==='form')return;
   const f=[...(ev.clipboardData?.files||[])];if(f.length){ev.preventDefault();addContiFiles(f);return;}
-  if(['contiIn','contiName'].includes(ev.target.id))return;
+  if(['contiIn','contiSvcTitle'].includes(ev.target.id))return;
   const t=(ev.clipboardData?.getData('text')||'').trim();if(!t)return;ev.preventDefault();setContiMode('paste');const a=$('contiIn');a.value=[a.value.trim(),t].filter(Boolean).join('\n');contiReady();a.focus();});
 async function readConti(){if(VIEW){toast('읽기 전용으로 보는 중에는 AI를 쓸 수 없어요');return;}const img=contiMode==='image',raw=img?'':$('contiIn').value.trim(),imgs=img?CPG.map(p=>p.blob):[]; // 지금 보이는 칸만 읽어요
   if(!raw&&!imgs.length){toast('사진이나 글을 먼저 넣어 주세요');return;}

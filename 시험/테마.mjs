@@ -94,8 +94,11 @@ try{
   {const r=await ev(`thOpen('coral');await W(800);const o={pick:$('thPick').querySelectorAll('button').length,sel:$('thPick').querySelector('[aria-checked=true] b').textContent,grid:$('thGrid').querySelectorAll('canvas').length,open:$('thDlg').open};$('thX').click();return o`);
    is('테마 창: 14벌 · 미리보기 11장 · 고른 테마 표시',r.open&&r.pick===14&&r.grid===11&&r.sel==='청년 코랄');
    is('테마 창 미리보기는 지금 설정을 바꾸지 않음',await ev(`return thOf().id==='light'`));
-   const s=await ev(`renderStartThemes();const b=[...$('contiThemes').querySelectorAll('button')];b[3].click();await W(500);const o={n:b.length,row:new Set(b.map(x=>Math.round(x.getBoundingClientRect().top))).size===1,open:$('thDlg').open,sel:$('thPick').querySelector('[aria-checked=true] b').textContent,h:!$('contiHist').contains($('contiThemes'))&&$('contiHomeP').contains($('contiThemes'))&&!!($('contiHomeP').querySelector('.cpick3').compareDocumentPosition($('contiThemes'))&4)};$('thX').click();return o`);
-   is('첫 화면: 카드 아래 테마 14벌 한 줄(옆으로 넘김) (왼쪽은 이전 예배만) · 누르면 그 테마 창',s.n===14&&s.row&&s.open&&s.sel==='방송 네이비'&&s.h);}
+   const s=await ev(`$('contiOff').checked=false;openStart();await W(400);renderStartThemes();const b=[...$('contiThemes').querySelectorAll('button')],rows=new Set(b.map(x=>Math.round(x.getBoundingClientRect().top))).size;b[3].click();await W(500);const o={n:b.length,rows,open:$('thDlg').open,sel:$('thPick').querySelector('[aria-checked=true] b').textContent,h:!$('contiHist').contains($('contiThemes'))&&$('contiHomeP').contains($('contiThemes'))&&!!($('contiHomeP').querySelector('.cpick3').compareDocumentPosition($('contiThemes'))&4)};$('thX').click();return o`);
+   is('첫 화면: 카드 3개 아래 테마 8벌 두 줄 (왼쪽은 이전 예배만) · 누르면 그 테마 창',s.n===8&&s.rows===2&&s.open&&s.sel==='방송 네이비'&&s.h);if(!(s.n===8&&s.rows===2))console.log(s);
+   is('첫 화면 "모두 보기": 글자와 화살표 높이 가운데가 같음',await ev(`openStart();await W(300);const b=$('contiThAll'),i=b.querySelector('i').getBoundingClientRect(),r=b.getBoundingClientRect(),t=document.createRange();t.selectNodeContents(b.firstChild);const g=t.getBoundingClientRect();return Math.abs((i.top+i.height/2)-(g.top+g.height/2))<1.5`));
+   is('첫 화면 테마 "모두 보기" → 테마 창 (14벌)',await ev(`$('contiThAll').click();await W(400);const o=$('thDlg').open&&$('thPick').querySelectorAll('button').length===14;$('thX').click();return o`));
+   is('첫 화면 테마: 쓰는 테마가 8벌 밖이면 넣고 표시',await ev(`const o=LOOK.info.thm;LOOK.info.thm=THEMES[12].id;renderStartThemes();const b=[...$('contiThemes').querySelectorAll('button')],r=b.length===8&&b[7].classList.contains('on')&&b[7].textContent.includes(THEMES[12].n);LOOK.info.thm=o;renderStartThemes();return r`));}
   // 테마 빼기 · 삽입 줄의 테마 단추
   is('첫 화면 맨 아래: 빈 화면으로 시작은 왼쪽 끝 · 오늘 하루 안 보기는 오른쪽 끝',await ev(`openConti();$('contiOffL').hidden=false;$('contiBlank').hidden=false;await W(400);const a=$('contiBlank').getBoundingClientRect(),b=$('contiOffL').getBoundingClientRect(),c=document.querySelector('#contiHomeP .cpick3').getBoundingClientRect(),o=Math.abs(a.top-b.top)<20&&a.left<c.left+40&&b.right>c.right-30;closeConti();await W(200);return o`));
   is('삽입 줄에 테마 단추',await ev(`buildLookUI();await W(200);return !!document.querySelector('[data-ins=theme]')`));
@@ -182,6 +185,13 @@ try{
      const base=lum();songColors[key]='tn:lt';const lt=lum();songColors[key]='tn:dk';const dk=lum();songColors[key]='tn:mu';const mu=lum();
      thOff();await W(300);const off=(()=>{try{drawScreen(document.createElement('canvas'),w,0,{});return true;}catch(e){return false;}})()&&palOf(w,0).id;delete songColors[key];SBG={};
      return lt[0]>base[0]*1.05&&dk[0]<base[0]*.85&&mu[1]<base[1]*.7&&!!off`));
+  // 2026-12-05: 이번 예배에 고른 배경이 테마 그림에 깔려 7벌이 다 같은 색으로 보이던 것
+  is('테마 그림은 이번 예배에 고른 배경 없이 테마 원래 색 (고른 배경은 그대로 남음)',await ev(`await bgLoad('color-2');const sc=TH_SAMPLE[TH_COVER][1](),px=()=>{const c=document.createElement('canvas');c.width=240;c.height=135;thDraw(c,THEMES.find(t=>t.id==='light'),{...thOpt(),parts:null},sc);return [...c.getContext('2d').getImageData(4,4,1,1).data].slice(0,3).join();};
+     SBG={};const a=px();SBG={info:{b:'color-2',d:0}};const b=px(),kept=!!SBG.info;SBG={};return a===b&&kept`));
+  is('테마를 입힐 때 고른 배경이 있으면 물어봄: 확인=테마 배경으로 · 취소=그대로',await ev(`const old=window.confirm;let asked=0;const w=ZF(s=>s.type==='word'&&s.ed==='word')[0];
+     SBG={info:{b:'color-2',d:0},[bgKeyOf(w)]:{b:'color-2',d:0}};window.confirm=()=>(asked++,false);thBgAsk(['sermon']);const keep=!!SBG.info&&!!SBG[bgKeyOf(w)];
+     window.confirm=()=>(asked++,true);thBgAsk(['sermon']);const swap=!SBG.info&&!!SBG[bgKeyOf(w)];thBgAsk(['word']);const swap2=!SBG[bgKeyOf(w)];
+     const n0=asked;thBgAsk(['song']);window.confirm=old;SBG={};return keep&&swap&&swap2&&asked===n0&&n0===3`));
   is('코드 오류 없음',!bad2.length);if(bad2.length)console.log(bad2.slice(0,3).map(e=>e.slice(0,400)));
   if(SHOT){await ev(`thApply('navy',{...TH_OPT0});await W(600);thOpen('navy');await W(1500);return 1`);await shot('테마창.png',S);
     // 테마마다 11장 모음 그림 (SHOT 폴더에 테마-아이디.png)

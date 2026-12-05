@@ -100,10 +100,12 @@ try{
   await ev(`saveSession();const now=Date.now();SESS.push({id:'old1',name:'11월 23일 주일예배',created:now-9e8,updated:now-9e8,text:'만복의 근원 하나님\\n온 백성 찬송 드리고',results:[{title:'만복의 근원'}],verseIn:'요 3:16',bTitle:'',dirty:false});store.set('sessions',SESS);openStart();await W(500);return 1`);
   const li=`[...document.querySelectorAll('#contiHistList li')].find(l=>l.textContent.includes('11월 23일 주일예배')&&!l.textContent.includes('복사본'))`;
   is('처음엔 복제·삭제 단추가 안 보임',await ev(`const l=${li};return !!l&&getComputedStyle(l.querySelector('.hacts')).opacity==='0'`));
+  await ev(`const l=${li};window.H0=[l.getBoundingClientRect().height,l.querySelector('b').getBoundingClientRect().width,l.querySelector('small').getBoundingClientRect().height];return 1`);
   const r=await ev(`const b=${li}.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]`);
   await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:r[0],y:r[1]},S);await z(400);
   await cap('hover.png',`$('contiHist')`);
   is('복제·삭제 아이콘이 단추 한가운데, 두 단추 크기 같음',await ev(`const bs=[...${li}.querySelectorAll('.hacts .ib')];return bs.length===2&&bs.every(b=>{const r=b.getBoundingClientRect(),i=b.querySelector('i').getBoundingClientRect();return r.width===28&&r.height===28&&Math.abs((r.left+r.width/2)-(i.left+i.width/2))<1.5&&Math.abs((r.top+r.height/2)-(i.top+i.height/2))<1.5})`));
+  is('올려도 줄 높이·제목 폭 그대로 (아이콘이 글 위에 뜸) · 날짜 줄은 한 줄',await ev(`const l=${li},h=[l.getBoundingClientRect().height,l.querySelector('b').getBoundingClientRect().width];return h[0]===H0[0]&&h[1]===H0[1]&&H0[2]<20`));
   is('마우스를 올리면 복제·삭제 단추',await ev(`const a=${li}.querySelector('.hacts');return getComputedStyle(a).opacity==='1'&&!!a.querySelector('[data-dup]')&&!!a.querySelector('[data-del]')`));
   await ev(`${li}.querySelector('[data-dup]').click();await W(400);return 1`);
   await cap('dup.png',`$('contiHist')`);
@@ -115,6 +117,12 @@ try{
   is('Esc면 "(복사본)" 이름 그대로',await ev(`return SESS.some(x=>x.name==='11월 23일 주일예배 (복사본)')&&$('contibox').classList.contains('on')`));
   await ev(`${li}.querySelector('[data-del]').click();await W(400);return 1`);
   is('삭제 → 목록에서 빠지고 되돌리기 알림',await ev(`return !SESS.some(x=>x.id==='old1')&&!${li}&&/휴지통/.test($('toast').textContent)`));
+  is('이전 예배 목록에 "팀원" 글자 없음 (만든 사람 이름만)',await ev(`const now=Date.now();SESS.push({id:'tm1',name:'팀원 표시 시험',created:now,updated:now,text:'가사',results:[],verseIn:'',bTitle:'',dirty:false,by:'김다른'});const om=me;me={...(me||{}),name:'나'};openStart();await W(300);const l=[...document.querySelectorAll('#contiHistList li')].find(x=>x.textContent.includes('팀원 표시 시험')),r=!!l&&l.textContent.includes('김다른')&&!/팀원 김다른/.test(l.textContent);me=om;SESS=SESS.filter(x=>x.id!=='tm1');closeConti();return r`));
+  is('첫 화면 예배 제목 칸: 큰 글씨가 잘리지 않음 · 이름에 Name 없음 (사파리 연락처 아이콘)',await ev(`openStart();await W(300);const i=$('contiSvcTitle');i.focus();const r=i.getBoundingClientRect(),fs=parseFloat(getComputedStyle(i).fontSize);const ok=r.height>=fs*1.5&&!/name/i.test(i.id)&&!/name/i.test(i.name.replace('svc-title',''));closeConti();return ok`));
+  // 2026-12-05 첫 화면 새 판: 이번 주 예배가 있으면 위에 '이어서 만들기' (시안 C) · 이전 예배에 첫 장 그림 칸
+  is('이번 주 예배가 있으면 "이어서 만들기" → 그 예배가 열림',await ev(`window.PV=curSess;saveSession();const now=Date.now();SESS.push({id:'wk1',name:sundayName(),created:now,updated:now,text:'은혜 아니면\\n살아갈 수 없네',results:[{title:'은혜 아니면',sections:[{label:'1절',slides:[['은혜 아니면','살아갈 수 없네']]}]}],verseIn:'',bTitle:'',dirty:false});store.set('sessions',SESS);openStart();await W(400);const w=$('contiWk'),ok=!w.hidden&&w.textContent.includes(sundayName())&&w.textContent.includes('1곡');w.querySelector('button').click();await W(400);return ok&&curSess==='wk1'&&!$('contibox').classList.contains('on')`));
+  is('이번 주 예배가 없으면 안 보임 · 순서 넣기 창에선 안 보임',await ev(`loadSession(PV);await W(200);SESS=SESS.filter(x=>x.id!=='wk1');store.set('sessions',SESS);const sn=sundayName;sundayName=()=>'이런 이름 예배 없음';openStart();await W(300);const a=$('contiWk').hidden;sundayName=sn;closeConti();openConti();await W(200);const b=$('contiWk').hidden;closeConti();return a&&b`));
+  is('이전 예배마다 첫 장 그림 칸',await ev(`openStart();await W(300);const ls=[...document.querySelectorAll('#contiHistList li')].filter(l=>l.querySelector('button'));const r=ls.length>0&&ls.every(l=>l.querySelector('.hth'));closeConti();return r`));
   // 2번 뒤: 편집 칸 숫자가 % 표시·화살표에 가리지 않음 (순서 상자 '모양' 탭 그림자·둥글기, 좁은 폭·기본 폭)
   await ev(`closeConti&&closeConti();setPage('slides');addInfo('notice');addInfo('text');Object.assign(INFO[INFO.length-1],{title:'신앙고백',body:'나는 전능하신 하나님을 믿사오며'});renderShots();await W(900);return 1`);
   for(const w of [260,292]){

@@ -43,7 +43,7 @@ try{
   await ev(`const g=$('gate'),h=()=>g.classList.remove('on');h();new MutationObserver(h).observe(g,{attributes:true,attributeFilter:['class']});document.documentElement.dataset.theme='light';$('toast').style.display='none';for(const k of ['song','word','info'])if(LOOK[k]){LOOK[k].footer='';LOOK[k].footerOn=false;}setPage('song')`);await z(900);
   // 예배 준비
   await ev(`$('contiOff').checked=false;openStart()`);await z(700);
-  await cap('plan','사진이나 글을 넣어요','#contiCardImg',1060,'#contibox .lcard');
+  await cap('plan','사진이나 글을 넣어요','#contiDrop0',1060,'#contibox .lcard');
   await ev(`setContiMode('form');CF=[{t:'cover',v:'주일 예배'},{t:'song',v:'만복의 근원 하나님'},{t:'notice',l:'대표기도',v:'○○○ 장로'},{t:'word',v:'요한복음 3:16'},{t:'sermon',v:'세상을 사랑하신 하나님',w:'○○○ 목사'}];renderCF()`);await z(600);
   await cap('plan','읽은 순서를 확인해요','#cfList',1060,'#contibox .lcard');
   await cap('plan','다음을 눌러요','#cfNext',1060,'#contibox .lcard');
