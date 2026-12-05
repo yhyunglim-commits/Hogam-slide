@@ -226,7 +226,6 @@ label.fl{display:block;}
 
 .edcol{min-width:0}
 .songcopy{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-#songCopy .chipw{flex:1 1 220px} /* 곡 칩 폭을 맞춰 들쭉날쭉하지 않게 (점검 D-7) */
 #wTabs .stag{border-radius:999px;padding:1px 7px;font-size:12px;font-weight:700} /* 꼬리표는 둥근 알약 하나로 (점검 E-1) */
 .aditem textarea{border-color:transparent!important;background:var(--sunken)!important} /* 테두리 세 겹 → 두 겹 (점검 A-6) */
 #colSong .pb{padding-bottom:28px;-webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);mask-image:linear-gradient(#000 calc(100% - 24px),transparent)} /* 아래로 더 있음을 흐림으로 (점검 A-10) */
@@ -1279,6 +1278,7 @@ details.look summary{cursor:pointer;list-style:none;display:flex;align-items:cen
 #songCopy .chipw .chip{font-size:13px;font-weight:600;padding:0 4px 0 12px;color:var(--text2)}
 #songCopy .chipw.on{border-color:var(--blue,#007AFF);box-shadow:0 0 0 1px var(--blue,#007AFF);background:rgba(0,122,255,.06)!important}
 #songCopy .chipw.on .chip{color:var(--blue,#007AFF)}
+#songCopy{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}#songCopy .chipw{min-width:0}#songCopy .chipw .chip{display:block;flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;line-height:32px} /* 곡 단추는 칸 폭에 맞춰 2~3열, 긴 제목은 … (12-05 호감, D-7 고침) */
 .edscroll.win .hl{will-change:transform}
 .wtabs{margin:10px 18px 0;width:max-content}
 .wtabs button b{margin-left:6px;font-size:12px;color:var(--text3)}
@@ -4455,7 +4455,7 @@ function refreshOutMeta(){autosize();if(typeof autosizeWord==='function')autosiz
   if(songTab>=ch.length)songTab=ch.length?ch.length-1:0;if(songTab<0)songTab=0;setTimeout(renderSongFmt,0);
   if(ch.length)ch.forEach((c,i)=>{const w=document.createElement('span');w.className='chipw'+(songTab===i?' on':'');
     const name=esc((c.split('\n')[0]||'').replace(/^\d+\.\s*/,'').slice(0,22));
-    w.innerHTML=`<button class="chip" data-c aria-label="${i+1}번 ${name} 탭" title="눌러서 이 곡만 보기 · 끌어서 순서 바꾸기"><b>${i+1}.</b> ${name}</button><button class="chipc" data-cp aria-label="${i+1}번 ${name} 자막 복사" title="이 곡 자막만 복사"><i class="ph ph-copy" aria-hidden="true"></i></button><button class="chipx" data-x aria-label="${i+1}번 ${name} 결과에서 지우기">×</button>`;
+    w.innerHTML=`<button class="chip" data-c aria-label="${i+1}번 ${name} 탭" title="${name} · 눌러서 이 곡만 보기 · 끌어서 순서 바꾸기"><b>${i+1}.</b> ${name}</button><button class="chipc" data-cp aria-label="${i+1}번 ${name} 자막 복사" title="이 곡 자막만 복사"><i class="ph ph-copy" aria-hidden="true"></i></button><button class="chipx" data-x aria-label="${i+1}번 ${name} 결과에서 지우기">×</button>`;
     w.querySelector('[data-c]').onclick=()=>selectSongTab(i);w.querySelector('[data-cp]').onclick=()=>copy(c);
     w.querySelector('[data-x]').onclick=()=>removeChunk(i);box.appendChild(w);});
   setTimeout(setEdMax,0);
