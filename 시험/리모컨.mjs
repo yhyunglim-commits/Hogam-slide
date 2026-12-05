@@ -109,6 +109,50 @@ try{
   is('작은 폰에서도 다음 단추가 화면 안 · 띠가 옆으로 안 넘침',fit2.go&&fit2.strip,JSON.stringify(fit2));await shot('r4-small.png',B);
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true},B);await z(300);
 
+  // 무대 화면 (12-05): 지금 글 크게 · 다음 글 · 시계 · 타이머 · 넘기는 단추 없음
+  {const say=async i=>ev(`return LIVE.slides[${i}]?.say||''`);
+   await ev(`$('rmStageTog').click();return 1`,B);
+   is('무대 화면으로 바꾸면 넘기기 단추가 사라지고 주소가 #stage',await ev(`return $('rmbox').classList.contains('stage')&&!$('rmGo').offsetParent&&!!$('rmStage').offsetParent&&location.hash==='#stage'&&$('rmStageTog').getAttribute('aria-pressed')==='true'`,B));
+   const s1=await say(1),s2=await say(2);
+   is(`송출 장마다 무대용 글이 있음 (2번째 장: ${JSON.stringify(s1.slice(0,30))})`,!!s1&&!/\*\*/.test(s1)&&!/\/\/\s*$/m.test(s1));
+   is('무대에 지금 글과 다음 글이 송출과 같게 보임',await until(`$('stNow').textContent===${JSON.stringify(s1)}&&$('stNext').textContent===${JSON.stringify(s2)}`,B));
+   is('시계가 보임',await ev(`return /^(오전|오후) [0-9]{1,2}:[0-9]{2}$/.test($('stClock').textContent)`,B));
+   await ev(`liveMove(2)`);is('컴퓨터에서 넘기면 무대 글도 따라감',await until(`$('stNow').textContent===${JSON.stringify(s2)}&&$('stNowT').textContent.startsWith('3 / ')`,B));
+   await ev(`$('stTimer').click();document.querySelector('#stPick [data-min="10"]').click();return 1`,B);
+   is('타이머 10분을 누르면 10:00부터 줄어듦',await until(`/^(10:00|9:5\d)$/.test($('stTimer').textContent)`,B,3000));
+   is('1분 남으면 노란색, 넘으면 빨간색 +시간',await ev(`store.set('stEnd',Date.now()+30e3);stTime();const a=$('stTimer').classList.contains('low');store.set('stEnd',Date.now()-65e3);stTime();return a&&$('stTimer').classList.contains('over')&&$('stTimer').textContent.startsWith('+1:0')`,B));
+   is('타이머 끄기',await ev(`$('stTimer').click();document.querySelector('#stPick [data-min="0"]').click();return $('stTimer').textContent==='타이머'&&!store.get('stEnd',0)`,B));
+   await ev(`$('lvBlack').click()`);is('검은 화면이면 무대에 알리고 글을 흐리게',await until(`$('stState').textContent==='검은 화면'&&$('rmbox').classList.contains('stdim')`,B));
+   await ev(`$('lvBlack').click()`);await until(`!$('rmbox').classList.contains('stdim')`,B);
+   await ev(`$('lvRm').click()`);await z(600);is('폰 리모컨을 꺼도 무대 글은 계속 나옴',await ev(`return $('stNow').textContent===${JSON.stringify(s2)}&&!$('stState').textContent`,B));await ev(`$('lvRm').click()`);
+   // 모든 화면 (12-05): 송출 조작 화면에서 예배당·OBS·무대·로비를 한눈에
+   await ev(`$('lvAll').click();return 1`);
+   is('모든 화면을 누르면 네 칸이 보임',await ev(`const b=$('lvAllBox');return !b.hidden&&b.querySelectorAll('figure').length===4&&$('lvAll').getAttribute('aria-pressed')==='true'`));
+   is('예배당 칸에 지금 장이 그려지고 몇 번째인지',await until(`(()=>{const f=document.querySelector('#lvAllBox [data-k=main]'),d=f.querySelector('canvas').getContext('2d').getImageData(0,0,640,360).data;let n=0;for(let i=0;i<d.length;i+=400)if(d[i]+d[i+1]+d[i+2]>40)n++;return n>30&&f.querySelector('figcaption span').textContent.startsWith((LIVE.i+1)+' / ');})()`,A,5000));
+   is('무대 칸: 무대 기기 1대 · 지금 글',await until(`(()=>{const f=document.querySelector('#lvAllBox [data-k=stage]');return f.querySelector('figcaption span').textContent==='무대 기기 1대 연결'&&f.querySelector('.sn').textContent===LIVE.slides[LIVE.i].say;})()`,A,12000));
+   is('무대 기기는 폰 리모컨 수에서 빠짐',await ev(`rmCount();const n=[...rmPhones.keys()].filter(k=>!rmStages.has(k)).length;return rmStages.size===1&&$('lvRmT').textContent===(n?'폰 리모컨 '+n+'대 연결':'폰 리모컨')&&n===rmPhones.size-1`));
+   is('OBS 칸: 꺼져 있으면 꺼짐이라고',await ev(`return document.querySelector('#lvAllBox [data-k=obs] figcaption span').textContent==='꺼짐'`));
+   is('로비 칸: 안 열려 있으면 안내와 열기 단추',await ev(`const f=document.querySelector('#lvAllBox [data-k=lobby]');return f.querySelector('p').textContent.includes('열려 있지 않아요')&&!!$('lvLobby').offsetParent`));
+   await ev(`INFO.push(Object.assign(newInfo('ad'),{title:'교회 소식',body:'새가족 환영회'}));store.set('lobbySec',5);lbOpen();return 1`);
+   is('로비를 열면 로비 칸에 광고가 보이고 열기 단추가 숨음',await until(`(()=>{const f=document.querySelector('#lvAllBox [data-k=lobby]'),d=f.querySelector('canvas').getContext('2d').getImageData(0,0,640,360).data;let n=0;for(let i=0;i<d.length;i+=40)if(d[i]+d[i+1]+d[i+2]>40)n++;return n>30&&!f.querySelector('p').textContent&&f.querySelector('figcaption span').textContent==='광고 1 / 1 · 5초마다'&&!$('lvLobby').offsetParent;})()`,A,15000));
+   await ev(`lbStop(true);INFO.pop();return 1`);
+   await ev(`$('lvBlack').click()`);is('검은 화면이면 예배당 칸도 검은 화면',await until(`document.querySelector('#lvAllBox [data-k=main] figcaption span').textContent==='검은 화면'`,A,4000));await ev(`$('lvBlack').click()`);
+   is('펼쳐도 지금 장 큰 그림과 다음 단추가 화면 안',await ev(`const a=$('lvNow').getBoundingClientRect(),g=$('lvGo').getBoundingClientRect();return a.height>150&&g.bottom<=innerHeight`));
+   is('송출 조작 위 줄: ON AIR가 어떤 단추도 가리지 않음 (편집 칸 접힘·펼침 모두)',await ev(`const ov=()=>{const o=$('lvSt').getBoundingClientRect();return [...document.querySelectorAll('.lvtop button')].filter(b=>b.offsetParent).some(b=>{const r=b.getBoundingClientRect();return r.right>o.left+1&&r.left<o.right-1&&r.bottom>o.top&&r.top<o.bottom;});};const was=document.body.classList.contains('lkhide');document.body.classList.add('lkhide');const a=ov();document.body.classList.remove('lkhide');const b=ov();document.body.classList.toggle('lkhide',was);return $('lvSt').classList.contains('on')&&!a&&!b`));
+   if(SHOT)await shot('r6-all.png',A);
+   await ev(`$('lvAll').click();return 1`);is('다시 누르면 접히고 기억함',await ev(`return $('lvAllBox').hidden&&store.get('lvAll',true)===false`));
+   await send('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false},B);await z(400);
+   const big=await ev(`const p=$('stNow'),b=p.parentElement;return {fs:parseFloat(getComputedStyle(p).fontSize),fit:p.scrollHeight<=b.clientHeight+2&&b.getBoundingClientRect().bottom<=innerHeight,w:Math.round(p.getBoundingClientRect().width)}`,B);
+   is(`큰 모니터(1920)에서 지금 글이 크게 · 화면 안 (${JSON.stringify(big)})`,big.fs>=90&&big.fit);
+   const long=await ev(`const o=rmS;rmS={...o,cur:{...o.cur,say:Array(10).fill('아주 긴 가사 한 줄이 이렇게 길게 이어져요').join('\\n')},next:{...o.next,say:Array(5).fill('다음 장도 긴 가사 줄').join('\\n')}};rmDraw();const p=$('stNow'),b=p.parentElement,n=$('stNextL');const r={fs:parseFloat(getComputedStyle(p).fontSize),fit:b.getBoundingClientRect().bottom<=innerHeight+1&&p.getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom+1&&n.getBoundingClientRect().bottom<=innerHeight+1};rmS=o;rmDraw();return r`,B);
+   is(`긴 가사(10줄)는 글자가 줄어 화면 안에 다 들어감 (${JSON.stringify(long)})`,long.fit&&long.fs<big.fs);await shot('r5-stage.png',B);
+   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true},B);await z(300);
+   const ph=await ev(`const p=$('stNow'),b=p.parentElement,n=$('stNextL');return {fit:b.getBoundingClientRect().bottom<=innerHeight+1&&n.getBoundingClientRect().bottom<=innerHeight+1,over:document.scrollingElement.scrollWidth<=innerWidth}`,B);
+   is(`폰에서도 무대 화면이 넘치지 않음 (${JSON.stringify(ph)})`,ph.fit&&ph.over);
+   await ev(`$('rmStageTog').click();return 1`,B);
+   is('리모컨으로 돌아오면 넘기기 단추가 다시 보이고 주소에서 #stage가 빠짐',await ev(`return !$('rmbox').classList.contains('stage')&&!!$('rmGo').offsetParent&&location.hash!=='#stage'`,B));
+   is('송출 화면에 무대 화면 주소 단추',await ev(`$('lvStage').click();await new Promise(r=>setTimeout(r,300));return /무대 화면 주소/.test($('toast').textContent)`));
+   await ev(`liveMove(1)`);await until(`rmS.i===1`,B);}
   // 송출 컴퓨터에서 리모컨 끄기
   await ev(`$('lvRm').click()`);is('끄면 폰 단추가 꺼지고 알림',await until(`$('rmGo').disabled&&!$('rmMsg').hidden&&$('rmMsg').textContent.includes('꺼 두었어요')`,B));
   await ev(`rmPost(rmCh,'cmd',{to:rmSrc,ph:'x',a:'next',from:1})`,B);await z(500);is('끈 동안 온 신호는 무시',await ev(`return LIVE.i`)===1);

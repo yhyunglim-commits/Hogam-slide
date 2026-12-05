@@ -1886,3 +1886,21 @@ language sql stable security definer set search_path = public as $$
     'log',      (select coalesce(sum(coalesce(pg_column_size(before), 0) + coalesce(pg_column_size(summary), 0)), 0) from public.edit_log where church_id = c));
 $$;
 revoke execute on function public.church_bytes(uuid) from public, anon, authenticated;
+
+-- ───────────── 23단계 추가 (2026-12-05): 무료 사진 찾기(Pixabay) 답 저장 ─────────────
+-- Pixabay 약속: 같은 찾기는 24시간 저장해 둔 답을 써요. 서버 기능(photos)만 읽고 써요(화면에선 못 봐요).
+-- 하루 지난 답은 매일 지워요. 교회·사람 정보는 안 남겨요(찾은 낱말과 Pixabay 답만).
+create table if not exists public.photo_cache (
+  k   text primary key check (char_length(k) <= 300),
+  v   jsonb not null,
+  at  timestamptz not null default now()
+);
+alter table public.photo_cache enable row level security;
+revoke all on public.photo_cache from public, anon, authenticated;
+grant select, insert, update, delete on public.photo_cache to service_role;
+create or replace function public.clear_old_photo_cache() returns void
+language sql security definer set search_path = public as $$
+  delete from public.photo_cache where at < now() - interval '1 day';
+$$;
+revoke execute on function public.clear_old_photo_cache() from public, anon, authenticated;
+select cron.schedule('hogam-clear-photo-cache', '20 19 * * *', 'select public.clear_old_photo_cache()');

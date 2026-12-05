@@ -160,6 +160,34 @@ try{
   is('예전 {d:0} 칸이 있는 예배도 그려짐',await ev(`const it=items()[0];SBG=textBg('〔순서〕 '+JSON.stringify({k:'bg',v:{song:{b:'advent-5',d:56},word:{b:'advent-5',d:56},info:{b:'advent-5',d:56},[bgKeyOf(it.s)]:{d:0}}}));let ok=true;try{px(it.s,it.si);}catch(e){ok=false;}const c=colorOnly(it.s);SBG={};return ok&&c`));
   is('색으로 바꾼 칸이 있어도 송출·내려받기 준비(배경 받기)가 멈추지 않음',await ev(`const it=items()[0];SBG={song:{b:'k:#112233',d:0},[bgKeyOf(it.s)]:{off:1,was:{b:'advent-5',d:20}}};let ok=true;try{await bgReady();ok=bgUsed().every(b=>typeof b==='string');}catch(e){ok=false;}SBG={};return ok`));
   is('꾸민 글자 조각의 이름(k)이 비면 버림',await ev(`return runClean({t:'가',s:{weight:700}})===null&&!!runClean({t:'가',k:'ibody',s:{weight:700}})`));
+  // 무료 사진 찾기 (12-05): 서버 흉내 · 찾기 · 더 보기 · 고르면 올리기 길로 · 사진 제공 표시 · 교회 알림
+  await ev(`window.PXC=[];window.PXT=document.createElement('canvas');PXT.width=1920;PXT.height=1080;{const x=PXT.getContext('2d');x.fillStyle='#4a7';x.fillRect(0,0,1920,1080);}
+    window.PXJ=await new Promise(r=>PXT.toBlob(b=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(b);},'image/jpeg',.8));
+    Object.defineProperty(sb,'functions',{configurable:true,value:{invoke:async(name,{body})=>{PXC.push([name,body]);if(name!=='photos')return{data:null,error:{message:'x'}};
+      if(body.get)return{data:{mime:'image/jpeg',data:PXJ,by:'Kim'},error:null};
+      if(body.q==='없음')return{data:{photos:[],more:false},error:null};
+      if(body.q==='고장')return{data:{error:'사진 검색이 잠시 붐벼요. 조금 뒤에 다시 해 주세요'},error:null};
+      const n=(body.page-1)*24;return{data:{photos:Array.from({length:24},(_,i)=>({id:n+i+1,by:'작가'+(n+i+1),alt:'하늘',t:'https://pixabay.com/get/g'+(n+i+1)+'_340.jpg',p:'https://cdn.pixabay.com/photo/'+(n+i+1)+'_150.jpg'})).concat([{id:'1;x',t:'https://evil.example/x.jpg'},{id:999,t:'javascript:1'}]),more:body.page<2},error:null};}}});
+    $('bgDlg').close();DB={};BGC=[];window.FULL=0;sb.rpc=async()=>({data:{mb_limit:50,bytes:JSON.stringify(DB).length}});await bgOpen(gr('곧 오소서'));await W(200);[...$('bgTabs').children].find(b=>b.textContent==='무료 사진').click();await W(100);return 1`);
+  is('배경 보관함에 "무료 사진" 탭 · 찾기 칸 · 추천 낱말 · 사진 제공 Pixabay',await ev(`const L=$('bgList');return !!L.querySelector('.pxf input[type=search]')&&L.querySelectorAll('.pxtry .chip2').length===8&&/사진 제공 Pixabay/.test(L.querySelector('.pxby').textContent)&&L.querySelector('.pxby a').href==='https://pixabay.com/'`));
+  await ev(`$('bgList').querySelector('.pxtry .chip2').click();await W(400);return 1`);
+  is('추천 낱말을 누르면 찾아서 24장 · 이상한 주소는 버림',await ev(`const b=[...$('bgList').querySelectorAll('[data-px]')];return PXC.at(-1)[1].q==='하늘'&&b.length===24&&b.every(x=>['https://pixabay.com/','https://cdn.pixabay.com/'].some(h=>x.querySelector('img').src.startsWith(h)))`));
+  is('작은 그림이 만료되면 미리보기 그림으로 바꿔 보여 줌',await ev(`const im=$('bgList').querySelector('[data-px="2"] img');im.dispatchEvent(new Event('error'));return im.src==='https://cdn.pixabay.com/photo/2_150.jpg'`));
+  is('사진마다 작가 이름',await ev(`return $('bgList').querySelector('[data-px="1"]').textContent.includes('작가1')`));
+  await ev(`$('bgList').querySelector('.pxmore').click();await W(400);return 1`);
+  is('더 보기 → 48장 · 끝이면 더 보기 없음',await ev(`return $('bgList').querySelectorAll('[data-px]').length===48&&PXC.at(-1)[1].page===2&&!$('bgList').querySelector('.pxmore')`));
+  await ev(`const f=$('bgList').querySelector('.pxf');f.querySelector('input').value='없음';f.requestSubmit();await W(400);return 1`);
+  is('없으면 "찾은 사진이 없어요"',await ev(`return $('bgList').querySelector('.pxmsg').textContent.includes('찾은 사진이 없어요')&&!$('bgList').querySelector('[data-px]')`));
+  await ev(`const f=$('bgList').querySelector('.pxf');f.querySelector('input').value='고장';f.requestSubmit();await W(400);return 1`);
+  is('서버가 못 하면 그 말을 그대로',await ev(`return $('bgList').querySelector('.pxmsg').textContent.includes('붐벼요')`));
+  if(SHOT){await ev(`const f=$('bgList').querySelector('.pxf');f.querySelector('input').value='하늘';f.requestSubmit();await W(600);return 1`);await shot('9-pixabay.png',S);}
+  await ev(`const f=$('bgList').querySelector('.pxf');f.querySelector('input').value='하늘';f.requestSubmit();await W(400);$('bgList').querySelector('[data-px="3"]').click();await W(900);return 1`);
+  is('고르면 서버에 그 사진 번호만 보냄',await ev(`return JSON.stringify(PXC.at(-1)[1])==='{"get":"3"}'`));
+  is('올리기 전 확인(크기·남은 용량)이 나옴 · 이름에 작가와 Pixabay',await ev(`const t=$('bgList').querySelector('.bgup').textContent;return t.includes('남은 용량')&&t.includes('Kim · Pixabay')&&!libs().length`));
+  await ev(`$('bgList').querySelector('.bgup .pri').click();return 1`);await until(`BGC.length===1`);await z(400);
+  is('올리면 우리 교회 사진으로 담기고 바로 골라짐',await ev(`return libs().length===2&&BGC[0].name==='Kim · Pixabay'&&bgSel===BGC[0].id&&!$('bgGo').disabled`));
+  is('사진 찾기에도 지금 교회를 알림(x-church) · 읽기 전용이면 막음',await ev(`const f0=window.fetch;let h=null;window.fetch=async(u,o)=>{h=new Headers(o.headers).get('x-church');return new Response('{}')};const c0=CH;CH='11111111-2222-3333-4444-555555555555';await churchFetch('https://x/functions/v1/photos',{method:'POST'});const a=h===CH;VIEW={id:'v'};const r=await churchFetch('https://x/functions/v1/photos',{method:'POST'});const j=await r.json();VIEW=null;CH=c0;window.fetch=f0;return a&&r.status===403&&j.error.includes('사진')`));
+  is('읽기 전용이면 찾기를 안 부름',await ev(`const n=PXC.length;VIEW={id:'v'};await pxFind('바다');VIEW=null;return PXC.length===n`));
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,200)));
 }catch(e){bad++;console.log('멈춤',e.message);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);
