@@ -2835,6 +2835,7 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 .bgit>button[aria-pressed=true]{box-shadow:0 0 0 3px var(--pri);color:var(--text)}.bgit img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--sunken)}.bgsw{display:grid;place-items:center;width:100%;aspect-ratio:16/9;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);color:#fff;font-size:22px;text-shadow:0 1px 3px rgba(0,0,0,.5)}.bgcol{position:absolute;left:12px;top:40px;width:1px;height:1px;opacity:0;pointer-events:none}
 .bgit .bgdel{position:absolute;right:9px;top:9px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;cursor:pointer}
 .bgup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+/* PPT 안내 (12-06) */.pptdlg h2{margin:0 0 8px;font-size:19px}.pptdlg .lead{margin:0 0 12px;font-size:14px;line-height:1.55;color:var(--text2)}.pptsteps{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.pptsteps li{display:grid;gap:3px;padding:10px 12px;border-radius:10px;background:var(--glass)}.pptsteps b{font-size:13px}.pptsteps span{font-size:13px;color:var(--text2)}.pptdlg .hint{margin:0 0 16px;line-height:1.55}.pptrow{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.pptrow #pptLyr{margin-right:auto}
 /* 무료 사진 (12-05) */.pxf{display:flex;gap:8px;margin:4px 0 10px}.pxf input{flex:1;min-width:0;height:36px}.pxtry{display:flex;flex-wrap:wrap;gap:6px}.pxtry+.bgup{margin:10px 0 4px}.pxmsg{margin:12px 0}.pxmore{display:block;margin:14px auto 0}.pxby{margin:16px 0 4px}.pxby a{color:inherit;text-decoration:underline}.bgup .hint{margin:0}
 .bgside{padding:16px 20px;background:var(--sunken);display:grid;gap:14px;align-content:start}.bgside canvas{width:100%;aspect-ratio:16/9;border-radius:7px;background:#000;display:block}
 .bgpg{display:flex;align-items:center;justify-content:space-between;gap:8px}.bgpg .hint{margin:0;text-align:center}
@@ -2956,9 +2957,9 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
           <div class="acts tools"><button class="tbtn" id="addTextSong" data-tip="가사 붙여 넣기" aria-label="가사 붙여 넣기"><i class="ph ph-clipboard-text" aria-hidden="true"></i></button><button class="tbtn danger" id="clearSongs" data-tip="비우기" aria-label="비우기"><i class="ph ph-trash" aria-hidden="true"></i></button></div></div>
         <div class="pb">
           <label class="drop" id="drop">
-            <input type="file" id="bulkIn" accept="image/*,application/pdf" multiple hidden>
+            <input type="file" id="bulkIn" accept="image/*,application/pdf,.pptx,.ppt,.key,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple hidden>
             <span class="ic"><i class="ph ph-upload-simple" aria-hidden="true"></i></span>
-            <span><strong>악보 올리기</strong><span>사진·PDF</span></span>
+            <span><strong>악보 올리기</strong><span>사진·PDF·PPT</span></span>
           </label>
           <div class="libpick"><span><i class="ph ph-magnifying-glass" aria-hidden="true"></i></span><input type="search" id="libQuick" placeholder="보관함에서 곡 찾아 넣기 (제목·초성·찬송가 번호)" autocomplete="off" aria-label="보관함에서 곡 찾아 넣기"><div class="libdrop hidden" id="libDrop"></div></div>
           <ol class="setlist" id="setlist"></ol>
@@ -3577,6 +3578,11 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 <dialog class="newsdlg" id="newsDlg" aria-labelledby="newsT"><div class="newstop"><b>NEW</b><span class="newsver" id="newsV"></span></div><h2 id="newsT"></h2><ul class="newsul" id="newsB"></ul><div class="newsbt"><button type="button" class="btn" id="newsMan">호감 매뉴얼 보기</button><button type="button" class="btn pri" id="newsOk" autofocus>확인</button></div></dialog>
 
 <div hidden id="liveHome"><div class="rg rglive" id="rgLive"><button type="button" id="dlLive" title="예배당 화면에 바로 띄우기"><i class="ph-fill ph-broadcast" aria-hidden="true"></i><span>송출</span></button></div></div>
+<dialog class="maildlg pptdlg" id="pptDlg" aria-labelledby="pptT"><form method="dialog"><h2 id="pptT">PPT를 PDF로 저장해서 올려요</h2>
+  <p class="lead" id="pptWhy"></p>
+  <ol class="pptsteps"><li><b>파워포인트 (Windows)</b><span>파일 › 내보내기 › PDF/XPS 문서 만들기 › 게시</span></li><li><b>파워포인트 (Mac)</b><span>파일 › 내보내기 › 파일 형식 PDF › 내보내기</span></li><li><b>키노트</b><span>파일 › 다음으로 내보내기 › PDF › 저장</span></li><li><b>구글 프레젠테이션</b><span>파일 › 다운로드 › PDF 문서</span></li></ol>
+  <p class="hint">PDF는 쪽마다 한 장이 되고 모양은 원본 그대로예요. 글은 고칠 수 없어요.<br>가사를 고쳐 쓰려면 .pptx로 저장해서 찬양의 ‘악보 올리기’에 넣어요. 글만 가져와 호감 테마로 입혀요.</p>
+  <div class="pptrow"><button type="button" class="btn" id="pptLyr" hidden>글만 찬양으로 가져오기</button><button type="submit" class="btn">닫기</button><button type="button" class="btn pri" id="pptPdf">PDF 고르기</button></div></form></dialog>
 <dialog class="maildlg" id="lvDlg" aria-labelledby="lvDlgT"><form method="dialog"><h2 id="lvDlgT">송출 시작</h2>
   <p class="lead" id="lvPrep" role="status"></p><div class="lvscreens" id="lvScr"></div>
   <p class="hint">송출 중에 이 컴퓨터에서 편집한 내용은 바로 나가요. 팀원이 고친 것은 불러오거나 '반영'을 눌러야 나가요.</p>
@@ -3995,10 +4001,46 @@ drop.addEventListener('drop',ev=>addSongFiles(ev.dataTransfer.files));
 $('bulkIn').addEventListener('change',()=>{addSongFiles($('bulkIn').files);$('bulkIn').value='';});
 async function addSongFiles(files){
   const list=[...files].sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}));
-  for(const f of list){try{const pages=await fileToPages(f);if(pages.length)songs.push(newSong({pages,fileName:f.name}));}catch(e){$('convStatus').className='status err';$('convStatus').textContent=f.name+': '+(e.message||e);}}
+  for(const f of list){if(/\.pptx$/i.test(f.name)){let sl;try{sl=await pptxSlides(f);}catch(e){pptHelp(`${f.name}: ${e.message}`,$('bulkIn'));continue;}
+      const s=pptSong(f,sl);if(!s){pptHelp(`${f.name}: 글이 없는 PPT예요 (그림으로 만든 PPT).`,$('bulkIn'));continue;}songs.push(s);saveToLib(s,{auto:true});continue;}
+    if(/\.(ppt|key)$/i.test(f.name)){pptHelp(`${f.name}: 예전 PPT(.ppt)·키노트 파일은 바로 못 읽어요.`,$('bulkIn'));continue;}
+    try{const pages=await fileToPages(f);if(pages.length)songs.push(newSong({pages,fileName:f.name}));}catch(e){$('convStatus').className='status err';$('convStatus').textContent=f.name+': '+(e.message||e);}}
   renderSongs();
   if(!busy)readSongs();
 }
+/* ---- PPT 가져오기 (12-06, 호감 결정 1·3번): .pptx는 압축 파일이라 이 브라우저에서 풀어 장마다 글을 꺼내요(서버로 안 보내요).
+   한 장 = 한 화면, 모양은 호감 테마로. 예전 .ppt·키노트·그림 PPT는 PDF로 저장하는 법을 보여 줘요 ---- */
+async function unzipText(buf,want){const u8=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();let e=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break;}
+  if(e<0)throw new Error('zip');const n=dv.getUint16(e+10,true),out={};let p=dv.getUint32(e+16,true);
+  for(let k=0;k<n;k++){if(p+46>u8.length||dv.getUint32(p,true)!==0x02014b50)throw new Error('zip');
+    const flag=dv.getUint16(p+8,true),meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=td.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    if(!want(name))continue;if(flag&1)throw new Error('locked');
+    const st=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u8.subarray(st,st+cs);
+    if(meth===8)out[name]=td.decode(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else if(meth===0)out[name]=td.decode(raw);else throw new Error('zip');}
+  return out;}
+// 장 순서는 발표 순서(presentation.xml)대로, 숨긴 장·쪽 번호·날짜·바닥글은 빼요
+async function pptxSlides(f){if(f.size>300*1048576)throw new Error('파일이 너무 커요 (300MB까지)');let z;
+  try{z=await unzipText(await f.arrayBuffer(),n=>/^ppt\/(slides\/slide\d+\.xml|presentation\.xml|_rels\/presentation\.xml\.rels)$/.test(n));}
+  catch(e){throw new Error(e.message==='locked'?'암호가 걸린 PPT라 열 수 없어요.':'PPT 파일을 열 수 없어요.');}
+  const P=t=>new DOMParser().parseFromString(t||'<x/>','application/xml'),L=(d,t)=>[...d.getElementsByTagName('*')].filter(x=>x.localName===t),rel={};
+  for(const r of L(P(z['ppt/_rels/presentation.xml.rels']),'Relationship')){const t=r.getAttribute('Target')||'';rel[r.getAttribute('Id')]=t.startsWith('/')?t.slice(1):'ppt/'+t;}
+  let order=L(P(z['ppt/presentation.xml']),'sldId').map(x=>rel[[...x.attributes].find(a=>a.localName==='id'&&a.prefix)?.value]).filter(n=>n&&z[n]);
+  if(!order.length)order=Object.keys(z).filter(n=>n.startsWith('ppt/slides/')).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+  return order.map(n=>{const d=P(z[n]);if(d.documentElement.getAttribute('show')==='0')return null;const ls=[];
+    for(const sp of L(d,'sp')){if(['sldNum','dt','ftr'].includes(L(sp,'ph')[0]?.getAttribute('type')))continue;
+      for(const q of L(sp,'p')){let t='';for(const c of q.children){if(c.localName==='r')t+=L(c,'t').map(x=>x.textContent).join('');else if(c.localName==='br'){ls.push(t);t='';}}ls.push(t);}}
+    return ls.map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);}).filter(Boolean).slice(0,300);}
+// 글이 있는 장마다 한 화면. 첫 장이 한 줄뿐이면 제목 장으로 봐요. 너무 긴 장(6줄 넘게)은 나눠요
+function pptSong(f,slides){let sl=slides.filter(x=>x.length),title=f.name.replace(/\.[^.]+$/,'').trim();
+  if(sl.length>1&&sl[0].length===1&&sl[0][0].length<=40){title=sl[0][0];sl=sl.slice(1);}if(!sl.length)return null;
+  sl=sl.flatMap(x=>{if(x.length<=6)return[x];const o=[];for(let i=0;i<x.length;i+=FMT.lines)o.push(x.slice(i,i+FMT.lines));return o;});title=title.slice(0,60);
+  return newSong({mode:'text',title,fileName:f.name,text:sl.map(x=>x.join('\n')).join('\n\n'),status:'done',notes:['PPT의 장 나눔 그대로 가져왔어요 · 모양은 호감 테마로 입혀요'],
+    result:{title,linesUsed:FMT.lines,charsUsed:FMT.maxChars,sections:[{label:'',slides:sl}]}});}
+let pptFile=null,pptPick=null;
+function pptHelp(why,pick,f){pptPick=pick;pptFile=f&&/\.pptx$/i.test(f.name)?f:null;$('pptWhy').textContent=why;$('pptLyr').hidden=!pptFile;if(!$('pptDlg').open)$('pptDlg').showModal();}
+$('pptPdf').onclick=()=>{$('pptDlg').close();pptPick?.click();};
+$('pptLyr').onclick=async()=>{const f=pptFile;$('pptDlg').close();if(!f)return;setPage('song');await addSongFiles([f]);};
 $('addTextSong').onclick=()=>{songs.push(newSong({mode:'text'}));location.hash='songs';renderSongs();setTimeout(()=>{const t=document.querySelectorAll('.song textarea');t[t.length-1]?.focus();},50);};
 $('clearSongs').onclick=()=>{if(!songs.length)return;const before=songs;songs=[];renderSongs();toastUndo('찬양 목록을 비웠어요',()=>{songs=before;renderSongs();});};
 
@@ -4019,7 +4061,7 @@ function renderSongs(){
     else if(s.mode==='lib')cover=s.thumb?`<div class="cover" style="cursor:default"><img src="${esc(s.thumb)}" alt=""><span class="no">${i+1}</span></div>`:`<div class="cover text"><span class="no">${i+1}</span>보관함</div>`;
     else cover=`<div class="cover text"><span class="no">${i+1}</span>가사</div>`;
     const screens=s.result?s.result.sections.reduce((a,x)=>a+x.slides.length,0):0;
-    const sub=[LIB[s.title]?.vby&&s.mode==='lib'?'✓ 확인된 가사':'',s.mode==='score'?`${s.pages.length}쪽`:s.mode==='lib'?'':'붙여 넣은 가사',screens?`${screens}화면`:''].filter(Boolean).join(' · ');
+    const sub=[LIB[s.title]?.vby&&s.mode==='lib'?'✓ 확인된 가사':'',s.mode==='score'?`${s.pages.length}쪽`:s.mode==='lib'?'':/\.pptx$/i.test(s.fileName||'')?'PPT에서 가져온 가사':'붙여 넣은 가사',screens?`${screens}화면`:''].filter(Boolean).join(' · ');
     li.classList.toggle('flat',s.mode!=='score'&&!(s.mode==='lib'&&s.thumb)); // 그림 없는 곡은 한 줄 카드 (점검 D-2)
     li.innerHTML=`<button class="grip" aria-label="${i+1}번 곡 순서 옮기기 (끌거나 위·아래 화살표)">${GRIP}</button>${cover}<div class="body">
       <div class="top"><input type="text" placeholder="${s.mode==='score'?'곡 제목 — 비우면 악보에서 읽어요':'곡 제목'}" value="${esc(s.title)}" aria-label="${i+1}번 곡 제목"></div>
@@ -6428,7 +6470,7 @@ async function mediaReady(){const ps=[];for(const o of INFO)if(o.k==='media'&&MI
 async function mediaVideoUrl(mid){if(mediaUrl[mid])return mediaUrl[mid];try{const b=await mediaKv('readonly',s=>s.get('v:'+mid));if(b)return mediaUrl[mid]=URL.createObjectURL(b);}catch(e){}return null;}
 const pdfLib=async()=>{if(!window.pdfjsLib){await loadScript(['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js']);pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}return pdfjsLib;};
 async function mediaImport(f){if(!f)return;const name=f.name.replace(/\.[^.]+$/,'').slice(0,60),mid='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  if(/\.(pptx?|key)$/i.test(f.name)){toast('파워포인트·키노트는 PDF로 저장해서 올려 주세요 (파일 › PDF로 내보내기). 쪽마다 한 장이 돼요',12000);return;}
+  if(/\.(pptx?|key)$/i.test(f.name)){pptHelp(/\.pptx$/i.test(f.name)?'순서·광고에는 PPT 모양 그대로 넣어요. PDF로 저장해서 올려 주세요. 찬양 가사라면 글만 가져올 수도 있어요.':`${f.name}: 예전 PPT(.ppt)·키노트 파일은 PDF로 저장해서 올려 주세요.`,$('mediaIn'),f);return;}
   try{let pages=[],mk='image',dur=0;
     if(f.type.startsWith('video/')){mk='video';toast('동영상을 이 컴퓨터에 넣고 있어요…');
       const u=URL.createObjectURL(f),v=document.createElement('video');v.muted=true;v.preload='auto';v.src=u;await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(new Error('이 동영상은 열 수 없어요. mp4로 바꿔서 넣어 주세요'));});
