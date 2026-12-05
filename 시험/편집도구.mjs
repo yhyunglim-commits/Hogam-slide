@@ -24,7 +24,7 @@ const ev=async(e,s=S)=>{const r=await send('Runtime.evaluate',{expression:`(asyn
 const until=async(e,ms=40000,s=S)=>{const t=Date.now();while(Date.now()-t<ms){if(await ev(`return !!(${e})`,s).catch(()=>0))return true;await z(150);}return false;};
 let ok=0,bad=0;const is=(name,v)=>{v?ok++:bad++;console.log(v?'통과':'실패',name);};
 const key=async(k,code,s=S)=>{const vk={ArrowRight:39,ArrowLeft:37,Enter:13,' ':32}[k]||k.toUpperCase().charCodeAt(0);if(process.env.HEAD){await send('Page.bringToFront',{},s);await z(250);}for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:k,code:code||k,windowsVirtualKeyCode:vk},s);await z(350);};
-const open=async()=>{await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof liveRestore==='function'&&LOOK`);await z(1500);await ev(`$('gate').classList.remove('on')`);};
+const open=async()=>{await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof liveRestore==='function'&&LOOK`);await z(1500);await ev(`$('gate').classList.remove('on');if(document.body.classList.contains('lkhide'))$('lkTog').click()`);};  // 꾸미기 칸은 처음엔 접혀 있어요(12-05) → 펴고 시험
 // 송출 창 그림의 지문 (실제로 보이는 픽셀)
 const pix=s=>ev(`const c=document.getElementById('c'),d=c.getContext('2d').getImageData(0,0,1920,1080).data;let h=0;for(let i=0;i<d.length;i+=404)h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)|0;return h+':'+[...d.slice(0,3)]`,s);
 const shot=async(f,s)=>{if(SHOT)fs.writeFileSync(path.join(SHOT,f),Buffer.from((await send('Page.captureScreenshot',{format:'png'},s)).result.data,'base64'));};
@@ -135,6 +135,30 @@ try{
     if(SHOT){await ev(`$('tpR').scrollIntoView({block:'center'});return 1`);await shot(`num-${w}.png`,S);}
   }
   await ev(`document.documentElement.style.removeProperty('--lkw');return 1`);
+  // 2026-12-05 화면 구도 점검 반영 (A-1 띠 · A-2 세 칸 · B-2 저장 점 · C-1 사이드바 이름 · F-1 순서 칸 · H-2 삽입 맨 위)
+  is('A-1 아래 띠 높이만큼 세 칸이 짧아짐 (띠 값을 맨 위에서 읽음)',await ev(`setPage('song');await W(400);const p=()=>Math.max(...[...document.querySelectorAll('#pgSong>.panel')].map(e=>e.getBoundingClientRect().bottom));const a=p();document.documentElement.style.setProperty('--barsH','80px');await W(200);const b=p();document.documentElement.style.removeProperty('--barsH');return b<=innerHeight-80+2&&b<a`));
+  const triAt=async(w,h,open)=>{await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false},S);await z(300);return ev(`if(document.body.classList.contains('lkhide')===${open})$('lkTog').click();await W(400);return [document.body.classList.contains('tri2'),[...document.querySelectorAll('#pgSong>.panel')].filter(e=>e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().top))]`);};
+  {const a=await triAt(1440,860,true),b=await triAt(1280,800,false),c=await triAt(1280,800,true);
+   is(`A-2 세 칸: 1440 열림 ${a[0]?'두':'세'} 칸 · 1280 접힘 ${b[0]?'두':'세'} 칸 · 1280 열림 ${c[0]?'두':'세'} 칸`,!a[0]&&!b[0]&&c[0]&&new Set(b[1]).size===1);}
+  {const r=await triAt(1100,800,true);is('B-2 좁은 폭에선 저장 표시가 점만 (탭 글자와 안 겹침)',await ev(`return getComputedStyle($('savedAt')).fontSize==='0px'`));}
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:860,deviceScaleFactor:1,mobile:false},S);await ev(`if(document.body.classList.contains('lkhide'))$('lkTog').click();return 1`);await z(300);
+  is('C-1 접힌 사이드바 아이콘 밑에 이름 (새 예배·예배·곡)',await ev(`document.activeElement?.blur();await W(200);const g=e=>e&&getComputedStyle(e,'::after').content;return g($('newSess'))==='"새 예배"'&&g(document.querySelector('.railsec[data-sec=lib]>.ricon'))==='"곡"'`));
+  is('F-1 넣은 화면이 있으면 종류 카드는 접히고 "+ 화면 넣기"로 펼침',await ev(`setPage('info');await W(300);const vis=()=>!!$('infoAdd').offsetParent;const a=$('infoList').children.length>0&&!vis()&&!!$('iaTog').offsetParent;$('iaTog').click();const b=vis();$('iaTog').click();return a&&b&&!vis()`));
+  is('H-2 오른쪽 칸 첫 묶음이 삽입(테마·배경…)',await ev(`setPage('song');await W(500);const f=document.querySelector('#lookCtl .rg');return !!f&&f.classList.contains('tp-ins')`));
+  is('D-2 그림 없는 보관함 곡은 한 줄 카드',await ev(`setPage('song');await W(300);const ls=[...document.querySelectorAll('#setlist>li')];return !ls.length||ls.filter(l=>!l.querySelector('.cover img')&&!l.querySelector('label.cover')).every(l=>l.classList.contains('flat'))`));
+  // 12-05 호감: 편집 칸이 접혀 있어도 미리보기에서 항목을 누르면 칸이 열림 (두 번 누르기는 칸을 먼저 열고 글 고치기)
+  {const close=()=>ev(`edClear();if(!document.body.classList.contains('lkhide'))$('lkTog').click();await W(400);return 1`);
+   const at=()=>ev(`const c=[...document.querySelectorAll('.shotw canvas')].find(c=>c.offsetParent&&c._sc?.type==='song'&&edOf(c)?.lay?.regions?.some(q=>q.k==='lyrics')),r=edOf(c).lay.regions.find(q=>q.k==='lyrics');c.scrollIntoView({block:'center'});await W(150);const b=c.getBoundingClientRect(),sx=b.width/c.width,sy=b.height/c.height;return [b.left+(r.x+r.w/2)*sx,b.top+(r.y+r.h/2)*sy]`);
+   const click=async(pt,n)=>{for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,x:pt[0],y:pt[1],button:'left',clickCount:n},S);};
+   await ev(`setPage('slides');await W(600);return 1`);await close();
+   let pt=await at();await click(pt,1);await z(200);const early=await ev(`return document.body.classList.contains('lkhide')`);await z(600);
+   const r1=await ev(`const c=edCv();const b=c&&c.getBoundingClientRect();return [document.body.classList.contains('lkhide'),$('pbar').offsetWidth>0,!!(b&&b.bottom>0&&b.top<innerHeight&&b.right<=innerWidth-$('pbar').offsetWidth+2)]`);
+   is(`한 번 누르면 반 초 뒤 편집 칸이 열리고 고른 장이 가려지지 않음 (바로 ${early?'접힘':'열림'} · 뒤 ${r1[0]?'접힘':'열림'} · 장 보임 ${r1[2]})`,early&&!r1[0]&&r1[1]&&r1[2]);
+   await close();pt=await at();await click(pt,1);await z(120);await click(pt,2);await z(700);
+   const r2=await ev(`const e=[$('sbInl'),$('sbRich')].find(x=>x&&!x.hidden&&x.offsetWidth>0),c=edCv();if(!e||!c)return [document.body.classList.contains('lkhide'),!!e,!!c];const a=e.getBoundingClientRect(),b=c.getBoundingClientRect();return [document.body.classList.contains('lkhide'),true,a.left>=b.left-4&&a.right<=b.right+4&&a.top>=b.top-4&&a.top<=b.bottom]`);
+   is(`두 번 누르면 칸이 열린 뒤 글 고치는 칸이 그 장 위에 맞게 뜸 (${JSON.stringify(r2)})`,!r2[0]&&r2[1]&&r2[2]);
+   await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27},S);await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27},S);await z(300);
+   await ev(`if(document.body.classList.contains('lkhide'))$('lkTog').click();return 1`);}
   is('스크립트 오류 없음',!errs.length);if(errs.length)console.log(errs.slice(0,3));
 }catch(e){bad++;console.log('멈춤',e.stack);await z(3000);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);
