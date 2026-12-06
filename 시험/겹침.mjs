@@ -31,18 +31,30 @@ const shot=async(f,s)=>{if(SHOT)fs.writeFileSync(path.join(SHOT,f),Buffer.from((
 try{
   await ev(`localStorage`).catch(()=>{});await send('Page.navigate',{url:base},S);await z(2500);
   await ev(`sessionStorage.setItem('cj_church','test-church')`);await open();
-  await ev(`for(const [id,v] of [['outText','만복의 근원 하나님\\n온 백성 찬송 드리고\\n\\n저 천사여 찬송하세\\n찬송 성부 성자 성령\\n\\n아멘 아멘\\n아멘'],['wordText','요한복음 3:16\\n하나님이 세상을 이처럼 사랑하사\\n독생자를 주셨으니\\n\\n이는 저를 믿는 자마다\\n멸망치 않고 영생을 얻게'],['quoteText','시편 23:1\\n여호와는 나의 목자시니\\n내가 부족함이 없으리로다']]){const e=$(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}
+  const seed=async()=>{await ev(`for(const [id,v] of [['outText','만복의 근원 하나님\\n온 백성 찬송 드리고\\n\\n저 천사여 찬송하세\\n찬송 성부 성자 성령\\n\\n아멘 아멘\\n아멘'],['wordText','요한복음 3:16\\n하나님이 세상을 이처럼 사랑하사\\n독생자를 주셨으니\\n\\n이는 저를 믿는 자마다\\n멸망치 않고 영생을 얻게'],['quoteText','시편 23:1\\n여호와는 나의 목자시니\\n내가 부족함이 없으리로다']]){const e=$(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}
     LOOK.quote.quoteStyle='caption';setPage('slides')`);await z(1500);
-  await ev(`window.W=ms=>new Promise(r=>setTimeout(r,ms));const K=['notice','sermon','ad','text','cover','notice','notice','notice','notice','notice','notice','notice','notice','notice','notice','notice','notice'];INFO=K.map((k,i)=>({id:'z'+i,k,title:'아주 긴 제목이 들어간 순서 '+i+' 사도행전에서 가르침 받는 오순절 신앙',body:k==='notice'?'특별기도'+i+'\\n총회증경회장 심덕원 목사':'긴 본문 '+i+'\\n둘째 줄',who:'총회장 정동균 목사',ref:'사도행전 1장 3-8절'}));infoSel=0;saveInfo();return 1`);
+  await ev(`window.W=ms=>new Promise(r=>setTimeout(r,ms));const K=['notice','sermon','ad','text','cover','notice','notice','notice','notice','notice','notice','notice','notice','notice','notice','notice','notice'];INFO=K.map((k,i)=>({id:'z'+i,k,title:'아주 긴 제목이 들어간 순서 '+i+' 사도행전에서 가르침 받는 오순절 신앙',body:k==='notice'?'특별기도'+i+'\\n총회증경회장 심덕원 목사':'긴 본문 '+i+'\\n둘째 줄',who:'총회장 정동균 목사',ref:'사도행전 1장 3-8절'}));infoSel=0;saveInfo();return 1`);};await seed();
   // 일부러 겹친 것 (선택자 쌍): 이유
   const OK={'span.stp ':'숫자 칸의 −/+ 단추 묶음: 테두리 안에 단추가 딱 붙는 모양',' span.stp2 ':'글자 수 −/+ 단추 묶음: 같은 모양',
-    'span.chipw':'곡·본문 탭 칩: 테두리 안 단추가 딱 붙는 모양'};
+    'span.chipw':'곡·본문 탭 칩: 테두리 안 단추가 딱 붙는 모양',
+    'section#v-home.view.on > header.doc (':'맨 위 머리줄: margin 0 -28px로 바깥 여백까지 일부러 채움','section#v-home.view.on > div#pbar.pbar (':'탭 줄: 머리줄과 같은 이유로 바깥 여백까지 채움',
+    '#railNew.railnew > button#newSess.btn.sm (':'옆 메뉴 접힘: 아이콘 밑 이름표가 아이콘 칸보다 넓게 가운데 정렬 (보이는 모양 그대로)','aside#rail.rail > div.railsec > span.ricon (':'같은 이유: 옆 메뉴 이름표',
+    'main > section#v-home.view.on (':'머리줄·탭 줄을 바깥 여백까지 채운 만큼 넓음','div.manhead > div.thpw (':'테마 넘기기 ‹ › 단추를 카드 줄 바깥으로 12px 걸치게 일부러',
+    'button#contiBlank.btn.ghost (':'바탕 없는 단추 글자를 왼쪽 줄에 맞추려고 margin-left -12px (눈에 보이는 넘침 아님)'};
+  // 로그인해야 열리는 창(팀원·교회·요금·초대)은 시험 서버가 없어 여기선 못 봐요
   const scan=`const vis=e=>{if(!(e instanceof Element))return false;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return r.width>1&&r.height>1&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0&&e.getClientRects().length>0;};
     const nm=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+[...e.classList].slice(0,2).map(c=>'.'+c).join('');const path=e=>{const a=[];for(let x=e;x&&x!==document.body&&a.length<4;x=x.parentElement)a.unshift(nm(x));return a.join(' > ');};
-    const flow=e=>{const p=getComputedStyle(e).position;return p==='static'||p==='relative';};const out=new Set();
+    const flow=e=>{const p=getComputedStyle(e).position;return p==='static'||p==='relative';};const out=new Set();const HX=new Set();
     for(const el of document.querySelectorAll('body *')){if(!vis(el)||el.closest('svg,canvas,#gate,.toast,#tip'))continue;const cs=getComputedStyle(el);
+      // 옆으로 삐져나옴 (12-06 호감: 미리보기 칩 줄이 오른쪽 패널 밑으로) — 창 밖 · 부모 칸 밖 · 잘리는 칸(스크롤 아닌) 밖
+      if(!HX.has(el.parentElement)&&!(()=>{for(let q=el.parentElement;q&&q!==document.body;q=q.parentElement){const c=getComputedStyle(q);if(['auto','scroll'].includes(c.overflowX)&&q.scrollWidth>q.clientWidth+1)return 1;}})()){const n0=out.size,r=el.getBoundingClientRect(),ab=['absolute','fixed'].includes(cs.position);
+       if(el.matches('.ibtn')&&r.width<r.height*.8)out.add('쪼그라든 아이콘 단추: '+path(el)+' ('+Math.round(r.width)+'×'+Math.round(r.height)+')');
+       if(cs.overflowX==='visible'&&!['inline','contents'].includes(cs.display)&&el.scrollWidth>el.clientWidth+2&&el.clientWidth>0&&!['INPUT','TEXTAREA','SELECT'].includes(el.tagName))out.add('옆 넘침(칸이 눌림): '+path(el)+' ('+el.clientWidth+' < '+el.scrollWidth+')');
+       if(!ab&&r.right>innerWidth+1)out.add('창 밖: '+path(el)+' ('+Math.round(r.right-innerWidth)+'px)');
+       const p=el.parentElement,pc=p&&getComputedStyle(p);if(!ab&&p&&p!==document.body&&vis(p)&&pc.overflowX==='visible'&&pc.display!=='inline'){const q=p.getBoundingClientRect();const d=Math.max(r.right-q.right,q.left-r.left);if(d>2)out.add('부모 밖: '+path(el)+' ('+Math.round(d)+'px)');}
+       for(let q0=el.parentElement;q0&&q0!==document.body;q0=q0.parentElement){const c=getComputedStyle(q0);if(c.overflowX==='visible')continue;if(['auto','scroll'].includes(c.overflowX)&&q0.scrollWidth>q0.clientWidth)break;const q=q0.getBoundingClientRect();const d=Math.max(r.right-q.right,q.left-r.left);if(d>2&&r.width<q.width*3)out.add('잘림: '+path(el)+' ⊄ '+nm(q0)+' ('+Math.round(d)+'px)');break;}if(out.size>n0)HX.add(el);}else if(HX.has(el.parentElement))HX.add(el);
       // 칸이 눌려 안의 것이 넘침 (스크롤 칸이 아닌데)
-      if(cs.overflowY==='visible'&&el.children.length&&el.scrollHeight>el.clientHeight+3&&el.clientHeight>0&&!['INPUT','TEXTAREA','SELECT','BUTTON'].includes(el.tagName)){const last=[...el.children].filter(vis).pop();if(last&&last.getBoundingClientRect().bottom>el.getBoundingClientRect().bottom+3)out.add('넘침: '+path(el)+' ('+el.clientHeight+' < '+el.scrollHeight+')');}
+      if(cs.overflowY==='visible'&&el.children.length&&el.scrollHeight>el.clientHeight+3&&el.clientHeight>0&&!['INPUT','TEXTAREA','SELECT','BUTTON'].includes(el.tagName)){const last=[...el.children].filter(vis).filter(flow).pop();if(last&&last.getBoundingClientRect().bottom>el.getBoundingClientRect().bottom+3)out.add('넘침: '+path(el)+' ('+el.clientHeight+' < '+el.scrollHeight+')');}
       const ks=[...el.children].filter(k=>vis(k)&&flow(k)&&!k.closest('svg'));
       for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const a=ks[i].getBoundingClientRect(),b=ks[j].getBoundingClientRect(),w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(w>3&&h>3)out.add('겹침: '+path(ks[i])+'  ↔  '+nm(ks[j])+' ('+Math.round(w)+'×'+Math.round(h)+')');}
       // 줄(테두리)이 위 칸의 단추·입력칸에 바짝 붙음: 테두리 윗줄과 바로 앞 칸 안 마지막 조작 칸 사이가 6px 미만
@@ -50,11 +62,24 @@ try{
       if(parseFloat(cs.borderTopWidth)>0&&el.children.length){const f=[...el.children].find(vis);if(f&&flow(f)){const ctl=[f,...f.querySelectorAll('input,select,button,textarea')].filter(vis),top=Math.min(...ctl.map(c=>c.getBoundingClientRect().top)),gap=top-el.getBoundingClientRect().top-parseFloat(cs.borderTopWidth);if(gap>-1&&gap<4&&f.matches('input,select,button,textarea,div,label'))out.add('붙음(안쪽 위): '+path(el)+' ('+gap.toFixed(1)+'px)');}}}
     return [...out];`;
   const found={};
-  for(const [w,h] of [[1440,900],[1920,1080],[1280,800],[1024,768],[390,844]]){
+  for(const [w,h] of [[1440,900],[1920,1080],[1360,710],[1280,800],[1024,768],[390,844]]){
     await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<500},S);await z(600);
     for(const pg of ['song','word','info','slides']){
       await ev(`setPage('${pg}');await W(900);document.querySelectorAll('*').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});window.scrollTo(0,0);await W(200);return 1`);
-      const r=await ev(`${scan}`);for(const l of r){if(Object.keys(OK).some(k=>l.includes(k)))continue;(found[l]=found[l]||[]).push(pg+' '+w);}}}
+      const r=await ev(`${scan}`);for(const l of r){if(Object.keys(OK).some(k=>l.includes(k)))continue;(found[l]=found[l]||[]).push(pg+' '+w);}}
+    // 미리보기를 내렸다 올리면 (칩 줄이 위에 붙었다 돌아옴)
+    {await ev(`setPage('slides');await W(600);const sc=document.scrollingElement;sc.scrollTop=1500;dispatchEvent(new Event('scroll'));await W(400);sc.scrollTop=0;dispatchEvent(new Event('scroll'));await W(400);return 1`);
+     const r=await ev(`${scan}`);for(const l of r){if(Object.keys(OK).some(k=>l.includes(k)))continue;(found[l]=found[l]||[]).push('slides 내렸다올림 '+w);}}}
+  // 창으로 뜨는 화면들 (12-06 호감: 넘침 전부 검사) — 창마다 새로 열고 띄운 뒤 같은 검사
+  {const DLG=[['AI 헬퍼','openStart()'],['AI 헬퍼 폰 QR',"openStart();await W(300);$('hpPhoneB').click()"],['예배 보관함','openSv()'],['찬양 보관함','openLib()'],['설정','openSet()'],['매뉴얼','openMan()'],['테마 모두 보기',"setPage('slides');await W(500);thOpen()"],['내보내기 메뉴',"setPage('slides');await W(500);$('expBtn').click()"],['로그인','openLog()']];
+   const skip=[];
+   for(const [w,h] of [[1360,710],[1024,768],[390,844]]){await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<500},S);
+     for(const [nm,js] of DLG){await open();await seed();
+       const shown=await ev(`const n0=[...document.querySelectorAll('[role=dialog],.logbox,.expmenu,dialog[open]')].filter(e=>e.offsetHeight>0).length;try{${js};}catch(e){return 'x '+e.message}await W(700);return [...document.querySelectorAll('[role=dialog],.logbox,.expmenu,dialog[open]')].filter(e=>e.offsetHeight>0).length>n0?1:0`);
+       if(shown!==1){if(w===1360)skip.push(nm+(shown?'('+String(shown).slice(0,40)+')':''));continue;}
+       const r=await ev(`${scan}`);for(const l of r){if(Object.keys(OK).some(k=>l.includes(k)))continue;(found[l]=found[l]||[]).push(nm+' '+w);}}}
+   if(skip.length)console.log('  (안 열려서 못 본 창: '+skip.join(', ')+')');
+   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false},S);await open();await seed();await ev(`setPage('slides');await W(500);return 1`);}
   // 오른쪽 편집 도구: 슬라이드 종류마다 크게 보기에서 항목을 하나씩 골라 (항목 도구 · 고른 글자만 도구)
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false},S);await ev(`setPage('slides');await W(800);return 1`);
   const shots=await ev(`return allShots().map((s,i)=>i).filter((i,_,a)=>true).slice(0,40)`);
