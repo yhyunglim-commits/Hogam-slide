@@ -1,5 +1,5 @@
 // 사이드바 · 예배 보관함 시험: node 시험/사이드바.mjs  (1분 안팎)
-// 아래 칸 한 줄 · 순서 넣기 아이콘 · 예배 보관함 최근 5개 · 전체 보기 창(찾기·종류·열기·복사해서 새 예배로) · 곡 목록이 아래 칸에 안 깔림 (2026-11-30)
+// 아래 칸 한 줄 · 옆 메뉴 네 개(새로 만들기·예배·찬양 보관함·휴지통) · 예배 보관함 최근 5개 · 이름 고치기 · 전체 보기 창(찾기·종류·열기·복사해서 새 예배로) · 곡 목록이 아래 칸에 안 깔림 (2026-11-30)
 import http from 'http';import fs from 'fs';import os from 'os';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
 const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const SHOT=process.env.SHOT,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hogam-direct-')),z=ms=>new Promise(r=>setTimeout(r,ms));
@@ -46,8 +46,13 @@ try{
   is('사이드바 이름이 예배 보관함이고 전체 보기가 있음',await ev(`return document.querySelector('[data-sec=hist] .rfold').textContent.includes('예배 보관함')&&$('svOpen').textContent==='전체 보기'&&!$('svOpen').hidden`));
   is('사이드바에는 최근 5개만 (지금 여는 오래된 예배도 포함)',await ev(`const li=[...$('histList').children];return li.length===5&&li.some(x=>x.classList.contains('on'))`));
   is('개수가 보임',await ev(`return $('svCount').textContent==='7개'`));
-  is('순서 넣기는 아이콘 단추 (글자 없이 이름표만)',await ev(`const b=$('contiOpen');return !b.textContent.trim()&&b.getAttribute('aria-label')==='지금 예배에 순서 넣기'&&b.getBoundingClientRect().width<50`));
-  is('새 예배 단추와 같은 줄',await ev(`return Math.abs($('contiOpen').getBoundingClientRect().top-$('newSess').getBoundingClientRect().top)<4`));
+  // 옆 메뉴는 접어도 펼쳐도 같은 네 개: 새로 만들기 · 예배 보관함 · 찬양 보관함 · 휴지통 (12-06 호감: 순서 넣기 · 이름 칸 뺌)
+  is('순서 넣기 단추와 이름 칸이 없음',await ev(`return !$('contiOpen')&&document.querySelector('.railtitle').offsetParent===null`));
+  is('펼쳤을 때: 새로 만들기 · 예배 보관함 · 찬양 보관함 · 휴지통 (휴지통은 비어도 보임)',await ev(`TRASH.length=0;renderTrash();const t=[$('newSess').textContent.trim(),document.querySelector('[data-sec=hist] .rfold').textContent.trim(),document.querySelector('[data-sec=lib] .rfold').textContent.trim(),$('trashOpen').textContent.trim()];return t.join(',')==='새로 만들기,예배 보관함,찬양 보관함,휴지통'&&$('trashOpen').offsetParent!==null`));
+  await ev(`document.body.classList.remove('railpinned');document.activeElement?.blur();return 1`);await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:900,y:500},S);await z(500);
+  is('접었을 때도 같은 이름 같은 순서',await ev(`const L=[$('newSess'),...document.querySelectorAll('.railsec>.ricon')].filter(e=>e.offsetParent!==null);const tops=L.map(e=>e.getBoundingClientRect().top);return L.map(e=>e.dataset.l).join(',')==='새로 만들기,예배 보관함,찬양 보관함,휴지통'&&tops.every((t,i)=>!i||t>tops[i-1])`));
+  if(SHOT)await shot('사이드바-접힘.png',S);
+  await ev(`document.body.classList.add('railpinned');return 1`);
   // 아래 칸 한 줄
   await ev(`me=me||{name:'윤형림',church:'test-church'};RU={me,at:Date.now(),d:{bytes:1.3*1048576,mb_limit:20}};AIQ={left:42.4,limit:0,month:0,free:12.4,paid:30};aiDraw();return 1`);
   is('아래 칸: 이름 밑에 AI 남은 횟수 한 줄',await ev(`const m=$('meAi');return !m.hidden&&m.textContent==='AI 42.4번 남음'&&m.offsetParent!==null`));
@@ -80,6 +85,12 @@ try{
   is('복사: 원래 예배는 그대로',await ev(`const o=SESS.find(x=>x.id==='t1');return o.results.length===1&&o.text.includes('주 하나님')`));
   await ev(`openSv();await W(200);$('svAll').querySelector('[data-id=t5]').click();await W(100);$('svAllC').click();$('svCopy').click();await W(400);return 1`);
   is('찬양과 말씀도 같이 복사',await ev(`const c=curS();return c.id!=='t5'&&$('outText').value.includes('주 하나님')&&(c.results||[]).length===1`));
+  // 이름 고치기는 예배 보관함에서 (옆 메뉴 이름 칸을 뺐어요, 12-06)
+  await ev(`openSv();await W(200);$('svAll').querySelector('[data-id=t2]').click();await W(100);$('svRen').click();await W(50);const i=$('svDetail').querySelector('.svren');i.value='11월 25일 수요기도회';i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await W(200);return 1`);
+  is('보관함에서 다른 예배 이름 고치기',await ev(`return SESS.find(x=>x.id==='t2').name==='11월 25일 수요기도회'&&$('svDetail').querySelector('h3').textContent==='11월 25일 수요기도회'`));
+  await ev(`$('svAll').querySelector('[data-id="'+curSess+'"]').click();await W(100);$('svRen').click();await W(50);const i=$('svDetail').querySelector('.svren');i.value='성탄 축하 예배';i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await W(200);return 1`);
+  is('지금 예배 이름도 고쳐짐',await ev(`return $('docTitle').value==='성탄 축하 예배'&&curS().name==='성탄 축하 예배'`));
+  await ev(`closeSv();return 1`);
   // 열기
   await ev(`openSv();await W(200);$('svAll').querySelector('[data-id=t4]').click();await W(100);$('svGo').click();await W(400);return 1`);
   is('열기: 그 예배가 열림',await ev(`return curSess==='t4'&&$('docTitle').value==='추수감사 찬양제'&&!$('svbox').classList.contains('on')`));

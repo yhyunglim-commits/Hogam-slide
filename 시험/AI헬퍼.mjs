@@ -149,7 +149,14 @@ try{
   is('확인 화면에 "다른 예배 1개" 안내',await ev(`return $('hpChkH').textContent.includes('다른 예배 1개')`));
   // 만드는 중에 닫아도 계속
   await ev(`SVC=[{name:'',items:[{t:'song',title:'주 은혜 놀라워'}]}];DELAY=1500;closeConti();openStart();await W(100);await hpAdd([FL(JUBO,'주보.jpg')]);hpBuild();await W(200);closeConti();return 1`);
-  is('만드는 중에 닫아도 끝까지 만들고 "확인하기" 알림',await until(`$('toast').textContent.includes('예배를 다 만들었어요')&&$('toast').querySelector('.tundo')?.textContent==='확인하기'`,12000));
+  // 닫으면 위쪽 '저장됨' 왼쪽에 만드는 중 막대와 % (12-06 호감)
+  is('창을 닫으면 저장됨 왼쪽에 만드는 중 막대와 %',await until(`!$('hpMini').hidden&&/^\\d+%$/.test($('hpMini').querySelector('.hpmp').textContent)`,3000)&&await ev(`const m=$('hpMini').getBoundingClientRect(),s=$('savedAt').getBoundingClientRect();return m.right<=s.left+1&&s.left-m.right<16&&Math.abs((m.top+m.bottom)-(s.top+s.bottom))<14`));
+  if(SHOT)await shot('헬퍼-6-위쪽막대.png',S);
+  is('막대를 누르면 진행 창이 다시 열리고 막대는 숨음',await ev(`$('hpMini').click();await W(200);return $('contibox').classList.contains('on')&&HP.stage==='run'&&$('hpMini').hidden`));
+  await ev(`closeConti();return 1`);
+  is('만드는 중에 닫아도 끝까지 만들고 "…예배가 완성되었어요" + 확인하기',await until(`/주일예배가 완성되었어요/.test($('toast').textContent)&&$('toast').querySelector('.tundo')?.textContent==='확인하기'`,12000));
+  is('다 만들면 슬라이드 미리보기로 · 막대는 사라짐',await ev(`return document.querySelector('#ptabs [data-pg=slides]').getAttribute('aria-selected')==='true'&&$('hpMini').hidden`));
+  is('완성 문구: 받침 따라 이/가 · 예배 여럿이면 함께',await ev(`return hpDoneMsg(['12월 7일 주일예배 1부'])==='12월 7일 주일예배 1부가 완성되었어요'&&hpDoneMsg(['성탄절 예배','새벽기도회'])==='성탄절 예배 · 새벽기도회가 완성되었어요'&&hpDoneMsg(['추수감사절'])==='추수감사절이 완성되었어요'`));
   await ev(`$('toast').querySelector('.tundo').click();await W(300);return 1`);
   is('"확인하기" → 확인 한 장이 다시 열림',await ev(`return $('contibox').classList.contains('on')&&HP.stage==='chk'&&!$('hpChk').hidden`));
   // 폰으로 찍어 보내기: 조각내 보내고 · 빠진 조각은 다시 받고 · 모아서 헬퍼 칸에
