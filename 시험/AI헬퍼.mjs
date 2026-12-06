@@ -22,6 +22,12 @@ const pages=async()=>(await send('Target.getTargets')).result.targetInfos.filter
 let S=await attach((await pages())[0].targetId);globalThis.S0=S;await send('Debugger.enable',{},S);const main=(await pages())[0].targetId;
 const ev=async(e,s=S)=>{const r=await send('Runtime.evaluate',{expression:`(async()=>{${e}})()`,awaitPromise:true,returnByValue:true,userGesture:true},s);if(r.result?.exceptionDetails)throw new Error(r.result.exceptionDetails.exception?.description||'eval');return r.result?.result?.value;};
 const until=async(e,ms=40000,s=S)=>{const t=Date.now();while(Date.now()-t<ms){if(await ev(`return !!(${e})`,s).catch(()=>0))return true;await z(150);}return false;};
+// 작은 창에서 사람처럼 휠을 굴려 내려간 뒤, 그 단추가 화면에 보이고 눌리는지 (12-06: 헬퍼 창 스크롤 안 됨)
+const wheelTo=async id=>{await send('Emulation.setDeviceMetricsOverride',{width:1280,height:460,deviceScaleFactor:1,mobile:false},S);await z(200);
+  const p=await ev(`const r=$('contibox').querySelector('.lcard').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]`);
+  const see=()=>ev(`const b=$('${id}'),r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.height>0&&!!e&&b.contains(e)`);
+  let v=false;for(let i=0;i<20&&!(v=await see());i++){await send('Input.dispatchMouseEvent',{type:'mouseWheel',x:p[0],y:p[1],deltaX:0,deltaY:120},S);await z(100);}
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false},S);await z(200);return v;};
 let ok=0,bad=0;const is=(name,v)=>{v?ok++:bad++;console.log(v?'통과':'실패',name);};
 const key=async(k,code,s=S)=>{const vk={ArrowRight:39,ArrowLeft:37,Enter:13,' ':32}[k]||k.toUpperCase().charCodeAt(0);if(process.env.HEAD){await send('Page.bringToFront',{},s);await z(250);}for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:k,code:code||k,windowsVirtualKeyCode:vk},s);await z(350);};
 const open=async()=>{await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof liveRestore==='function'&&LOOK`);await z(1500);await ev(`$('gate').classList.remove('on')`);};
@@ -62,7 +68,7 @@ try{
   // 1. 첫 화면
   await ev(`openStart();await W(300);return 1`);
   is('첫 화면 이름이 "예배 준비 AI 헬퍼"',await ev(`return $('contiTitle').textContent==='예배 준비 AI 헬퍼'`));
-  is('넣는 칸 문구: "예배 준비를 위한 모든 자료를 넣어 보세요"',await ev(`return $('hpZone').querySelector('b').textContent==='예배 준비를 위한 모든 자료를 넣어 보세요'`));
+  is('넣는 칸 문구: "주보·악보를 여기에 넣어 주세요" 한 줄 + 짧은 도움말',await ev(`return $('hpZone').querySelector('b').textContent==='주보·악보를 여기에 넣어 주세요'&&$('hpZone').querySelector('b+span').textContent.length<=20`));
   is('넣는 칸이 보이고 옛 세 갈래 카드는 숨음',await ev(`return !$('hpDrop').hidden&&$('hpZone').offsetHeight>100&&$('contiDrop0').offsetHeight===0`));
   is('닫기(×)·하루 안 보기·빈 화면으로 시작은 그대로',await ev(`return !!$('contiClose').offsetParent&&!$('contiOffL').hidden&&!$('contiBlank').hidden`));
   // 2. 나누기
@@ -74,6 +80,7 @@ try{
   is('PPT는 제목까지 읽음 (주 은혜 놀라워)',await ev(`return $('hpTray').children[2].querySelector('b').textContent==='주 은혜 놀라워'`));
   is('잘못 나눴으면 눌러서 바꿈 (주보↔악보)',await ev(`const b=()=>$('hpTray').children[1].querySelector('.kd');b().click();const a=HP.items[1].kind==='score';b().click();return a&&HP.items[1].kind==='jubo'`));
   is('"AI 2번 써요" (악보 1 + 주보 1)',await ev(`return $('hpAi').textContent.startsWith('AI 2번')&&!$('hpGo').disabled`));
+  is('작은 창: 휠로 내려서 "예배 만들기" 단추를 누를 수 있음',await wheelTo('hpGo'));
   is('Ctrl+V 글 → 콘티 글로 들어감',await ev(`const d=new DataTransfer();d.setData('text/plain','1. 주 은혜 놀라워');$('contiHomeP').dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true}));await W(100);const ok=HP.items.at(-1).kind==='text';HP.items.pop();hpTray();return ok`));
   if(SHOT)await shot('헬퍼-1-넣기.png',S);
   // 3. 만들기
@@ -125,6 +132,9 @@ try{
   // 준비 끝
   await ev(`HP.t0=Date.now()-7*60000;$('hpReady').click();await W(200);return 1`);
   is('준비 끝 → "7분 만에 준비 끝!"',await ev(`return !$('hpDone').hidden&&$('hpDoneT').textContent==='7분 만에 준비 끝!'&&$('hpDoneS').textContent.includes('찬양 3곡')`));
+  is('작은 창: 휠로 내려서 완성 화면 "닫기"를 누를 수 있음',await wheelTo('hpEnd'));
+  is('완성 화면 카드 설명은 한 줄씩 (30자 안)',await ev(`return [...$('hpDone').querySelectorAll('.hpcard p')].every(p=>p.textContent.length<=30)`));
+  is('끝난 일 밑엔 설명 줄 없음 (문제 생긴 일만)',await ev(`return ![...$('hpTasks').querySelectorAll('li.ok small')].length`));
   is('준비 끝 표시가 예배에 저장됨',await ev(`const r=textReady(curS().text);return !!r&&r.min===7&&combinedText().includes('"k":"ready"')`));
   if(SHOT){await z(800);await shot('헬퍼-4-준비끝.png',S);}
   await ev(`closeConti();openStart();await W(200);return 1`);

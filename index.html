@@ -2852,7 +2852,8 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 .bgit .bgdel{position:absolute;right:9px;top:9px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;cursor:pointer}
 .bgup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 /* PPT 안내 (12-06) */.pptdlg h2{margin:0 0 8px;font-size:19px}.pptdlg .lead{margin:0 0 12px;font-size:14px;line-height:1.55;color:var(--text2)}.pptsteps{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.pptsteps li{display:grid;gap:3px;padding:10px 12px;border-radius:10px;background:var(--glass)}.pptsteps b{font-size:13px}.pptsteps span{font-size:13px;color:var(--text2)}.pptdlg .hint{margin:0 0 16px;line-height:1.55}.pptrow{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.pptrow #pptLyr{margin-right:auto}
-/* 예배 준비 AI 헬퍼 (12-06) */#contibox.hpon #contiDrop0{display:none}#contibox.hpstage .chist,#contibox.hpstage #contiStartTop{display:none!important}
+/* 예배 준비 AI 헬퍼 (12-06) */#contibox.hpon #contiDrop0{display:none}
+/* 창이 작아도 휠로 내려 맨 아래 단추까지 (12-06 호감: 스크롤 안 됨) */#contibox.hpon .contic .cbody{overflow-y:auto;overscroll-behavior:contain}#contibox.hpon .contic .cbody>.cpane{flex:none}#contibox.hpstage .chist,#contibox.hpstage #contiStartTop{display:none!important}
 .hpbig{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:30px 20px;border:2px dashed color-mix(in srgb,var(--blue) 45%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--blue) 6%,transparent);cursor:pointer}.hpbig.over{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
 .hpbig input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.hpbig>i{font-size:40px;color:var(--blue)}.hpbig b{font-size:19px;letter-spacing:-.01em}.hpbig>span{font-size:13px;color:var(--text2)}
 .hpkinds{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}.hpkinds em{font-style:normal;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:var(--glass);font-size:12px;color:var(--text2)}
@@ -3432,8 +3433,8 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
       <div class="cwk" id="contiWk" hidden></div>
       <div class="hpdrop" id="hpDrop" hidden>
         <label class="hpbig" id="hpZone"><input type="file" id="hpPick" multiple accept="image/*,application/pdf,.pdf,.pptx,.ppt,.key" aria-label="주보·악보·PPT 넣기">
-          <i class="ph ph-tray-arrow-down" aria-hidden="true"></i><b>예배 준비를 위한 모든 자료를 넣어 보세요</b>
-          <span>무엇인지 고르지 않아도 돼요. 호감이 알아서 나눠요 · 콘티 글은 Ctrl+V로 붙여 넣어요</span>
+          <i class="ph ph-tray-arrow-down" aria-hidden="true"></i><b>주보·악보를 여기에 넣어 주세요</b>
+          <span>끌어다 놓거나 눌러서 고르세요</span>
           <span class="hpkinds"><em><i class="ph ph-newspaper" aria-hidden="true"></i>주보 사진·PDF</em><em><i class="ph ph-music-notes" aria-hidden="true"></i>악보 사진</em><em><i class="ph ph-presentation" aria-hidden="true"></i>찬양 PPT</em><em><i class="ph ph-chat-text" aria-hidden="true"></i>콘티 글</em></span></label>
         <ul class="hptray" id="hpTray" aria-label="넣은 것"></ul>
         <div class="hpphone" id="hpPhone" hidden></div>
@@ -3475,10 +3476,10 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <div class="cbody hpchk" id="hpChk" hidden><div class="hpsum"><b id="hpSumT"></b><span class="hppills" id="hpPills"></span><button type="button" class="btn sm" id="hpOrd" aria-pressed="false"><i class="ph ph-arrows-down-up" aria-hidden="true"></i> 순서 바꾸기</button></div><ol class="hprows" id="hpRows"></ol><input type="file" id="hpFix" accept="image/*,application/pdf,.pdf,.pptx" hidden>
       <div class="cfoot"><button type="button" class="btn" id="hpPlay"><i class="ph ph-play" aria-hidden="true"></i> 처음부터 넘겨 보기</button><span class="hint2" id="hpChkH"></span><button type="button" class="btn pri" id="hpReady">준비 끝</button></div></div>
     <div class="cbody hpdone" id="hpDone" hidden><div class="hpl"><div class="hpck" aria-hidden="true"><i class="ph ph-check"></i></div><h3 id="hpDoneT"></h3><p class="hint2" id="hpDoneS"></p>
-      <div class="hpcard"><h4><i class="ph ph-users" aria-hidden="true"></i>팀에 알렸어요</h4><p>팀원이 앱을 열면 이 예배가 ‘준비됨’으로 보여요. 고칠 게 생기면 이 예배를 다시 열면 돼요.</p></div></div>
-      <div class="hpr"><div class="hpcard hpqr"><div class="qr" id="hpRmQr"></div><div><h4><i class="ph ph-device-mobile" aria-hidden="true"></i>주일 아침 폰 리모컨</h4><p>송출 담당 폰으로 찍어 두세요. 강단에서도 넘길 수 있어요.</p></div></div>
-        <div class="hpcard"><h4><i class="ph ph-monitor" aria-hidden="true"></i>무대 화면 · 로비 화면</h4><p>찬양팀 모니터와 로비 TV를 미리 열어 두면 주일 아침에 할 일이 줄어요.</p><div class="hpbtns"><button type="button" class="btn sm" id="hpStage">무대 화면 주소 복사</button><button type="button" class="btn sm" id="hpLobby">로비 화면 열기</button></div></div>
-        <div class="hpcard"><h4><i class="ph ph-broadcast" aria-hidden="true"></i>주일 아침엔</h4><p>앱을 열면 이 예배가 맨 위에 있어요. <b>송출</b>만 누르세요.</p></div>
+      <div class="hpcard"><h4><i class="ph ph-users" aria-hidden="true"></i>팀에 알렸어요</h4><p>팀원 앱에 ‘준비됨’으로 보여요</p></div></div>
+      <div class="hpr"><div class="hpcard hpqr"><div class="qr" id="hpRmQr"></div><div><h4><i class="ph ph-device-mobile" aria-hidden="true"></i>폰 리모컨</h4><p>송출 담당 폰으로 찍어 두세요</p></div></div>
+        <div class="hpcard"><h4><i class="ph ph-monitor" aria-hidden="true"></i>무대 화면 · 로비 화면</h4><div class="hpbtns"><button type="button" class="btn sm" id="hpStage">무대 화면 주소 복사</button><button type="button" class="btn sm" id="hpLobby">로비 화면 열기</button></div></div>
+        <div class="hpcard"><h4><i class="ph ph-broadcast" aria-hidden="true"></i>주일 아침엔</h4><p>앱을 열고 <b>송출</b>만 누르세요</p></div>
         <div class="hpbtns end"><button type="button" class="btn" id="hpBackChk">확인 화면으로</button><button type="button" class="btn pri" id="hpEnd">닫기</button></div></div></div>
     </div>
     </div>
@@ -7240,7 +7241,7 @@ function hpMiniUI(pc){const m=$('hpMini');if(!m)return;const show=!!HP.busy&&!($
 $('hpMini').onclick=()=>{if(HP.busy)openStart();};$('hpMini').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('hpMini').click();}};
 // 만드는 중 화면
 function hpRunUI(){const R=HP.run;if(!R)return;const ic={wait:'ph-circle',run:'ph-circle-notch',ok:'ph-check-circle',err:'ph-warning-circle'};
-  $('hpTasks').innerHTML=R.T.map(t=>`<li class="${t.st}"><i class="ph ${ic[t.st]}" aria-hidden="true"></i><span>${esc(t.label)}${t.sub?`<small>${esc(t.sub)}</small>`:''}</span></li>`).join('');
+  $('hpTasks').innerHTML=R.T.map(t=>`<li class="${t.st}"><i class="ph ${ic[t.st]}" aria-hidden="true"></i><span>${esc(t.label)}${t.sub&&t.st!=='ok'?`<small>${esc(t.sub)}</small>`:''}</span></li>`).join('');
   const pc=hpPct();$('hpBar').style.width=pc.p+'%';hpMiniUI(pc);$('hpPct').innerHTML=`${pc.p}%${pc.t?` <span>· ${pc.t}</span>`:''}`;
   $('hpSeq').innerHTML=R.seq.map(x=>`<li${x.dim?' class="dim"':''}>${esc(x.t)}</li>`).join('')||'<li class="dim">주보를 읽으면 순서가 여기 보여요</li>';}
 const hpLab=o=>o.t==='song'?'찬양 · '+(o.title||'')+(o.hymn?` (${o.hymn}장)`:''):o.t==='word'?'말씀 · '+(o.bad?`${o.book||''} ${o.ch||''}`:refOf(o)):`${CTAG[o.t]?.[1]||'순서'} · `+String(o.title||o.text||'').split('\n')[0];
