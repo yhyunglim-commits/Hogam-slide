@@ -1,0 +1,170 @@
+// 예배 준비 AI 헬퍼 시험: node 시험/AI헬퍼.mjs  (1분 안팎)
+// 한 칸에 다 넣기 · 주보/악보/PPT 나누기 · 곡 짝짓기 · 확인 한 장 · 준비 끝 · 개역한글·갓피아 · 폰으로 찍어 보내기 (2026-12-06 호감)
+import zlib from 'zlib';
+import http from 'http';import fs from 'fs';import os from 'os';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
+const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const SHOT=process.env.SHOT,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hogam-direct-')),z=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));
+  if(q.url.startsWith('/config.js'))return r.end('window.HOGAM_CONFIG={SUPABASE_URL:"https://example.invalid",SUPABASE_ANON_KEY:"x"};');
+  if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.statusCode=404;return r.end();}
+  r.setHeader('content-type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.json':'application/json'})[path.extname(f)]||'application/octet-stream');r.end(fs.readFileSync(f));});
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${srv.address().port}/index.html`;
+const ch=spawn(CHROME,[...(process.env.HEAD?[]:['--headless=new']),'--remote-debugging-port=0',`--user-data-dir=${tmp}`,'--no-first-run','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--window-size=1440,900','about:blank'],{stdio:['ignore','ignore','pipe']});
+const url=await new Promise(r=>{let b='';ch.stderr.on('data',d=>{b+=d;const m=b.match(/ws:\/\/\S+/);if(m)r(m[0]);});});
+const ws=new WebSocket(url);await new Promise(r=>ws.onopen=r);let n=0,wait={},errs=[];
+ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id){wait[d.id]?.(d);delete wait[d.id];}if(d.method==='Debugger.paused'){console.log('[멈춘 순간]',d.params.callFrames.slice(0,12).map(f=>(f.functionName||'(익명)')+':'+(f.location.lineNumber+1)).join(' < '));}
+  if(d.method==='Runtime.exceptionThrown'){const t=d.params.exceptionDetails;errs.push(t.exception?.description||t.text);}
+  if(d.method==='Page.javascriptDialogOpening')send('Page.handleJavaScriptDialog',{accept:true},d.sessionId);};
+// 크롬이 답을 안 하면 끝없이 기다리지 않고 어디서 걸렸는지 알리고 멈춤
+const send=(method,params={},sessionId)=>new Promise((r,j)=>{const id=++n,t=setTimeout(()=>{if(globalThis.S0)ws.send(JSON.stringify({id:++n,method:'Debugger.pause',params:{},sessionId:globalThis.S0})); /* 멈추면 그 순간 도는 코드를 찍어요 */delete wait[id];j(new Error('60초 동안 답 없음: '+method+' '+JSON.stringify(params).slice(0,300)));},60000);wait[id]=d=>{clearTimeout(t);r(d);};ws.send(JSON.stringify({id,method,params,sessionId}));});
+const attach=async id=>{const s=(await send('Target.attachToTarget',{targetId:id,flatten:true})).result.sessionId;for(const m of ['Runtime.enable','Page.enable','Network.enable'])await send(m,{},s);await send('Emulation.setFocusEmulationEnabled',{enabled:true},s);return s;};
+const pages=async()=>(await send('Target.getTargets')).result.targetInfos.filter(t=>t.type==='page');
+let S=await attach((await pages())[0].targetId);globalThis.S0=S;await send('Debugger.enable',{},S);const main=(await pages())[0].targetId;
+const ev=async(e,s=S)=>{const r=await send('Runtime.evaluate',{expression:`(async()=>{${e}})()`,awaitPromise:true,returnByValue:true,userGesture:true},s);if(r.result?.exceptionDetails)throw new Error(r.result.exceptionDetails.exception?.description||'eval');return r.result?.result?.value;};
+const until=async(e,ms=40000,s=S)=>{const t=Date.now();while(Date.now()-t<ms){if(await ev(`return !!(${e})`,s).catch(()=>0))return true;await z(150);}return false;};
+let ok=0,bad=0;const is=(name,v)=>{v?ok++:bad++;console.log(v?'통과':'실패',name);};
+const key=async(k,code,s=S)=>{const vk={ArrowRight:39,ArrowLeft:37,Enter:13,' ':32}[k]||k.toUpperCase().charCodeAt(0);if(process.env.HEAD){await send('Page.bringToFront',{},s);await z(250);}for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:k,code:code||k,windowsVirtualKeyCode:vk},s);await z(350);};
+const open=async()=>{await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof liveRestore==='function'&&LOOK`);await z(1500);await ev(`$('gate').classList.remove('on')`);};
+// 송출 창 그림의 지문 (실제로 보이는 픽셀)
+const pix=s=>ev(`const c=document.getElementById('c'),d=c.getContext('2d').getImageData(0,0,1920,1080).data;let h=0;for(let i=0;i<d.length;i+=404)h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)|0;return h+':'+[...d.slice(0,3)]`,s);
+const shot=async(f,s)=>{if(SHOT)fs.writeFileSync(path.join(SHOT,f),Buffer.from((await send('Page.captureScreenshot',{format:'png'},s)).result.data,'base64'));};
+// 진짜 .pptx 모양의 압축 파일을 만들어요 (deflate · 한 파일은 그대로 저장)
+const zip=files=>{const parts=[],cen=[];let off=0;for(const [name,str,store,lock] of files){const data=Buffer.from(str),comp=store?data:zlib.deflateRawSync(data),nb=Buffer.from(name),crc=zlib.crc32(data);
+  const lh=Buffer.alloc(30);lh.writeUInt32LE(0x04034b50,0);lh.writeUInt16LE(20,4);lh.writeUInt16LE(lock?1:0,6);lh.writeUInt16LE(store?0:8,8);lh.writeUInt32LE(crc,14);lh.writeUInt32LE(comp.length,18);lh.writeUInt32LE(data.length,22);lh.writeUInt16LE(nb.length,26);parts.push(lh,nb,comp);
+  const ch=Buffer.alloc(46);ch.writeUInt32LE(0x02014b50,0);ch.writeUInt16LE(20,4);ch.writeUInt16LE(20,6);ch.writeUInt16LE(lock?1:0,8);ch.writeUInt16LE(store?0:8,10);ch.writeUInt32LE(crc,16);ch.writeUInt32LE(comp.length,20);ch.writeUInt32LE(data.length,24);ch.writeUInt16LE(nb.length,28);ch.writeUInt32LE(off,42);cen.push(ch,nb);off+=30+nb.length+comp.length;}
+  const cd=Buffer.concat(cen),e=Buffer.alloc(22);e.writeUInt32LE(0x06054b50,0);e.writeUInt16LE(files.length,8);e.writeUInt16LE(files.length,10);e.writeUInt32LE(cd.length,12);e.writeUInt32LE(off,16);return Buffer.concat([...parts,cd,e]).toString('base64');};
+const NS='xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+const run=t=>`<a:r><a:rPr lang="ko-KR"/><a:t>${t}</a:t></a:r>`,sp=(paras,ph)=>`<p:sp><p:nvSpPr><p:cNvPr id="2" name="t"/><p:cNvSpPr/><p:nvPr>${ph?`<p:ph type="${ph}"/>`:''}</p:nvPr></p:nvSpPr><p:txBody><a:bodyPr/>${paras.map(q=>`<a:p>${q}</a:p>`).join('')}</p:txBody></p:sp>`;
+const sld=(body,hid)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld ${NS}${hid?' show="0"':''}><p:cSld><p:spTree>${body}</p:spTree></p:cSld></p:sld>`;
+const num=n=>sp([`<a:fld id="{1}" type="slidenum"><a:t>${n}</a:t></a:fld>`],'sldNum');
+const pres=ids=>`<?xml version="1.0" encoding="UTF-8"?><p:presentation ${NS}><p:sldIdLst>${ids.map((r,i)=>`<p:sldId id="${256+i}" r:id="${r}"/>`).join('')}</p:sldIdLst></p:presentation>`;
+const rels=m=>`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${Object.entries(m).map(([k,v])=>`<Relationship Id="${k}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="${v}"/>`).join('')}<Relationship Id="rId1" Type="x/slideMaster" Target="slideMasters/slideMaster1.xml"/></Relationships>`;
+const GOOD=zip([['[Content_Types].xml','<Types/>'],['ppt/presentation.xml',pres(['rId10','rId13','rId11','rId12'])],['ppt/_rels/presentation.xml.rels',rels({rId10:'slides/slide1.xml',rId11:'slides/slide2.xml',rId12:'slides/slide3.xml',rId13:'/ppt/slides/slide4.xml'})],
+  ['ppt/slides/slide1.xml',sld(sp([run('주 은혜 놀라워')])+num(1))],
+  ['ppt/slides/slide2.xml',sld(sp([run('나 같은 죄인')+'<a:br/>'+run('살리신 ')+run('주 은혜'),run('  ')])+num(2)),true],
+  ['ppt/slides/slide3.xml',sld(sp([run('숨긴 장')]),true)],
+  ['ppt/slides/slide4.xml',sld(sp(['가','나','다','라','마','바','사','아'].map(x=>run(x+' 줄 가사'))))]]);
+try{
+  await send('Page.navigate',{url:base},S);await z(2500);
+  await ev(`sessionStorage.setItem('cj_church','test-church')`);await open();
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false},S);
+  // 가짜 AI: 주보는 예배 순서, 악보는 가사
+  await ev(`window.W=ms=>new Promise(r=>setTimeout(r,ms));window.PF=(b,n)=>new File([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],n);window.AI={b:0,s:0};saveToLib=async()=>{};
+    window.SVC=[{name:'주일 1부',items:[{t:'cover',title:'주일예배'},{t:'song',title:'주 은혜 놀라워'},{t:'song',title:'나의 영혼이'},{t:'song',title:'아무도 모르는 곡'},{t:'word',book:'에베소서',ch:2,v1:8,v2:10},{t:'sermon',title:'은혜로 받은 구원',who:'김목사'},{t:'ad',title:'교회 소식'}]}];
+    window.DELAY=0;
+    askJSON=async(p,o)=>{if(DELAY)await W(DELAY);if(String(p).includes('예배 순서지')){AI.b++;return{services:JSON.parse(JSON.stringify(SVC))};}AI.s++;return{title:'나의 영혼이 잠잠히',sections:[{label:'1절',slides:[['나의 영혼이 잠잠히','주만 바라봄이여']]}],notes:['둘째 줄 코드가 흐려요']};};
+    // 오선 악보 그림 · 글 주보 그림
+    const mk=async(fn)=>{const c=document.createElement('canvas');c.width=1200;c.height=1600;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1600);x.fillStyle='#000';x.strokeStyle='#111';fn(x);return await new Promise(r=>c.toBlob(r,'image/jpeg',.9));};
+    window.STAFF=await mk(x=>{x.translate(600,800);x.rotate(1.5*Math.PI/180);x.translate(-600,-800);x.lineWidth=3;for(let s=0;s<4;s++)for(let l=0;l<5;l++){const y=200+s*330+l*22;x.beginPath();x.moveTo(80,y);x.lineTo(1120,y);x.stroke();}x.font='40px serif';x.fillText('가사 가사 가사',120,330);});
+    window.JUBO=await mk(x=>{x.font='bold 64px sans-serif';x.fillText('주일 예배 순서',300,160);x.font='40px sans-serif';for(let i=0;i<22;i++)x.fillText((i+1)+'. 순서 이름 ······ 맡은 사람 '+i,120,260+i*58);x.lineWidth=3;x.strokeRect(60,60,1080,1480);});
+    window.FL=(b,n)=>new File([b],n,{type:'image/jpeg'});
+    songs.length=0;renderSongs();return 1`);
+  // 1. 첫 화면
+  await ev(`openStart();await W(300);return 1`);
+  is('첫 화면 이름이 "예배 준비 AI 헬퍼"',await ev(`return $('contiTitle').textContent==='예배 준비 AI 헬퍼'`));
+  is('넣는 칸 문구: "예배 준비를 위한 모든 자료를 넣어 보세요"',await ev(`return $('hpZone').querySelector('b').textContent==='예배 준비를 위한 모든 자료를 넣어 보세요'`));
+  is('넣는 칸이 보이고 옛 세 갈래 카드는 숨음',await ev(`return !$('hpDrop').hidden&&$('hpZone').offsetHeight>100&&$('contiDrop0').offsetHeight===0`));
+  is('닫기(×)·하루 안 보기·빈 화면으로 시작은 그대로',await ev(`return !!$('contiClose').offsetParent&&!$('contiOffL').hidden&&!$('contiBlank').hidden`));
+  // 2. 나누기
+  is('오선이 있는 그림(살짝 기운) → 악보',await ev(`return await hpGuess(STAFF,'IMG_1.jpg')==='score'`));
+  is('글자만 있는 그림 → 주보',await ev(`return await hpGuess(JUBO,'IMG_2.jpg')==='jubo'`));
+  is('파일 이름이 먼저 (주보.jpg → 주보, 악보.jpg → 악보)',await ev(`return await hpGuess(STAFF,'이번주 주보.jpg')==='jubo'&&await hpGuess(JUBO,'악보.jpg')==='score'`));
+  await ev(`await hpAdd([FL(STAFF,'IMG_1.jpg'),FL(JUBO,'IMG_2.jpg'),PF('${GOOD}','은혜 찬양.pptx')]);await W(200);return 1`);
+  is('한 칸에 셋 → 악보·주보·찬양 PPT로 나눔',await ev(`return JSON.stringify(HP.items.map(x=>x.kind))==='["score","jubo","ppt"]'&&$('hpTray').children.length===3`));
+  is('PPT는 제목까지 읽음 (주 은혜 놀라워)',await ev(`return $('hpTray').children[2].querySelector('b').textContent==='주 은혜 놀라워'`));
+  is('잘못 나눴으면 눌러서 바꿈 (주보↔악보)',await ev(`const b=()=>$('hpTray').children[1].querySelector('.kd');b().click();const a=HP.items[1].kind==='score';b().click();return a&&HP.items[1].kind==='jubo'`));
+  is('"AI 2번 써요" (악보 1 + 주보 1)',await ev(`return $('hpAi').textContent.startsWith('AI 2번')&&!$('hpGo').disabled`));
+  is('Ctrl+V 글 → 콘티 글로 들어감',await ev(`const d=new DataTransfer();d.setData('text/plain','1. 주 은혜 놀라워');$('contiHomeP').dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true}));await W(100);const ok=HP.items.at(-1).kind==='text';HP.items.pop();hpTray();return ok`));
+  if(SHOT)await shot('헬퍼-1-넣기.png',S);
+  // 3. 만들기
+  await ev(`DELAY=1500;hpBuild();await W(1200);return 1`);
+  is('"만드는 중" 화면 · 할 일 4가지',await ev(`return !$('hpRun').hidden&&$('contiStep1').hidden&&$('hpTasks').children.length===4`));
+  is('"N% · 약 N분 남음 / 곧 끝나요"',await ev(`return /^[0-9]{1,2}% · (약 [0-9]+분 남음|곧 끝나요)$/.test($('hpPct').textContent)&&$('hpBar').style.width===parseInt($('hpPct').textContent)+'%'`));
+  if(SHOT){await z(300);await shot('헬퍼-2-만드는중.png',S);}
+  is('다 만들면 "확인 한 장"으로 넘어감',await until(`HP.stage==='chk'&&!$('hpChk').hidden`,20000));
+  is('AI는 주보 1번 · 악보 1번만',await ev(`return AI.b===1&&AI.s===1`));
+  const sq=await ev(`return songs.map(s=>(s.result?.title||s.title)+':'+s.status)`);
+  is(`곡 순서 = 주보 순서 · PPT·악보가 제 자리에 (${sq.join(' / ')})`,sq.length===3&&sq[0]==='주 은혜 놀라워:done'&&sq[1]==='나의 영혼이 잠잠히:done'&&sq[2].startsWith('아무도 모르는 곡'));
+  is('개역한글 에베소서 2:8-10이 채워짐',await ev(`const t=$('wordText').value.replace(/\\s+/g,' ');return t.includes('너희가 그 은혜를 인하여 믿음으로 말미암아 구원을 얻었나니')&&t.includes('10 ')&&!t.includes('11 ')`));
+  is('예배 제목 = 첫 화면에 적은 제목',await ev(`return $('docTitle').value===sundayName()`));
+  is('표지·설교·광고 순서도 들어감',await ev(`return ['cover','sermon','ad'].every(k=>INFO.some(x=>x.k===k))`));
+  const rows=await ev(`return [...$('hpRows').children].map(li=>li.className+'|'+li.querySelector('.wh b')?.textContent+'|'+li.textContent)`);
+  is('빨강: 악보도 보관함도 없는 곡 + "악보·PPT 넣기"',rows.some(r=>r.startsWith('r|아무도 모르는 곡')&&r.includes('악보·PPT 넣기')));
+  is('노랑: 이름이 조금 다른 곡 "같은 곡인가요?" [맞아요][다른 곡이에요]',rows.some(r=>r.startsWith('y|나의 영혼이 잠잠히')&&r.includes('같은 곡인가요')&&r.includes('맞아요')&&r.includes('다른 곡이에요')));
+  is('노랑: 내용이 빈 광고',rows.some(r=>r.startsWith('y|광고')&&r.includes('비어 있어요')));
+  is('초록은 접혀 있고 "잘된 것 N개 보기"',!rows.some(r=>r.startsWith('g|'))&&rows.some(r=>r.startsWith('more|')&&r.includes('잘된 것')));
+  is('요약: "N개 중 3개만 봐 주세요" · 알약 3색',await ev(`return $('hpSumT').textContent.includes('3개만 봐 주세요')&&$('hpPills').querySelectorAll('em').length===3`));
+  is('줄마다 그 화면의 작은 그림',await ev(`return $('hpRows').querySelectorAll('canvas').length>=2`));
+  if(SHOT)await shot('헬퍼-3-확인.png',S);
+  await ev(`[...$('hpRows').querySelectorAll('.more button')][0].click();await W(100);return 1`);
+  const rows2=await ev(`return [...$('hpRows').children].map(li=>li.className+'|'+li.textContent)`);
+  is('펼치면 초록: PPT·말씀(개역한글·갓피아)·표지·설교',rows2.some(r=>r.startsWith('g|주 은혜 놀라워')&&r.includes('PPT'))&&rows2.some(r=>r.startsWith('g|에베소서 2장 8-10절')&&r.includes('개역한글')&&r.includes('갓피아'))&&rows2.filter(r=>r.startsWith('g|')).length>=4);
+  is('갓피아 링크는 그 본문으로 (vol=eph&chap=2&sec=8)',await ev(`const a=[...$('hpRows').querySelectorAll('a')].find(x=>x.textContent.includes('갓피아'));return !!a&&a.href==='https://www.godpia.com/read/reading.asp?ver=gae&vol=eph&chap=2&sec=8&goSec=gae_eph_2_8'&&a.target==='_blank'`));
+  // 고치기
+  await ev(`[...$('hpRows').querySelectorAll('button')].find(b=>b.textContent==='맞아요').click();await W(100);return 1`);
+  is('[맞아요] → 그 줄이 초록으로',await ev(`return ![...$('hpRows').children].some(li=>li.className==='y'&&li.textContent.includes('같은 곡인가요'))`));
+  await ev(`const o=HP.res.items.find(o=>o.title==='아무도 모르는 곡');hpFixO=o;const d=new DataTransfer();d.items.add(PF('${GOOD}','새 곡.pptx'));$('hpFix').files=d.files;await $('hpFix').onchange();await W(200);return 1`);
+  is('빨간 곡에 PPT를 넣으면 바로 가사가 생김 (주보 곡 이름 그대로)',await ev(`const s=songs[2];return s.status==='done'&&s.result.title==='아무도 모르는 곡'&&![...$('hpRows').children].some(li=>li.className==='r')`));
+  is('찬양 자막에도 들어감',await ev(`return $('outText').value.includes('아무도 모르는 곡')`));
+  // 넘겨 보기
+  await ev(`$('hpPlay').click();await W(300);return 1`);
+  is('"처음부터 넘겨 보기" → 헬퍼 위에 큰 화면 1장부터',await ev(`return $('slidebox').classList.contains('on')&&+getComputedStyle($('slidebox')).zIndex>+getComputedStyle($('contibox')).zIndex&&$('sbNum').textContent.startsWith('1 /')`));
+  await ev(`$('sbClose').click();await W(200);return 1`);
+  is('닫으면 다시 확인 화면',await ev(`return !$('slidebox').classList.contains('on')&&!$('slidebox').classList.contains('hp')&&!$('hpChk').hidden`));
+  // 순서 바꾸기
+  await ev(`$('hpOrd').click();await W(200);return 1`);
+  is('"순서 바꾸기" → 모든 화면이 순서대로 · 손잡이',await ev(`const G=songGroups(),L=$('hpRows').querySelectorAll('li[data-i]');return L.length===G.length&&L[0].querySelector('.grip')&&$('hpOrd').textContent.includes('다 했어요')`));
+  const before=await ev(`return songGroups().map(g=>g.title)`);
+  await ev(`$('hpRows').querySelector('li[data-i="1"] .grip').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));await W(300);return 1`);
+  const after=await ev(`return songGroups().map(g=>g.title)`);
+  is(`↓ 키로 옮기면 예배 순서가 바뀜 (${before[1]} ↔ ${before[2]})`,after[1]===before[2]&&after[2]===before[1]&&after.length===before.length);
+  is('옮긴 뒤에도 손잡이에 그대로 (다음 자리)',await ev(`return document.activeElement?.closest('li')?.dataset.i==='2'`));
+  if(SHOT)await shot('헬퍼-3b-순서.png',S);
+  await ev(`$('hpOrd').click();await W(150);return 1`);
+  is('"다 했어요" → 평소 확인 줄로',await ev(`return !$('hpRows').classList.contains('ord')&&!$('hpRows').querySelector('li[data-i]')`));
+  // 준비 끝
+  await ev(`HP.t0=Date.now()-7*60000;$('hpReady').click();await W(200);return 1`);
+  is('준비 끝 → "7분 만에 준비 끝!"',await ev(`return !$('hpDone').hidden&&$('hpDoneT').textContent==='7분 만에 준비 끝!'&&$('hpDoneS').textContent.includes('찬양 3곡')`));
+  is('준비 끝 표시가 예배에 저장됨',await ev(`const r=textReady(curS().text);return !!r&&r.min===7&&combinedText().includes('"k":"ready"')`));
+  if(SHOT){await z(800);await shot('헬퍼-4-준비끝.png',S);}
+  await ev(`closeConti();openStart();await W(200);return 1`);
+  is('팀원 첫 화면: "준비됨" 표시',await ev(`return !$('contiWk').hidden&&$('contiWk').textContent.includes('준비됨')`));
+  await ev(`const id=curSess;newSessClick();await W(100);loadSession(id);await W(100);return 1`);
+  is('다시 열어도 준비 끝 그대로 · 다른 예배엔 없음',await ev(`return !!SREADY&&!textReady(SESS[0].id===curSess?'':SESS[0].text)`));
+  is('복사본에는 준비 끝이 안 따라감',await ev(`return !svStrip(curS().text).includes('"ready"')&&!noReady(curS().text).includes('"ready"')&&noReady(curS().text).includes('주 은혜')`));
+  is('팀원이 준비 끝을 누르면 켜 둔 화면에 알림 코드',await ev(`return /준비 끝 · \\$\\{rd\\.by\\}님/.test(document.documentElement.innerHTML)||[...document.scripts].some(s=>s.textContent.includes("준비 끝 · \${rd.by}님"))`));
+  // 말씀 탭: 개역한글 넣기 · 갓피아
+  await ev(`closeConti();newSessClick();setPage('word');await W(300);$('bBook').value='요한복음';$('bBook').onchange();$('bChap').value='3';$('bChap').onchange();$('bV1').value='16';$('bV1').onchange();await W(200);return 1`);
+  is('말씀 탭: 본문을 고르면 "개역한글 넣기" · 갓피아 링크가 그 본문으로',await ev(`return !$('wKrv').hidden&&$('wGp').href.includes('vol=jhn&chap=3&sec=16')`));
+  await ev(`$('wKrv').click();await W(800);return 1`);
+  is('"개역한글 넣기" → 요 3:16 본문',await ev(`return $('wordText').value.replace(/\\s+/g,' ').includes('하나님이 세상을 이처럼 사랑하사')&&$('wordText').value.includes('요한복음 3장 16절')`));
+  // 예배 두 개
+  await ev(`SVC=[{name:'1부',items:[{t:'song',title:'주 은혜 놀라워'}]},{name:'2부',items:[{t:'song',title:'주 은혜 놀라워'},{t:'word',book:'시편',ch:23}]}];DELAY=0;openStart();await W(200);await hpAdd([FL(JUBO,'주보.jpg'),PF('${GOOD}','은혜 찬양.pptx')]);hpBuild();return 1`);
+  is('주보에 예배가 둘이면 고르는 단추 (1부 · 2부 · 모두)',await until(`!$('hpSvc').hidden&&$('hpSvc').querySelectorAll('button').length===3`,10000));
+  if(SHOT)await shot('헬퍼-5-예배고르기.png',S);
+  const n0=await ev(`return SESS.length`);
+  await ev(`[...$('hpSvc').querySelectorAll('button')].at(-1).click();return 1`);
+  is('"모두" → 예배 2개 · 1부가 열림',await until(`HP.stage==='chk'`,10000)&&await ev(`return SESS.length===${n0}+2&&$('docTitle').value.includes('1부')&&SESS.some(c=>c.name.includes('2부')&&c.text.includes('주 은혜'))`));
+  is('2부에도 시편 23편 개역한글',await ev(`const c=SESS.find(c=>c.name.includes('2부'));return c.text.replace(/\\s+/g,' ').includes('여호와는 나의 목자시니')`));
+  is('확인 화면에 "다른 예배 1개" 안내',await ev(`return $('hpChkH').textContent.includes('다른 예배 1개')`));
+  // 만드는 중에 닫아도 계속
+  await ev(`SVC=[{name:'',items:[{t:'song',title:'주 은혜 놀라워'}]}];DELAY=1500;closeConti();openStart();await W(100);await hpAdd([FL(JUBO,'주보.jpg')]);hpBuild();await W(200);closeConti();return 1`);
+  is('만드는 중에 닫아도 끝까지 만들고 "확인하기" 알림',await until(`$('toast').textContent.includes('예배를 다 만들었어요')&&$('toast').querySelector('.tundo')?.textContent==='확인하기'`,12000));
+  await ev(`$('toast').querySelector('.tundo').click();await W(300);return 1`);
+  is('"확인하기" → 확인 한 장이 다시 열림',await ev(`return $('contibox').classList.contains('on')&&HP.stage==='chk'&&!$('hpChk').hidden`));
+  // 폰으로 찍어 보내기: 조각내 보내고 · 빠진 조각은 다시 받고 · 모아서 헬퍼 칸에
+  await ev(`closeConti();openStart();await W(100);HP.items=[];hpTray();
+    let drop=1;window.SENT=[];sdCh={send:m=>{SENT.push(m.event);if(m.event==='sd'){if(drop&&m.payload.i===1){drop=0;return;}setTimeout(()=>hpGotPart(m.payload),5);}if(m.event==='sdhi')return;}};
+    hpCh={send:m=>{SENT.push(m.event);if(m.event==='sdack')setTimeout(()=>sdAck(m.payload),5);}};sdTo=TAB;
+    const big=await new Promise(r=>{const c=document.createElement('canvas');c.width=1600;c.height=1200;const x=c.getContext('2d');for(let i=0;i<4000;i++){x.fillStyle='hsl('+(i*37%360)+',70%,50%)';x.fillRect(Math.random()*1600,Math.random()*1200,30,30);}c.toBlob(r,'image/png');});
+    await sdAdd([new File([big],'주보 사진.png',{type:'image/png'})]);return 1`);
+  is('폰 사진(PNG도 JPEG로 바꿔) 여러 조각 → 빠진 조각 다시 보내고 → 헬퍼 칸에 "폰"으로',await until(`sdQ[0]&&sdQ[0].st==='ok'&&HP.items.some(x=>x.from==='phone')`,15000)&&await ev(`return SENT.filter(e=>e==='sd').length>=3&&SENT.includes('sdack')&&$('hpTray').textContent.includes('폰')`));
+  is('남의 컴퓨터 앞 조각 · 너무 큰 조각 · JPEG 아닌 것은 안 받음',await ev(`const n=HP.items.length;hpGotPart({to:'other',src:'x',id:'a',i:0,n:1,d:'AAAA'});hpGotPart({to:TAB,src:'x',id:'b',i:0,n:1,d:'A'.repeat(60000)});SENT=[];hpGotPart({to:TAB,src:'x',id:'c',i:0,n:1,d:btoa('PNGDATA')});await W(200);return HP.items.length===n`));
+  is('폰 화면 글: 연결됨',await ev(`sdName='주일예배';sdUI();return $('sdTo').textContent.includes('연결됐어요')&&$('sdList').children.length===1&&$('sdList').textContent.includes('들어갔어요')`));
+  await ev(`HP.items=[];hpTray();sdQ.length=0;$('sdbox').classList.add('on');document.body.classList.add('sdonly');sdUI();await W(100);return 1`);
+  is('폰 화면은 사진 찍기만 보임',await ev(`return $('sdbox').offsetHeight>0&&$('contibox').offsetHeight===0&&!!$('sdCam').closest('label').offsetHeight`));
+  if(SHOT){await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true},S);await z(300);await shot('헬퍼-6-폰.png',S);await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false},S);}
+  await ev(`sdCh=null;sdClose();return 1`);
+  is('스크립트 오류 없음',!errs.length);if(errs.length)console.log(errs.slice(0,3));
+}catch(e){bad++;console.log('멈춤',e.stack);await z(3000);}
+console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

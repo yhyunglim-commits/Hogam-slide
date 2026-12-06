@@ -2836,6 +2836,35 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 .bgit .bgdel{position:absolute;right:9px;top:9px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;cursor:pointer}
 .bgup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 /* PPT 안내 (12-06) */.pptdlg h2{margin:0 0 8px;font-size:19px}.pptdlg .lead{margin:0 0 12px;font-size:14px;line-height:1.55;color:var(--text2)}.pptsteps{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.pptsteps li{display:grid;gap:3px;padding:10px 12px;border-radius:10px;background:var(--glass)}.pptsteps b{font-size:13px}.pptsteps span{font-size:13px;color:var(--text2)}.pptdlg .hint{margin:0 0 16px;line-height:1.55}.pptrow{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.pptrow #pptLyr{margin-right:auto}
+/* 예배 준비 AI 헬퍼 (12-06) */#contibox.hpon #contiDrop0{display:none}#contibox.hpstage .chist,#contibox.hpstage #contiStartTop{display:none!important}
+.hpbig{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:30px 20px;border:2px dashed color-mix(in srgb,var(--blue) 45%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--blue) 6%,transparent);cursor:pointer}.hpbig.over{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.hpbig input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.hpbig>i{font-size:40px;color:var(--blue)}.hpbig b{font-size:19px;letter-spacing:-.01em}.hpbig>span{font-size:13px;color:var(--text2)}
+.hpkinds{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}.hpkinds em{font-style:normal;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:var(--glass);font-size:12px;color:var(--text2)}
+.hptray{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.hptray:empty{display:none}
+.hptray li{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:var(--glass);min-width:0}.hptray .th{width:42px;height:42px;flex:none;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--surface);font-size:18px;color:var(--text2)}.hptray .th img{width:100%;height:100%;object-fit:cover}
+.hptray .nm{flex:1;min-width:0;display:grid;gap:3px}.hptray .nm b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hptray .kd{justify-self:start;font:inherit;font-size:12px;font-weight:700;border:0;border-radius:6px;padding:1px 7px;cursor:pointer;background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue)}.hptray .kd.score,.hptray .kd.ppt{background:color-mix(in srgb,#34c759 18%,transparent);color:#34c759}.hptray .kd.text{background:color-mix(in srgb,#af52de 18%,transparent);color:#bf7aef}.hptray .kd:disabled{cursor:default}
+.hptray .x{flex:none;border:0;background:none;color:var(--text3);font-size:16px;cursor:pointer;padding:4px}
+.hpphone{display:flex;gap:16px;align-items:center;margin-top:12px;padding:14px;border-radius:12px;background:var(--glass)}.hpphone .qr{width:120px;height:120px;flex:none;background:#fff;border-radius:8px;padding:6px}.hpphone .qr svg,.hpqr .qr svg{width:100%;height:100%;display:block}.hpphone p{margin:0 0 4px;font-size:13px;color:var(--text2);line-height:1.55}.hpphone b{font-size:15px}.hpphone code{font-size:12px;word-break:break-all}
+.hpfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}.hplinks{display:flex;flex-wrap:wrap;gap:4px;margin-right:auto}.hpai{font-size:12px;color:var(--text3)}
+.hprun,.hpdone{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}.hpl h3{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}.hppct{margin:14px 0 0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}.hppct span{font-weight:400;color:var(--text2)}.hppct+.hpbar{margin-top:8px}.hpbar{height:8px;border-radius:99px;background:var(--glass);overflow:hidden;margin:14px 0 18px}.hpbar i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .4s}
+.hptasks{list-style:none;margin:0;padding:0;display:grid;gap:10px}.hptasks li{display:flex;gap:10px;align-items:flex-start;font-size:15px}.hptasks li>i{font-size:19px;flex:none;margin-top:1px;color:var(--text3)}.hptasks li.ok>i{color:#34c759}.hptasks li.run>i{color:var(--blue);animation:hpspin 1s linear infinite}.hptasks li.err>i{color:#ff453a}.hptasks small{display:block;font-size:13px;color:var(--text2)}@keyframes hpspin{to{transform:rotate(360deg)}}
+#hpSvc{margin-top:14px}.hpside{padding:16px;border-radius:14px;background:var(--glass)}.hpside h4{margin:0 0 10px;font-size:14px}.hpside ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}.hpside li{font-size:13px;padding:7px 10px;border-radius:8px;background:var(--surface)}.hpside li.dim{opacity:.5}
+.hpsum{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}.hpsum b{font-size:21px;letter-spacing:-.02em;margin-right:auto}.hppills{display:flex;gap:6px}.hppills em{font-style:normal;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px}.hppills .g{background:color-mix(in srgb,#34c759 18%,transparent);color:#34c759}.hppills .y{background:color-mix(in srgb,#ffcc00 20%,transparent);color:#d9a400}.hppills .r{background:color-mix(in srgb,#ff453a 18%,transparent);color:#ff6961}
+.hprows{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:52vh;overflow:auto}.hprows>li{display:grid;grid-template-columns:14px 112px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--glass);border:1px solid transparent}
+.hprows>li.y{border-color:color-mix(in srgb,#ffcc00 45%,transparent)}.hprows>li.r{border-color:color-mix(in srgb,#ff453a 50%,transparent)}.hprows .dot{width:10px;height:10px;border-radius:99px;background:#34c759}.hprows li.y .dot{background:#ffcc00}.hprows li.r .dot{background:#ff453a}.hprows li.w .dot{background:var(--blue)}
+.hprows canvas,.hprows .nos{width:112px;aspect-ratio:16/9;border-radius:6px;background:#111;display:block}.hprows .nos{display:flex;align-items:center;justify-content:center;font-size:11px;color:#8e8e93}
+.hprows .wh{min-width:0}.hprows .wh b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hprows .wh span{font-size:12.5px;color:var(--text2)}.hprows li.y .wh span{color:#d9a400}.hprows li.r .wh span{color:#ff6961}
+.hprows .ac{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.hprows.ord>li{grid-template-columns:22px 14px 112px minmax(0,1fr)}.hprows .grip{width:22px;height:36px;border:0;background:none;color:var(--text3);cursor:grab;padding:0;font-size:18px;touch-action:none}.hprows .grip:focus-visible{color:var(--blue)}.hprows li.drag{opacity:.75;outline:2px solid var(--blue)}.hprows .ordnote{display:block;grid-template-columns:none;background:none;font-size:12.5px;color:var(--text2);text-align:center}
+.hprows .more{display:block;text-align:center;grid-template-columns:none;background:none}.hprows .more button{font:inherit;font-size:13px;color:var(--text2);background:none;border:0;text-decoration:underline;cursor:pointer}
+.hpck{width:52px;height:52px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:28px;background:color-mix(in srgb,#34c759 18%,transparent);color:#34c759;margin-bottom:10px}
+.hpcard{padding:14px 16px;border-radius:14px;background:var(--glass);margin-top:10px}.hpcard h4{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:6px}.hpcard p{margin:0;font-size:13px;color:var(--text2);line-height:1.55}.hpqr{display:flex;gap:14px;align-items:center}.hpqr .qr{width:96px;height:96px;flex:none;background:#fff;border-radius:8px;padding:5px}.hpqr .qr:empty{display:none}
+.hpbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hpbtns.end{justify-content:flex-end;margin-top:14px}.tag.rd{background:color-mix(in srgb,#34c759 18%,transparent);color:#34c759}.cwk .rd{display:inline-block;margin-right:6px;font-style:normal;font-weight:700;color:#34c759}
+#slidebox.hp{z-index:70}.wkrv{width:auto!important;padding:0 10px;font-size:12px;font-weight:600}
+@media (max-width:760px){.hprun,.hpdone{grid-template-columns:1fr}.hprows>li{grid-template-columns:12px 80px minmax(0,1fr)}.hprows .ac{grid-column:2/-1;justify-content:flex-start}.hprows canvas,.hprows .nos{width:80px}}
+/* 폰으로 찍어 보내기 (폰 쪽) */.sdbox{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;gap:14px;padding:18px 18px calc(18px + env(safe-area-inset-bottom));background:#000;color:#fff;overflow:auto}.sdbox.on{display:flex}body.sdonly>*:not(#sdbox):not(#toast){display:none!important}
+.sdtop{display:flex;align-items:center;justify-content:space-between;font-size:20px}.sdto{margin:0;font-size:15px;color:#aeaeb2}.sdto.ok{color:#34c759}
+.sdbig{display:flex;align-items:center;justify-content:center;gap:10px;height:76px;border-radius:16px;background:#0a84ff;font-size:19px;cursor:pointer}.sdbig.sec{background:#2c2c2e}.sdbig i{font-size:26px}
+.sdlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}.sdlist li{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:#1c1c1e;font-size:14px}.sdlist img{width:48px;height:48px;object-fit:cover;border-radius:8px}.sdlist span{flex:1;color:#aeaeb2}.sdlist li.ok span{color:#34c759}.sdlist li.err span{color:#ff6961}.sdhint{margin:0;font-size:13px;color:#8e8e93;line-height:1.55}
 /* 무료 사진 (12-05) */.pxf{display:flex;gap:8px;margin:4px 0 10px}.pxf input{flex:1;min-width:0;height:36px}.pxtry{display:flex;flex-wrap:wrap;gap:6px}.pxtry+.bgup{margin:10px 0 4px}.pxmsg{margin:12px 0}.pxmore{display:block;margin:14px auto 0}.pxby{margin:16px 0 4px}.pxby a{color:inherit;text-decoration:underline}.bgup .hint{margin:0}
 .bgside{padding:16px 20px;background:var(--sunken);display:grid;gap:14px;align-content:start}.bgside canvas{width:100%;aspect-ratio:16/9;border-radius:7px;background:#000;display:block}
 .bgpg{display:flex;align-items:center;justify-content:space-between;gap:8px}.bgpg .hint{margin:0;text-align:center}
@@ -3011,7 +3040,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <div class="page tri" id="pgWord">
       <section class="panel" id="wordPanel">
       <div class="ph2"><span class="pico c2 wpico" aria-hidden="true"><i class="ph-fill ph-book-open-text" aria-hidden="true"></i></span><h2 id="wPanT">설교 본문</h2><span class="meta" id="wordCount"></span>
-        <span class="acts tools rbtools"><a class="tlink" href="https://www.godpia.com/read/reading.asp" target="_blank" rel="noopener" aria-label="갓피아성경 열기"><img src="brand/godpia.png" width="16" height="16" alt=""><span>갓피아성경</span></a><button class="tbtn" id="wordCopy" data-tip="복사" aria-label="말씀 자막 복사"><i class="ph ph-copy" aria-hidden="true"></i></button><button class="tbtn danger" id="wordClear" data-tip="비우기" aria-label="비우기"><i class="ph ph-trash" aria-hidden="true"></i></button></span></div>
+        <span class="acts tools rbtools"><button type="button" class="tbtn wkrv" id="wKrv" hidden title="저작권이 끝난 개역한글판(대한성서공회) 본문을 넣어요">개역한글 넣기</button><a class="tlink" id="wGp" href="https://www.godpia.com/read/reading.asp" target="_blank" rel="noopener" aria-label="갓피아성경 열기"><img src="brand/godpia.png" width="16" height="16" alt=""><span>갓피아성경</span></a><button class="tbtn" id="wordCopy" data-tip="복사" aria-label="말씀 자막 복사"><i class="ph ph-copy" aria-hidden="true"></i></button><button class="tbtn danger" id="wordClear" data-tip="비우기" aria-label="비우기"><i class="ph ph-trash" aria-hidden="true"></i></button></span></div>
       <div class="foldbody" id="wordBody">
       <div class="songcopy" id="wTabs" role="group" aria-label="본문과 참고 구절"></div>
       <div class="wname">
@@ -3384,6 +3413,15 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <div class="cbody" id="contiStep1">
       <div class="cpane" id="contiHomeP" tabindex="-1">
       <div class="cwk" id="contiWk" hidden></div>
+      <div class="hpdrop" id="hpDrop" hidden>
+        <label class="hpbig" id="hpZone"><input type="file" id="hpPick" multiple accept="image/*,application/pdf,.pdf,.pptx,.ppt,.key" aria-label="주보·악보·PPT 넣기">
+          <i class="ph ph-tray-arrow-down" aria-hidden="true"></i><b>예배 준비를 위한 모든 자료를 넣어 보세요</b>
+          <span>무엇인지 고르지 않아도 돼요. 호감이 알아서 나눠요 · 콘티 글은 Ctrl+V로 붙여 넣어요</span>
+          <span class="hpkinds"><em><i class="ph ph-newspaper" aria-hidden="true"></i>주보 사진·PDF</em><em><i class="ph ph-music-notes" aria-hidden="true"></i>악보 사진</em><em><i class="ph ph-presentation" aria-hidden="true"></i>찬양 PPT</em><em><i class="ph ph-chat-text" aria-hidden="true"></i>콘티 글</em></span></label>
+        <ul class="hptray" id="hpTray" aria-label="넣은 것"></ul>
+        <div class="hpphone" id="hpPhone" hidden></div>
+        <div class="hpfoot"><span class="hplinks"><button type="button" class="btn ghost" id="hpPhoneB" aria-expanded="false"><i class="ph ph-device-mobile" aria-hidden="true"></i> 폰으로 찍어 보내기</button><button type="button" class="btn ghost" data-cm="paste">글 붙여 넣기</button><button type="button" class="btn ghost" data-cm="form">양식으로 쓰기</button></span><span class="hpai" id="hpAi"></span><button type="button" class="btn pri" id="hpGo" disabled>예배 만들기 <i class="ph ph-arrow-right" aria-hidden="true"></i></button></div>
+      </div>
       <div class="cpick3" id="contiDrop0">
         <button type="button" id="contiCardImg"><i class="ph ph-image" aria-hidden="true"></i><b>이미지 넣기</b><span>찬양콘티, 예배순서지를 올려 주세요.</span><small>JPG, PDF, PNG</small></button>
         <button type="button" data-cm="paste"><i class="ph ph-clipboard-text" aria-hidden="true"></i><b>글 붙여 넣기</b><span>찬양콘티, 예배순서를 붙여 넣어 주세요.</span></button>
@@ -3416,10 +3454,25 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
       <ol class="clist" id="contiList"></ol>
       <div class="cfoot"><button type="button" class="btn ghost" id="contiBack"><i class="ph ph-arrow-left" aria-hidden="true"></i> 뒤로</button><label class="ck" id="contiNewL"><input type="checkbox" id="contiNew"><span>새 예배 자막으로 시작</span></label><button type="button" class="btn pri" id="contiApply">넣기</button></div>
     </div>
+    <div class="cbody hprun" id="hpRun" hidden><div class="hpl"><h3 id="hpRunT">예배를 만들고 있어요</h3><p class="hint2" id="hpRunS">창을 닫아도 계속 만들어요</p><p class="hppct" id="hpPct" aria-live="polite"></p><div class="hpbar" aria-hidden="true"><i id="hpBar"></i></div><ul class="hptasks" id="hpTasks" role="status"></ul><div class="csvc" id="hpSvc" role="group" aria-label="주보에서 찾은 예배" hidden></div></div><div class="hpside"><h4>만들어지는 순서</h4><ol id="hpSeq"></ol></div></div>
+    <div class="cbody hpchk" id="hpChk" hidden><div class="hpsum"><b id="hpSumT"></b><span class="hppills" id="hpPills"></span><button type="button" class="btn sm" id="hpOrd" aria-pressed="false"><i class="ph ph-arrows-down-up" aria-hidden="true"></i> 순서 바꾸기</button></div><ol class="hprows" id="hpRows"></ol><input type="file" id="hpFix" accept="image/*,application/pdf,.pdf,.pptx" hidden>
+      <div class="cfoot"><button type="button" class="btn" id="hpPlay"><i class="ph ph-play" aria-hidden="true"></i> 처음부터 넘겨 보기</button><span class="hint2" id="hpChkH"></span><button type="button" class="btn pri" id="hpReady">준비 끝</button></div></div>
+    <div class="cbody hpdone" id="hpDone" hidden><div class="hpl"><div class="hpck" aria-hidden="true"><i class="ph ph-check"></i></div><h3 id="hpDoneT"></h3><p class="hint2" id="hpDoneS"></p>
+      <div class="hpcard"><h4><i class="ph ph-users" aria-hidden="true"></i>팀에 알렸어요</h4><p>팀원이 앱을 열면 이 예배가 ‘준비됨’으로 보여요. 고칠 게 생기면 이 예배를 다시 열면 돼요.</p></div></div>
+      <div class="hpr"><div class="hpcard hpqr"><div class="qr" id="hpRmQr"></div><div><h4><i class="ph ph-device-mobile" aria-hidden="true"></i>주일 아침 폰 리모컨</h4><p>송출 담당 폰으로 찍어 두세요. 강단에서도 넘길 수 있어요.</p></div></div>
+        <div class="hpcard"><h4><i class="ph ph-monitor" aria-hidden="true"></i>무대 화면 · 로비 화면</h4><p>찬양팀 모니터와 로비 TV를 미리 열어 두면 주일 아침에 할 일이 줄어요.</p><div class="hpbtns"><button type="button" class="btn sm" id="hpStage">무대 화면 주소 복사</button><button type="button" class="btn sm" id="hpLobby">로비 화면 열기</button></div></div>
+        <div class="hpcard"><h4><i class="ph ph-broadcast" aria-hidden="true"></i>주일 아침엔</h4><p>앱을 열면 이 예배가 맨 위에 있어요. <b>송출</b>만 누르세요.</p></div>
+        <div class="hpbtns end"><button type="button" class="btn" id="hpBackChk">확인 화면으로</button><button type="button" class="btn pri" id="hpEnd">닫기</button></div></div></div>
     </div>
     </div>
   </div>
 </div>
+<div class="sdbox" id="sdbox" role="dialog" aria-modal="true" aria-labelledby="sdT"><div class="sdtop"><b id="sdT">사진 보내기</b><button type="button" class="rmb x" id="sdX" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button></div>
+  <p class="sdto" id="sdTo" role="status">컴퓨터를 찾는 중…</p>
+  <label class="sdbig"><input type="file" accept="image/*" capture="environment" id="sdCam" class="sr"><i class="ph ph-camera" aria-hidden="true"></i><b>사진 찍기</b></label>
+  <label class="sdbig sec"><input type="file" accept="image/*" multiple id="sdLib" class="sr"><i class="ph ph-images" aria-hidden="true"></i><b>앨범에서 고르기</b></label>
+  <ul class="sdlist" id="sdList"></ul>
+  <p class="sdhint">주보·악보를 찍어 보내면 컴퓨터의 ‘예배 준비 AI 헬퍼’에 바로 들어가요. 사진은 서버에 남지 않아요.</p></div>
 <div class="logbox libbox" id="svbox" role="dialog" aria-modal="true" aria-labelledby="svTitle">
   <div class="lcard libcard svcard"><div class="lhead"><h2 id="svTitle">예배 보관함</h2><span class="meta" id="svMeta"></span><button class="btn ghost ibtn" id="svClose" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button></div>
   <div class="svtools"><input type="search" id="svQ" placeholder="예배 이름 · 곡 제목 · 본문 · 만든 사람" aria-label="예배 찾기" autocomplete="off"><div class="svchips" id="svChips" role="group" aria-label="예배 종류"></div></div>
@@ -4342,6 +4395,10 @@ function bgEnt(v,grp){if(!v||typeof v!=='object')return null;
   return typeof v.b==='string'&&BGID.test(v.b)?{b:v.b,d:Math.max(0,Math.min(80,+v.d||0)),...(v.b.startsWith('m:')?{s:Math.max(1,Math.min(5,Math.round(+v.s)||3))}:{})}:null;}
 // 찬양 영어 가사 (12-05): 한국어 줄(띄어쓰기·꾸밈 표시 뺀 것) → 영어 줄. 예배 글 끝에 '〔순서〕 {"k":"en"}' 한 줄로 같이 저장돼요
 let SEN={};const enK=l=>String(l||'').replace(/\*\*/g,'').replace(/\/\/\s*$/,'').replace(/\s+/g,'');
+// 준비 끝 (12-06): 누가 언제 '준비 끝'을 눌렀는지 예배 글의 숨은 줄에 적어요. 팀원 화면에 '준비됨'으로 보여요
+let SREADY=null;
+function textReady(t){for(const l of String(t||'').split('\n'))if(l.startsWith(IMARK+'{"k":"ready"'))try{const v=JSON.parse(l.slice(IMARK.length)).v;if(v&&typeof v.by==='string')return{by:v.by.slice(0,40),at:+v.at||0,min:Math.min(999,Math.max(0,Math.round(+v.min||0)))};}catch(e){}return null;}
+const noReady=t=>String(t||'').split(gapRe()).filter(c=>!c.trimStart().startsWith(IMARK+'{"k":"ready"')).join(gapStr());
 function textEn(t){for(const l of String(t||'').split('\n'))if(l.startsWith(IMARK+'{"k":"en"'))try{const v=JSON.parse(l.slice(IMARK.length)).v,o={};for(const k in v)if(typeof v[k]==='string'&&k.length<=200)o[k]=v[k].slice(0,300);return o;}catch(e){}return{};}
 const songEnAuto=sc=>(sc.lines||[]).map(l=>SEN[enK(l)]).filter(Boolean);
 // 영어 줄이 없는 곡 (곡 번호마다 그 곡의 줄들)
@@ -4404,7 +4461,7 @@ function splitCombined(t){t=String(t||'').replace(FMRE,'').trimEnd();if(!t.trim(
   const isW=(c,i)=>isWordChunk(c)||wt.has(i);
   return{info,song:ch.filter((c,i)=>!isQ(c)&&!isW(c,i)).join(gapStr()),word:ch.filter((c,i)=>!isQ(c)&&isW(c,i)).join(gapStr()),quote:ch.filter(isQ).map(c=>c.trimStart().replace(QMARK.trim(),'').replace(/^ /,'')).join(gapStr())};}
 function combinedText(){const q=($('quoteText')?.value||'').trim(),a=[$('outText').value.trim(),$('wordText').value.trim(),q?q.split(gapRe()).filter(x=>x.trim()).map(c=>QMARK+c.trimStart()).join(gapStr()):'',...INFO.map(o=>IMARK+JSON.stringify(o))].filter(Boolean),wt=wordChunks().filter(c=>!isWordChunk(c)).map(c=>c.trim().split('\n')[0].trim());
-  return a.length?[...a,...(wt.length?[IMARK+JSON.stringify({k:'wt',v:wt})]:[]),...ovLine(),...lookLine(),...(Object.keys(SBG).length?[IMARK+JSON.stringify({k:'bg',v:SBG})]:[]),...(Object.keys(SEN).length?[IMARK+JSON.stringify({k:'en',v:SEN})]:[]),...(SFMT?[FMARK+JSON.stringify(SFMT)]:[])].join(gapStr()):'';}
+  return a.length?[...a,...(wt.length?[IMARK+JSON.stringify({k:'wt',v:wt})]:[]),...ovLine(),...lookLine(),...(Object.keys(SBG).length?[IMARK+JSON.stringify({k:'bg',v:SBG})]:[]),...(Object.keys(SEN).length?[IMARK+JSON.stringify({k:'en',v:SEN})]:[]),...(SREADY?[IMARK+JSON.stringify({k:'ready',v:SREADY})]:[]),...(SFMT?[FMARK+JSON.stringify(SFMT)]:[])].join(gapStr()):'';}
 function wordChunks(){const t=$('wordText').value.trim();return t?t.split(gapRe()).filter(x=>x.trim()):[];}
 function autosizeWord(){const t=$('wordText');if(!t.offsetParent)return;t.style.height='auto';t.style.height=Math.max(t.scrollHeight+2,140)+'px';}
 function refreshWordMeta(){const q=WMODE==='q',ta=$(q?'quoteText':'wordText'),n=(q?quoteChunks():wordChunks()).length,l=ta.value.trim()?ta.value.trim().split('\n').length:0;$('wordCount').textContent=n?`${q?'구절':'본문'} ${n}개 · ${l}줄`:'';autosizeWord();}
@@ -6327,7 +6384,7 @@ function renderWTabs(){const box=$('wTabs');if(!box)return;const it=wItems();
   if(document.activeElement!==$('wRef'))$('wRef').value=cur?wParts(cur.c).h:wPend[wTab.k].title;
   ed.placeholder=(wTab.k==='q'?'설교 중에 띄울 구절을':'갓피아성경에서 새번역으로 복사한 본문을')+' 여기에 붙여 넣으세요.\n붙여 넣으면 바로 자막으로 정리돼요.';
   $('qCapOpts').hidden=!(cur&&cur.k==='q'&&isCapStyle(LOOK.quote.quoteStyle));if(document.activeElement!==$('qRight'))$('qRight').value=LOOK.quote.capRight||'';
-  wSrcUI();autosizeWEd();if(typeof renderWCharCtl==='function')renderWCharCtl();
+  wSrcUI();wGpUI();autosizeWEd();if(typeof renderWCharCtl==='function')renderWCharCtl();
   if(curPage==='word'&&!lookSlideKey){const t=WMODE==='q'?'quote':'word';if(lookTab!==t){lookTab=t;store.set('lookTab',t);buildLookUI();}}if(curPage)renderShots();}
 // 지금 글의 원문 (이 기기에서 정리한 것, 또는 예배에 저장된 설교 본문 원문)
 function wRawOf(x){if(!x)return wTab.k==='w'&&!wordChunks().length?$('verseIn').value:'';const h=x.c.split('\n')[0].trim();return(WSRC[h]&&WSRC[h].raw)||(x.k==='w'&&$('bTitle').value.trim()===h?$('verseIn').value:'');}
@@ -6923,13 +6980,13 @@ function openConti(){closeRail();hideTip();$('contibox').classList.add('on');$('
   const has=!!(combinedText().trim()||songs.length);$('contiNew').checked=has;$('contiNewL').hidden=!has;setTimeout(()=>$('contiHomeP').focus(),30);}
 // 창이 떠 있는 동안 뒤(위 표시줄·왼쪽 목록)는 흐리고 눌리지 않아요
 function contiInert(on){document.querySelectorAll('#v-home,#rail').forEach(e=>e.inert=on);}
-function closeConti(){$('contibox').classList.remove('on');contiInert(false);if(startMode){startMode=false;document.body.classList.remove('starting');$('contibox').classList.remove('start');$('contiStartTop').hidden=$('contiHist').hidden=$('contiBlank').hidden=$('contiOffL').hidden=true;$('contiTitle').innerHTML='지금 예배에 순서 넣기';$('contiWk').hidden=true;}}
+function closeConti(){$('contibox').classList.remove('on','hpon');contiInert(false);hpStage('home');$('hpDrop').hidden=true;$('hpPhone').hidden=true;$('hpPhoneB').setAttribute('aria-expanded','false');hpListen(false);if(HP.svcRes){const r=HP.svcRes;HP.svcRes=null;r(-1);}if(startMode){startMode=false;document.body.classList.remove('starting');$('contibox').classList.remove('start');$('contiStartTop').hidden=$('contiHist').hidden=$('contiBlank').hidden=$('contiOffL').hidden=true;$('contiTitle').innerHTML='지금 예배에 순서 넣기';$('contiWk').hidden=true;}}
 // 첫 화면: 로그인하면 늘 떠요. 예배 제목을 적고 콘티를 넣거나, 왼쪽 이전 예배를 눌러 이어서 해요
 var startMode=false;
 // '오늘 하루 안 보기': 이 기기에서 밤 12시까지 새로고침해도 저절로 안 떠요 (새 예배 자막 만들기를 누르면 떠요)
 const startOff=()=>store.get('startOff','')===new Date().toLocaleDateString('sv');
 $('contiOff').onchange=e=>store.set('startOff',e.target.checked?new Date().toLocaleDateString('sv'):'');
-function openStart(){openConti();startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start');$('contiTitle').textContent='예배 준비하기';
+function openStart(){openConti();startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start','hpon');$('contiTitle').textContent='예배 준비 AI 헬퍼';$('hpDrop').hidden=false;hpStage(HP.busy?'run':'home');hpTray();if(HP.busy)hpRunUI();
   $('contiStartTop').hidden=$('contiHist').hidden=$('contiBlank').hidden=$('contiOffL').hidden=false;$('contiOff').checked=startOff();$('contiNewL').hidden=true;$('contiSvcTitle').value=sundayName();$('contiHistQ').value='';renderStartHist();}
 $('contiHistQ').oninput=renderStartHist;
 // 새 예배로 시작: 지금 예배가 비어 있으면 그걸 쓰고, 아니면 새로 만들어요
@@ -6945,7 +7002,7 @@ const thChar=(t,svc)=>{t=String(t||'').trim();if(svc){const w=t.split(/\s+/).fil
 const histThumb=c=>{const u=safeImg(STHUMB[c.id]);return `<span class="hth${u?'':' ph0'}" aria-hidden="true">${u?`<img src="${u}" alt="">`:thChar(c.name,1)}</span>`;};
 // 이번 주 예배가 이미 있으면 위에 '이어서 만들기' (시안 C)
 function renderStartWk(){const box=$('contiWk'),wk=startMode&&SESS.filter(c=>c.name===sundayName()&&hasWork(c)).sort((a,b)=>b.updated-a.updated)[0];box.hidden=!wk;if(!wk)return null;const n=(wk.results||[]).length;
-  box.innerHTML=`${histThumb(wk)}<div><b></b><small>이번 주 · ${n?`${n}곡`:'곡 없음'}${wk.verseIn?' · 말씀':''} · ${fmtDate(wk.updated)}에 고침</small></div><button type="button" class="btn pri">이어서 만들기</button>`;box.querySelector('b').textContent=wk.name;
+  const rd=textReady(wk.text);box.innerHTML=`${histThumb(wk)}<div><b></b><small>${rd?`<i class="rd">준비됨 · ${esc(rd.by)}</i>`:''}이번 주 · ${n?`${n}곡`:'곡 없음'}${wk.verseIn?' · 말씀':''} · ${fmtDate(wk.updated)}에 고침</small></div><button type="button" class="btn pri">이어서 만들기</button>`;box.querySelector('b').textContent=wk.name;
   box.querySelector('button').onclick=()=>{closeConti();if(wk.id!==curSess){saveSession();loadSession(wk.id);}toast(`‘${wk.name}’을 열었어요`);};return wk;}
 function renderStartHist(){const ul=$('contiHistList');if(!ul)return;try{renderStartThemes();}catch(e){}const wk=renderStartWk();
   const q=normT($('contiHistQ').value);
@@ -6953,7 +7010,7 @@ function renderStartHist(){const ul=$('contiHistList');if(!ul)return;try{renderS
   list=q?list.filter(c=>[c.name,...(c.results||[]).map(r=>r.title)].some(t=>normT(t).includes(q))):list.slice(0,10);
   if(!list.length){ul.innerHTML=`<li class="empty">${q?'찾는 예배가 없어요':'아직 기록이 없어요'}</li>`;return;}
   ul.innerHTML='';list.forEach(c=>{const n=(c.results||[]).length,li=document.createElement('li'),b=document.createElement('button');b.type='button';
-    const tags=(c.name===sundayName()?'<i class="tag wk">이번 주</i>':'')+(c.by&&me&&c.by!==me.name?`<i class="tag">${esc(c.by)}</i>`:'');
+    const rd=textReady(c.text),tags=(rd?`<i class="tag rd" title="${esc(rd.by)}님이 준비 끝을 눌렀어요">준비됨</i>`:'')+(c.name===sundayName()?'<i class="tag wk">이번 주</i>':'')+(c.by&&me&&c.by!==me.name?`<i class="tag">${esc(c.by)}</i>`:'');
     b.innerHTML=`${histThumb(c)}<b></b><small>${tags}${fmtDate(c.updated)} · ${n?`${n}곡`:'곡 없음'}${c.verseIn?' · 말씀':''}</small>`;b.querySelector('b').textContent=c.name;
     b.onclick=()=>{closeConti();if(c.id!==curSess){saveSession();loadSession(c.id);}toast(`‘${c.name}’을 열었어요`);};li.appendChild(b);
     // 마우스를 올리면 복제·삭제 (2026-12-01 호감)
@@ -6963,7 +7020,7 @@ function renderStartHist(){const ul=$('contiHistList');if(!ul)return;try{renderS
 // 복제: 찬양·말씀·순서·모양을 그대로 '이름 (복사본)'으로 만들고, 목록 맨 위에서 바로 이름을 고쳐요
 let startRen=null;
 function startDup(c){if(c.id===curSess)saveSession();const n=newSessionObj();delete n.fresh;
-  Object.assign(n,{name:`${c.name} (복사본)`,text:c.text||'',results:JSON.parse(JSON.stringify(c.results||[])),verseIn:c.verseIn||'',bTitle:c.bTitle||'',dirty:!!c.dirty,by:me?.name});
+  Object.assign(n,{name:`${c.name} (복사본)`,text:noReady(c.text),results:JSON.parse(JSON.stringify(c.results||[])),verseIn:c.verseIn||'',bTitle:c.bTitle||'',dirty:!!c.dirty,by:me?.name});
   SESS.unshift(n);try{store.set('sessions',SESS);}catch(e){}pushSession(n);startRen={id:n.id,v:n.name};$('contiHistQ').value='';renderHist();if(!startMode)renderStartHist();toast(`‘${c.name}’을 복제했어요`);}
 function startRename(li,c){const b=li.querySelector('button'),t=b.querySelector('b'),i=document.createElement('input'),R=startRen;i.type='text';i.className='hren';i.value=R.v;i.oninput=()=>{R.v=i.value;};i.setAttribute('aria-label','복사본 이름');
   t.replaceWith(i);li.classList.add('ren');b.onclick=e=>e.preventDefault();let done=false;
@@ -6991,20 +7048,25 @@ for(const el of[$('contiDrop'),$('contiDrop0')]){
 $('contiIn').oninput=contiReady;
 // 박스가 열려 있을 때 붙여 넣으면 사진은 박스로, 글은 글 칸으로
 addEventListener('paste',ev=>{if(!$('contibox').classList.contains('on')||$('contiStep1').hidden||contiMode==='form')return;
+  if(startMode&&contiMode==='home'){const f=[...(ev.clipboardData?.files||[])];if(f.length){ev.preventDefault();hpAdd(f);return;}if(['contiSvcTitle','contiHistQ'].includes(ev.target.id))return;
+    const t=(ev.clipboardData?.getData('text')||'').trim();if(t){ev.preventDefault();hpText(t);}return;}
   const f=[...(ev.clipboardData?.files||[])];if(f.length){ev.preventDefault();addContiFiles(f);return;}
   if(['contiIn','contiSvcTitle'].includes(ev.target.id))return;
   const t=(ev.clipboardData?.getData('text')||'').trim();if(!t)return;ev.preventDefault();setContiMode('paste');const a=$('contiIn');a.value=[a.value.trim(),t].filter(Boolean).join('\n');contiReady();a.focus();});
+function contiMk(l){return(Array.isArray(l)?l:[]).filter(o=>o&&['song','word','notice','ad','text','cover','sermon'].includes(o.t)).map(o=>{const x={...o,on:true};
+  if(x.t==='song')x.lib=contiLib(x.title,x.hymn)?.title||null;
+  if(x.t==='word'&&!BIBLE.some(b=>b[0]===x.book))x.bad=true;
+  return x;});}
+// AI 답 → 예배 목록. 예배 이름이 없으면 하나로 봐요
+function contiSvcs(v){const sv=(v&&Array.isArray(v.services)?v.services:[]).map(x=>({name:String(x&&x.name||'').trim().slice(0,30)||'예배',items:contiMk(x&&x.items)})).filter(x=>x.items.length);
+  if(sv.length)return sv;const it=contiMk(Array.isArray(v)?v:v&&v.items);return it.length?[{name:'',items:it}]:[];}
 async function readConti(){if(VIEW){toast('읽기 전용으로 보는 중에는 AI를 쓸 수 없어요');return;}const img=contiMode==='image',raw=img?'':$('contiIn').value.trim(),imgs=img?CPG.map(p=>p.blob):[]; // 지금 보이는 칸만 읽어요
   if(!raw&&!imgs.length){toast('사진이나 글을 먼저 넣어 주세요');return;}
   if(await aiOut()){aiCharge();return;}
   const job=aiJob('bulletin');
   const b=$(CPANE[contiMode]).querySelector('[data-read]');contiBusy=true;contiReady();const t0=b.innerHTML;b.innerHTML='<span class="spin"></span> 읽는 중…';
-  try{const v=await askJSON(contiPrompt(raw,imgs.length),imgs.length?{job,images:imgs,imgMax:2200}:{job,modelTier:'simple'});const mk=l=>(Array.isArray(l)?l:[]).filter(o=>o&&['song','word','notice','ad','text','cover','sermon'].includes(o.t)).map(o=>{const x={...o,on:true};
-      if(x.t==='song')x.lib=contiLib(x.title,x.hymn)?.title||null;
-      if(x.t==='word'&&!BIBLE.some(b=>b[0]===x.book))x.bad=true;
-      return x;});
-    const sv=(v&&Array.isArray(v.services)?v.services:[]).map(x=>({name:String(x&&x.name||'').trim().slice(0,30)||'예배',items:mk(x&&x.items)})).filter(x=>x.items.length);
-    CSVC=sv.length>1?sv:[];CSVI=0;CONTI=sv.length?sv[0].items:mk(Array.isArray(v)?v:v&&v.items);
+  try{const v=await askJSON(contiPrompt(raw,imgs.length),imgs.length?{job,images:imgs,imgMax:2200}:{job,modelTier:'simple'});const sv=contiSvcs(v);
+    CSVC=sv.length>1?sv:[];CSVI=0;CONTI=sv.length?sv[0].items:[];
     if(!CONTI.length)throw{message:'화면으로 만들 항목을 찾지 못했어요. 글을 확인해 주세요.'};
     renderSvc();renderConti();$('contiStep1').hidden=true;$('contiStep2').hidden=false;}
   catch(e){toast(aiErr(e));}
@@ -7058,11 +7120,12 @@ async function applyContiAll(pick){const base=(startMode&&$('contiSvcTitle').val
 function contiPut(pick){
   const cur=songGroups().map(kindOf),seq=[],miss=[];let wordSet=false; // 이미 있던 화면 순서는 넣기 전에 읽어요
   for(const o of pick){
-    if(o.t==='song'){const it=o.lib&&LIB[o.lib];
-      if(it)songs.push(newSong({mode:'lib',title:it.title,result:JSON.parse(JSON.stringify(it.result)),thumb:it.thumb,status:'done'}));
+    if(o.t==='song'){const it=o.lib&&LIB[o.lib],u=o._song;
+      if(u&&(u.status==='done'||!it)){songs.push(u);if(u.status!=='done')miss.push(o.title);}
+      else if(it)songs.push(newSong({mode:'lib',title:it.title,result:JSON.parse(JSON.stringify(it.result)),thumb:it.thumb,status:'done'}));
       else{songs.push(newSong({mode:'text',title:o.title||''}));miss.push(o.title);}
-      seq.push('s');}
-    else if(o.t==='word'){if(wordSet||o.bad)continue;wordSet=true;seq.push('w');wNewTab('w');
+      o._s=songs[songs.length-1];seq.push('s');}
+    else if(o.t==='word'){if(wordSet||o.bad)continue;wordSet=true;o._w=true;seq.push('w');wNewTab('w');
       const bk=$('bBook');bk.value=o.book;bk.onchange();if(o.ch){$('bChap').value=String(o.ch);$('bChap').onchange();}
       if(o.v1){$('bV1').value=String(o.v1);$('bV1').onchange();}if(o.v2&&+o.v2>+o.v1){$('bV2').value=String(o.v2);$('bV2').onchange();}}
     else{const k=o.t==='notice'?'notice':o.t,x=newInfo(k);
@@ -7070,12 +7133,306 @@ function contiPut(pick){
       else if(k==='cover')x.title=o.title||x.title;
       else if(k==='sermon'){x.title=o.title||'';x.who=o.who||'';}
       else{x.title=o.title||x.title;if(o.body)x.body=String(o.body).trim();if(k==='text'){const l=ILIB.find(t=>t.title===o.title);if(l)x.body=l.body;}}
-      INFO.push(x);seq.push('i');}}
+      INFO.push(x);o._iid=x.id;seq.push('i');}}
   // 이미 있던 화면 뒤에 콘티 순서대로 이어 붙여요
   store.set(ordKey(),[...cur,...seq]);
   renderSongs();orderChanged(true);infoSel=0;saveInfo();
   return{miss,extra:pick.filter(o=>o.t==='word').length-(wordSet?1:0)};}
 $('contiClose').onclick=closeConti;contiReadBtns.forEach(b=>b.onclick=readConti);$('contiApply').onclick=applyConti;
+/* ---- 예배 준비 AI 헬퍼 (12-06 호감): 카톡으로 받은 주보·악보·PPT·콘티 글을 한 칸에 다 넣으면
+   → 무엇인지 나누고(파일 이름 → 오선 줄 찾기) → 주보는 순서로, 악보는 가사로 읽고 → 곡을 짝지어 예배를 만들고
+   → '확인 한 장'에서 볼 것만 보여 주고 → '준비 끝'을 누르면 팀원 화면에 '준비됨'이 떠요 ---- */
+let HP={items:[],t0:0,busy:false,stage:'home',run:null,res:null,showG:false,svcRes:null,base:''},hpSeq=0;
+const HPK={jubo:['주보','ph-newspaper'],score:['악보','ph-music-notes'],ppt:['찬양 PPT','ph-presentation'],text:['콘티 글','ph-chat-text']};
+const HP_MAX=30;
+function hpStage(k){HP.stage=k;$('contiStep1').hidden=k!=='home';if(k!=='home')$('contiStep2').hidden=true;$('hpRun').hidden=k!=='run';$('hpChk').hidden=k!=='chk';$('hpDone').hidden=k!=='done';$('contibox').classList.toggle('hpstage',k!=='home');}
+const hpHomeOpen=()=>$('contibox').classList.contains('on')&&startMode&&HP.stage==='home';
+// 무엇인지 나누기: 파일 이름이 말해 주면 그대로, 아니면 그림에서 오선(가로로 긴 줄)이 10줄 넘게 보이면 악보
+async function hpGuess(blob,name){const n=String(name||'');
+  if(/주보|순서|bulletin|order|콘티/i.test(n))return'jubo';
+  if(/악보|score|sheet|chord|코드/i.test(n))return'score';
+  try{return await hpStaff(blob)?'score':'jubo';}catch(e){return'jubo';}}
+async function hpStaff(blob){const bm=await createImageBitmap(blob),W=600,H=Math.max(1,Math.round(bm.height*W/bm.width)),c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(bm,0,0,W,H);bm.close?.();
+  const d=x.getImageData(0,0,W,H).data,g=new Uint8Array(W*H);let sum=0;for(let i=0;i<W*H;i++){g[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;sum+=g[i];}
+  const th=Math.min(185,sum/(W*H)*.8),off=Math.ceil(W*.08),lim=W*.42;let best=0;
+  for(let a=-4;a<=4;a+=.5){const t=Math.tan(a*Math.PI/180),row=new Int32Array(H+2*off);
+    for(let y=0;y<H;y++)for(let q=0;q<W;q++)if(g[y*W+q]<th){const r=Math.round(y-q*t)+off;if(r>=0&&r<row.length)row[r]++;}
+    let n=0;for(let i=0;i<row.length;i++)if(row[i]>lim&&!(i&&row[i-1]>lim))n++;if(n>best)best=n;}
+  return best>=10;}
+async function hpAdd(files,from){if(!HP.t0)HP.t0=Date.now();
+  for(const f of files){if(HP.items.length>=HP_MAX){toast(`한 번에 ${HP_MAX}개까지 넣을 수 있어요`);break;}const id=++hpSeq;
+    if(/\.pptx$/i.test(f.name)){let sl;try{sl=await pptxSlides(f);}catch(e){pptHelp(`${f.name}: ${e.message}`,$('hpPick'));continue;}
+      const so=pptSong(f,sl);if(!so){pptHelp(`${f.name}: 글이 없는 PPT예요 (그림으로 만든 PPT).`,$('hpPick'));continue;}HP.items.push({id,kind:'ppt',name:f.name,song:so,from});continue;}
+    if(/\.(ppt|key)$/i.test(f.name)){pptHelp(`${f.name}: 예전 PPT(.ppt)·키노트 파일은 바로 못 읽어요.`,$('hpPick'));continue;}
+    let pages;try{pages=await fileToPages(f);}catch(e){toast(`${f.name}: ${e.message||e}`);continue;}
+    if(!pages.length){toast(`${f.name}: 사진·PDF·PPT만 넣을 수 있어요`);continue;}
+    HP.items.push({id,kind:await hpGuess(pages[0].blob,f.name),name:f.name||'사진',pages,from});}
+  hpTray();}
+function hpText(t){if(!HP.t0)HP.t0=Date.now();const x=HP.items.find(i=>i.kind==='text');if(x)x.text+='\n'+t;else HP.items.push({id:++hpSeq,kind:'text',name:'콘티 글',text:t});hpTray();}
+function hpTray(){const ul=$('hpTray');ul.innerHTML='';
+  for(const it of HP.items){const li=document.createElement('li'),[n,ic]=HPK[it.kind],sw=!!it.pages;
+    li.innerHTML=`<span class="th">${sw?`<img src="${it.pages[0].url}" alt="">`:`<i class="ph ${ic}" aria-hidden="true"></i>`}</span><span class="nm"><b></b><button type="button" class="kd ${it.kind}"${sw?` title="잘못 나눴으면 눌러서 ${it.kind==='jubo'?'악보':'주보'}로 바꿔요"`:' disabled'}>${n}${it.from==='phone'?' · 폰':''}</button></span><button type="button" class="x" aria-label="빼기" title="빼기">×</button>`;
+    li.querySelector('b').textContent=it.kind==='ppt'?it.song.title:it.kind==='text'?it.text.split('\n')[0].slice(0,40):it.name;
+    if(sw)li.querySelector('.kd').onclick=()=>{it.kind=it.kind==='jubo'?'score':'jubo';hpTray();};
+    li.querySelector('.x').onclick=()=>{HP.items=HP.items.filter(x=>x!==it);it.pages?.forEach(p=>URL.revokeObjectURL(p.url));hpTray();};ul.appendChild(li);}
+  $('hpGo').disabled=!HP.items.length||HP.busy;
+  const ai=HP.items.filter(x=>x.kind==='score').length+(HP.items.some(x=>x.kind==='jubo'||x.kind==='text')?1:0);
+  $('hpAi').textContent=ai?`AI ${ai}번 써요`+(AIQ?` · 남은 ${Math.max(0,Math.floor(AIQ.left))}번`:''):'';}
+const hz=$('hpZone');
+['dragenter','dragover'].forEach(e=>hz.addEventListener(e,ev=>{ev.preventDefault();hz.classList.add('over');}));
+['dragleave','drop'].forEach(e=>hz.addEventListener(e,ev=>{ev.preventDefault();hz.classList.remove('over');}));
+hz.addEventListener('drop',ev=>{const f=[...ev.dataTransfer.files];if(f.length)hpAdd(f);else{const t=(ev.dataTransfer.getData('text')||'').trim();if(t)hpText(t);}});
+$('hpPick').onchange=()=>{hpAdd([...$('hpPick').files]);$('hpPick').value='';};
+// 만드는 중 % · 남은 시간 (12-06 호감): 주보 1번 약 15초, 악보 한 곡 약 20초(두 곡씩)로 셈을 시작하고[추정], 5초가 지나면 실제 빠르기로 고쳐요
+function hpPct(){const R=HP.run,now=Date.now(),fin=t=>t&&(t.st==='ok'||t.st==='err');if(!R||!R.w)return{p:0,t:''};
+  if(fin(R.T[R.T.length-1]))return{p:100,t:''};const w=R.w,tot=w.J+w.S+w.E;let d=0;
+  if(R.tJ){if(fin(R.tJ))d+=w.J;else if(R.tJ.st==='run')d+=Math.min(.9,(now-(R.jAt||now))/1000/Math.max(1,w.J))*w.J;}
+  d+=Math.min(R.sd||0,R.ns)*10;if(R.tW&&fin(R.tW))d+=1;
+  const p=Math.min(99,Math.round(d/tot*100)),el=(now-R.t0)/1000,r0=tot/(Math.max(w.J,w.S)+w.E),rate=el>5&&d>2?Math.max(d/el,r0*.5):r0,left=(tot-d)/rate;
+  return{p,t:!$('hpSvc').hidden?'예배를 골라 주세요':left<30?'곧 끝나요':`약 ${Math.max(1,Math.round(left/60))}분 남음`};}
+// 만드는 중 화면
+function hpRunUI(){const R=HP.run;if(!R)return;const ic={wait:'ph-circle',run:'ph-circle-notch',ok:'ph-check-circle',err:'ph-warning-circle'};
+  $('hpTasks').innerHTML=R.T.map(t=>`<li class="${t.st}"><i class="ph ${ic[t.st]}" aria-hidden="true"></i><span>${esc(t.label)}${t.sub?`<small>${esc(t.sub)}</small>`:''}</span></li>`).join('');
+  const pc=hpPct();$('hpBar').style.width=pc.p+'%';$('hpPct').innerHTML=`${pc.p}%${pc.t?` <span>· ${pc.t}</span>`:''}`;
+  $('hpSeq').innerHTML=R.seq.map(x=>`<li${x.dim?' class="dim"':''}>${esc(x.t)}</li>`).join('')||'<li class="dim">주보를 읽으면 순서가 여기 보여요</li>';}
+const hpLab=o=>o.t==='song'?'찬양 · '+(o.title||'')+(o.hymn?` (${o.hymn}장)`:''):o.t==='word'?'말씀 · '+(o.bad?`${o.book||''} ${o.ch||''}`:refOf(o)):`${CTAG[o.t]?.[1]||'순서'} · `+String(o.title||o.text||'').split('\n')[0];
+// 주보 곡 ↔ 넣은 악보: 제목이 같으면 2, 한쪽이 다른 쪽을 품으면 1 (노란 줄로 물어봐요)
+const hpSame=(a,b)=>{a=normT(a);b=normT(b);if(!a||!b)return 0;if(a===b)return 2;return a.length>1&&b.length>1&&(a.includes(b)||b.includes(a))?1:0;};
+function hpMatch(items,ups,extra){const free=[...ups],out=items.map(o=>({...o}));
+  for(const o of out){if(o.t!=='song')continue;let best=null,bk=0;
+    for(const u of free){const k=Math.max(hpSame(o.title,u.result?.title||u.title),hpSame(o.title,String(u.fileName||'').replace(/\.[^.]+$/,'')));if(k>bk){bk=k;best=u;}}
+    if(best){free.splice(free.indexOf(best),1);o._song=best;if(bk<2)o._q=true;}}
+  if(extra&&free.length){let at=-1;out.forEach((o,i)=>{if(o.t==='song')at=i;});
+    out.splice(at+1,0,...free.map(u=>({t:'song',title:u.result?.title||u.title||'',_song:u,_extra:!!items.length,on:true})));}
+  return out;}
+async function hpBuild(){if(VIEW){toast('읽기 전용으로 보는 중에는 AI를 쓸 수 없어요');return;}if(HP.busy||!HP.items.length)return;
+  HP.busy=true;HP.base=$('contiSvcTitle').value.trim()||sundayName();HP.res=null;HP.showG=false;const items=HP.items;HP.items=[];hpTray();
+  const jubo=items.filter(x=>x.kind==='jubo'),txt=items.filter(x=>x.kind==='text'),sc=items.filter(x=>x.kind==='score'),pp=items.filter(x=>x.kind==='ppt');
+  const T=[],task=l=>{const t={label:l,st:'wait',sub:''};T.push(t);return t;};
+  const tJ=jubo.length||txt.length?task(jubo.length?`주보 읽기 (${jubo.reduce((n,x)=>n+x.pages.length,0)}쪽)`:'콘티 글 읽기'):null;
+  const ups=[...sc.map(x=>newSong({pages:x.pages,fileName:x.name})),...pp.map(x=>x.song)];
+  const tS=ups.length?task(`찬양 ${ups.length}곡 가사 만들기`):null,tW=tJ?task('말씀 본문 넣기 (개역한글)'):null,tM=task('순서대로 예배 화면 만들기');
+  HP.run={T,tJ,tW,t0:Date.now(),ns:sc.length,sd:0,w:{J:tJ?15:0,S:sc.length*10,E:3},seq:ups.map(u=>({t:'찬양 · '+(u.title||u.fileName||'악보'),dim:true}))};clearInterval(HP.tick);HP.tick=setInterval(()=>{if(HP.busy)hpRunUI();else clearInterval(HP.tick);},1000);
+  if($('contibox').classList.contains('on')&&startMode)hpStage('run');$('hpRunT').textContent='예배를 만들고 있어요';hpRunUI();
+  try{
+    // 악보는 주보를 읽는 동안 같이 읽어요 (두 곡씩). 주보 읽기 1번은 남겨 둬요
+    const pSongs=(async()=>{if(!tS)return;tS.st='run';let n=ups.length-sc.length;const todo=ups.filter(u=>u.status!=='done');
+      await aiLeft(true);let left=AIQ?Math.floor(AIQ.left)-(tJ?1:0):todo.length;
+      const q=todo.filter(u=>left-->0||(u.status='err',u.msg='이번 달 AI 횟수를 다 써서 못 읽었어요',false));
+      const upd=()=>{tS.sub=`${ups.length}곡 중 ${n}곡`;HP.run.sd=n-(ups.length-sc.length);hpRunUI();};upd();
+      const worker=async()=>{while(q.length){const u=q.shift();await convertOne(u,FMT,$('optExpand').checked);n++;if(u.status==='done')saveToLib(u,{auto:true});
+        const sq=HP.run.seq[ups.indexOf(u)];if(sq&&sq.dim&&u.result)sq.t='찬양 · '+u.result.title;upd();}};
+      await Promise.all([worker(),worker()]);
+      const bad=ups.filter(u=>u.status!=='done').length;tS.st=bad?'err':'ok';tS.sub=bad?`${ups.length-bad}곡 완료 · ${bad}곡은 확인 화면에서 다시 넣어 주세요`:`${ups.length}곡 다 만들었어요`;hpRunUI();})();
+    let svcs=[];
+    if(tJ){tJ.st='run';HP.run.jAt=Date.now();hpRunUI();
+      try{if(await aiOut())throw{code:'quota'};
+        const imgs=jubo.flatMap(x=>x.pages.map(p=>p.blob)).slice(0,CPG_MAX),raw=txt.map(x=>x.text).join('\n\n'),job=aiJob('bulletin');
+        svcs=contiSvcs(await askJSON(contiPrompt(raw,imgs.length),imgs.length?{job,images:imgs,imgMax:2200}:{job,modelTier:'simple'}));
+        if(!svcs.length)throw{message:'주보에서 순서를 찾지 못했어요'};
+        tJ.st='ok';tJ.sub=svcs.length>1?`예배 ${svcs.length}개 · ${svcs.map(x=>x.name).join(' · ')}`:`순서 ${svcs[0].items.length}개를 찾았어요`;
+        HP.run.seq=svcs[0].items.map(o=>({t:hpLab(o)}));}
+      catch(e){tJ.st='err';tJ.sub=(e&&e.code==='quota'?'이번 달 AI 횟수를 다 썼어요':aiErr(e))+(ups.length?' · 악보만으로 만들어요':'');}
+      hpRunUI();}
+    let list=svcs.length?svcs:[{name:'',items:[]}];
+    if(svcs.length>1){const k=await hpPickSvc(svcs);list=k<0?svcs:[svcs[k]];}
+    await pSongs;
+    const anyW=list.some(x=>x.items.some(o=>o.t==='word'&&!o.bad));let krvOk=false;
+    if(tW){if(!anyW){tW.st='ok';tW.sub='주보에 성경 본문이 없어요';}else{tW.st='run';hpRunUI();try{await krvLoad();krvOk=true;}catch(e){tW.st='err';tW.sub=e.message||'개역한글 본문을 받지 못했어요';}}}
+    tM.st='run';hpRunUI();
+    if(!list.some(x=>x.items.length)&&!ups.length)throw{message:'예배로 만들 것을 찾지 못했어요'};
+    HP.res=await hpApply(list,ups,svcs.length>1,krvOk);
+    if(tW&&tW.st==='run'){const w=HP.res.items.find(o=>o._w);tW.st=w&&!w._krv?'err':'ok';tW.sub=w?(w._krv?`${refOf(w)} · 성경전서 개역한글판 (대한성서공회)`:'본문을 못 찾았어요 · 확인 화면에서 넣어 주세요'):'';}
+    tM.st='ok';tM.sub=HP.res.more?`예배 ${HP.res.more+1}개를 만들었어요`:'';hpRunUI();
+    HP.busy=false;hpTray();
+    if($('contibox').classList.contains('on')&&startMode){HP.ord=false;hpStage('chk');hpChkUI();}
+    else{const n=hpRowsOf(HP.res.items).filter(r=>r.c!=='g').length;toastUndo(`예배를 다 만들었어요${n?` · 봐 줄 것 ${n}개`:''}`,hpReopen,'확인하기',15000);}
+  }catch(e){HP.busy=false;tM.st='err';tM.sub=e&&e.message||'예배를 만들지 못했어요';$('hpRunT').textContent='만들지 못했어요';hpRunUI();hpTray();
+    if(!$('contibox').classList.contains('on'))toast(tM.sub);
+    HP.items=items;hpTray();$('hpRunS').textContent='넣은 것은 그대로 있어요. 닫고 다시 열어 고쳐 주세요';}}
+$('hpGo').onclick=hpBuild;
+// 주보에 예배가 둘 이상이면 하나 · 모두를 골라요 (창을 닫아 두었으면 모두)
+function hpPickSvc(svcs){return new Promise(res=>{if(!$('contibox').classList.contains('on')||HP.stage!=='run'){res(-1);return;}const b=$('hpSvc');
+  b.innerHTML=`<span>주보에서 예배 ${svcs.length}개를 찾았어요. 어떤 예배를 만들까요?</span>`+svcs.map((x,i)=>`<button type="button" class="chip2" data-sv="${i}">${esc(x.name)} <em>${x.items.length}</em></button>`).join('')+`<button type="button" class="chip2" data-sv="-1">모두 · 예배 ${svcs.length}개</button>`;b.hidden=false;
+  const done=k=>{HP.svcRes=null;b.hidden=true;b.innerHTML='';res(k);};HP.svcRes=done;b.querySelectorAll('[data-sv]').forEach(x=>x.onclick=()=>done(+x.dataset.sv));b.querySelector('button').focus();});}
+// 예배 만들기: 뒤 예배부터 만들어서, 다 만들고 나면 첫 예배가 열려 있어요 (예배 목록 맨 위)
+async function hpApply(list,ups,multi,krvOk){const L=list.filter(x=>x.items.length||ups.length);let first=null,more=-1;
+  for(let k=L.length-1;k>=0;k--){const x=L[k];let items=hpMatch(x.items.filter(o=>o.on!==false),ups,k===0);
+    if(k>0)items=items.map(o=>o._song?{...o,_song:o._song.status==='done'?newSong({mode:'lib',title:o._song.result.title,result:JSON.parse(JSON.stringify(o._song.result)),thumb:o._song.thumb,status:'done'}):null}:o);
+    if(!items.length)continue;
+    if(++more){saveSession();await new Promise(r=>setTimeout(r,5));newSessClick();}else startNew();
+    $('docTitle').value=multi?svcTitle(HP.base,x.name):HP.base;fitTitle();SREADY=null;
+    contiPut(items);const w=items.find(o=>o._w);if(w&&krvOk)w._krv=await hpKrv(w);
+    saveSession();first=items;}
+  return{sid:curSess,items:first||[],more:Math.max(0,more)};}
+async function hpKrv(o){try{const raw=await krvRaw(o);if(!raw)return false;wNewTab('w');$('wRef').value=refOf(o);return!!wTidyRaw(raw);}catch(e){return false;}}
+// 확인 한 장: 빨강(고칠 것) · 노랑(맞는지 봐 주세요) · 초록(잘됨, 접어 둬요)
+function hpSongOf(o){let s=o._s;if(s&&songs.includes(s))return s;const t=o._st||o.title;s=songs.find(x=>(x.result?.title||x.title)===t)||null;if(s)o._s=s;return s;}
+function hpRowsOf(items){const R=[];
+  for(const o of items){
+    if(o.t==='song'){const s=hpSongOf(o),nm=s?(s.result?.title||s.title||o.title):o.title;if(s)o._st=nm;
+      if(s&&s.status==='work')R.push({o,c:'w',t:nm,why:'악보를 읽는 중…',acts:[]});
+      else if(!s||s.status!=='done'||!s.result)R.push({o,c:'r',t:nm||'찬양',why:'가사가 없어요 · '+(s&&s.msg?s.msg:'보관함에 없고 넣은 악보도 없어요'),acts:['fix','song']});
+      else if(o._q&&!o._ok)R.push({o,c:'y',t:nm,why:`주보엔 ‘${o.title}’, 넣은 악보는 ‘${nm}’이에요. 같은 곡인가요?`,acts:['same','diff']});
+      else if(o._extra&&!o._ok)R.push({o,c:'y',t:nm,why:'주보에 없는 곡이에요 · 마지막 찬양 다음에 넣었어요',acts:['okay','drop']});
+      else if(s.mode==='score'&&s.notes?.length&&!o._ok)R.push({o,c:'y',t:nm,why:'AI 메모 · '+s.notes[0],acts:['okay','song']});
+      else R.push({o,c:'g',t:nm,why:o._song||s===o._song?(/\.pptx$/i.test(s.fileName||'')?'PPT에서 가져왔어요':'악보에서 가사를 읽었어요'):s.mode==='lib'?'보관함에서 가져왔어요':'가사를 넣었어요'});}
+    else if(o.t==='word'){const nm=o.bad?`${o.book||''} ${o.ch||''}`.trim()||'말씀':refOf(o);
+      if(o.bad)R.push({o,c:'r',t:nm,why:'성경 이름을 못 알아봤어요 · 말씀 탭에서 골라 주세요',acts:['word']});
+      else if(!o._w){if(!o._ok)R.push({o,c:'y',t:nm,why:'본문은 첫 번째만 넣었어요 · 더 넣으려면 말씀 탭에서 참고 구절로',acts:['okay','word']});}
+      else if(o._krv)R.push({o,c:'g',t:nm,why:'개역한글로 채웠어요 · 다른 번역은 갓피아에서 복사해 붙여 넣어요',acts:['gp']});
+      else R.push({o,c:'r',t:nm,why:'본문 글이 비어 있어요',acts:['krv','gp']});}
+    else{const x=INFO.find(i=>i.id===o._iid);if(!x)continue;const nm=(IKIND[x.k]?.n||'순서')+(x.title?` · ${x.title}`:x.k==='notice'?` · ${String(x.body||'').split('\n')[0]}`:'');
+      if((x.k==='ad'||x.k==='text')&&!String(x.body||'').trim()&&!o._ok)R.push({o,c:'y',t:nm,why:x.k==='ad'?'광고 내용이 비어 있어요':'고백문 글이 비어 있어요',acts:['okay','info']});
+      else R.push({o,c:'g',t:nm,why:x.k==='sermon'?'설교 제목 화면':x.k==='cover'?'표지 화면':'순서 화면'});}}
+  return R;}
+const HPACT={fix:['악보·PPT 넣기',1],song:['찬양 탭에서 보기'],same:['맞아요',1],diff:['다른 곡이에요'],okay:['괜찮아요',1],drop:['빼기'],word:['말씀 탭에서 고르기'],info:['순서·광고 탭에서 쓰기'],krv:['개역한글 넣기',1]};
+function hpChkUI(){if(!HP.res)return;const R=hpRowsOf(HP.res.items),G=songGroups(),cnt=c=>R.filter(r=>r.c===c).length,bad=R.length-cnt('g');
+  $('hpSumT').textContent=!R.length?'만든 순서가 없어요':bad?`${R.length}개 중 ${bad}개만 봐 주세요`:`${R.length}개 모두 잘 만들었어요`;
+  $('hpPills').innerHTML=(cnt('g')?`<em class="g">잘됨 ${cnt('g')}</em>`:'')+(cnt('y')?`<em class="y">확인 ${cnt('y')}</em>`:'')+(cnt('r')?`<em class="r">고칠 것 ${cnt('r')}</em>`:'');
+  $('hpChkH').textContent=(cnt('r')?'고칠 것이 남아 있어도 준비 끝을 누를 수 있어요':'')+(HP.res.more?`${cnt('r')?' · ':''}다른 예배 ${HP.res.more}개는 왼쪽 예배 목록에서 열어요`:'');
+  let at=0;const start=new Map();G.forEach(g=>{start.set(g,at);at+=g.items.length;});
+  const grp=r=>{const o=r.o;if(o.t==='song'){const s=hpSongOf(o),t=s&&(s.result?.title||s.title);return t?G.find(g=>g.type==='song'&&g.title===t):null;}if(o.t==='word')return o._w?G.find(g=>g.type==='word'):null;return G.find(g=>g.type==='info'&&g.items[0]?.iid===o._iid);};
+  {let k=-1;const pos=R.map(r=>{const g=grp(r);if(g)k=start.get(g);return k;});R.forEach((r,i)=>r._p=pos[i]+i/1e4);R.sort((a,b)=>a._p-b._p);} // 순서를 바꿨으면 그 순서대로
+  const ol=$('hpRows');ol.innerHTML='';ol.classList.toggle('ord',!!HP.ord);$('hpOrd').setAttribute('aria-pressed',!!HP.ord);$('hpOrd').lastChild.textContent=HP.ord?' 다 했어요':' 순서 바꾸기';
+  if(HP.ord){hpOrdUI(R,G,grp);return;}const show=HP.showG?R:R.filter(r=>r.c!=='g');
+  for(const r of show){const li=document.createElement('li'),g=grp(r);li.className=r.c;
+    li.innerHTML=`<span class="dot" aria-label="${{g:'잘됨',y:'확인',r:'고칠 것',w:'읽는 중'}[r.c]}"></span>${g?'<canvas width="320" height="180" role="button" tabindex="0" title="눌러서 이 장부터 넘겨 보기"></canvas>':'<span class="nos">화면 없음</span>'}<span class="wh"><b></b><span></span></span><span class="ac"></span>`;
+    li.querySelector('.wh b').textContent=r.t;li.querySelector('.wh span').textContent=r.why;
+    if(g){const cv=li.querySelector('canvas');try{drawScreen(cv,g.items[0],g.songIdx||0);}catch(e){}const go=()=>hpPlay(start.get(g));cv.onclick=go;cv.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};}
+    const ac=li.querySelector('.ac');
+    for(const a of r.acts||[]){if(a==='gp'){const l=document.createElement('a');l.className='btn sm';l.href=gpUrl(r.o);l.target='_blank';l.rel='noopener';l.textContent='갓피아에서 보기';ac.appendChild(l);continue;}
+      const b=document.createElement('button');b.type='button';b.className='btn sm'+(HPACT[a][1]?' pri':'');b.textContent=HPACT[a][0];b.onclick=()=>hpAct(a,r.o);ac.appendChild(b);}
+    ol.appendChild(li);}
+  const ng=cnt('g');if(ng){const li=document.createElement('li'),b=document.createElement('button');li.className='more';b.type='button';b.textContent=HP.showG?'잘된 것 접기':`잘된 것 ${ng}개 보기`;b.onclick=()=>{HP.showG=!HP.showG;hpChkUI();};li.appendChild(b);ol.appendChild(li);}}
+// 순서 바꾸기 (12-06 호감 가안): 모든 화면을 순서대로 펴고, 손잡이를 끌거나 ↑↓로 옮겨요. 옮기면 미리보기·송출 순서에 바로 들어가요
+function hpOrdUI(R,G,grp){const ol=$('hpRows'),rowOf=new Map();R.forEach(r=>{const g=grp(r);if(g&&!rowOf.has(g))rowOf.set(g,r);});
+  G.forEach((g,i)=>{const r=rowOf.get(g),li=document.createElement('li'),nm=r?r.t:g.title||'';li.className=r?r.c:'g';li.dataset.i=i;
+    li.innerHTML=`<button type="button" class="grip" aria-label="${esc(nm)} 옮기기 (끌거나 위·아래 방향키)" title="끌어서 옮기기"><i class="ph ph-dots-six-vertical" aria-hidden="true"></i></button><span class="dot"></span><canvas width="320" height="180"></canvas><span class="wh"><b></b><span></span></span>`;
+    li.querySelector('.wh b').textContent=nm;li.querySelector('.wh span').textContent=`${i+1}번째 · ${tagOf(g,G)}`;try{drawScreen(li.querySelector('canvas'),g.items[0],g.songIdx||0);}catch(e){}
+    const gp=li.querySelector('.grip'),put=ord=>{shownGroups=G;onGroupDrag(ord);hpChkUI();};
+    gp.onkeydown=e=>{const d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0,j=i+d;if(!d)return;e.preventDefault();if(j<0||j>=G.length)return;const o=G.map((_,k)=>k);[o[i],o[j]]=[o[j],o[i]];put(o);$('hpRows').querySelector(`li[data-i="${j}"] .grip`)?.focus();};
+    gp.onpointerdown=e=>{if(e.button)return;e.preventDefault();li.classList.add('drag');
+      const mv=ev=>{const rows=[...ol.querySelectorAll('li[data-i]')].filter(x=>x!==li),at=rows.find(x=>{const b=x.getBoundingClientRect();return ev.clientY<b.top+b.height/2;});
+        if(at)ol.insertBefore(li,at);else ol.insertBefore(li,ol.querySelector('.ordnote'));const b=ol.getBoundingClientRect();if(ev.clientY<b.top+24)ol.scrollTop-=10;else if(ev.clientY>b.bottom-24)ol.scrollTop+=10;};
+      const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);li.classList.remove('drag');
+        const o=[...ol.querySelectorAll('li[data-i]')].map(x=>+x.dataset.i);if(o.some((v,k)=>v!==k))put(o);};
+      addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);};
+    ol.appendChild(li);});
+  const no=R.filter(r=>!grp(r)&&r.o.t==='song').length,n=document.createElement('li');n.className='ordnote';n.textContent=no?`화면이 없는 곡 ${no}개는 가사를 넣으면 옮길 수 있어요`:'옮기면 미리보기와 송출 순서에 바로 들어가요';ol.appendChild(n);}
+$('hpOrd').onclick=()=>{HP.ord=!HP.ord;hpChkUI();};
+function hpLeave(page){closeConti();setPage(page);toastUndo('다 고치면 확인 화면으로 돌아갈 수 있어요',hpReopen,'확인 화면',10000);}
+function hpReopen(){if(!HP.res)return;if(curSess!==HP.res.sid&&SESS.some(x=>x.id===HP.res.sid)){saveSession();loadSession(HP.res.sid);}openStart();hpStage('chk');hpChkUI();}
+let hpFixO=null;
+async function hpAct(a,o){
+  if(a==='same'){o._q=false;o._ok=true;}
+  else if(a==='okay')o._ok=true;
+  else if(a==='song'){hpLeave('song');return;}
+  else if(a==='word'){hpLeave('word');return;}
+  else if(a==='info'){hpLeave('info');return;}
+  else if(a==='fix'){hpFixO=o;$('hpFix').click();return;}
+  else if(a==='krv'){o._krv=await hpKrv(o);if(!o._krv)toast('개역한글 본문을 넣지 못했어요 · 말씀 탭에서 확인해 주세요');saveSession();}
+  else if(a==='drop'){const u=hpSongOf(o),i=u?songs.indexOf(u):-1;if(i>=0)songs.splice(i,1);HP.res.items.splice(HP.res.items.indexOf(o),1);renderSongs();orderChanged(true);saveSession();}
+  else if(a==='diff'){const u=hpSongOf(o);if(!u)return;const i=songs.indexOf(u),it=contiLib(o.title,o.hymn);
+    songs[i]=it?newSong({mode:'lib',title:it.title,result:JSON.parse(JSON.stringify(it.result)),thumb:it.thumb,status:'done'}):newSong({mode:'text',title:o.title||''});
+    o._s=songs[i];o._st=o.title;o._q=false;o._song=null;renderSongs();orderChanged(true);
+    const cur=songGroups().map(kindOf);songs.push(u);store.set(ordKey(),[...cur,'s']);renderSongs();orderChanged(true);
+    HP.res.items.push({t:'song',title:u.result?.title||u.title,_s:u,_song:u,_extra:true,on:true});saveSession();}
+  hpChkUI();}
+// 빨간 곡에 악보·PPT를 바로 넣어요 (주보의 곡 이름은 그대로)
+$('hpFix').onchange=async()=>{const f=$('hpFix').files[0],o=hpFixO;$('hpFix').value='';hpFixO=null;if(!f||!o)return;let ns;
+  if(/\.pptx$/i.test(f.name)){try{ns=pptSong(f,await pptxSlides(f));}catch(e){toast(e.message);return;}if(!ns){toast('글이 없는 PPT예요. PDF로 저장해서 넣어 주세요');return;}}
+  else{let pg;try{pg=await fileToPages(f);}catch(e){toast(e.message||String(e));return;}if(!pg.length){toast('사진·PDF·PPT만 넣을 수 있어요');return;}ns=newSong({pages:pg,fileName:f.name});}
+  if(o.title){ns.title=o.title;if(ns.result)ns.result.title=o.title;}
+  const old=hpSongOf(o),i=old?songs.indexOf(old):-1;if(i>=0)songs[i]=ns;else songs.push(ns);o._s=ns;o._st=o.title;o._song=ns;o._q=false;o._ok=false;renderSongs();hpChkUI();
+  if(ns.status!=='done'){if(await aiOut()){ns.status='err';ns.msg='이번 달 AI 횟수를 다 썼어요';aiCharge();}else await convertOne(ns,FMT,$('optExpand').checked);}
+  if(ns.status==='done')saveToLib(ns,{auto:true});orderChanged(true);saveSession();hpChkUI();};
+function hpPlay(i){if(!songGroups().length){toast('아직 화면이 없어요');return;}$('slidebox').classList.add('hp');openSlide(i||0);}
+$('hpPlay').onclick=()=>hpPlay(0);
+// 준비 끝: 걸린 시간과 누른 사람을 예배에 적어요 → 팀원 화면에 '준비됨'
+$('hpReady').onclick=()=>{const min=Math.max(1,Math.round((Date.now()-(HP.t0||Date.now()))/60000));SREADY={by:me?.name||'',at:Date.now(),min};saveSession();HP.t0=0;hpStage('done');hpDoneUI(min);};
+function hpDoneUI(min){const G=songGroups(),n=k=>G.filter(g=>g.type===k).length,sl=G.reduce((a,g)=>a+g.items.length,0);
+  $('hpDoneT').textContent=`${min}분 만에 준비 끝!`;
+  $('hpDoneS').textContent=`‘${$('docTitle').value.trim()||sundayName()}’ · 찬양 ${n('song')}곡`+(n('word')?' · 말씀':'')+(n('info')?` · 순서 ${n('info')}개`:'')+` · 화면 ${sl}장`;
+  hpQr($('hpRmQr'),location.origin+location.pathname+'#remote');$('hpEnd').focus();}
+$('hpBackChk').onclick=()=>{hpStage('chk');hpChkUI();};$('hpEnd').onclick=closeConti;
+$('hpStage').onclick=()=>$('lvStage').onclick();$('hpLobby').onclick=()=>lbOpen();
+// QR: 작은 도구(qrcode-generator, 20KB)를 쓸 때만 받아요. 못 받으면 주소 글자만 보여요
+const QR_JS=['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js','https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'];
+async function hpQr(el,url){el.innerHTML='';try{if(!window.qrcode)await loadScript(QR_JS);const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});el.setAttribute('role','img');el.setAttribute('aria-label','QR 코드: '+url);}catch(e){el.innerHTML='';}}
+/* ---- 개역한글 (12-06): 저작권 보호기간이 끝난 성경전서 개역한글판(대한성서공회, 1961)을 brand/krv.json에서 꺼내 넣어요.
+   글은 고치지 않고, 출처를 밝혀요. 갓피아 링크는 지금 본문으로 바로 가요 ---- */
+let KRV=null;
+function krvLoad(){return KRV||(KRV=fetch('brand/krv.json').then(r=>{if(!r.ok)throw new Error('개역한글 본문을 받지 못했어요');return r.json();}).catch(e=>{KRV=null;throw e;}));}
+async function krvRaw(r){const bi=r&&!r.bad?BIBLE.findIndex(b=>b[0]===r.book):-1;if(bi<0||!r.ch)return'';const c=(await krvLoad())[bi]?.[r.ch-1];if(!c)return'';
+  const a=+r.v1||1,b=r.v1?(r.v2&&+r.v2>a?+r.v2:a):c.length,out=[];for(let v=a;v<=Math.min(b,c.length);v++)if(c[v-1])out.push(`${v} ${c[v-1]}`);return out.join('\n');}
+var GP='gen exo lev num deu jos jdg rut 1sa 2sa 1ki 2ki 1ch 2ch ezr neh est job psa pro ecc sng isa jer lam ezk dan hos jol amo oba jnh mic nam hab zep hag zec mal mat mrk luk jhn act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm heb jas 1pe 2pe 1jn 2jn 3jn jud rev'.split(' ');
+function gpUrl(r){const i=r&&!r.bad?BIBLE.findIndex(b=>b[0]===r.book):-1;if(i<0||!r.ch)return'https://www.godpia.com/read/reading.asp';const v=+r.v1||1;return`https://www.godpia.com/read/reading.asp?ver=gae&vol=${GP[i]}&chap=${r.ch}&sec=${v}&goSec=gae_${GP[i]}_${r.ch}_${v}`;}
+function wGpUI(){try{const r=parseRefStr($('wRef').value);$('wGp').href=gpUrl(r);$('wKrv').hidden=!r;}catch(e){}} // 처음 그릴 때는 성경 목록이 아직 없을 수 있어요
+$('wRef').addEventListener('input',wGpUI);
+$('wKrv').onclick=()=>{const r=parseRefStr($('wRef').value);if(!r){toast('본문 이름을 먼저 골라 주세요');return;}
+  const go=async()=>{let raw;try{raw=await krvRaw(r);}catch(e){toast(e.message);return;}if(!raw){toast('그 본문을 개역한글에서 찾지 못했어요. 장·절을 확인해 주세요');return;}
+    if(wTidyRaw(raw))toast('개역한글 본문을 넣었어요 · 성경전서 개역한글판 (대한성서공회)');};
+  const x=wCur();if(x&&wParts(x.c).ls.some(l=>l.trim()))wAsk('지금 글을 개역한글 본문으로 바꿀까요?',go);else go();};
+/* ---- 폰으로 찍어 보내기 (12-06): 폰이 '#send=컴퓨터' 주소로 열면 사진을 찍어 'remote:교회' 잠긴 방으로 조각내 보내요.
+   컴퓨터는 헬퍼가 열려 있을 때만 받아 모아서 헬퍼 칸에 넣어요. 서버에는 아무것도 남지 않아요 (서버 새 설정 없음) ---- */
+let hpCh=null;const hpParts=new Map();
+const hpRecv=()=>$('contibox').classList.contains('on')&&startMode&&!HP.busy;
+function hpListen(on){if(!on){if(hpCh){try{sb.removeChannel(hpCh);}catch(e){}hpCh=null;}hpParts.forEach(e=>clearTimeout(e.t));hpParts.clear();return;}
+  if(hpCh||!sb||!me||VIEW||LIVE)return;
+  hpCh=rmJoin().on('broadcast',{event:'sdhi'},({payload:p})=>{if(p&&typeof p.ph==='string'&&(p.to===TAB||p.to==='*')&&hpRecv())rmPost(hpCh,'sdme',{src:TAB,to:p.ph.slice(0,24),name:HP.base||$('contiSvcTitle').value.trim()||sundayName()});})
+    .on('broadcast',{event:'sd'},({payload:p})=>hpGotPart(p))
+    .subscribe(st=>{if(st==='SUBSCRIBED')rmPost(hpCh,'sdme',{src:TAB,to:'*',name:$('contiSvcTitle').value.trim()||sundayName()});});}
+function hpGotPart(p){if(!p||p.to!==TAB||typeof p.src!=='string'||typeof p.id!=='string'||typeof p.d!=='string'||p.d.length>50000||!Number.isInteger(p.n)||p.n<1||p.n>80||!Number.isInteger(p.i)||p.i<0||p.i>=p.n||!hpRecv())return;
+  const k=p.src.slice(0,24)+':'+p.id.slice(0,24);let e=hpParts.get(k);
+  if(!e){if(hpParts.size>=6)return;e={n:p.n,got:new Array(p.n),c:0,name:String(p.name||'폰 사진').slice(0,60),src:p.src.slice(0,24),id:p.id,t:0};hpParts.set(k,e);}
+  if(e.n!==p.n)return;if(!e.got[p.i]){e.got[p.i]=p.d;e.c++;}clearTimeout(e.t);
+  if(e.c===e.n){hpParts.delete(k);hpGotFile(e);}
+  else e.t=setTimeout(()=>{const miss=[];for(let i=0;i<e.n;i++)if(!e.got[i])miss.push(i);rmPost(hpCh,'sdack',{to:e.src,id:e.id,miss});},2500);}
+async function hpGotFile(e){let ok=false;try{const b=atob(e.got.join('')),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+    if(u[0]===0xFF&&u[1]===0xD8&&HP.items.length<HP_MAX){await hpAdd([new File([u],e.name.replace(/\.[^.]*$/,'')+'.jpg',{type:'image/jpeg'})],'phone');ok=true;toast('폰에서 사진이 왔어요');}}catch(x){}
+  if(hpCh)rmPost(hpCh,'sdack',{to:e.src,id:e.id,ok});}
+$('hpPhoneB').onclick=()=>{const p=$('hpPhone'),on=p.hidden;p.hidden=!on;$('hpPhoneB').setAttribute('aria-expanded',on);if(!on)return;
+  if(!sb||!me){p.innerHTML='<p>로그인한 뒤에 쓸 수 있어요</p>';return;}
+  if(LIVE){p.innerHTML='<p>송출 중에는 폰 사진을 받을 수 없어요. 송출을 끝낸 뒤에 열어 주세요</p>';return;}
+  const u=location.origin+location.pathname+'#send='+TAB;
+  p.innerHTML='<div class="qr" id="hpPhQr"></div><div><b>폰 카메라로 이 QR을 찍으세요</b><p>폰에서 같은 교회 팀원으로 로그인하면 사진 찍기 화면이 열려요. 찍어 보낸 사진은 바로 위 칸에 들어와요. 이 창을 열어 두세요.</p><code></code></div>';
+  p.querySelector('code').textContent=u;hpQr($('hpPhQr'),u);hpListen(true);};
+// 폰 쪽
+const SDC=48000;let sdCh=null,sdTo='',sdName='',sdWant='*',sdQ=[],sdBusy=false,sdHiT=0,sdErr='';
+const sdOn=()=>$('sdbox').classList.contains('on');
+function sdOpen(){if(VIEW){toast('읽기 전용으로 보는 중에는 쓸 수 없어요');return;}if(!sb||!me){toast('로그인한 뒤에 쓸 수 있어요');return;}
+  sdWant=(location.hash.match(/^#send=([a-z0-9]{1,24})$/)||[])[1]||'*';$('sdbox').classList.add('on');document.body.classList.add('sdonly');sdErr='';
+  if(!sdCh)sdCh=rmJoin().on('broadcast',{event:'sdme'},({payload:p})=>{if(!p||typeof p.src!=='string'||!(p.to===TAB||p.to==='*'))return;if(sdWant!=='*'&&p.src!==sdWant)return;
+      if(!sdTo)sdTo=p.src.slice(0,24);if(p.src===sdTo){sdName=String(p.name||'').slice(0,40);sdUI();sdPump();}})
+    .on('broadcast',{event:'sdack'},({payload:p})=>sdAck(p))
+    .subscribe(st=>{if(st==='SUBSCRIBED'){sdErr='';sdHi();}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')sdErr='연결하지 못했어요. 인터넷을 확인해 주세요';sdUI();});
+  clearInterval(sdHiT);sdHiT=setInterval(sdHi,6000);sdUI();}
+const sdHi=()=>{if(sdCh)rmPost(sdCh,'sdhi',{ph:TAB,to:sdWant});};
+function sdClose(){$('sdbox').classList.remove('on');document.body.classList.remove('sdonly');clearInterval(sdHiT);if(sdCh){try{sb.removeChannel(sdCh);}catch(e){}sdCh=null;}sdTo='';
+  if(location.hash.startsWith('#send'))history.replaceState(null,'',location.pathname+location.search);}
+$('sdX').onclick=sdClose;
+function sdUI(){const t=$('sdTo');t.className='sdto'+(sdTo?' ok':'');t.textContent=sdErr||(sdTo?`${sdName?`‘${sdName}’ `:''}컴퓨터에 연결됐어요 · 찍으면 바로 보내요`:'컴퓨터를 찾는 중… 컴퓨터에서 ‘예배 준비 AI 헬퍼’의 ‘폰으로 찍어 보내기’를 열어 두세요');
+  const ul=$('sdList');ul.innerHTML='';const L={wait:'보낼 차례를 기다려요',send:'보내는 중…',ok:'컴퓨터에 들어갔어요 ✓',err:'못 보냈어요 · 눌러서 다시 보내기'};
+  for(const it of sdQ){const li=document.createElement('li');li.className=it.st;li.innerHTML='<img alt=""><span></span>';li.querySelector('img').src=it.url;li.querySelector('span').textContent=L[it.st];
+    if(it.st==='err'){li.setAttribute('role','button');li.tabIndex=0;li.onclick=()=>{it.st='wait';sdUI();sdPump();};}ul.appendChild(li);}}
+// 폰 사진은 늘 JPEG(가로세로 1600 이하, 흰 바탕)로 바꿔 보내요. 컴퓨터는 JPEG만 받아요
+function sdJpeg(f){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('jpeg')),'image/jpeg',.85);};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'));};im.src=u;});}
+async function sdAdd(files){for(const f of files){if(sdQ.length>=20){toast('한 번에 20장까지 보낼 수 있어요');break;}
+    try{const b=await sdJpeg(f),d=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(b);});
+      if(!d||d.length>SDC*80)throw 0;sdQ.push({id:Math.random().toString(36).slice(2,10),name:f.name||'폰 사진',d,url:URL.createObjectURL(b),st:'wait'});}catch(e){toast('사진을 열 수 없어요');}}
+  sdUI();sdPump();}
+$('sdCam').onchange=()=>{sdAdd([...$('sdCam').files]);$('sdCam').value='';};$('sdLib').onchange=()=>{sdAdd([...$('sdLib').files]);$('sdLib').value='';};
+const sdPart=(it,i,n)=>rmPost(sdCh,'sd',{to:sdTo,src:TAB,id:it.id,i,n,name:it.name,d:it.d.slice(i*SDC,(i+1)*SDC)});
+async function sdPump(){if(sdBusy||!sdTo||!sdCh)return;const it=sdQ.find(x=>x.st==='wait');if(!it)return;sdBusy=true;it.st='send';sdUI();
+  const n=Math.ceil(it.d.length/SDC);for(let i=0;i<n;i++){await sdPart(it,i,n);await new Promise(r=>setTimeout(r,120));} // 한 번에 몰아 보내면 방이 막아요
+  clearTimeout(it.t);it.t=setTimeout(()=>{if(it.st==='send'){it.st='err';sdUI();}},20000);sdBusy=false;sdPump();}
+async function sdAck(p){if(!p||p.to!==TAB)return;const it=sdQ.find(x=>x.id===p.id);if(!it||it.st!=='send')return;const n=Math.ceil(it.d.length/SDC);
+  if(Array.isArray(p.miss)&&p.miss.length){for(const i of p.miss.slice(0,80))if(Number.isInteger(i)&&i>=0&&i<n){await sdPart(it,i,n);await new Promise(r=>setTimeout(r,120));}return;}
+  clearTimeout(it.t);it.st=p.ok?'ok':'err';sdUI();}
+
 $('contiBack').onclick=()=>{$('contiStep1').hidden=false;$('contiStep2').hidden=true;};
 $('contibox').addEventListener('click',e=>{if(e.target.id==='contibox')closeConti();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('contibox').classList.contains('on'))closeConti();});
@@ -7549,7 +7906,7 @@ function openSlide(i){sbList=songGroups().flatMap(g=>g.items.map(s=>({s,si:g.son
   endInline(true);ED=null;edPlace();$('sbSet').appendChild(lookEl);lookScope='all';syncLookToSlide();lookEl.open=true;drawSlide();$('slidebox').classList.add('on','withset');$('sbClose').focus();}
 function drawSlide(){const o=sbList[sbI];if(!o)return;sbLay=drawScreen(bigCv,o.s,o.si,sbEditK?{hide:sbEditK}:{});setTimeout(edPlace,0);
   $('sbNum').textContent=`${sbI+1} / ${sbList.length}`;$('sbPrev').disabled=sbI===0;$('sbNext').disabled=sbI>=sbList.length-1;}
-const closeSlide=()=>{endInline(true);$('slidebox').classList.remove('on','withset');ED=null;edPlace();lookHome.appendChild(lookEl);lookSlideKey=null;buildLookUI();renderShots();};
+const closeSlide=()=>{endInline(true);$('slidebox').classList.remove('on','withset','hp');ED=null;edPlace();lookHome.appendChild(lookEl);lookSlideKey=null;buildLookUI();renderShots();};
 function syncLookToSlide(){const o=sbList[sbI];if(!o)return;lookSlideKey=o.s.ovKey||null;lookTab=tabOf(o.s);store.set('lookTab',lookTab);buildLookUI();}
 $('sbPrev').onclick=()=>{if(sbI>0){endInline(true);sbI--;ED=null;drawSlide();syncLookToSlide();}};$('sbNext').onclick=()=>{if(sbI<sbList.length-1){endInline(true);sbI++;ED=null;drawSlide();syncLookToSlide();}};
 $('sbClose').onclick=closeSlide;$('sbGo').onclick=()=>{const o=sbList[sbI];closeSlide();if(o&&o.s.type==='info'){infoSel=o.s.chunk-IBASE;setPage('info');renderInfoAll();return;}if(o){setPage(o.s.ed==='song'?'song':'word',()=>o.s.ed==='quote'?gotoQuoteLine(o.s.line):o.s.ed==='word'?gotoWordLine(o.s.line):gotoLine(o.s.line));}};
@@ -8188,7 +8545,7 @@ addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey|
   clearTimeout(saveT);saveSession();const id=curSess;Promise.resolve(pushT[id]?sendSession(id):chain[id]).then(()=>toast(failed[id]?'서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요':'저장했어요'));},true);
 function loadSession(id){
   const c=SESS.find(x=>x.id===id);if(!c)return;
-  clearTimeout(window._fr);fmtMap=null;endFmt();SBG=textBg(c.text);SEN=textEn(c.text);SFMT=textFmt(c.text);FMT=SFMT||DEF;fillForm();renderFmtPreview();renderPresets();
+  clearTimeout(window._fr);fmtMap=null;endFmt();SBG=textBg(c.text);SEN=textEn(c.text);SREADY=textReady(c.text);SFMT=textFmt(c.text);FMT=SFMT||DEF;fillForm();renderFmtPreview();renderPresets();
   curSess=id;store.set('curSess',id);
   $('docTitle').value=c.name;results=c.results||[];store.set('results',results);
   songs.forEach(s=>s.pages.forEach(p=>URL.revokeObjectURL(p.url)));
@@ -8306,11 +8663,11 @@ function svNewName(c){const m=String(c.name).match(/^(\d{1,2})월 (\d{1,2})일(.
 function svOpenSess(c){if(!SESS.some(x=>x.id===c.id)){SESS.unshift(c);SV_OLD=SV_OLD.filter(x=>x.id!==c.id);}if(c.id!==curSess){saveSession();loadSession(c.id);}}
 // 찬양·말씀을 빼면: 순서·광고·배경·양식·꾸밈 줄만 남겨요. 장마다 꾸민 것(ov)은 장 글을 따라가서 찬양이 바뀌면 안 맞으니 빼요
 function svStrip(text){const t=String(text||''),fm=t.match(FMRE),parts=t.replace(FMRE,'').split(gapRe()).filter(x=>x.trim());
-  const keep=parts.filter(p=>{p=p.trimStart();if(!p.startsWith(IMARK.trim()))return false;try{const o=JSON.parse(p.slice(IMARK.trim().length));return!(o.k==='wt'||o.k==='ov');}catch(e){return false;}});
+  const keep=parts.filter(p=>{p=p.trimStart();if(!p.startsWith(IMARK.trim()))return false;try{const o=JSON.parse(p.slice(IMARK.trim().length));return!(o.k==='wt'||o.k==='ov'||o.k==='ready');}catch(e){return false;}});
   return[...keep.map(x=>x.trim()),...(fm?[fm[0]]:[])].join(gapStr());}
 function svCopy(c){
   saveSession();const n=newSessionObj(),all=svCopyAll;
-  Object.assign(n,{name:svNewName(c),text:all?c.text:svStrip(c.text),results:all?JSON.parse(JSON.stringify(c.results||[])):[],verseIn:all?c.verseIn||'':'',bTitle:all?c.bTitle||'':''});
+  Object.assign(n,{name:svNewName(c),text:all?noReady(c.text):svStrip(c.text),results:all?JSON.parse(JSON.stringify(c.results||[])):[],verseIn:all?c.verseIn||'':'',bTitle:all?c.bTitle||'':''});
   SESS.unshift(n);loadSession(n.id);if(!textLook(c.text)){LOOK=mkLook(CH_LOOK);songColors={...CH_COLORS};SL={own:true,m:true};MNO=false;buildLookUI();renderShots();}
   if(SL.own&&(!LOOK.info.k_notice_nStack||LOOK.info.k_sermon_sLay!=='b')){LOOK.info.k_notice_nStack=true;LOOK.info.k_sermon_sLay='b';renderShots();} // 새 예배는 안내 쌓기·설교 제목 새 배치로 (2026-12-03 호감 11·12번 · 복제는 모양 그대로라 안 바꿔요)
   saveSession();pushSession(curS());closeSv();
@@ -9344,7 +9701,7 @@ async function bootRemote(){
   SESS=remote;store.set('sessions',SESS);
   if(!SESS.find(x=>x.id===curSess)){const wk=SESS.find(x=>x.name===sundayName());const c=wk||newSessionObj();if(!SESS.includes(c))SESS.unshift(c);curSess=c.id;}
   renderLib();loadSession(curSess);subscribe();startPresence();if(LIVE)rmLiveOn();if(location.hash==='#lobby')lbHere();
-  if(location.hash==='#remote'||location.hash==='#stage'){const st=location.hash==='#stage';rmOpen();if(st&&rmOn())stSet(true);}startNews(()=>{if(!startOff()&&!lbHost?.here&&!stOn())openStart();});startNotices();
+  if(location.hash==='#remote'||location.hash==='#stage'){const st=location.hash==='#stage';rmOpen();if(st&&rmOn())stSet(true);}if(location.hash.startsWith('#send'))sdOpen();startNews(()=>{if(!startOff()&&!lbHost?.here&&!stOn()&&!sdOn())openStart();});startNotices();
   await bootTeam();
 }
 function subscribe(){
@@ -9359,7 +9716,7 @@ function subscribe(){
     if(p.eventType==='DELETE'){const id=p.old.id;if(TRASH.some(x=>x.id===id)){TRASH=TRASH.filter(x=>x.id!==id);renderTrash();}if(!SESS.some(x=>x.id===id))return;SESS=SESS.filter(x=>x.id!==id);
       if(id===curSess)toast('다른 팀원이 이 예배 기록을 지웠어요. 지금 화면의 글은 남아 있어요');renderHist();return;}
     if(p.new.church_id!==me.church)return;
-    const r=rowToSess(p.new);
+    const r=rowToSess(p.new);{const o=SESS.find(x=>x.id===r.id),rd=textReady(r.text);if(rd&&!(o&&textReady(o.text))&&rd.by!==me.name)toast(`‘${r.name}’ 준비 끝 · ${rd.by}님`);}
     if(r.del){const had=SESS.some(x=>x.id===r.id);TRASH=[...(inTrash(r)?[r]:[]),...TRASH.filter(x=>x.id!==r.id)];renderTrash();
       if(had){clearTimeout(pushT[r.id]);delete pushT[r.id];delete pushC[r.id];SESS=SESS.filter(x=>x.id!==r.id);store.set('sessions',SESS);renderHist();
         if(r.id===curSess)toast(`${r.delBy||'다른 팀원'}님이 이 예배를 휴지통으로 옮겼어요. 지금 화면의 글은 남아 있어요`);}

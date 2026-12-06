@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10분 완성 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.2/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.2/src/fill/style.css">
+<style>
+/* 2026-12-06 호감: "토요일 밤 10분" — 카톡으로 받은 것을 한 번에 넣으면 예배가 완성되는 흐름. 화면 4장 */
+*{box-sizing:border-box;margin:0}
+body{background:#0e0e10;color:#ececee;font:15px/1.55 "Pretendard Variable",system-ui,sans-serif;padding:40px 0 90px;word-break:keep-all}
+.wrap{width:1120px;margin:0 auto}
+h1.page{font-size:28px;font-weight:750;letter-spacing:-.02em;margin-bottom:8px}
+p.lead{color:#a2a2aa;margin-bottom:22px;max-width:860px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:56px}
+.rules div{background:#18181b;border:1px solid #26262a;border-radius:14px;padding:16px 18px}
+.rules b{display:block;font-size:16px;margin-bottom:4px}.rules span{color:#a2a2aa;font-size:14px}
+.step{margin-bottom:70px}
+.step>h2{font-size:21px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.step>h2 em{font-style:normal;font-size:13px;font-weight:700;color:#0e0e10;background:#7fb2ff;border-radius:99px;padding:2px 10px}
+.step>.why{color:#a6a6ae;font-size:14px;margin-bottom:16px;max-width:900px}
+.note{margin-top:12px;color:#8e8e96;font-size:13px;max-width:900px}
+.note b{color:#c9c9d0}
+/* 창 */
+.dlg{background:#1b1b1d;border:1px solid #2c2c30;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px -30px #000}
+.bar{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid #26262a;font-size:14px;color:#a0a0a8}
+.bar .t{font-size:20px;font-weight:750;color:#fff;letter-spacing:-.01em}
+.bar .d{color:#8e8e96}.bar .sp{flex:1}
+.bar .x{font-size:20px;color:#6c6c74}
+.in{padding:26px 28px}
+.foot{display:flex;align-items:center;gap:10px;padding:14px 24px;border-top:1px solid #26262a;font-size:13px;color:#8e8e96}
+.foot .sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:11px;font-weight:650;font-size:14px;border:0;font-family:inherit;white-space:nowrap}
+.btn.sm{height:32px;padding:0 12px;font-size:13px;border-radius:9px}
+.btn.lg{height:52px;padding:0 26px;font-size:16px;border-radius:13px}
+.pri{background:#3d8bff;color:#fff}.sec{background:#2a2a2e;color:#e6e6ea}.ghost{background:transparent;color:#c9c9d0;border:1px solid #3a3a40}
+.lnk{color:#b9b9c0;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#55555c}
+/* 1. 넣기 */
+.drop{border:2px dashed #3d4a66;border-radius:16px;background:linear-gradient(180deg,#1c2230,#1a1c22);padding:38px 24px;text-align:center}
+.drop i.big{font-size:44px;color:#7fb2ff}
+.drop h3{font-size:22px;font-weight:750;margin:10px 0 6px;letter-spacing:-.01em}
+.drop p{color:#a2a2aa;font-size:14px}
+.kinds{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.kinds span{display:inline-flex;align-items:center;gap:6px;background:#23262e;border-radius:99px;padding:6px 12px;font-size:13px;color:#cfd3dc}
+.tray{margin-top:22px}
+.tray h4{font-size:13px;color:#8e8e96;font-weight:600;margin-bottom:10px}
+.files{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.file{background:#232326;border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center;min-width:0}
+.file .th{width:46px;height:46px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px}
+.file .th.jb{background:#e9e4d6;color:#555}.file .th.ak{background:#f3f3f3;color:#333}.file .th.pp{background:#ff8a4c;color:#fff}.file .th.tx{background:#30303a;color:#cfcfe0}
+.file b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file small{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#7fb2ff;font-weight:600}
+.file small.k2{color:#5fd39a}.file small.k3{color:#ff9f5a}.file small.k4{color:#c9a7ff}
+.file>div{min-width:0}
+.svcsel{display:flex;align-items:center;gap:10px;margin-top:18px;color:#a2a2aa;font-size:14px}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:10px;border:1px solid #3a3a40;color:#d8d8de;font-size:13px;font-weight:600}
+.chip.on{background:#2b3b5c;border-color:#3d8bff;color:#fff}
+/* 2. 맞추는 중 */
+.prog{display:grid;grid-template-columns:1.1fr 1fr;gap:26px}
+.bigp{font-size:28px;font-weight:750;letter-spacing:-.02em;margin-bottom:6px}
+.pbar{height:8px;border-radius:99px;background:#2a2a2e;overflow:hidden;margin:16px 0 22px}.pbar i{display:block;height:100%;width:62%;background:#3d8bff;border-radius:99px}
+.tasks{list-style:none;padding:0;display:grid;gap:10px}
+.tasks li{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.tasks li i{font-size:20px;flex:none;margin-top:1px}
+.tasks .ok{color:#5fd39a}.tasks .run{color:#7fb2ff}.tasks .wait{color:#55555c}
+.tasks small{display:block;color:#8e8e96;font-size:13px}
+.side{background:#151517;border:1px solid #26262a;border-radius:14px;padding:18px}
+.side h4{font-size:14px;margin-bottom:10px}
+.mini{display:grid;gap:6px}
+.mini div{display:flex;gap:8px;align-items:center;font-size:13px;color:#cfcfd6;background:#1e1e21;border-radius:8px;padding:8px 10px}
+.mini div i{color:#8e8e96}
+.mini div.dim{opacity:.45}
+/* 3. 확인 한 장 */
+.sum{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sum .h{font-size:24px;font-weight:750;letter-spacing:-.02em;flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700}
+.pill.g{background:#173a2a;color:#5fd39a}.pill.y{background:#3d3214;color:#ffd25a}.pill.r{background:#45201f;color:#ff7a70}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:28px 120px 1fr auto;gap:14px;align-items:center;background:#202023;border-radius:12px;padding:10px 14px;border:1px solid transparent}
+.row.y{border-color:#5a4a1a;background:#24221b}.row.r{border-color:#6a2a27;background:#261d1d}
+.dot{width:12px;height:12px;border-radius:99px;justify-self:center}.dot.g{background:#34c759}.dot.y{background:#ffcc00}.dot.r{background:#ff453a}
+.sl{aspect-ratio:16/9;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:9px;font-weight:700;line-height:1.3;color:#fff}
+.sl.a{background:radial-gradient(circle at 70% 20%,#5b7fb8,#1d2b48)}.sl.b{background:radial-gradient(circle at 30% 70%,#7b5aa8,#2a1e45)}.sl.c{background:#111;color:#cfcfd6}.sl.d{background:linear-gradient(160deg,#3a5a4a,#14261e)}.sl.e{background:#2a2a2e;color:#77777e;font-weight:500}
+.sl small{font-size:6px;opacity:.7;font-weight:500}
+.what b{font-size:15px;display:block}
+.what span{font-size:13px;color:#9a9aa2}
+.row.y .what span{color:#e9cf7a}.row.r .what span{color:#ff9a92}
+.acts{display:flex;gap:6px}
+.kind{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:1px}
+.k-s{background:#2b2550;color:#c9b8ff}.k-w{background:#3a2a16;color:#ffc27a}.k-i{background:#173527;color:#7fe0ad}
+/* 4. 준비 끝 */
+.done{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+.done .ck{width:56px;height:56px;border-radius:99px;background:#173a2a;color:#5fd39a;display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:14px}
+.card{background:#151517;border:1px solid #26262a;border-radius:14px;padding:18px;margin-bottom:12px}
+.card h4{font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.card p{font-size:13px;color:#a2a2aa}
+.qr{width:96px;height:96px;border-radius:8px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/16px 16px;border:6px solid #fff;flex:none}
+.team{list-style:none;padding:0;display:grid;gap:8px;margin-top:8px}
+.team li{display:flex;align-items:center;gap:10px;font-size:14px}
+.av{width:28px;height:28px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.team small{color:#8e8e96;margin-left:auto;font-size:12px}
+/* 설계 메모 */
+.memo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.memo div{background:#151517;border:1px solid #26262a;border-radius:14px;padding:18px 20px}
+.memo h3{font-size:16px;margin-bottom:8px}
+.memo ul{padding-left:18px;color:#bdbdc4;font-size:14px;display:grid;gap:5px}
+.memo ul b{color:#fff}
+</style>
+</head>
+<body><div class="wrap">
+
+<h1 class="page">토요일 밤 10분 — 예배 한 번에 만들기 (시안)</h1>
+<p class="lead">지금은 주보·찬양·말씀·순서광고를 탭마다 따로 다녀야 해요. 새 흐름은 <b>받은 것을 한 곳에 다 넣고 → 기계가 맞추고 → 사람은 노란·빨간 줄만 확인</b>하면 끝나요. 처음 맡은 봉사자도 길을 잃지 않게, 화면은 4장뿐이에요.</p>
+<div class="rules">
+  <div><b>① 넣는 곳은 한 곳</b><span>주보·악보 사진·PPT·카톡 콘티 글을 무엇인지 고르지 않고 그냥 던져요. 기계가 나눠요.</span></div>
+  <div><b>② 확인은 예외만</b><span>잘된 것(초록)은 접어 두고, 사람이 봐야 할 노랑·빨강만 위로. "확인할 것 2개"처럼 숫자로.</span></div>
+  <div><b>③ 끝은 '준비 끝' 한 번</b><span>누르면 팀에 알림이 가고, 주일 아침 송출 담당은 단추 하나만 보면 돼요.</span></div>
+</div>
+
+<!-- 1 -->
+<section class="step">
+  <h2><em>1</em>받은 것 다 넣기</h2>
+  <p class="why">첫 화면의 세 갈래(사진·붙여 넣기·직접 쓰기)를 큰 칸 하나로 합쳐요. 파일을 넣으면 아래 줄에 <b>무엇으로 알아봤는지</b> 바로 붙어요(틀리면 눌러서 바꿔요). 주보에 1부·2부가 있으면 여기서 골라요.</p>
+  <div class="dlg">
+    <div class="bar"><span class="t">12월 7일 주일예배</span><i class="ph ph-pencil-simple"></i><span class="d">이번 주일</span><span class="sp"></span><a class="lnk">지난주 예배 복사해서 시작</a><i class="ph ph-x x"></i></div>
+    <div class="in">
+      <div class="drop">
+        <i class="ph ph-tray-arrow-down big"></i>
+        <h3>예배 준비를 위한 모든 자료를 넣어 보세요</h3>
+        <p>무엇인지 고르지 않아도 돼요. 호감이 알아서 나눠요 · 콘티 글은 <b>Ctrl+V</b>로 붙여 넣어요</p>
+        <div class="kinds"><span><i class="ph ph-newspaper"></i>주보 사진·PDF</span><span><i class="ph ph-music-notes"></i>악보 사진</span><span><i class="ph ph-presentation"></i>찬양 PPT</span><span><i class="ph ph-chat-text"></i>콘티 글</span><span><i class="ph ph-device-mobile"></i>폰으로 찍어 보내기</span></div>
+      </div>
+      <div class="tray">
+        <h4>넣은 것 6개</h4>
+        <div class="files">
+          <div class="file"><div class="th jb"><i class="ph ph-newspaper"></i></div><div><b>KakaoTalk_주보.jpg</b><small><i class="ph-fill ph-check-circle"></i>주보</small></div></div>
+          <div class="file"><div class="th ak"><i class="ph ph-music-notes"></i></div><div><b>IMG_2231.jpg</b><small class="k2"><i class="ph-fill ph-check-circle"></i>악보 · 은혜</small></div></div>
+          <div class="file"><div class="th ak"><i class="ph ph-music-notes"></i></div><div><b>IMG_2232.jpg</b><small class="k2"><i class="ph-fill ph-check-circle"></i>악보 · 주 품에</small></div></div>
+          <div class="file"><div class="th ak"><i class="ph ph-music-notes"></i></div><div><b>IMG_2233.jpg</b><small class="k2"><i class="ph ph-spinner"></i>악보 · 읽는 중</small></div></div>
+          <div class="file"><div class="th pp">P</div><div><b>성탄 찬양.pptx</b><small class="k3"><i class="ph-fill ph-check-circle"></i>찬양 PPT · 12장</small></div></div>
+          <div class="file"><div class="th tx"><i class="ph ph-chat-text"></i></div><div><b>붙여 넣은 글</b><small class="k4"><i class="ph-fill ph-check-circle"></i>콘티 · 곡 5개</small></div></div>
+        </div>
+        <div class="svcsel">주보에 예배가 둘 있어요 <span class="chip on">1부 예배</span><span class="chip">2부 예배</span><span class="chip">모두 · 2개 만들기</span></div>
+      </div>
+    </div>
+    <div class="foot"><span>악보는 넣자마자 읽기 시작해요 · AI 3번 쓸 예정 (남은 횟수 46번)</span><span class="sp"></span><button class="btn lg pri">예배 만들기 <i class="ph ph-arrow-right"></i></button></div>
+  </div>
+  <p class="note"><b>달라지는 점</b> — 지금은 주보는 첫 화면, 악보는 찬양 탭, PPT는 찬양 탭, 콘티 글은 '붙여 넣기' 갈래로 따로 넣어요. <b>폰으로 찍어 보내기</b>는 QR을 찍으면 폰 사진이 이 칸으로 바로 들어오는 것(리모컨 연결 방식 재사용).</p>
+</section>
+
+<!-- 2 -->
+<section class="step">
+  <h2><em>2</em>호감이 맞추는 중</h2>
+  <p class="why">기다리는 1~2분 동안 무엇을 하고 있는지 한 줄씩 보여 줘요. 오른쪽엔 만들어지는 예배 순서가 차례로 채워져요. 창을 닫아도 계속 돼요.</p>
+  <div class="dlg">
+    <div class="bar"><span class="t">12월 7일 주일예배</span><span class="sp"></span><span>창을 닫아도 계속 만들어요</span><i class="ph ph-x x"></i></div>
+    <div class="in prog">
+      <div>
+        <div class="bigp">예배를 만들고 있어요</div><div style="color:#fff;font-size:16px;font-weight:700;margin-top:12px">62% <span style="font-weight:400;color:#a2a2aa">· 약 1분 남음</span></div>
+        <div class="pbar"><i></i></div>
+        <ul class="tasks">
+          <li><i class="ph-fill ph-check-circle ok"></i><div>주보를 읽었어요<small>1부 예배 · 순서 11개 · 광고 4개</small></div></li>
+          <li><i class="ph-fill ph-check-circle ok"></i><div>곡 5개를 찾았어요<small>보관함에 있는 곡 2 · 올린 악보 2 · PPT 1</small></div></li>
+          <li><i class="ph ph-circle-notch run"></i><div>악보 1곡을 읽는 중<small>IMG_2233.jpg</small></div></li>
+          <li><i class="ph-fill ph-check-circle ok"></i><div>말씀 자리를 잡았어요<small>에베소서 2:8-10 · 본문 글은 다음 화면에서</small></div></li>
+          <li><i class="ph ph-circle wait"></i><div>슬라이드 만들기<small>이번 주 테마 ‘대림절’로</small></div></li>
+        </ul>
+      </div>
+      <div class="side"><h4>만들어지는 순서</h4><div class="mini">
+        <div><i class="ph ph-bell"></i>예배로 부름</div><div><i class="ph ph-music-notes"></i>찬양 · 은혜</div><div><i class="ph ph-music-notes"></i>찬양 · 주 품에</div><div><i class="ph ph-hands-praying"></i>대표기도 · 김OO 장로</div><div><i class="ph ph-book-open"></i>말씀 · 에베소서 2:8-10</div><div><i class="ph ph-microphone-stage"></i>설교 · 선물로 받은 은혜</div><div class="dim"><i class="ph ph-music-notes"></i>찬양 · 읽는 중…</div><div class="dim"><i class="ph ph-megaphone"></i>광고 4개</div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+  <h2><em>3</em>확인 한 장</h2>
+  <p class="why">예배 순서대로 한 줄씩. <b>노랑·빨강만 위에서 바로 고쳐요</b>(탭을 옮기지 않아요). 초록은 몇 줄만 보이고 나머지는 "더 보기"로 접혀요. <b>순서 바꾸기</b>를 누르면 모든 화면이 순서대로 펴지고 손잡이로 끌어 옮겨요(↑↓ 키도). 이 화면이 사실상 토요일 일의 전부예요.</p>
+  <div class="dlg">
+    <div class="bar"><span class="t">12월 7일 주일예배</span><span class="sp"></span><span>슬라이드 38장</span><i class="ph ph-x x"></i></div>
+    <div class="in">
+      <div class="sum"><span class="h">확인할 것 2개, 빠진 것 1개</span><span class="pill g"><i class="ph-fill ph-check-circle"></i>준비됨 9</span><span class="pill y">확인 2</span><span class="pill r">빠짐 1</span><button class="btn sm sec"><i class="ph ph-arrows-down-up"></i>순서 바꾸기</button></div>
+      <div class="rows">
+        <div class="row r"><span class="dot r"></span><div class="sl e">본문 없음</div><div class="what"><b><span class="kind k-w">말씀</span>에베소서 2:8-10</b><span>본문 글이 아직 없어요. 갓피아에서 복사해 붙여 넣으면 장마다 나눠 드려요.</span></div><div class="acts"><button class="btn sm sec"><i class="ph ph-arrow-square-out"></i>갓피아에서 이 본문 열기</button><button class="btn sm pri">붙여 넣기</button></div></div>
+        <div class="row y"><span class="dot y"></span><div class="sl b">주 품에 품으소서<small>능력의 팔로 덮으소서</small></div><div class="what"><b><span class="kind k-s">찬양</span>주 품에</b><span>주보엔 ‘주님의 품에’, 올린 악보는 ‘주 품에’예요. 같은 곡이 맞나요?</span></div><div class="acts"><button class="btn sm pri">맞아요</button><button class="btn sm sec">다른 곡</button></div></div>
+        <div class="row y"><span class="dot y"></span><div class="sl a">나의 영혼이 잠잠히<small>오직 주님만 기다림은</small></div><div class="what"><b><span class="kind k-s">찬양</span>은혜</b><span>악보 2절 셋째 줄 ‘주의 은혜’ — 흐려서 확인이 필요해요.</span></div><div class="acts"><button class="btn sm sec">그 장 보기</button><button class="btn sm ghost">괜찮아요</button></div></div>
+        <div class="row"><span class="dot g"></span><div class="sl d">선물로 받은 은혜<small>에베소서 2:8-10 · 김OO 목사</small></div><div class="what"><b><span class="kind k-i">설교</span>선물로 받은 은혜</b><span>주보에서 가져왔어요</span></div><div class="acts"><button class="btn sm ghost">고치기</button></div></div>
+        <div class="row"><span class="dot g"></span><div class="sl c">교회 소식<small>성탄 칸타타 연습 · 토 오후 3시</small></div><div class="what"><b><span class="kind k-i">광고</span>광고 4개</b><span>주보 광고란에서 가져왔어요</span></div><div class="acts"><button class="btn sm ghost">고치기</button></div></div>
+        <div style="text-align:center;padding:6px"><a class="lnk">잘된 것 7개 더 보기</a></div>
+      </div>
+    </div>
+    <div class="foot"><button class="btn sec"><i class="ph ph-play"></i>처음부터 넘겨 보기</button><span class="sp"></span><span>빠진 것이 있어도 준비 끝을 누를 수 있어요 (그 자리는 빈 화면)</span><button class="btn lg pri">준비 끝</button></div>
+  </div>
+  <p class="note"><b>“처음부터 넘겨 보기”</b> = 송출 화면 그대로 키보드로 넘겨 보는 리허설(송출 창은 안 열어요). <b>노랑의 기준</b>: 주보 곡 이름과 악보·보관함 이름이 다를 때, AI가 ‘확인할 점’을 남겼을 때, 한 화면 줄 수를 넘을 때.</p>
+</section>
+
+<!-- 4 -->
+<section class="step">
+  <h2><em>4</em>준비 끝</h2>
+  <p class="why">누르면 팀에 알림이 가요. 주일 아침 송출 담당이 앱을 열면 이 예배가 맨 위에 "준비됨"으로 떠 있고, 할 일은 <b>송출 시작</b> 하나예요.</p>
+  <div class="dlg">
+    <div class="bar"><span class="t">12월 7일 주일예배</span><span class="sp"></span><i class="ph ph-x x"></i></div>
+    <div class="in done">
+      <div>
+        <div class="ck"><i class="ph ph-check"></i></div>
+        <div class="bigp">준비 끝! 8분 걸렸어요</div>
+        <p style="color:#a2a2aa;margin-bottom:18px">슬라이드 38장 · 찬양 5곡 · 말씀 1 · 광고 4</p>
+        <div class="card"><h4><i class="ph ph-users"></i>팀에 알렸어요</h4><ul class="team">
+          <li><span class="av" style="background:#3d8bff">박</span>박OO (방송)<small>주일 9:30 송출</small></li>
+          <li><span class="av" style="background:#a35cff">이</span>이OO (찬양 인도)<small>콘티 확인함 ✓</small></li>
+          <li><span class="av" style="background:#34a36b">김</span>김OO 목사<small>설교 제목 확인함 ✓</small></li></ul></div>
+        <a class="lnk">고칠 게 생기면 이 예배를 다시 열면 돼요</a>
+      </div>
+      <div>
+        <div class="card" style="display:flex;gap:16px;align-items:center"><div class="qr"></div><div><h4><i class="ph ph-device-mobile"></i>주일 아침 폰 리모컨</h4><p>송출 담당 폰으로 찍어 두세요. 강단에서도 넘길 수 있어요.</p></div></div>
+        <div class="card"><h4><i class="ph ph-monitor"></i>무대 화면 · 로비 화면</h4><p>찬양팀 모니터와 로비 TV 주소를 미리 열어 두면 주일 아침에 할 일이 줄어요.</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm sec">무대 화면 주소 복사</button><button class="btn sm sec">로비 화면 열기</button></div></div>
+        <div class="card"><h4><i class="ph ph-broadcast"></i>주일 아침엔</h4><p>앱을 열면 이 예배가 맨 위에 떠 있어요. <b style="color:#fff">송출 시작</b>만 누르세요.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 설계 메모 -->
+<section class="step">
+  <h2>설계 메모</h2>
+  <div class="memo">
+    <div><h3>이미 있는 부품 (다시 씀)</h3><ul>
+      <li><b>주보 읽기</b> — 순서·곡·말씀·설교·광고, 1부·2부</li>
+      <li><b>악보 읽기·PPT 가져오기</b> — 곡마다 가사</li>
+      <li><b>보관함 맞추기</b> — 주보 곡 이름 → 보관함 곡</li>
+      <li><b>테마·배경·절기 추천</b>, 폰 리모컨·무대·로비</li></ul></div>
+    <div><h3>새로 만들 것</h3><ul>
+      <li><b>한 칸 넣기 + 자동 나누기</b> — 파일이 주보인지 악보인지 (규칙 먼저, 애매하면 AI)</li>
+      <li><b>곡 짝짓기</b> — 주보 곡 ↔ 올린 악보·PPT·보관함 (이름이 비슷하면 노랑)</li>
+      <li><b>확인 한 장</b> — 초록·노랑·빨강과 그 자리 고치기, 넘겨 보기</li>
+      <li><b>준비 끝</b> — 예배에 ‘준비됨’ 표시 · 팀 알림 · 걸린 시간</li></ul></div>
+    <div><h3>호감이 정할 것</h3><ul>
+      <li><b>말씀 본문</b> — 지금처럼 붙여 넣기 / 저작권이 끝난 개역한글은 자동으로 채우기(개역개정은 대한성서공회 허락 필요)</li>
+      <li><b>팀 알림 방법</b> — 앱 안 알림만 / 카카오 알림톡(유료·심사)</li>
+      <li><b>폰으로 찍어 보내기</b> — 이번에 같이 / 다음에</li></ul></div>
+    <div><h3>잘됐는지 보는 법</h3><ul>
+      <li>넣기 → 준비 끝까지 <b>걸린 시간</b>(목표 10분 안)을 예배마다 남겨요</li>
+      <li>노랑·빨강이 몇 개였고 무엇이었는지 → 기계가 더 맞출 곳</li>
+      <li>준비 끝 없이 송출한 예배 비율 → 흐름을 건너뛰는지</li></ul></div>
+  </div>
+</section>
+
+</div></body>
+</html>
