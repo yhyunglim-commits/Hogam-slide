@@ -43,7 +43,7 @@ try{
   await ev(`const g=$('gate'),h=()=>g.classList.remove('on');h();new MutationObserver(h).observe(g,{attributes:true,attributeFilter:['class']});document.documentElement.dataset.theme='light';$('toast').style.display='none';for(const k of ['song','word','info'])if(LOOK[k]){LOOK[k].footer='';LOOK[k].footerOn=false;}setPage('song')`);await z(900);
   // 예배 준비
   await ev(`$('contiOff').checked=false;openStart()`);await z(700);
-  await cap('plan','사진이나 글을 넣어요','#contiDrop0',1060,'#contibox .lcard');
+  await cap('plan','주보·악보·PPT를 한 칸에 넣어요','#hpZone',1060,'#contibox .lcard'); // 12-06: 첫 화면이 AI 헬퍼
   await ev(`setContiMode('form');CF=[{t:'cover',v:'주일 예배'},{t:'song',v:'만복의 근원 하나님'},{t:'notice',l:'대표기도',v:'○○○ 장로'},{t:'word',v:'요한복음 3:16'},{t:'sermon',v:'세상을 사랑하신 하나님',w:'○○○ 목사'}];renderCF()`);await z(600);
   await cap('plan','읽은 순서를 확인해요','#cfList',1060,'#contibox .lcard');
   await cap('plan','다음을 눌러요','#cfNext',1060,'#contibox .lcard');
@@ -74,15 +74,16 @@ try{
   await ev(`document.activeElement.blur();setPage('slides')`);await z(1800);
   await cap('look','슬라이드를 눌러요','.shotw .shot',760);
   await ev(`document.querySelector('.shotw .shot').click()`);await z(900);
-  await cap('look','위에서 글꼴과 크기를 바꿔요','#lookCtl .lkfont',640);
   await cap('look','이 슬라이드만 바꿀 수도 있어요','#lookCtl .lkscope',640);
   await cap('look','배경 색을 골라요','.shead .sw',1060);
   // 내려받기
   await ev(`lookSlideKey=null;buildLookUI()`);await z(500);
+  await ev(`$('expBtn').click()`);await z(400); // 12-06: 형식 단추는 내보내기 메뉴 안
   await cap('down','고쳐 쓰려면 PowerPoint','#dlPptx',640);
   await cap('down','그림은 PNG나 JPG','#dlShots',640);
   await cap('down','인쇄는 PDF','#dlPdf',640);
   await cap('down','글만 쓸 땐 TXT','#dlTxt',640);
+  await ev(`$('expMenu').hidden=true`);
   // 보관함·양식
   await ev(`const SEC=[{label:'1절',slides:[['만복의 근원 하나님','온 백성 찬송 드리고'],['저 천사여 찬송하세','찬송 성부 성자 성령']]}];LIB={'만복의 근원 하나님':{title:'만복의 근원 하나님',result:{title:'만복의 근원 하나님',linesUsed:2,charsUsed:17,sections:SEC},saved:Date.now(),by:'김목자'}};renderLib();openLib()`);await z(800);
   await cap('lib','제목이나 초성으로 찾아요','#libQ',1060,'#libbox .lcard');

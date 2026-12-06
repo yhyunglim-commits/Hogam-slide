@@ -9862,7 +9862,7 @@ async function startNews(next){if(VIEW)return;
   $('newsDlg').showModal();
 }
 /* 호감 매뉴얼: 캡처는 brand/manual (node 시험/매뉴얼찍기.mjs brand/manual 로 다시 찍어요) */
-const MAN=[['plan','예배 준비','예배 준비하기 열기',()=>openConti()],['song','찬양','찬양 열기',()=>setPage('song')],['word','말씀','말씀 열기',()=>setPage('word')],['info','순서·광고','순서·광고 열기',()=>setPage('info')],['look','편집','슬라이드 미리보기 열기',()=>setPage('slides')],['down','내려받기','슬라이드 미리보기 열기',()=>setPage('slides')],['live','송출','슬라이드 미리보기 열기',()=>setPage('slides')],['lib','보관함·양식','찬양 보관함 열기',()=>openLib()],['team','팀원·교회','설정 열기',()=>openSet()],['news','지난 소식']];
+const MAN=[['plan','예배 준비','예배 준비 AI 헬퍼 열기',()=>openStart()],['song','찬양','찬양 열기',()=>setPage('song')],['word','말씀','말씀 열기',()=>setPage('word')],['info','순서·광고','순서·광고 열기',()=>setPage('info')],['look','편집','슬라이드 미리보기 열기',()=>setPage('slides')],['down','내려받기','슬라이드 미리보기 열기',()=>setPage('slides')],['live','송출','슬라이드 미리보기 열기',()=>setPage('slides')],['lib','보관함·양식','찬양 보관함 열기',()=>openLib()],['team','팀원·교회','설정 열기',()=>openSet()],['news','지난 소식']];
 let MANSHOTS=null;
 async function showMan(k){
   const P=$('manPage');[...$('manToc').children].forEach(b=>b.setAttribute('aria-current',b.dataset.k===k));P.innerHTML='';P.scrollTop=0;
