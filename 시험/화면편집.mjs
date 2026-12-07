@@ -235,6 +235,19 @@ try{
    await kk('z','KeyZ',90,4);const d=await hid();
    if(!(a&&!b&&c&&!d))console.log('  지움·되돌림·다시·되돌림',a,b,c,d);
    is('미리보기: 항목 지움(Delete) → ⌘Z 되돌림 → ⌘⇧Z 다시 → ⌘Z (고른 것이 풀려도)',a&&!b&&c&&!d);}
+  // 슬라이드 한 장(골라서 삭제) · 곡 통째(칩 ×) 지우기도 ⌘Z 되돌림 · ⌘⇧Z 다시 · 알림 '되돌리기' 뒤에도 ⌘⇧Z (12-07 호감)
+  {const kk=async(mod)=>{for(const type of ['rawKeyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'z',code:'KeyZ',windowsVirtualKeyCode:90,modifiers:mod},S);await z(400);};
+   const st=()=>ev(`return allShots().length+'|'+songGroups().length+'|'+$('outText').value.length`);
+   await ev(`if(window.rs)await rs();closeSlide&&closeSlide();shotSel='all';setPage('slides');renderShots();await W(600);document.activeElement?.blur();return 1`);
+   const s0=await st();
+   await ev(`document.querySelector('#shots .shotw .shotck input').click();await W(200);$('selFloatDel').click();await W(400);document.activeElement?.blur();return 1`);const s1=await st();
+   await kk(4);const s2=await st();await kk(4|8);const s3=await st();await kk(4);const s4=await st();
+   await ev(`const w=[...$('gtabs').querySelectorAll('.gtw')].find(w=>w.querySelector('.stag.s'));w.querySelector('.gtx').click();await W(400);document.activeElement?.blur();return 1`);const s5=await st();
+   await kk(4);const s6=await st();await kk(4|8);const s7=await st();await kk(4);
+   await ev(`const w=[...$('gtabs').querySelectorAll('.gtw')].find(w=>w.querySelector('.stag.s'));w.querySelector('.gtx').click();await W(400);$('toast').querySelector('.tundo').click();await W(400);document.activeElement?.blur();return 1`);const s8=await st();await kk(4|8);const s9=await st();await kk(4);const s10=await st();
+   const ok=s1!==s0&&s2===s0&&s3===s1&&s4===s0&&s5!==s0&&s6===s0&&s7===s5&&s8===s0&&s9===s5&&s10===s0;
+   if(!ok)console.log('  ',[s0,s1,s2,s3,s4,s5,s6,s7,s8,s9,s10].join(' / '));
+   is('슬라이드 한 장·곡 통째 지우기: ⌘Z 되돌림 · ⌘⇧Z 다시 · 알림 되돌리기 뒤 ⌘⇧Z',ok);}
   // 띠에서 끝쪽 묶음 칩을 누르면 (더 못 내려가도) 그 칩이 표시되고, 테두리는 칩 전체(× 칸까지) (12-07 호감)
   {const r=await ev(`if(window.rs)await rs();shotSel='all';store.set('shotSel','all');setPage('slides');renderShots();await W(600);scrollTo(0,document.scrollingElement.scrollHeight);await W(500);gtStrip.sync();await W(200);
      const ws=[...$('gtabs').querySelectorAll('.gtw')];if(ws.length<3)return 'few';const want=ws[ws.length-2];want.querySelector('.gtab').click();await W(900);gtStrip.sync();await W(100);

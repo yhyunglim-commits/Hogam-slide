@@ -4685,12 +4685,12 @@ function reorderChunks(order){
 }
 sortable($('songCopy'),{item:'.chipw',axis:'xy',onEnd:reorderChunks});
 function removeChunk(i){
-  const ch=songChunks();if(i<0||i>=ch.length)return;
+  const ch=songChunks();if(i<0||i>=ch.length)return;const snap=delSnap();
   if(!dirty&&results.length===ch.length){results.splice(i,1);store.set('results',results);
     const doneSongs=songs.filter(s=>s.status==='done'&&s.result);if(doneSongs[i])doneSongs[i].status='idle';renderSongs();
     setOutput(allText(results,FMT));}
   else{ch.splice(i,1);const ta=$('outText');ta.value=ch.join('\n'+'\n'.repeat(FMT.songGap));dirty=true;store.set('dirty',true);store.set('out',ta.value);issues=[];renderIssues();refreshOutMeta();}
-  toast(`${i+1}번을 결과에서 지웠어요`);
+  delNote(snap,`${i+1}번 곡을 지웠어요`);
 }
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('복사했어요');if(t===$('outText').value||t===combinedText()){exported=true;renderSteps();}}catch(e){toast('복사가 막혔어요. 글을 길게 눌러 직접 복사해 주세요');}}
 $('copyAll').onclick=()=>copy($('outText').value.split('\n').map(l=>l.startsWith(BLANK_MARK)?l.slice(BLANK_MARK.length):l).join('\n'));
@@ -5461,9 +5461,19 @@ function textSwap(h,from,to){
 function lookTo(v){v=JSON.parse(v);LOOK=mkLook(v.LOOK);SLIDE_OV=newFontsAll(v.SLIDE_OV||{});lookPrev=lookSnap();lookCut=true;
   SL.own=true;store.set('slideOv',SLIDE_OV);scheduleSave();lookChanged();}
 function histGo(from,to,back){endInline(true);if(!from.length){toast(back?'되돌릴 것이 없어요':'다시 할 것이 없어요');return;}const h=from.pop();let ok=true;
-  if(typeof h==='string'){to.push(lookSnap());lookTo(h);}else if(textSwap(h,back?h.a:h.b,back?h.b:h.a))to.push(h);else ok=false;
+  if(typeof h==='string'){to.push(lookSnap());lookTo(h);}else if(h.del?delSwap(h,back):textSwap(h,back?h.a:h.b,back?h.b:h.a))to.push(h);else ok=false;
   buildLookUI();renderShots();if($('slidebox').classList.contains('on'))sbRefresh();lookUndoBtn();
   toast(!ok?'그 글은 다른 곳에서 바뀌어 되돌리지 못했어요':back?'한 단계 되돌렸어요':'다시 했어요');}
+// 슬라이드·곡을 지운 것도 ⌘Z로: 지우기 앞뒤의 자막 글·순서광고를 통째로 기억해요 (12-07)
+function delSnap(){return {song:$('outText').value,word:$('wordText').value,quote:$('quoteText').value,info:JSON.stringify(INFO),ord:JSON.stringify(store.get(ordKey(),null)),dirty,res:JSON.stringify(results),st:songs.map(s=>s.status)};}
+function delSwap(h,back){const f=back?h.a:h.b,t=back?h.b:h.a,n=delSnap();if(['song','word','quote','info'].some(k=>n[k]!==f[k]))return false;
+  results=JSON.parse(t.res);store.set('results',results);if(songs.length===t.st.length){songs.forEach((x,i)=>x.status=t.st[i]);renderSongs();}
+  INFO=JSON.parse(t.info);store.set(ordKey(),JSON.parse(t.ord));
+  for(const [k,id] of [['song','outText'],['word','wordText'],['quote','quoteText']])if($(id).value!==t[k]){$(id).value=t[k];$(id).dispatchEvent(new Event('input',{bubbles:true}));}
+  dirty=t.dirty;store.set('dirty',dirty);store.set('out',t.song);selKeys.clear();if(typeof paintHL==='function')paintHL();saveInfo();return true;}
+// 지운 뒤 부르면: 되돌리기 기록에 넣고, 알림의 '되돌리기'도 같은 기록으로 (그래서 ⌘⇧Z로 다시 할 수 있어요)
+function delNote(b,msg){const h={del:1,b,a:delSnap()};histPush(h);lookCut=true;
+  toastUndo(msg,()=>{const i=lookHist.lastIndexOf(h);if(i<0)return;if(i===lookHist.length-1)undoLook();else if(delSwap(h,true))lookHist.splice(i,1);else toast('그 뒤에 글이 바뀌어 되돌리지 못했어요');});}
 function undoLook(){histGo(lookHist,lookFut,true);}
 function redoLook(){histGo(lookFut,lookHist,false);}
 // 꾸민 모양 칸이 열려 있으면 ⌘Z는 그 칸의 되돌리기 (색·굵기 단추를 누른 뒤 포커스가 도구에 있어도, 2026-11-29 호감)
@@ -6382,8 +6392,8 @@ function renderQuoteChips(){const box=$('quoteChips');if(!box)return;const ch=qu
     w.innerHTML=`<button class="chip" data-c aria-label="${name}로 가기" title="눌러서 이 구절로 가기 · 끌어서 순서 바꾸기"><b>${i+1}</b> ${name}</button><button class="chipx" data-x aria-label="${name} 지우기">×</button>`;
     w.querySelector('[data-c]').onclick=()=>{if(cs[i]!=null)gotoQuoteLine(cs[i]);};w.querySelector('[data-x]').onclick=()=>removeQuoteChunk(i);box.appendChild(w);});
   $('wtBodyN').textContent=wordChunks().length?wordChunks().length+'':'';$('wtQuoteN').textContent=ch.length?ch.length+'':'';}
-function removeTextChunk(ta,i,label){const t=$(ta),ch=t.value.trim()?t.value.trim().split(gapRe()).filter(x=>x.trim()):[];if(i<0||i>=ch.length)return;const before=t.value;
-  ch.splice(i,1);t.value=ch.join(gapStr());t.dispatchEvent(new Event('input',{bubbles:true}));toastUndo(`${label}을 지웠어요`,()=>{t.value=before;t.dispatchEvent(new Event('input',{bubbles:true}));});}
+function removeTextChunk(ta,i,label){const t=$(ta),ch=t.value.trim()?t.value.trim().split(gapRe()).filter(x=>x.trim()):[];if(i<0||i>=ch.length)return;const snap=delSnap();
+  ch.splice(i,1);t.value=ch.join(gapStr());t.dispatchEvent(new Event('input',{bubbles:true}));delNote(snap,`${label}을 지웠어요`);}
 function removeQuoteChunk(i){removeTextChunk('quoteText',i,'참고 구절');}
 $('quoteText').value=store.get('quoteOut','');
 $('quoteText').addEventListener('input',()=>{refreshWordMeta();clearTimeout(window._qv);window._qv=setTimeout(()=>store.set('quoteOut',$('quoteText').value),400);autosizeQuote();renderQuoteChips();renderShots();scheduleSave();});
@@ -6902,9 +6912,9 @@ function addInfo(k){const o=newInfo(k);
   if(k==='cover'||k==='notice'&&!INFO.length){const cur=songGroups().map(kindOf);INFO.unshift(o);infoSel=0;store.set(ordKey(),['i',...cur]);}
   else{INFO.push(o);infoSel=INFO.length-1;}
   saveInfo();setTimeout(()=>$('infoEd').querySelector('input,textarea')?.focus(),30);}
-function removeInfo(i){const o=INFO[i];if(!o)return;if(o.k==='media')setTimeout(()=>mediaDrop(o.mid,o.np),7000);const before=JSON.stringify(INFO),ord=store.get(ordKey(),null);
+function removeInfo(i){const o=INFO[i];if(!o)return;if(o.k==='media')setTimeout(()=>mediaDrop(o.mid,o.np),7000);const snap=delSnap();
   dropInfoOrder(i);INFO.splice(i,1);infoSel=Math.min(infoSel,Math.max(0,INFO.length-1));saveInfo();
-  toastUndo(`‘${infoName(o)}’ 화면을 지웠어요`,()=>{INFO=JSON.parse(before);store.set(ordKey(),ord);saveInfo();});}
+  delNote(snap,`‘${infoName(o)}’ 화면을 지웠어요`);}
 function renderInfoList(){const box=$('infoList');if(!box)return;const sc=infoScreens();
   box.innerHTML=INFO.map((o,i)=>`<li class="${i===infoSel?'sel':''}" data-i="${i}"><i class="stag i">${IKIND[o.k].n}</i><span class="it">${esc(infoName(o))}</span><span class="in">${sc.filter(s=>s.iid===o.id).length}장</span><button type="button" class="ix" aria-label="${esc(infoName(o))} 지우기" title="지우기">×</button></li>`).join('');
   $('infoEmpty').hidden=!!INFO.length;$('infoMeta').textContent=INFO.length?`${INFO.length}개`:'';
@@ -7652,13 +7662,13 @@ function insertBlank(g){const last=g.items[g.items.length-1];if(!last)return;con
   setTimeout(()=>{const ng=songGroups().find(x=>x.chunk===g.chunk),nb=ng&&ng.items.filter(s=>s.blank).pop();renderShots();
     if(nb){lookTab='song';store.set('lookTab',lookTab);lookSlideKey=nb.ovKey;lookScope='slide';buildLookUI();}toast('빈 화면을 넣었어요 · 왼쪽 슬라이드 설정에서 배경을 고를 수 있어요');},250);}
 function deleteScreens(list){
-  if(!list.length)return;
+  if(!list.length)return;const snap=delSnap();
   // 순서·광고 화면: 그 항목의 모든 장을 지울 때만 항목째 지워요 (광고·고백문 일부는 글에서 지워요)
   const inf=list.filter(o=>o.type==='info');if(inf.length){list=list.filter(o=>o.type!=='info');
     const all=infoScreens(),gone=[...new Set(inf.map(o=>o.iid))].filter(id=>all.filter(o=>o.iid===id).every(o=>inf.some(d=>d.line===o.line)));
     if(gone.length<new Set(inf.map(o=>o.iid)).size)toast('광고·고백문의 한 장만 지우려면 ‘순서·광고’ 탭에서 그 글을 지워 주세요');
-    if(gone.length){const before=JSON.stringify(INFO),ord=store.get(ordKey(),null);gone.forEach(id=>dropInfoOrder(INFO.findIndex(o=>o.id===id)));INFO=INFO.filter(o=>!gone.includes(o.id));infoSel=Math.min(infoSel,Math.max(0,INFO.length-1));selKeys.clear();saveInfo();
-      if(!list.length){toastUndo(gone.length>1?`화면 ${gone.length}개를 지웠어요`:'화면을 지웠어요',()=>{INFO=JSON.parse(before);store.set(ordKey(),ord);saveInfo();});return;}}
+    if(gone.length){gone.forEach(id=>dropInfoOrder(INFO.findIndex(o=>o.id===id)));INFO=INFO.filter(o=>!gone.includes(o.id));infoSel=Math.min(infoSel,Math.max(0,INFO.length-1));selKeys.clear();saveInfo();
+      if(!list.length){delNote(snap,gone.length>1?`화면 ${gone.length}개를 지웠어요`:'화면을 지웠어요');return;}}
     if(!list.length)return;}
   const tas={song:$('outText'),word:$('wordText'),quote:$('quoteText')},before={song:tas.song.value,word:tas.word.value,quote:tas.quote.value};
   // 뒤쪽 화면부터 지워야 앞쪽 화면의 줄 번호가 그대로예요
@@ -7671,7 +7681,7 @@ function deleteScreens(list){
   }
   const fire=prev=>{for(const k of ['song','word','quote'])if(tas[k].value!==prev[k])tas[k].dispatchEvent(new Event('input',{bubbles:true}));if(typeof paintHL==='function')paintHL();renderShots();};
   selKeys.clear();fire(before);
-  toastUndo(list.length>1?`슬라이드 ${list.length}장을 지웠어요`:'슬라이드를 지웠어요',()=>{const now={song:tas.song.value,word:tas.word.value,quote:tas.quote.value};tas.song.value=before.song;tas.word.value=before.word;tas.quote.value=before.quote;fire(now);});
+  delNote(snap,list.length>1?`슬라이드 ${list.length}장을 지웠어요`:'슬라이드를 지웠어요');
 }
 function deleteScreen(sc){deleteScreens([sc]);}
 // ---- 선택 · 전체 선택 · 삭제
