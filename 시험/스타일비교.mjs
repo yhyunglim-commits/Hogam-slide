@@ -49,9 +49,8 @@ const THEMES=['light','dark'];
 // 보이는 요소마다: 자리 + 최종 스타일 전부 (::before·::after 포함). 애니메이션은 처음 순간에 멈춰요
 // 자바스크립트로 움직이는 것(첫 화면 작업 모습 넘김·글자 효과)은 타이머를 모두 멈추고 같은 처음 모습으로 맞춰요
 const FREEZE=`const top=setTimeout(()=>{},0);for(let i=0;i<=top;i++){clearTimeout(i);clearInterval(i);}
-  document.querySelectorAll('#gvl .is-on,#gvl .is-dn,#gvl .is-run,#gvl .is-cur,#gvl .is-flip').forEach(e=>e.classList.remove('is-on','is-dn','is-run','is-cur','is-flip'));
-  document.querySelectorAll('#gvl .gvl-in').forEach(b=>b.querySelector('img')?.classList.add('is-on'));document.querySelectorAll('#gvl .gvl-cur,#gvl .gvl-in').forEach(c=>c.removeAttribute('style'));
-  document.querySelectorAll('#gvl [data-c]').forEach(x=>{x.textContent=x.dataset.c;x.className='is-on';});document.querySelector('#gvl .gvl-caps button')?.classList.add('is-on');
+  document.querySelectorAll('#gvl .gvw-shots img').forEach((e,k)=>e.classList.toggle('is-on',k===0));document.querySelectorAll('#gvl .gvw-dots button').forEach((b,k)=>b.setAttribute('aria-current',k===0));document.querySelector('#gate .lname')?.classList.remove('en');
+  document.querySelectorAll('.gv-rot [data-c]').forEach(x=>{x.textContent=x.dataset.c;x.className='is-on';});
   document.querySelectorAll('.gvt').forEach(e=>{e.closest('span')?.classList.remove('on','off');e.classList.remove('is-run');});return 1`; // is-run: 글자 효과가 기다리던 타이머가 멈추기 직전에 붙을 때가 있어서
 const COLLECT=`document.getAnimations().forEach(a=>{try{a.pause();a.currentTime=0;}catch(e){}});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const out={},pathOf=e=>{const p=[];for(;e&&e.nodeType===1;e=e.parentElement){let s=e.tagName.toLowerCase();if(e.id){p.unshift(s+'#'+e.id);break;}const sib=e.parentElement?[...e.parentElement.children].filter(x=>x.tagName===e.tagName):[];if(sib.length>1)s+=':'+(sib.indexOf(e)+1);p.unshift(s);}return p.join('>');};

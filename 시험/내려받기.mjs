@@ -70,9 +70,6 @@ try{
   is('내려받기를 누르면 파일이 나가고 창이 닫힘',await ev(`let n='';const o=saveBlob;saveBlob=async a=>{n=a};await $('dmGo').onclick();saveBlob=o;return n.endsWith('.csv')&&!$('dmDlg').open`));
   is('고른 화면만 나감',await ev(`selKeys.add(shotKey(allShots()[0]));DM.k='txt';const r=dmRows().length===1;selKeys.clear();return r`));
   await ev(`document.documentElement.dataset.theme='dark';$('dlMore').click()`);await z(400);await shot('3-dark.png',S);await ev(`$('dmDlg').close();delete document.documentElement.dataset.theme`);
-  // 첫 화면
-  for(const[w,h]of[[1440,900],[390,844]]){await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<500},S);await ev(`$('gate').classList.add('on');document.querySelector('.gvl-out').scrollIntoView({block:'center'})`);await z(700);
-    is(`첫 화면 파일 아이콘 6개가 끊김 없이 흐름 (폭 ${w})`,await ev(`const r=document.querySelector('#gate .gvl-roll'),l=[...r.querySelectorAll('li')],o=l.filter(x=>!x.hasAttribute('aria-hidden')),b=r.getBoundingClientRect();return o.length===6&&l.length===12&&b.left>=0&&b.right<=innerWidth&&getComputedStyle(r.querySelector('ul')).animationName==='gvlRoll'`));await shot('4-gate'+w+'.png',S);}
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,200)));
 }catch(e){bad++;console.log('멈춤',e.message);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

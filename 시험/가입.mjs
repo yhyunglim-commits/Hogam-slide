@@ -118,6 +118,16 @@ try{
   is('세 화면 모두 로그아웃 단추',await ev(`return ['gPick','gFree','gJoin'].every(id=>[...$(id).querySelectorAll('[data-gout]')].some(b=>b.textContent==='로그아웃'))`));
   await fake();await ev(`localStorage.removeItem('cj_kakaoAsk');await afterLogin(U);document.querySelector('#gPick [data-gout]').click();await new Promise(r=>setTimeout(r,300))`);
   is('로그아웃하고 첫 화면',await ev(`return OUT===1&&${vis('gStart')}&&${vis('gvl')}`));
+  // 첫 화면 (12-08 어두운 작업실): 오른쪽 앱 화면 4장 · 점으로 고르기 · 옆으로 안 넘침
+  is('첫 화면: 앱 화면 4장과 점 4개, 첫 점은 AI 헬퍼',await ev(`document.querySelectorAll('#gvl .gvw-dots button')[0].click();const im=[...document.querySelectorAll('#gvl .gvw-shots img')];return im.length===4&&document.querySelectorAll('#gvl .gvw-dots button').length===4&&im[0].classList.contains('is-on')&&document.querySelector('#gvl .gvw-cap').textContent.startsWith('AI 헬퍼')`));
+  await ev(`document.querySelectorAll('#gvl .gvw-dots button')[2].click()`);
+  is('점을 누르면 그 화면 (말씀)',await ev(`const im=[...document.querySelectorAll('#gvl .gvw-shots img')];return im[2].classList.contains('is-on')&&im.filter(e=>e.classList.contains('is-on')).length===1&&document.querySelector('#gvl .gvw-dots button[aria-current=true]')===document.querySelectorAll('#gvl .gvw-dots button')[2]&&document.querySelector('#gvl .gvw-cap').textContent.startsWith('말씀')`));
+  is('첫 화면 사진은 실제로 받아짐',await ev(`await new Promise(r=>setTimeout(r,500));return [...document.querySelectorAll('#gvl .gvw-shots img')].every(e=>e.src.includes('brand/first/'))`));
+  is('첫 화면이 옆으로 안 넘침',await ev(`return $('gate').scrollWidth<=$('gate').clientWidth+1`));
+  await ev(`store.set('joinCode','ABCDEFGH');showGate()`);
+  is('초대 링크로 오면 "또는" 줄도 같이 숨음',await ev(`return !${vis('gCodeOpen')}&&getComputedStyle(document.querySelector('#gate .gor')).display==='none'`));
+  await ev(`store.set('joinCode',null);showGate()`);
+  is('평소엔 "또는" 줄이 보임',await ev(`return getComputedStyle(document.querySelector('#gate .gor')).display!=='none'`));
   await ev(`window.KK=[];sb.auth.signInWithOAuth=async o=>{KK.push(o.options);return {error:null};};$('gKakao').click();await new Promise(r=>setTimeout(r,200));$('gKakao').click();await new Promise(r=>setTimeout(r,200))`);
   is('로그아웃 뒤 첫 카카오 로그인은 계정을 다시 물음, 그다음은 평소대로',await ev(`return KK.length===2&&KK[0].queryParams?.prompt==='login'&&!KK[1].queryParams`));
   await fake();await ev(`showGate('join')`);is('초대 코드 화면에 잃어버렸을 때 안내',await ev(`return $('gJoin').textContent.includes('잃어버렸으면')`));
@@ -163,6 +173,8 @@ try{
   await fake();await ev(`await afterLogin(U)`);await z(300);
   is('휴대폰 폭: 카드가 위아래로, 옆으로 안 넘침',await ev(`const a=$('pkFree').getBoundingClientRect(),b=$('pkCode').getBoundingClientRect();return b.top>=a.bottom&&a.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth`));
   await shot('5-phone-pick.png');
+  await ev(`showGate()`);await z(300);
+  is('휴대폰 폭 첫 화면: 앱 화면은 숨고 카카오 단추가 화면 안, 옆으로 안 넘침',await ev(`const k=$('gKakao').getBoundingClientRect();return !${vis('gvl')}&&k.left>=0&&k.right<=innerWidth&&$('gate').scrollWidth<=$('gate').clientWidth+1`));
   await ev(`$('pkFree').click()`);await z(200);
   is('휴대폰 폭: 무료 시작 화면도 안 넘침',await ev(`return document.documentElement.scrollWidth<=innerWidth&&$('gfAgree').getBoundingClientRect().right<=innerWidth`));
   await shot('6-phone-free.png');

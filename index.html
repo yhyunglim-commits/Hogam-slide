@@ -2083,16 +2083,16 @@ body.tri2 .tri>.pvcol{grid-column:2;grid-row:1/span 2}
    규칙은 brand/README.md. 이 칸 안 이름은 모두 #gate 안에만 걸려요. 움직임 이름은 앞에 g를 붙여 앱 것과 안 겹치게 함 ===== */
 #gate.on{display:block}
 #gate .gwrap{position:relative}
-#gate .gform{display:block;width:auto;padding:0;background:none;border:0;box-shadow:none}
+#gate .gform{display:block;background:none;border:0;box-shadow:none}
 #gate .hidden{display:none!important}
 #gate [hidden]{display:none!important}
 #gate #gPick .gfootrow{margin:14px auto 0}
 #gate .gsetup{padding:16px;border-radius:16px;background:var(--fill);font-size:14px;line-height:1.6}
-#gate .ginv{padding:13px 16px;border-radius:16px;background:var(--lilac);color:#4A3FB5;font-size:14.5px;line-height:1.55}
-#gate .gerr{margin:12px 0 0;min-height:0;font-size:14px;font-weight:600;color:#D93A40}
+#gate .ginv{padding:13px 16px;border-radius:16px;background:var(--lilac);font-size:14.5px;line-height:1.55}
+#gate .gerr{margin:12px 0 0;min-height:0;font-size:14px;font-weight:600}
 #gate .gerr:empty{display:none}
 #gate .gl{display:flex;flex-direction:column;gap:7px;margin:14px 0 0;max-width:380px;font-size:13.5px;font-weight:700;color:var(--sub)}
-#gate .gl input{height:52px;padding:0 16px;font-size:16px;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;background:rgba(255,255,255,.9);box-shadow:none}
+#gate .gl input{height:52px;padding:0 16px;font-size:16px;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;box-shadow:none}
 #gate .gl input:focus{outline:0;border-color:#8B87E0;box-shadow:0 0 0 4px rgba(139,135,224,.16)}
 #gate .gl input::placeholder{color:var(--muted)}
 #gate .gpri{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:380px;height:54px;margin-top:18px;border:0;border-radius:999px;background:linear-gradient(135deg,#8B87E0,#7468E8);color:#fff;font-size:16.5px;font-weight:800;box-shadow:0 12px 26px -12px rgba(100,80,220,.6);transition:scale .3s cubic-bezier(.34,1.6,.64,1)}
@@ -2102,27 +2102,16 @@ body.tri2 .tri>.pvcol{grid-column:2;grid-row:1/span 2}
 #gate .ghint{max-width:380px;margin:12px 0 0;text-align:left;font-size:13.5px;line-height:1.6;color:var(--muted)}
 #gate .gjt{margin:0 0 6px;font-size:clamp(30px,3.6vw,44px);line-height:1.2;font-weight:900;letter-spacing:-.045em;color:var(--ink)}
 
-#gate .gfoot p{margin:0;font-size:12px;line-height:1.8;color:var(--muted)}
-#gate{padding:0;background:#fff;overflow-y:auto;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;color-scheme:light;--page:#FFFFFF;--ink:#221A3D;--sub:#5E5875;--muted:#9590A8;--card:#FFFFFF;--fill:#F6F4FB;--line:#ECE9F3;
-  --peach:#FFF1E8;--sky:#EAF4FF;--lilac:#F1ECFF;--peach2:#FFE3D3;--sky2:#D9EAFF;--lilac2:#E4DAFF;--shadow:0 22px 48px -20px rgba(90,70,170,.22)}
+#gate .gfoot p{margin:0}
+#gate{padding:0;overflow-y:auto;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;
+  --peach:#FFF1E8;--sky:#EAF4FF;--peach2:#FFE3D3;--sky2:#D9EAFF}
 #gate .gv-sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--page)}
-#gate .gv-sky i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(30px);opacity:.95;will-change:transform}
-#gate .gv-sky i:nth-child(1){background:radial-gradient(closest-side,#FFE6D6,transparent);left:-20vmax;top:-18vmax;animation:gCloudA 46s ease-in-out infinite alternate}
-#gate .gv-sky i:nth-child(2){background:radial-gradient(closest-side,#DCEBFF,transparent);right:-22vmax;top:-10vmax;animation:gCloudB 54s ease-in-out infinite alternate}
-#gate .gv-sky i:nth-child(3){background:radial-gradient(closest-side,#EAE1FF,transparent);left:20vw;bottom:-30vmax;animation:gCloudC 60s ease-in-out infinite alternate}
-#gate .gv-sky i:nth-child(4){width:44vmax;height:44vmax;background:radial-gradient(closest-side,#FFF0F6,transparent);left:40vw;top:20vh;animation:gCloudD 50s ease-in-out infinite alternate}
-@keyframes gCloudA{0%{transform:translate(0,0) scale(1)}50%{transform:translate(55vw,30vh) scale(1.15)}100%{transform:translate(20vw,70vh) scale(.9)}}
-@keyframes gCloudB{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-50vw,40vh) scale(.9)}100%{transform:translate(-25vw,10vh) scale(1.2)}}
-@keyframes gCloudC{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-30vw,-55vh) scale(1.1)}100%{transform:translate(30vw,-35vh) scale(.95)}}
-@keyframes gCloudD{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-45vw,30vh) scale(1.25)}100%{transform:translate(20vw,-25vh) scale(.85)}}
 #gate *{box-sizing:border-box}
 #gate button{font:inherit;cursor:pointer}
-#gate .gwrap{max-width:1180px;margin:0 auto;padding:0 32px}
-#gate .gtop{display:flex;align-items:center;gap:8px;padding:18px 0;font-weight:800;font-size:17px;letter-spacing:-.03em}
-#gate .gtop img{width:34px;height:34px}
-#gate .gv-ask{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.75);backdrop-filter:blur(8px);color:var(--ink);font-size:14px;font-weight:700;transition:background .2s,scale .3s cubic-bezier(.34,1.6,.64,1)}
+#gate .gtop{display:flex;align-items:center;font-weight:800;letter-spacing:-.03em}
+#gate .gv-ask{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);backdrop-filter:blur(8px);font-size:14px;font-weight:700;transition:background .2s,scale .3s cubic-bezier(.34,1.6,.64,1)}
 #gate .gv-ask svg{width:17px;height:17px}
-#gate .gv-ask:hover{background:#fff;scale:1.04}
+#gate .gv-ask:hover{scale:1.04}
 #gate .gv-ask:focus-visible{outline:3px solid #A994E8;outline-offset:3px}
 #gate dialog.gv-inq{width:min(480px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:28px;background:#fff;color:var(--ink);box-shadow:0 40px 90px -30px rgba(60,40,140,.45);overflow:auto}
 #gate dialog.gv-inq::backdrop{background:rgba(34,26,61,.28);backdrop-filter:blur(4px)}
@@ -2163,34 +2152,22 @@ body.tri2 .tri>.pvcol{grid-column:2;grid-row:1/span 2}
 #gate .gv-done .gv-row2 button{height:44px;padding:0 18px;border-radius:999px;border:0;font-weight:700;font-size:14.5px}
 #gate .gv-done .gv-cp{background:var(--fill);color:var(--ink)}
 #gate .gv-done .gv-ok2{background:var(--ink);color:#fff}
-#gate .gv-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:40px;}
-#gate .gv-hero h1{margin:0;line-height:1.18;font-weight:900;letter-spacing:-.045em}
 #gate .gv-rot{display:grid}
 #gate .gv-rot span{grid-area:1/1;opacity:0;translate:0 40px;scale:.96;transition:opacity .35s,translate .6s cubic-bezier(.34,1.5,.64,1),scale .6s cubic-bezier(.34,1.5,.64,1);pointer-events:none}
 #gate .gv-rot span.on{opacity:1;translate:0 0;scale:1}
 #gate .gv-rot span.off{opacity:0;translate:0 -28px;transition:opacity .25s,translate .3s ease-in}
-#gate .gkakao{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:58px;padding:0 30px;border:0;border-radius:999px;background:#FEE500;color:rgba(0,0,0,.86);font-weight:700;font-size:17px;transition:transform .15s}
+#gate .gkakao{align-items:center;justify-content:center;gap:8px;border:0;background:#FEE500;color:rgba(0,0,0,.86);font-weight:700;transition:transform .15s}
 #gate .gkakao:active{transform:scale(.98)}
 #gate .gkakao svg{width:21px;height:21px}
 #gate .glink{display:block;background:none;border:0;padding:6px 0;font-size:14px;color:var(--muted)}
 #gate .glink:hover{color:var(--sub)}
 #gate .gkakao:focus-visible,#gate .glink:focus-visible{outline:3px solid #A994E8;outline-offset:3px}
-#gate .gv-vis{flex-direction:column;gap:18px}
-#gate .gfoot{margin:96px 0 0;padding:24px 0 40px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted)}
+#gate .gfoot{justify-content:space-between;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 #gate .gfoot a{color:var(--sub);font-weight:600;text-decoration:none}
-@media (max-width:860px){
-#gate .gwrap{padding:0 20px}
-#gate .gtop{padding:18px 0}
-#gate .gv-hero{grid-template-columns:minmax(0,1fr);gap:28px}
-#gate .gkakao{width:100%}
-}
 
 #gate .gv-inq input[type=text]{height:50px}
 #gate .glink{margin:14px 0 0;text-decoration:none}
-/* 첫 화면: 노트북 화면 안에서 실제 앱이 작업되는 모습 (사진: brand/first) */
-#gate .gv-hero{display:block;min-height:0;text-align:center;padding:22px 0 56px}
-#gate .gv-hero h1{font-size:clamp(34px,8.6vw,40px);margin-top:44px}
-#gate .gv-rot{justify-items:center}
+/* 첫 화면 글자 효과 (제목 4문장) */
 #gate .gvt{font-style:normal;display:inline-block;white-space:nowrap}
 #gate .gvt-blur{opacity:0}
 #gate .gvt-blur.is-run{opacity:1;animation:gvtBlur 1.1s cubic-bezier(.2,.7,.2,1) backwards}
@@ -2200,18 +2177,14 @@ body.tri2 .tri>.pvcol{grid-column:2;grid-row:1/span 2}
 #gate .gvt-mark.is-run{background-size:100% 42%;transition:background-size .8s cubic-bezier(.6,0,.2,1) .55s}
 #gate .gvt-type i{font-style:normal;visibility:hidden}
 #gate .gvt-type i.is-on{visibility:visible}
-#gate .gvt-type i.is-cur{box-shadow:.07em 0 0 #3586F7}
 #gate .gvt-flap i{font-style:normal;position:relative;display:inline-block;width:1.06em;margin:0 .03em;text-align:center;letter-spacing:0;color:#fff;border-radius:.12em;background:linear-gradient(#332b52 49%,#1b1533 49% 51%,#272044 51%);overflow:hidden;line-height:1.12;vertical-align:-.21em}
 #gate .gvt-flap i::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(0,0,0,.55)}
 #gate .gvt-flap i.is-flip{animation:gvtFlap .11s linear}
 @keyframes gvtFlap{from{transform:perspective(3em) rotateX(-80deg)}}
-#gate .gform{max-width:none;margin:0;text-align:center}
-#gate .gkakao{margin:36px auto 0}
-#gate .ginv{max-width:480px;margin:24px auto 0}
+#gate .gform{margin:0}
 #gate #gOld,#gate #gJoin{max-width:400px;margin-left:auto;margin-right:auto;text-align:left}
 #gate #gOld{margin-top:18px}
 #gate #gJoin{margin-top:44px}
-#gate .gv-vis{display:block;margin:56px auto 0}
 /* 초대 코드 없이 온 사람: 고르기 · 무료 시작 (2026-11-26, 시안/무료시작.html) */
 #gate[data-v=pick] .gv-vis,#gate[data-v=free] .gv-vis,#gate[data-v=join] .gv-vis{display:none}
 #gate #gPick{max-width:880px;margin:44px auto 0}
@@ -2219,11 +2192,11 @@ body.tri2 .tri>.pvcol{grid-column:2;grid-row:1/span 2}
 #gate .gsub{margin:10px 0 0;font-size:16px;line-height:1.6;color:var(--sub)}
 #gate .gfree{display:inline-block;font-style:normal;font-size:.36em;font-weight:800;letter-spacing:0;color:#fff;background:#1F8F62;padding:.2em .55em;border-radius:8px;vertical-align:middle}
 #gate .gpk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:34px;text-align:left}
-#gate .gpk-c{display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:24px;border:2px solid var(--line);background:rgba(255,255,255,.9);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .15s}
+#gate .gpk-c{display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:24px;border:2px solid var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .15s}
 #gate .gpk-c:hover{transform:translateY(-2px)}
 #gate .gpk-c:focus-visible{outline:3px solid #A994E8;outline-offset:3px}
-#gate .gpk-free{border-color:#7468E8;background:#fff;box-shadow:0 22px 48px -20px rgba(90,70,170,.32)}
-#gate .gpk-tag{align-self:flex-start;font-size:13px;font-weight:800;color:#4A3FB5;background:var(--lilac);padding:5px 11px;border-radius:999px}
+#gate .gpk-free{border-color:#7468E8}
+#gate .gpk-tag{align-self:flex-start;font-size:13px;font-weight:800;background:var(--lilac);padding:5px 11px;border-radius:999px}
 #gate .gpk-t{font-size:24px;font-weight:900;letter-spacing:-.04em}
 #gate .gpk-t .gfree{font-size:14px;margin-left:6px}
 #gate .gpk-d{font-size:15px;line-height:1.6;color:var(--sub)}
@@ -2237,79 +2210,88 @@ body.tri2 .tri>.pvcol{grid-column:2;grid-row:1/span 2}
 #gate .gquota span{display:flex;justify-content:space-between}
 #gate .gquota em{font-style:normal;font-weight:800;color:var(--ink)}
 #gate .gquota small{margin-top:4px;font-size:13px;line-height:1.6}
-#gate .gfreelink{color:#4A3FB5;font-weight:700}
-#gate .gfreeline{margin:12px 0 0;font-size:14.5px;font-weight:600;color:var(--sub)}
-#gate .gcodeopen{margin:6px auto 0;color:#4A3FB5;font-weight:700}
-#gate .gcodebox{max-width:380px;margin:10px auto 0;text-align:left}
+#gate .gfreelink{font-weight:700}
+#gate .gcodebox{text-align:left}
 #gate .gcodebox .gkakao{width:100%;height:52px;margin:14px 0 0;font-size:16px}
 #gate .gcodehint{margin:6px 0 0 2px;font-size:13px;color:#6E6887}
 #gate .gfootrow{display:flex;justify-content:space-between;align-items:center;max-width:380px;margin-top:14px}
 #gate .gfootrow .glink{margin:0}
 #gate #gPick .glink{margin-left:auto;margin-right:auto}
 @media (max-width:860px){#gate .gpk{grid-template-columns:minmax(0,1fr)}#gate .gpk-c{padding:22px}}
-@media (min-width:861px){
-#gate .gv-mb{display:none}
-#gate .gv-hero h1{font-size:min(74px,5.9vw);line-height:1.15;white-space:nowrap;margin-top:88px}
-#gate .gkakao{margin-top:44px}
-#gate .gv-vis{margin-top:66px;max-width:1080px}
+/* ===== 첫 화면 (2026-12-08 호감 확정, 시안/첫화면-작업실.html → 옮김): 어두운 작업실 · 왼쪽 로그인 · 오른쪽 실제 앱(어두운 화면) 4장이 5초마다 바뀌고 점으로 골라요 ===== */
+#gate{background:#0C0C10;color-scheme:dark;--page:#0C0C10;--ink:#ECEAF4;--sub:#A3A0B5;--muted:#6E6B80;--card:#16151C;--fill:#1B1A22;--line:#2E2C3A;--lilac:#231F3A;--lilac2:#2C2550;--shadow:0 22px 48px -20px rgba(0,0,0,.6)}
+#gate dialog.gv-inq{color-scheme:light;--ink:#221A3D;--sub:#5E5875;--muted:#9590A8;--fill:#F6F4FB;--line:#ECE9F3;--lilac2:#E4DAFF}
+#gate .gv-sky::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 65% 50%,#000 20%,transparent 80%);mask-image:radial-gradient(ellipse 70% 70% at 65% 50%,#000 20%,transparent 80%)}
+#gate .gv-sky::after{content:"";position:absolute;width:70vmax;height:70vmax;right:-20vmax;top:50%;translate:0 -50%;border-radius:50%;background:radial-gradient(closest-side,rgba(70,110,255,.16),transparent)}
+#gate .gwrap{max-width:none;margin:0;padding:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(420px,38%) minmax(0,1fr);grid-template-rows:auto 1fr auto}
+#gate .gtop{grid-column:1/-1;grid-row:1;gap:10px;padding:28px clamp(28px,4.5vw,72px) 0;font-size:19px;position:relative;z-index:1}
+#gate .gtop img{width:30px;height:30px}
+#gate .lname{display:inline-grid;height:1.3em;overflow:hidden}
+#gate .lname>span{grid-area:1/1;line-height:1.3em;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .6s}
+#gate .lname>span+span{transform:translateY(100%);opacity:0;letter-spacing:-.02em;font-size:.92em}
+#gate .lname.en>span:first-child{transform:translateY(-100%);opacity:0}
+#gate .lname.en>span+span{transform:none;opacity:1}
+#gate .gv-ask{background:rgba(255,255,255,.04);border-color:var(--line);color:var(--ink)}
+#gate .gv-ask:hover{background:rgba(255,255,255,.09)}
+#gate .gv-hero{display:contents}
+#gate .gform{grid-column:1;grid-row:2;align-self:center;width:100%;max-width:calc(400px + 2*clamp(28px,4.5vw,72px));padding:40px clamp(28px,4.5vw,72px);text-align:left}
+#gate .gv-hero h1.gv-rot{margin:0 0 14px;min-height:2.6em;font-size:clamp(30px,2.9vw,42px);line-height:1.28;font-weight:800;letter-spacing:-.045em;justify-items:start}
+#gate .gv-rot span{transform-origin:left center}
+#gate .gvsub{margin:0 0 30px;font-size:15px;line-height:1.6;color:#8C89A0}
+#gate .gkakao{display:flex;width:100%;height:50px;margin:0;padding:0 20px;border-radius:12px;font-size:15.5px}
+#gate .gkakao:hover{background:#F5DC00}
+#gate .ginv{max-width:none;margin:0 0 18px;color:#C9C0FF}
+#gate .gor{display:flex;align-items:center;gap:12px;margin:16px 0;font-size:12px;color:#5D5A6E}
+#gate .gor::before,#gate .gor::after{content:"";flex:1;height:1px;background:#2A2836}
+#gate .gor:has(+.gcodeopen[hidden]){display:none}
+#gate .gcodeopen{display:flex;align-items:center;justify-content:center;width:100%;height:48px;margin:0;padding:0;border-radius:12px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font-size:14.5px;font-weight:600}
+#gate .gcodeopen:hover{background:#17161E;color:var(--ink)}
+#gate .gcodebox{max-width:none;margin:12px 0 0}
+#gate .gfreeline{margin:20px 0 0;font-size:12.5px;font-weight:500;color:var(--muted)}
+#gate #gOld{margin-left:0}
+#gate .gerr{color:#FF7A7F}
+#gate .gl input{background:#121118}
+#gate .gpk-c{background:#16151C}
+#gate .gcodebox .gl{max-width:none}
+#gate .gpk-free{background:#1B1830;box-shadow:0 22px 48px -20px rgba(116,104,232,.35)}
+#gate .gpk-tag,#gate .gfreelink{color:#C9C0FF}
+#gate .gvt-mark{background-image:linear-gradient(rgba(255,214,0,.55),rgba(255,214,0,.55))}
+#gate .gvt-type i.is-cur{box-shadow:.07em 0 0 #5B9BFF}
+#gate .gv-vis{grid-column:2;grid-row:2/4;display:flex;flex-direction:column;justify-content:center;min-width:0;margin:0;padding:24px 0 48px 2vw;overflow:hidden}
+#gate .gvw{position:relative;width:118%;border-radius:12px;overflow:hidden;background:#16151C;box-shadow:0 40px 100px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08)}
+#gate .gvw-bar{height:34px;display:flex;align-items:center;gap:7px;padding:0 14px;background:#1B1A22;border-bottom:1px solid rgba(255,255,255,.06)}
+#gate .gvw-bar i{width:11px;height:11px;border-radius:50%;background:#33313D}
+#gate .gvw-bar span{margin-left:12px;font-size:12px;color:#6E6B80}
+#gate .gvw-shots{position:relative;aspect-ratio:2160/1260}
+#gate .gvw-shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease}
+#gate .gvw-shots img.is-on{opacity:1}
+#gate .gvw-shots img:not([src]){visibility:hidden}
+#gate .gvw-under{display:flex;align-items:center;gap:18px;margin-top:22px;padding-right:24px}
+#gate .gvw-cap{flex:1;min-width:0;margin:0;font-size:14px;color:#8C89A0}
+#gate .gvw-cap b{margin-right:8px;color:var(--ink);font-weight:600}
+#gate .gvw-dots{display:flex;gap:6px}
+#gate .gvw-dots button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent}
+#gate .gvw-dots button::before{content:"";width:8px;height:8px;border-radius:99px;background:#3A3846;transition:width .3s,background .3s}
+#gate .gvw-dots button[aria-current=true]::before{width:24px;background:#ECEAF4}
+#gate .gvw-dots button:not([aria-current=true]):hover::before{background:#6E6B80}
+#gate .gvw-dots button:focus-visible{outline:2px solid #5B9BFF;outline-offset:2px}
+#gate .gfoot{grid-column:1;grid-row:3;margin:0;padding:0 clamp(28px,4.5vw,72px) 28px;border:0;display:flex;flex-direction:column;gap:8px}
+#gate .gflinks{display:flex;gap:18px;font-size:12.5px}
+#gate .gflinks a{color:var(--muted);font-weight:500}
+#gate .gflinks a:hover{color:var(--ink)}
+#gate .gfoot p{font-size:11.5px;line-height:1.6;color:#4E4B5E}
+/* 시작 방법 고르기·무료 시작·초대 코드: 오른쪽 화면 없이 가운데 한 칸 */
+#gate:is([data-v=pick],[data-v=free],[data-v=join],[data-v=setup]) .gwrap{grid-template-columns:minmax(0,1fr)}
+#gate:is([data-v=pick],[data-v=free],[data-v=join],[data-v=setup]) .gform{max-width:960px;justify-self:center}
+#gate:is([data-v=pick],[data-v=free],[data-v=join],[data-v=setup]) .gfoot{align-items:center;text-align:center}
+@media (max-width:900px){
+#gate .gwrap{display:block}
+#gate .gtop{padding:20px 24px 0}
+#gate .gform{max-width:480px;margin:0 auto;padding:56px 24px 48px}
+#gate .gv-hero h1.gv-rot{font-size:clamp(30px,8.4vw,38px)}
+#gate .gv-vis{display:none}
+#gate .gfoot{padding:0 24px 28px}
 }
-#gate .gvl-caps{display:flex;gap:6px;margin:0 0 20px}
-#gate .gvl-caps button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px;border:0;border-radius:14px;background:none;color:#6f6a80;font-size:12.5px;font-weight:700;letter-spacing:-.03em;line-height:1.3;text-align:center;transition:color .2s}
-#gate .gvl-caps b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e9e7f1;font-size:13px;letter-spacing:0;transition:background .2s,color .2s}
-#gate .gvl-caps small{display:block;margin-top:2px;font-size:12px;font-weight:500}
-#gate .gvl-caps button.is-on{color:var(--ink)}
-#gate .gvl-caps button.is-on b{background:#2476ee;color:#fff}
-#gate .gvl-caps button:focus-visible{outline:3px solid #A994E8;outline-offset:2px}
-#gate .gvl-lid{position:relative;margin:0 auto;padding:10px;border-radius:18px;background:#0c0c0f;box-shadow:0 0 0 1.5px #8d9098,0 24px 60px rgba(20,18,40,.2)}
-#gate .gvl-bar{display:flex;align-items:center;gap:6px;height:26px;padding:0 12px;border-radius:9px 9px 0 0;background:#e6e6ea}
-#gate .gvl-bar i{width:9px;height:9px;border-radius:50%;background:#ff5f57}
-#gate .gvl-bar i:nth-child(2){background:#febc2e}
-#gate .gvl-bar i:nth-child(3){background:#28c840}
-#gate .gvl-bar span{flex:1;margin-right:45px;text-align:center;font-size:11.5px;font-weight:600;color:#55525f}
-#gate .gvl-scr{position:relative;overflow:hidden;aspect-ratio:720/840;border-radius:0 0 9px 9px;background:#f4f4f7}
-#gate .gvl-in{position:absolute;left:0;top:0;width:200%;height:100%;transform:translateX(calc(var(--f,0)*-50%));transition:transform .35s cubic-bezier(.4,0,.2,1)}
-#gate .gvl-in img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .15s}
-#gate .gvl-in img.is-on{opacity:1}
-#gate .gvl-in img:not([src]){visibility:hidden}
-#gate .gvl-cur{position:absolute;left:50%;top:60%;width:24px;height:24px;margin:-3px 0 0 -5px;opacity:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));transition:left .4s cubic-bezier(.4,0,.2,1),top .4s cubic-bezier(.4,0,.2,1),scale .1s,opacity .2s}
-#gate .gvl-cur.is-on{opacity:1}
-#gate .gvl-cur.is-dn{scale:.78}
-#gate .gvl-base{display:none}
-@media (min-width:861px){
-#gate .gvl-caps{gap:28px;max-width:860px;margin:0 auto 28px}
-#gate .gvl-caps button{flex-direction:row;justify-content:center;gap:10px;padding:8px 6px;font-size:16px;text-align:left}
-#gate .gvl-caps small{font-size:13px}
-#gate .gvl-lid{width:90%;padding:14px 14px 16px;border-radius:24px 24px 6px 6px}
-#gate .gvl-lid::before{content:"";position:absolute;left:50%;top:5px;width:5px;height:5px;margin-left:-2px;border-radius:50%;background:#2d3138}
-#gate .gvl-bar{height:30px}
-#gate .gvl-scr{aspect-ratio:1440/840}
-#gate .gvl-in{width:100%;transform:none}
-#gate .gvl-base{display:block;position:relative;height:20px;border-radius:2px 2px 16px 16px;background:linear-gradient(#f1f2f4,#c9ccd2 45%,#9a9ea6);box-shadow:0 18px 30px rgba(20,18,40,.2)}
-#gate .gvl-base::before{content:"";position:absolute;left:50%;top:0;width:15%;height:8px;transform:translateX(-50%);border-radius:0 0 9px 9px;background:linear-gradient(#a6a9b0,#c6c9cf)}
-}
-#gate .gvl-out{margin-top:64px}
-#gate .gvl-out h2{margin:0 0 24px;text-align:center;font-size:clamp(20px,5.8vw,26px);font-weight:900;letter-spacing:-.04em;color:var(--ink)}
-#gate .gvl-out ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 8px;margin:0;padding:0;list-style:none}
-#gate .gvl-out li{text-align:center}
-#gate .gvl-out h3 small{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--sub)}
-#gate .gvl-out svg{display:block;width:64px;max-width:100%;margin:0 auto;filter:drop-shadow(0 8px 14px rgba(20,18,40,.14))}
-#gate .gvl-out h3{margin:16px 0 0;font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
-@media (min-width:861px){
-#gate .gvl-out{margin-top:110px}
-#gate .gvl-out h2{font-size:34px;margin-bottom:32px}
-#gate .gvl-out ul{grid-template-columns:repeat(6,minmax(0,1fr));max-width:1040px;margin:0 auto}
-#gate .gvl-out svg{width:104px}
-#gate .gvl-out h3{font-size:18px}
-}
-/* 원하는 파일: 슬라이드처럼 옆으로 계속 흘러가요 (두 벌을 이어 붙여 끊김 없이). 움직임 줄이기면 그대로 */
-@media (prefers-reduced-motion:no-preference){
-#gate .gvl-roll{overflow:hidden;padding:6px 0 18px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
-#gate .gvl-roll ul{display:flex;gap:0;width:max-content;max-width:none;margin:0;animation:gvlRoll 28s linear infinite}
-#gate .gvl-roll:hover ul{animation-play-state:paused}
-#gate .gvl-roll li{flex:none;width:132px}
-@media (min-width:861px){#gate .gvl-roll li{width:190px}#gate .gvl-roll{max-width:1040px;margin:0 auto}}
-}
-@keyframes gvlRoll{to{transform:translateX(-50%)}}
 /* ===== 말씀 탭: 두 칸 (고르고 붙여 넣고 고치기 · 미리보기) ===== */
 body[data-wmode=w] #wordPanel .qstyle{display:none!important}
 .wname{padding:12px 18px 8px;display:grid;gap:8px;container-type:inline-size}
@@ -2390,9 +2372,9 @@ body.viewonly #rgLive,body.viewonly #dlLive,body.viewonly #convertBtn,body.viewo
 .addrrow{display:flex;gap:8px;min-width:0}.addrrow input{flex:1;min-width:0;cursor:pointer}
 .addrfind{flex:none;border:1px solid var(--line2);background:var(--surface);color:var(--text);border-radius:12px;padding:0 14px;font-weight:700;font-size:14px;cursor:pointer}
 #gate .addrfind{border-radius:14px;padding:0 18px;font-size:15px;border:1.5px solid var(--line);background:var(--fill);color:var(--ink)}
-#gate .addrpick{background:#fff;border-color:var(--line)}#gate .addrbar{color:var(--sub);border-color:var(--line)}#gate .addrbar button{color:var(--sub)}
+#gate .addrpick{background:#16151C;border-color:var(--line)}#gate .addrbar{color:var(--sub);border-color:var(--line)}#gate .addrbar button{color:var(--sub)}
 #gate .addropt{border-color:var(--line)}#gate .addropt summary{color:var(--sub)}
-.addrtaken{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:var(--warn-soft);color:var(--warn-ink);font-size:13px;line-height:1.5}#gate .addrtaken{background:#FFF4E0;color:#7A4A00}
+.addrtaken{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:var(--warn-soft);color:var(--warn-ink);font-size:13px;line-height:1.5}#gate .addrtaken{background:#3A2A10;color:#FFD08A}
 .addrpick{margin-top:8px;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--surface)}
 .addrbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 12px;font-size:13px;color:var(--text2);border-bottom:1px solid var(--line)}
 .addrbar button{border:0;background:none;color:var(--text2);font-weight:600;font-size:13px;padding:6px 8px;cursor:pointer}
@@ -2445,7 +2427,7 @@ body.viewonly #rgLive,body.viewonly #dlLive,body.viewonly #convertBtn,body.viewo
 .gagree .ga-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .gagree a{font-size:13.5px;font-weight:600;color:var(--text2);white-space:nowrap;padding:2px 0}
 .gagree small{display:block;font-size:12.5px;color:var(--text3)}
-#gate .gagree{max-width:380px;border:1.5px solid var(--line);background:rgba(255,255,255,.92)}
+#gate .gagree{max-width:380px;border:1.5px solid var(--line);background:#16151C}
 #gate .gagree label,#gate .gagree a{color:var(--sub)}
 #gate .gagree .ga-all{color:var(--ink)}
 #gate .gagree .ga-line{background:var(--line)}
@@ -3320,9 +3302,9 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
   <div class="lbbar"><button id="sbPrev">이전 화면</button><span id="sbNum"></span><button id="sbNext">다음 화면</button><button id="sbGo">글에서 보기</button><button id="sbClose">닫기</button></div></div>
 <div class="tip" id="tip" role="tooltip" aria-hidden="true"></div>
 <div class="gate on" id="gate">
- <div class="gv-sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <div class="gv-sky" aria-hidden="true"></div>
  <div class="gwrap">
-  <header class="gtop"><img src="brand/logo.svg" alt=""><span class="brandtx">호감슬라이드</span>
+  <header class="gtop"><img src="brand/mark.svg" alt=""><span class="brandtx lname" role="img" aria-label="호감슬라이드"><span aria-hidden="true">호감슬라이드</span><span aria-hidden="true">HOGAMSLIDE</span></span>
     <button class="gv-ask gv-man" type="button" id="gMan" aria-haspopup="dialog">호감 매뉴얼</button>
     <button class="gv-ask" type="button" id="gAsk" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg>문의·협업</button>
   </header>
@@ -3331,12 +3313,14 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <div id="gSetup" class="gsetup hidden">아직 서버 설정이 비어 있어요.<br><b>config.js</b>에 Supabase 주소와 공개 키를 넣어 주세요.</div>
     <div id="gBody">
       <div id="gStart">
-        <h1 class="gv-rot"><span class="on"><em class="gvt gvt-blur">예배</em>를 돕고, <br class="gv-mb"><em class="gvt gvt-blur">교회</em>를 세우다</span><span>악보를 넣으면 <br class="gv-mb"><em class="gvt gvt-type">슬라이드</em>가 만들어져요</span><span><em class="gvt gvt-mark">5분</em> 만에 완성하는 <br class="gv-mb"><em class="gvt gvt-mark">호감슬라이드</em></span><span>순서만 입력해도 <br class="gv-mb"><em class="gvt gvt-flap">자동</em>으로 완성</span></h1>
+        <h1 class="gv-rot"><span class="on"><em class="gvt gvt-blur">예배</em>를 돕고, <br><em class="gvt gvt-blur">교회</em>를 세우다</span><span>악보를 넣으면 <br><em class="gvt gvt-type">슬라이드</em>가 만들어져요</span><span><em class="gvt gvt-mark">5분</em> 만에 완성하는 <br><em class="gvt gvt-mark">호감슬라이드</em></span><span>순서만 입력해도 <br><em class="gvt gvt-flap">자동</em>으로 완성</span></h1>
+        <p class="gvsub">찬양·말씀·순서를 슬라이드로 만들고 바로 송출해요.</p>
         <p class="ginv hidden" id="gInv">초대 링크로 오셨어요. 카카오로 시작하면 바로 교회에 들어갈 수 있어요.</p>
         <button class="gkakao" id="gKakao" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.54 2 10.9c0 2.83 1.88 5.31 4.71 6.7l-.96 3.53c-.08.3.26.54.52.37l4.2-2.78c.5.06 1 .09 1.53.09 5.52 0 10-3.54 10-7.9S17.52 3 12 3z"/></svg>카카오로 시작하기</button>
-        <p class="gfreeline">교회 하나, 팀원 5명까지 무료로 시작해요</p>
-        <button type="button" class="glink gcodeopen" id="gCodeOpen" aria-expanded="false" aria-controls="gCodeBox">초대 코드가 있나요?</button>
+        <div class="gor" aria-hidden="true">또는</div>
+        <button type="button" class="glink gcodeopen" id="gCodeOpen" aria-expanded="false" aria-controls="gCodeBox">초대 코드로 들어가기</button>
         <div id="gCodeBox" class="gcodebox hidden"><label class="gl"><span>초대 코드</span><input id="gCode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예) AB3DEF7H"></label><p class="gerr" id="gCodeErr" role="alert"></p><button class="gkakao" id="gCodeGo" type="button">코드 넣고 카카오로 시작하기</button></div>
+        <p class="gfreeline">교회 하나, 팀원 5명까지 무료로 시작해요.</p>
         <p class="gerr" id="gErr" role="alert"></p>
         <div id="gOld" class="hidden">
           <label class="gl"><span>이름</span><input id="gName" type="text" maxlength="10" autocomplete="username" placeholder="예) 김목자"></label>
@@ -3378,26 +3362,16 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
       </div>
     </div>
   </form>
-    <div class="gv-vis" id="gvl">
-      <div class="gvl-caps" role="group" aria-label="작업 화면 고르기"><button type="button" data-k="song"><b>1</b><span>악보를 넣으면<small>가사 · 슬라이드</small></span></button><button type="button" data-k="word"><b>2</b><span>말씀을 넣으면<small>구절 · 슬라이드</small></span></button><button type="button" data-k="order"><b>3</b><span>예배 순서를 넣으면<small>예배 전체 정리 · 슬라이드</small></span></button></div>
-      <div class="gvl-mac" aria-hidden="true">
-        <div class="gvl-lid"><div class="gvl-bar"><i></i><i></i><i></i><span>호감슬라이드</span></div><div class="gvl-scr"><div class="gvl-in"><img data-f="s0" data-src="brand/first/s0.webp" alt=""><img data-f="s1" data-src="brand/first/s1.webp" alt=""><img data-f="s2" data-src="brand/first/s2.webp" alt=""><img data-f="s3" data-src="brand/first/s3.webp" alt=""><img data-f="s4" data-src="brand/first/s4.webp" alt=""><img data-f="w0" data-src="brand/first/w0.webp" alt=""><img data-f="w1" data-src="brand/first/w1.webp" alt=""><img data-f="w2" data-src="brand/first/w2.webp" alt=""><img data-f="w3" data-src="brand/first/w3.webp" alt=""><img data-f="o0" data-src="brand/first/o0.webp" alt=""><img data-f="o1" data-src="brand/first/o1.webp" alt=""><img data-f="o2" data-src="brand/first/o2.webp" alt=""><img data-f="o3" data-src="brand/first/o3.webp" alt=""><img data-f="o4" data-src="brand/first/o4.webp" alt=""><img data-f="o5" data-src="brand/first/o5.webp" alt=""><svg class="gvl-cur" viewBox="0 0 24 24"><path d="M5 3l14 10.5-6.2.9 3.4 6.3-2.9 1.5-3.3-6.4L5 20z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div></div></div>
-        <div class="gvl-base"></div>
+    <div class="gv-vis" id="gvl" role="region" aria-label="호감슬라이드 화면 둘러보기">
+      <div class="gvw">
+        <div class="gvw-bar" aria-hidden="true"><i></i><i></i><i></i><span>12월 13일 주일예배</span></div>
+        <div class="gvw-shots"><img class="is-on" data-src="brand/first/helper.webp" alt="주보와 악보 사진을 넣으면 예배를 만들어 주는 AI 헬퍼 화면" width="2160" height="1260"><img data-src="brand/first/song.webp" alt="악보에서 읽은 가사가 찬양 슬라이드가 된 화면" width="2160" height="1260"><img data-src="brand/first/word.webp" alt="시편 23편 1-3절 개역한글 본문이 말씀 슬라이드가 된 화면" width="2160" height="1260"><img data-src="brand/first/live.webp" alt="지금 슬라이드와 다음 슬라이드를 보며 넘기는 송출 화면" width="2160" height="1260"></div>
       </div>
-      <div class="gvl-out">
-        <h2>완성된 슬라이드는 내가 원하는 파일로!</h2>
-        <div class="gvl-roll"><ul>
-          <li><svg viewBox="0 0 96 120" aria-hidden="true"><defs><linearGradient id="gvlP1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eef0f4"/></linearGradient><linearGradient id="gvlC1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8b93a3"/><stop offset="1" stop-color="#656d7c"/></linearGradient></defs><path d="M12 4h50l26 26v78a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8z" fill="url(#gvlP1)" stroke="#cfd3db" stroke-width="1.2"/><path d="M62 4v18a8 8 0 0 0 8 8h18z" fill="#d9dde4" stroke="#cfd3db" stroke-width="1.2" stroke-linejoin="round"/><path d="M18 38h42M18 48h56M18 58h48M18 68h56" stroke="#9aa1ad" stroke-width="3.4" stroke-linecap="round"/><rect x="16" y="84" width="60" height="22" rx="6" fill="url(#gvlC1)"/><text x="46" y="100" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">TXT</text></svg><h3>텍스트</h3></li>
-          <li><svg viewBox="0 0 96 120" aria-hidden="true"><defs><linearGradient id="gvlP2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eef0f4"/></linearGradient><linearGradient id="gvlC2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4aa3ff"/><stop offset="1" stop-color="#1f6fe0"/></linearGradient></defs><path d="M12 4h50l26 26v78a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8z" fill="url(#gvlP2)" stroke="#cfd3db" stroke-width="1.2"/><path d="M62 4v18a8 8 0 0 0 8 8h18z" fill="#d9dde4" stroke="#cfd3db" stroke-width="1.2" stroke-linejoin="round"/><rect x="18" y="36" width="56" height="40" rx="5" fill="#cfe6ff"/><circle cx="60" cy="47" r="5.5" fill="#ffc83d"/><path d="M18 71l16-19 13 14 8-8 19 18H23a5 5 0 0 1-5-5z" fill="#3fa36b"/><rect x="16" y="84" width="60" height="22" rx="6" fill="url(#gvlC2)"/><text x="46" y="100" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" style="letter-spacing:-.3px">JPG·PNG</text></svg><h3>이미지 <small>(JPG, PNG)</small></h3></li>
-          <li><svg viewBox="0 0 96 120" aria-hidden="true"><defs><linearGradient id="gvlP3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eef0f4"/></linearGradient><linearGradient id="gvlC3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5814f"/><stop offset="1" stop-color="#d9501f"/></linearGradient></defs><path d="M12 4h50l26 26v78a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8z" fill="url(#gvlP3)" stroke="#cfd3db" stroke-width="1.2"/><path d="M62 4v18a8 8 0 0 0 8 8h18z" fill="#d9dde4" stroke="#cfd3db" stroke-width="1.2" stroke-linejoin="round"/><rect x="16" y="36" width="60" height="38" rx="4" fill="#ffe7dc" stroke="#e8683a" stroke-width="2.4"/><path d="M32 45a10 10 0 1 0 10 10H32z" fill="#e8683a"/><path d="M35.500 41.500a10 10 0 0 1 10 10h-10z" fill="#f4a27f"/><path d="M52 48h17M52 56h17M52 64h11" stroke="#e8683a" stroke-width="2.8" stroke-linecap="round"/><rect x="16" y="84" width="60" height="22" rx="6" fill="url(#gvlC3)"/><text x="46" y="100" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">PPTX</text></svg><h3>파워포인트</h3></li>
-          <li><svg viewBox="0 0 96 120" aria-hidden="true"><defs><linearGradient id="gvlP4" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eef0f4"/></linearGradient><linearGradient id="gvlC4" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff6b6b"/><stop offset="1" stop-color="#cf2b34"/></linearGradient></defs><path d="M12 4h50l26 26v78a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8z" fill="url(#gvlP4)" stroke="#cfd3db" stroke-width="1.2"/><path d="M62 4v18a8 8 0 0 0 8 8h18z" fill="#d9dde4" stroke="#cfd3db" stroke-width="1.2" stroke-linejoin="round"/><rect x="24" y="34" width="44" height="17" rx="3" fill="#ffd9d9"/><path d="M24 59h44M24 67h44M24 75h26" stroke="#e5383f" stroke-width="3" stroke-linecap="round"/><path d="M28 48l9-9 7 6 6-4 12 7z" fill="#e5383f"/><rect x="16" y="84" width="60" height="22" rx="6" fill="url(#gvlC4)"/><text x="46" y="100" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">PDF</text></svg><h3>PDF</h3></li>
-          <li><svg viewBox="0 0 96 120" aria-hidden="true"><defs><linearGradient id="gvlP5" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eef0f4"/></linearGradient><linearGradient id="gvlC5" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9b7bf0"/><stop offset="1" stop-color="#6b46c9"/></linearGradient></defs><path d="M12 4h50l26 26v78a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8z" fill="url(#gvlP5)" stroke="#cfd3db" stroke-width="1.2"/><path d="M62 4v18a8 8 0 0 0 8 8h18z" fill="#d9dde4" stroke="#cfd3db" stroke-width="1.2" stroke-linejoin="round"/><rect x="18" y="36" width="56" height="40" rx="5" fill="#eee9fb"/><rect x="32" y="36" width="14" height="10" fill="#d3c8f3"/><rect x="60" y="36" width="14" height="10" fill="#d3c8f3"/><rect x="18" y="46" width="14" height="10" fill="#d3c8f3"/><rect x="46" y="46" width="14" height="10" fill="#d3c8f3"/><rect x="32" y="56" width="14" height="10" fill="#d3c8f3"/><rect x="60" y="56" width="14" height="10" fill="#d3c8f3"/><rect x="18" y="66" width="14" height="10" fill="#d3c8f3"/><rect x="46" y="66" width="14" height="10" fill="#d3c8f3"/><path d="M30 52h32M36 62h20" stroke="#6b46c9" stroke-width="4.5" stroke-linecap="round"/><rect x="16" y="84" width="60" height="22" rx="6" fill="url(#gvlC5)"/><text x="46" y="100" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" style="letter-spacing:-.3px">PNG·TGA</text></svg><h3>투명 이미지 <small>(PNG, TGA)</small></h3></li>
-          <li><svg viewBox="0 0 96 120" aria-hidden="true"><defs><linearGradient id="gvlP6" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eef0f4"/></linearGradient><linearGradient id="gvlC6" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4cc27b"/><stop offset="1" stop-color="#23864a"/></linearGradient></defs><path d="M12 4h50l26 26v78a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8z" fill="url(#gvlP6)" stroke="#cfd3db" stroke-width="1.2"/><path d="M62 4v18a8 8 0 0 0 8 8h18z" fill="#d9dde4" stroke="#cfd3db" stroke-width="1.2" stroke-linejoin="round"/><rect x="18" y="36" width="56" height="40" rx="4" fill="#e6f6ec" stroke="#2f9e5b" stroke-width="2.4"/><path d="M18 47h56M18 57h56M18 67h56M36 36v40" stroke="#2f9e5b" stroke-width="2"/><rect x="16" y="84" width="60" height="22" rx="6" fill="url(#gvlC6)"/><text x="46" y="100" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" style="letter-spacing:-.3px">CSV</text></svg><h3>표 <small>(CSV)</small></h3></li>
-        </ul></div>
-      </div>
+      <div class="gvw-under"><p class="gvw-cap" aria-live="polite"></p><div class="gvw-dots" role="group" aria-label="화면 고르기"></div></div>
     </div>
   </section>
   <footer class="gfoot">
+    <nav class="gflinks" aria-label="약관"><a href="terms.html" target="_blank" rel="noopener">이용약관</a><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></nav>
     <p lang="en">Designed &amp; built by HOGAM (hogamcommunity) · © 2026 HOGAM. All rights reserved.</p>
     <p>호감슬라이드의 저작권 및 지식재산권은 호감에 있습니다.</p>
   </footer>
@@ -9184,8 +9158,8 @@ function askAgree(){return new Promise(res=>{const d=$('agDlg');$('agErr').textC
   $('agNo').onclick=()=>{d.close();res(false);};d.showModal();});}
 $('agDlg').addEventListener('cancel',e=>e.preventDefault());
 function hideGate(){$('gate').classList.remove('on');}
-{const u=document.querySelector('#gate .gvl-roll ul');[...u.children].forEach(li=>{const c=li.cloneNode(true);c.setAttribute('aria-hidden','true');u.appendChild(c);});}
-/* ---- 첫 화면 움직임: 제목 4문장 · 워크플로우 세 단계 · 문의·협업 창 (첫 화면이 닫히면 쉬어요) ---- */
+/* ---- 첫 화면 움직임: 이름 한·영 · 제목 4문장 · 앱 화면 4장 · 문의·협업 창 (첫 화면이 닫히면 쉬어요) ---- */
+{const n=document.querySelector('#gate .lname');if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if($('gate').classList.contains('on')&&!document.hidden)n.classList.toggle('en')},3500);}
 {const T=[...document.querySelectorAll('.gv-rot>span')],open=()=>$('gate').classList.contains('on'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let k=0;
  // 강조 단어에만 효과: 블러인 · 타자기 · 형광펜 · 스플릿 플랩
  document.querySelectorAll('.gvt-type,.gvt-flap').forEach(e=>{e.innerHTML=[...e.textContent].map(c=>`<i class="is-on" data-c="${c}">${c}</i>`).join('')});
@@ -9196,34 +9170,18 @@ function hideGate(){$('gate').classList.remove('on');}
   if(e.matches('.gvt-flap'))L.forEach(async(x,n)=>{const m=9+n*5;for(let q=0;q<=m;q++){x.textContent=q===m?x.dataset.c:POOL[Math.random()*POOL.length|0];x.classList.remove('is-flip');x.offsetWidth;x.classList.add('is-flip');await z(105)}})};
  if(still)document.querySelectorAll('.gvt-mark').forEach(e=>e.classList.add('is-run'));
  else{setTimeout(()=>fx(T[0]),300);setInterval(()=>{if(!open())return;const a=T[k];a.classList.replace('on','off');setTimeout(()=>{a.classList.remove('off');a.querySelectorAll('.gvt').forEach(e=>e.classList.remove('is-run'))},400);k=(k+1)%T.length;T[k].classList.add('on');fx(T[k])},4500);}}
-// 노트북 화면: 찬양 → 말씀 → 예배 순서를 실제 앱 사진으로 이어 보여 줘요. 예시 곡은 호감이 지은 것, 성경은 개역한글 원문 그대로
+// 앱 화면 4장: 5초마다 다음 · 점을 누르면 그 화면으로(누른 뒤엔 다시 5초부터). 예시 곡은 호감이 지은 것, 성경은 개역한글 원문 그대로
 {
-  const z=ms=>new Promise(r=>setTimeout(r,ms)),open=()=>$('gate').classList.contains('on'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const box=$('gvl'),inn=box.querySelector('.gvl-in'),cur=box.querySelector('.gvl-cur'),im=[...inn.querySelectorAll('img')],all=[...box.querySelectorAll('img')],bt=[...box.querySelectorAll('.gvl-caps button')];
-  // [사진, 머무는 시간, 휴대폰에서 볼 자리(0 왼쪽~1 오른쪽), 누를 곳]
-  const PLAY={song:[['s0',900,0,[20.5,32.6]],['s1',900,0],['s2',900,0,[28.9,94.5]],['s3',700,1],['s4',1900,1]],
-    word:[['w0',800,0,[12.3,34.9]],['w1',800,0,[20.5,73.8]],['w2',1000,0,[28,94.5]],['w3',2000,1]],
-    order:[['o0',700,.5,[50,24.6]],['o1',500,.5],['o2',900,.5,[68,76.5]],['o3',1000,.5,[70.6,71.8]],['o4',1000,0],['o5',2000,0]]};
-  const K=Object.keys(PLAY);let run=0,seen=false;
-  const frame=([f,,x])=>{im.forEach(e=>e.classList.toggle('is-on',e.dataset.f===f));inn.style.setProperty('--f',x)};
-  const pick=k=>{bt.forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on)})};
-  const load=()=>{const a=all.filter(e=>!e.src);a.forEach(e=>e.src=e.dataset.src);return Promise.all(a.map(e=>e.decode().catch(()=>{})))};
-  async function play(k){const id=++run;
-    for(;;){
-      while(!open()||document.hidden||!seen){await z(250);if(id!==run)return}
-      pick(k);
-      if(still){frame(PLAY[k].at(-1));return}
-      for(const s of PLAY[k]){frame(s);const [, ms,,at]=s;
-        if(at){cur.classList.add('is-on');cur.style.left=at[0]+'%';cur.style.top=at[1]+'%';await z(ms-160);if(id!==run)return;cur.classList.add('is-dn');await z(160);cur.classList.remove('is-dn')}
-        else{cur.classList.remove('is-on');await z(ms)}
-        if(id!==run)return}
-      k=K[(K.indexOf(k)+1)%K.length];
-    }}
-  bt.forEach(b=>b.onclick=()=>{cur.classList.remove('is-on','is-dn');play(b.dataset.k)});
-  new IntersectionObserver(es=>{seen=es.at(-1).isIntersecting},{threshold:.1}).observe(inn);
-  pick('song');
+  const box=$('gvl'),im=[...box.querySelectorAll('.gvw-shots img')],dots=box.querySelector('.gvw-dots'),cap=box.querySelector('.gvw-cap');
+  const open=()=>$('gate').classList.contains('on'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const INFO=[['AI 헬퍼','주보·악보 사진만 넣으면 예배를 통째로 만들어요'],['찬양','악보가 1절·후렴대로 나뉜 가사 슬라이드로'],['말씀','책·장·절만 고르면 개역한글 본문이 자막으로'],['송출','지금·다음 슬라이드를 보며 예배당 화면에 띄워요']];
+  let i=0,t=0;
+  const go=n=>{i=(n+im.length)%im.length;im.forEach((m,k)=>m.classList.toggle('is-on',k===i));[...dots.children].forEach((d,k)=>d.setAttribute('aria-current',k===i));cap.innerHTML=`<b>${INFO[i][0]}</b>${INFO[i][1]}`;};
+  const run=()=>{clearInterval(t);if(!still)t=setInterval(()=>{if(open()&&!document.hidden)go(i+1)},5000);};
+  INFO.forEach(([name],k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`${name} 화면 보기`);b.onclick=()=>{go(k);run();};dots.appendChild(b);});
+  go(0);
   // 로그인이 필요하다고 정해진 뒤(showGate)에만 사진을 받아요. 이미 로그인한 사람은 받지 않아요
-  (async()=>{do await z(200);while(!$('gate').dataset.asked);await load();play('song')})();
+  (async()=>{while(!$('gate').dataset.asked)await new Promise(r=>setTimeout(r,200));im.forEach(e=>e.src=e.dataset.src);run();})();
 }
 
 // 문의·협업: 지금은 적은 내용을 메일 앱으로 넘겨요 (서버에 저장하지 않음)
