@@ -224,6 +224,24 @@ try{
    await ev(`document.querySelector('#toast button')?.click();await W(400);return 1`);
    const R=JSON.parse(r1);const ok=R.shown&&R.inView&&R.txt==='1장 선택'&&R.btns==='1장 선택|선택해제|삭제'&&n1===n0-1&&hid&&n2===n0&&n3===n0-1;if(!ok)console.log('  ',r1,n0,n1,hid,n2,n3);
    is('고른 슬라이드: 아래 떠 있는 막대(스크롤해도 보임)로 지우고 되돌리기 · Delete 키로도 지움',ok);}
+  // 미리보기에서 항목을 지운 뒤 ⌘Z로 되돌리고 ⌘⇧Z로 다시 (12-07 호감: 실수로 지웠는데 못 되돌림)
+  {const kk=async(key,code,vk,mod)=>{for(const type of ['rawKeyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key,code,windowsVirtualKeyCode:vk,modifiers:mod||0},S);await z(350);};
+   await ev(`if(window.rs)await rs();closeSlide&&closeSlide();shotSel='all';setPage('slides');renderShots();await W(600);document.activeElement?.blur();
+     const cv=document.querySelector('#shots canvas'),c=edOf(cv);window._U={cv,key:c.sc.ovKey,k:c.lay.regions.map(r=>r.k).find(k=>!k.startsWith('o:'))};edSel(cv,[_U.k]);await W(200);return 1`);
+   const hid=()=>ev(`return !!(SLIDE_OV[_U.key]||{})['hide_'+_U.k]`);
+   await kk('Delete','Delete',46);const a=await hid();
+   await kk('z','KeyZ',90,4);const b=await hid();
+   await kk('z','KeyZ',90,4|8);const c=await hid();
+   await kk('z','KeyZ',90,4);const d=await hid();
+   if(!(a&&!b&&c&&!d))console.log('  지움·되돌림·다시·되돌림',a,b,c,d);
+   is('미리보기: 항목 지움(Delete) → ⌘Z 되돌림 → ⌘⇧Z 다시 → ⌘Z (고른 것이 풀려도)',a&&!b&&c&&!d);}
+  // 띠에서 끝쪽 묶음 칩을 누르면 (더 못 내려가도) 그 칩이 표시되고, 테두리는 칩 전체(× 칸까지) (12-07 호감)
+  {const r=await ev(`if(window.rs)await rs();shotSel='all';store.set('shotSel','all');setPage('slides');renderShots();await W(600);scrollTo(0,document.scrollingElement.scrollHeight);await W(500);gtStrip.sync();await W(200);
+     const ws=[...$('gtabs').querySelectorAll('.gtw')];if(ws.length<3)return 'few';const want=ws[ws.length-2];want.querySelector('.gtab').click();await W(900);gtStrip.sync();await W(100);
+     const cur=$('gtabs').querySelector('.gtw.cur'),cs=cur&&getComputedStyle(cur),tab=cur&&getComputedStyle(cur.querySelector('.gtab'));
+     return JSON.stringify({strip:gtStrip.on,same:cur===want,ring:cs&&cs.boxShadow!=='none',tabRing:tab&&tab.boxShadow})`);
+   const R=r==='few'?null:JSON.parse(r);if(!R||!(R.strip&&R.same&&R.ring&&R.tabRing==='none'))console.log('  ',r);
+   is('띠: 끝쪽 칩을 누르면 그 칩이 표시됨 · 테두리는 칩 전체',!!R&&R.strip&&R.same&&R.ring&&R.tabRing==='none');}
   // 미리보기 위 단추 줄 (2026-11-29 호감 A안): 맨 위에선 여러 줄로 다 보이고, 내리면 화면 위에 한 줄 띠(좌우로 넘김) · 지금 묶음 강조 · 띠 단추로 그 묶음으로 · 접기 단추 없음
   {const r=await ev(`if(window.rs)await rs();shotSel='all';store.set('shotSel','all');setPage('slides');renderShots();await W(500);scrollTo(0,0);await W(300);
      const all=$('gtabs').querySelectorAll('.gtw').length,vis0=[...$('gtabs').querySelectorAll('.gtw')].filter(w=>w.offsetParent).length,noBtn=!document.getElementById('gtMore'),strip0=$('gtBar').classList.contains('strip');

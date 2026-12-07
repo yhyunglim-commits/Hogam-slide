@@ -66,10 +66,17 @@ try{
     window.FL=(b,n)=>new File([b],n,{type:'image/jpeg'});
     songs.length=0;renderSongs();return 1`);
   // 1. 첫 화면
-  await ev(`openStart();await W(300);return 1`);
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]},S);
+  const g0=JSON.parse(await ev(`openStart();await W(250);const m=$('hpComp');return JSON.stringify({wait:m.classList.contains('wait'),dots:!$('hpDots').hidden,b1:$('hpB1').hidden})`));
   is('첫 화면 이름이 "예배 준비 AI 헬퍼"',await ev(`return $('contiTitle').textContent==='예배 준비 AI 헬퍼'`));
-  is('넣는 칸 문구: "주보·악보를 여기에 넣어 주세요" 한 줄 + 짧은 도움말',await ev(`return $('hpZone').querySelector('b').textContent==='주보·악보를 여기에 넣어 주세요'&&$('hpZone').querySelector('b+span').textContent.length<=20`));
-  is('넣는 칸이 보이고 옛 세 갈래 카드는 숨음',await ev(`return !$('hpDrop').hidden&&$('hpZone').offsetHeight>100&&$('contiDrop0').offsetHeight===0`));
+  is('열면 AI가 말을 거는 듯: 처음엔 입력 중 점만 · 말풍선·단추는 아직',g0.wait&&g0.dots&&g0.b1);
+  const g1=JSON.parse(await ev(`await W(500);const p=$('hpB1');return JSON.stringify({typing:p.classList.contains('typing')&&!p.hidden,part:p.textContent.length>0&&p.textContent.length<40,n:p.textContent.length,h:p.hidden})`));
+  if(!(g1.typing&&g1.part))console.log('  ',JSON.stringify(g1));is('첫 말풍선이 한 글자씩 써짐',g1.typing&&g1.part);
+  const g2=JSON.parse(await ev(`await W(2600);const m=$('hpComp');return JSON.stringify({wait:m.classList.contains('wait'),dots:$('hpDots').hidden,t1:$('hpB1').textContent,t2:$('hpB2').textContent,sug:[...$('hpSug').children].map(b=>b.textContent),zone:$('hpZone').querySelector('b').textContent,op:getComputedStyle($('hpZone')).opacity})`));
+  is('3초 안에 다 나타남: 말풍선 둘 · 제안 단추 넷 · 끌어다 놓는 칸',!g2.wait&&g2.dots&&g2.t1==='안녕하세요! 이번 주 주보나 악보를 주시면 예배 슬라이드를 만들어 드릴게요.'&&g2.t2.startsWith('사진 한 장이면')&&g2.sug.join('|')==='주보 사진 넣기|악보 사진 넣기|찬양 PPT 넣기|콘티 붙여 넣기'&&g2.zone==='여기에 파일을 끌어다 놓아도 돼요'&&g2.op==='1');
+  is('써지는 중에 누르면 바로 다 보임',await ev(`closeConti();await W(100);openStart();await W(900);$('hpComp').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await W(50);return !$('hpComp').classList.contains('wait')&&$('hpB2').textContent.startsWith('사진 한 장이면')&&!$('hpB2').hidden&&$('hpDots').hidden`));
+  is('움직임 줄이기를 켠 컴퓨터는 처음부터 다 보임',await (async()=>{await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]},S);const r=await ev(`closeConti();await W(100);openStart();await W(80);return !$('hpComp').classList.contains('wait')&&!$('hpB1').hidden&&$('hpB1').textContent.length>30`);await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]},S);return r;})());
+  is('넣는 칸이 보이고 옛 세 갈래 카드는 숨음 · 아래 줄 "글 붙여 넣기"는 제안 단추로 옮겨 빠짐',await ev(`$('hpGreet')||hpGreet.fin&&hpGreet.fin();return !$('hpDrop').hidden&&$('hpZone').offsetHeight>30&&$('contiDrop0').offsetHeight===0&&!/글 붙여 넣기/.test($('hpDrop').querySelector('.hpfoot').textContent)`));
   is('닫기(×)·하루 안 보기·빈 화면으로 시작은 그대로',await ev(`return !!$('contiClose').offsetParent&&!$('contiOffL').hidden&&!$('contiBlank').hidden`));
   // 2. 나누기
   is('오선이 있는 그림(살짝 기운) → 악보',await ev(`return await hpGuess(STAFF,'IMG_1.jpg')==='score'`));
@@ -182,6 +189,15 @@ try{
   is('폰 화면은 사진 찍기만 보임',await ev(`return $('sdbox').offsetHeight>0&&$('contibox').offsetHeight===0&&!!$('sdCam').closest('label').offsetHeight`));
   if(SHOT){await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true},S);await z(300);await shot('헬퍼-6-폰.png',S);await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false},S);}
   await ev(`sdCh=null;sdClose();return 1`);
+  is('제안 단추: 악보 사진 넣기로 고르면 주보처럼 생긴 그림도 악보로 들어감 · 고른 뒤 파일 종류 원래대로',await ev(`HP.items=[];hpTray();const p=$('hpPick');const b=$('hpSug').querySelector('[data-hk=score]');const keep=p.click;p.click=()=>{};b.click();p.click=keep;const acc=p.accept;
+     const dt=new DataTransfer();dt.items.add(FL(JUBO,'주보같은.jpg'));p.files=dt.files;p.onchange();await W(1500);const k=HP.items[0]&&HP.items[0].kind;HP.items=[];hpTray();return acc==='image/*,application/pdf,.pdf'&&k==='score'&&p.accept.includes('.pptx')&&!p.dataset.kind`));
+  // 악보 파트 나누기 (12-07 호감: verse·pre-chorus·chorus·bridge별로 정확히)
+  {const r=await ev(`const keep=askJSON;let P='';askJSON=async p=>{P=p;return{title:'곡',sections:[{label:'Verse 1',slides:[['a','b','c','d','e']]},{label:'Pre-Chorus',slides:[['f','g']]},{label:'CHORUS',slides:[['h','i','j']]},{label:'Bridge',slides:[['k']]},{label:'V2',slides:[['l','m']]},{label:'Outro',slides:[['n']]}]}};
+     const s={mode:'score',pages:[{blob:STAFF}],title:'',status:'',notes:[]};await convertOne(s,{...FMT,lines:2},true);askJSON=keep;
+     return {labels:s.result.sections.map(x=>x.label),slides:s.result.sections.map(x=>x.slides.map(sl=>sl.join('')).join('|')),P}`);
+   is('파트 이름을 한 가지로: Verse 1·Pre-Chorus·CHORUS·Bridge·V2·Outro → 1절·프리코러스·후렴·브릿지·2절·엔딩',r.labels.join(',')==='1절,프리코러스,후렴,브릿지,2절,엔딩');
+   is('한 화면 줄 수를 넘으면 같은 파트 안에서 고르게 나눔 (5줄→2·2·1, 3줄→2·1) · 파트끼리는 안 섞음',r.slides.join('/')==='ab|cd|e/fg/hi|j/k/lm/n');
+   is('AI 요청에 구조 찾기 · 한 화면은 한 파트 안 · 파트 이름 목록',['먼저 곡의 구조','한 화면은 반드시 한 파트 안','Pre-Chorus','"프리코러스"','같은 멜로디·같은 가사'].every(k=>r.P.includes(k)));}
   is('스크립트 오류 없음',!errs.length);if(errs.length)console.log(errs.slice(0,3));
 }catch(e){bad++;console.log('멈춤',e.stack);await z(3000);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

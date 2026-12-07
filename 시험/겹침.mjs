@@ -31,7 +31,7 @@ const shot=async(f,s)=>{if(SHOT)fs.writeFileSync(path.join(SHOT,f),Buffer.from((
 try{
   await ev(`localStorage`).catch(()=>{});await send('Page.navigate',{url:base},S);await z(2500);
   await ev(`sessionStorage.setItem('cj_church','test-church')`);await open();
-  const seed=async()=>{await ev(`for(const [id,v] of [['outText','만복의 근원 하나님\\n온 백성 찬송 드리고\\n\\n저 천사여 찬송하세\\n찬송 성부 성자 성령\\n\\n아멘 아멘\\n아멘'],['wordText','요한복음 3:16\\n하나님이 세상을 이처럼 사랑하사\\n독생자를 주셨으니\\n\\n이는 저를 믿는 자마다\\n멸망치 않고 영생을 얻게'],['quoteText','시편 23:1\\n여호와는 나의 목자시니\\n내가 부족함이 없으리로다']]){const e=$(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}
+  const seed=async()=>{await ev(`for(const [id,v] of [['outText','만복의 근원 하나님\\n온 백성 찬송 드리고\\n\\n저 천사여 찬송하세\\n찬송 성부 성자 성령\\n\\n아멘 아멘\\n아멘'],['wordText','요한복음 3:16\\n하나님이 세상을 이처럼 사랑하사\\n독생자를 주셨으니\\n\\n이는 저를 믿는 자마다\\n멸망치 않고 영생을 얻게'],['quoteText','시편 23:1\\n여호와는 나의 목자시니\\n내가 부족함이 없으리로다']]){const e=$(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}try{$('wRef').value='요한복음 3:16';wGpUI();}catch(e){}
     LOOK.quote.quoteStyle='caption';setPage('slides')`);await z(1500);
   await ev(`window.W=ms=>new Promise(r=>setTimeout(r,ms));const K=['notice','sermon','ad','text','cover','notice','notice','notice','notice','notice','notice','notice','notice','notice','notice','notice','notice'];INFO=K.map((k,i)=>({id:'z'+i,k,title:'아주 긴 제목이 들어간 순서 '+i+' 사도행전에서 가르침 받는 오순절 신앙',body:k==='notice'?'특별기도'+i+'\\n총회증경회장 심덕원 목사':'긴 본문 '+i+'\\n둘째 줄',who:'총회장 정동균 목사',ref:'사도행전 1장 3-8절'}));infoSel=0;saveInfo();return 1`);};await seed();
   // 일부러 겹친 것 (선택자 쌍): 이유
@@ -40,6 +40,7 @@ try{
     'section#v-home.view.on > header.doc (':'맨 위 머리줄: margin 0 -28px로 바깥 여백까지 일부러 채움','section#v-home.view.on > div#pbar.pbar (':'탭 줄: 머리줄과 같은 이유로 바깥 여백까지 채움',
     '#railNew.railnew > button#newSess.btn.sm (':'옆 메뉴 접힘: 아이콘 밑 이름표가 아이콘 칸보다 넓게 가운데 정렬 (보이는 모양 그대로)','aside#rail.rail > div.railsec > span.ricon (':'같은 이유: 옆 메뉴 이름표',
     'main > section#v-home.view.on (':'머리줄·탭 줄을 바깥 여백까지 채운 만큼 넓음','div.manhead > div.thpw (':'테마 넘기기 ‹ › 단추를 카드 줄 바깥으로 12px 걸치게 일부러',
+    'div#hpComp.hpcomp.hpchat (':'AI 헬퍼 대화 칸: 첫 줄(말풍선 줄)이 안쪽 여백 22px을 스스로 가져 글자는 테두리에서 떨어져 있음 (12-07)',
     'button#contiBlank.btn.ghost (':'바탕 없는 단추 글자를 왼쪽 줄에 맞추려고 margin-left -12px (눈에 보이는 넘침 아님)'};
   // 로그인해야 열리는 창(팀원·교회·요금·초대)은 시험 서버가 없어 여기선 못 봐요
   const scan=`const vis=e=>{if(!(e instanceof Element))return false;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return r.width>1&&r.height>1&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0&&e.getClientRects().length>0;};
@@ -53,6 +54,8 @@ try{
        if(!ab&&r.right>innerWidth+1)out.add('창 밖: '+path(el)+' ('+Math.round(r.right-innerWidth)+'px)');
        const p=el.parentElement,pc=p&&getComputedStyle(p);if(!ab&&p&&p!==document.body&&vis(p)&&pc.overflowX==='visible'&&pc.display!=='inline'){const q=p.getBoundingClientRect();const d=Math.max(r.right-q.right,q.left-r.left);if(d>2)out.add('부모 밖: '+path(el)+' ('+Math.round(d)+'px)');}
        for(let q0=el.parentElement;q0&&q0!==document.body;q0=q0.parentElement){const c=getComputedStyle(q0);if(c.overflowX==='visible')continue;if(['auto','scroll'].includes(c.overflowX)&&q0.scrollWidth>q0.clientWidth)break;const q=q0.getBoundingClientRect();const d=Math.max(r.right-q.right,q.left-r.left);if(d>2&&r.width<q.width*3)out.add('잘림: '+path(el)+' ⊄ '+nm(q0)+' ('+Math.round(d)+'px)');break;}if(out.size>n0)HX.add(el);}else if(HX.has(el.parentElement))HX.add(el);
+      // 도구 아이콘 줄이 두 줄로 갈라짐 (12-07 호감: 찬양 자막 휴지통이 아랫줄로)
+      if(el.matches('.acts.tools,.ph2>.acts')){const tops=[...el.children].filter(vis).map(k=>k.getBoundingClientRect()).map(q=>q.top+q.height/2);if(tops.length>1&&Math.max(...tops)-Math.min(...tops)>4)out.add('도구 줄 갈라짐: '+path(el));}
       // 칸이 눌려 안의 것이 넘침 (스크롤 칸이 아닌데)
       if(cs.overflowY==='visible'&&el.children.length&&el.scrollHeight>el.clientHeight+3&&el.clientHeight>0&&!['INPUT','TEXTAREA','SELECT','BUTTON'].includes(el.tagName)){const last=[...el.children].filter(vis).filter(flow).pop();if(last&&last.getBoundingClientRect().bottom>el.getBoundingClientRect().bottom+3)out.add('넘침: '+path(el)+' ('+el.clientHeight+' < '+el.scrollHeight+')');}
       const ks=[...el.children].filter(k=>vis(k)&&flow(k)&&!k.closest('svg'));
