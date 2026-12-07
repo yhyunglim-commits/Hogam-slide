@@ -2953,6 +2953,17 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 .manshot i{position:absolute;border:3px solid #D92D23;border-radius:9px}
 .mango{display:flex;justify-content:center;padding-top:14px;border-top:1px solid var(--line)}
 .newsdlg{border:0;border-radius:16px;padding:26px;width:min(440px,calc(100vw - 32px));background:var(--surface);color:var(--text);font-family:var(--sans);box-shadow:0 24px 60px -12px rgba(0,0,0,.35)}
+/* 처음 둘러보기 (12-07 호감): 한 곳씩 밝히고 말풍선 · 오른쪽 위 건너뛰기 */
+.tour{position:fixed;inset:0;z-index:9000}
+.tourhole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(12,16,28,.58);outline:2px solid var(--blue,#007AFF);outline-offset:2px;transition:top .3s,left .3s,width .3s,height .3s;pointer-events:none}
+.tourhole.mid{outline:0}
+.tourpop{position:fixed;width:min(320px,calc(100vw - 24px));background:var(--surface);color:var(--text);border-radius:16px;padding:18px 18px 14px;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);font-family:var(--sans);transition:top .3s,left .3s;animation:tourIn .25s ease}
+.tourpop h3{margin:2px 0 6px;font-size:17px;font-weight:700}.tourpop p{margin:0;font-size:14px;line-height:1.55;color:var(--text2)}
+.tourn{font-size:12px;font-weight:600;color:var(--blue,#007AFF)}
+.tourbt{display:flex;justify-content:flex-end;gap:6px;margin-top:14px}
+.tourskip{position:fixed;top:14px;right:14px;z-index:1;border:0;border-radius:999px;padding:8px 16px;font:600 14px var(--sans);background:rgba(255,255,255,.92);color:#1c1c1e;cursor:pointer}
+.tourskip:hover{background:#fff}
+@keyframes tourIn{from{opacity:0;transform:translateY(6px)}}
 .newstop{display:flex;align-items:center;justify-content:space-between}.newstop b{background:#D92D23;color:#fff;border-radius:6px;padding:3px 10px;font-size:13px}.newsver{font-size:13px;color:var(--text3)}
 .newsdlg h2{font-size:20px;line-height:1.4;margin:18px 0 14px}.newsul{margin:0 0 24px;padding-left:20px;display:grid;gap:10px;font-size:15px;line-height:1.6}.newsbt{display:flex;justify-content:space-between}
 .manpage h3{font-size:17px;margin:6px 0 12px}.manpage .newsver{margin:20px 0 0}
@@ -3430,6 +3441,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
       <button type="button" class="stile" id="chMake" data-ch="new"><span class="sic"><i class="ph ph-plus-circle" aria-hidden="true"></i></span><b>새 교회 만들기</b><span>우리 교회를 하나 더</span></button>
       <h3 class="ssec">도움 · 계정</h3>
       <button type="button" class="stile" id="setMan"><span class="sic"><i class="ph ph-question" aria-hidden="true"></i></span><b>호감 매뉴얼</b><span>처음 쓰는 팀원용 안내</span></button>
+      <button type="button" class="stile" id="setTour"><span class="sic"><i class="ph ph-eye" aria-hidden="true"></i></span><b>둘러보기 다시 보기</b><span>주요 기능을 한 곳씩 소개</span></button>
       <button type="button" class="stile" id="setMail"><span class="sic"><i class="ph ph-chat-text" aria-hidden="true"></i></span><b>문의하기</b><span>호감에게 메일 보내기</span></button>
       <button type="button" class="stile" id="linkKakao" hidden><span class="sic"><i class="ph ph-chat-circle" aria-hidden="true"></i></span><b>카카오 연결</b><span>다음부터 카카오로 들어와요</span></button>
       <button type="button" class="stile master" id="openSuper" hidden><span class="sic"><i class="ph ph-buildings" aria-hidden="true"></i></span><b>관리 홈<em class="spbadge" id="spBadge" hidden></em></b><span>호감슬라이드 전체 관리</span></button>
@@ -3453,7 +3465,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
         <label class="hpbig" id="hpZone"><input type="file" id="hpPick" multiple accept="image/*,application/pdf,.pdf,.pptx,.ppt,.key" aria-label="주보·악보·PPT 넣기">
           <b>여기에 파일을 끌어다 놓아도 돼요</b><span>주보 사진·PDF · 악보 사진 · 찬양 PPT</span></label>
         <ul class="hptray" id="hpTray" aria-label="넣은 것"></ul>
-        <div class="hpfoot"><span class="hplinks"><button type="button" class="btn ghost" id="hpPhoneB" aria-expanded="false"><i class="ph ph-device-mobile" aria-hidden="true"></i> 폰으로 찍어 보내기</button><button type="button" class="btn ghost" data-cm="form">양식으로 쓰기</button></span><span class="hpai" id="hpAi"></span><button type="button" class="btn pri" id="hpGo" disabled>예배 만들기 <i class="ph ph-arrow-right" aria-hidden="true"></i></button></div>
+        <div class="hpfoot"><span class="hplinks"><button type="button" class="btn ghost" id="hpPhoneB" aria-expanded="false"><i class="ph ph-device-mobile" aria-hidden="true"></i> 폰으로 찍어 보내기</button><button type="button" class="btn ghost" data-cm="form">양식으로 쓰기</button><button type="button" class="btn ghost" id="hpSample" hidden><i class="ph ph-presentation" aria-hidden="true"></i> 샘플 예배 보기</button></span><span class="hpai" id="hpAi"></span><button type="button" class="btn pri" id="hpGo" disabled>예배 만들기 <i class="ph ph-arrow-right" aria-hidden="true"></i></button></div>
         </div>
         <div class="hpphone" id="hpPhone" hidden></div>
       </div>
@@ -3663,6 +3675,8 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 <div class="thbody"><div id="thOpts"></div><div class="thgrid" id="thGrid"></div></div>
 <div class="dmfoot"><span class="hint" id="thMsg" role="status">고른 슬라이드의 글꼴·색·크기·배치가 테마로 바뀌어요. ‘이 슬라이드만’ 꾸민 건 그대로이고, 입힌 뒤 되돌릴 수 있어요.</span><span class="bgbt"><button type="button" class="btn" id="thOff">테마 빼기</button><button type="button" class="btn pri" id="thGo">이 테마 입히기</button></span></div></dialog>
 <dialog class="newsdlg ntdlg" id="ntDlg" aria-labelledby="ntT"><div class="newstop"><b>공지</b><span class="newsver" id="ntD"></span></div><h2 id="ntT"></h2><p class="ntbody" id="ntB"></p><div class="newsbt"><button type="button" class="btn pri" id="ntOk" autofocus>확인</button></div></dialog>
+<div class="tour" id="tour" hidden><div class="tourhole" id="tourHole"></div><button type="button" class="tourskip" id="tourSkip">건너뛰기</button>
+<div class="tourpop" id="tourPop" role="dialog" aria-modal="true" aria-labelledby="tourT" aria-describedby="tourD"><div class="tourn" id="tourN"></div><h3 id="tourT"></h3><p id="tourD"></p><div class="tourbt"><button type="button" class="btn ghost" id="tourPrev">이전</button><button type="button" class="btn pri" id="tourNext">다음</button></div></div></div>
 <dialog class="newsdlg" id="newsDlg" aria-labelledby="newsT"><div class="newstop"><b>NEW</b><span class="newsver" id="newsV"></span></div><h2 id="newsT"></h2><ul class="newsul" id="newsB"></ul><div class="newsbt"><button type="button" class="btn" id="newsMan">호감 매뉴얼 보기</button><button type="button" class="btn pri" id="newsOk" autofocus>확인</button></div></dialog>
 
 <div hidden id="liveHome"><div class="rg rglive" id="rgLive"><button type="button" id="dlLive" title="예배당 화면에 바로 띄우기"><i class="ph-fill ph-broadcast" aria-hidden="true"></i><span>송출</span></button></div></div>
@@ -7072,7 +7086,7 @@ var startMode=false;
 // '오늘 하루 안 보기': 이 기기에서 밤 12시까지 새로고침해도 저절로 안 떠요 (새 예배 자막 만들기를 누르면 떠요)
 const startOff=()=>store.get('startOff','')===new Date().toLocaleDateString('sv');
 $('contiOff').onchange=e=>store.set('startOff',e.target.checked?new Date().toLocaleDateString('sv'):'');
-function openStart(){openConti();startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start','hpon');$('contiTitle').textContent='예배 준비 AI 헬퍼';$('hpDrop').hidden=false;hpStage(HP.busy?'run':'home');if(!HP.busy)hpGreet();hpTray();if(HP.busy)hpRunUI();hpMiniUI();
+function openStart(){openConti();startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start','hpon');$('contiTitle').textContent='예배 준비 AI 헬퍼';$('hpDrop').hidden=false;hpStage(HP.busy?'run':'home');$('hpSample').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&inHist(x));if(!HP.busy)hpGreet();hpTray();if(HP.busy)hpRunUI();hpMiniUI();
   $('contiStartTop').hidden=$('contiHist').hidden=$('contiBlank').hidden=$('contiOffL').hidden=false;$('contiOff').checked=startOff();$('contiNewL').hidden=true;$('contiSvcTitle').value=sundayName();$('contiHistQ').value='';renderStartHist();}
 $('contiHistQ').oninput=renderStartHist;
 // 새 예배로 시작: 지금 예배가 비어 있으면 그걸 쓰고, 아니면 새로 만들어요
@@ -9818,7 +9832,7 @@ async function bootRemote(){
   SESS=remote;store.set('sessions',SESS);
   if(!SESS.find(x=>x.id===curSess)){const wk=SESS.find(x=>x.name===sundayName());const c=wk||newSessionObj();if(!SESS.includes(c))SESS.unshift(c);curSess=c.id;}
   renderLib();loadSession(curSess);subscribe();startPresence();if(LIVE)rmLiveOn();if(location.hash==='#lobby')lbHere();
-  if(location.hash==='#remote'||location.hash==='#stage'){const st=location.hash==='#stage';rmOpen();if(st&&rmOn())stSet(true);}if(location.hash.startsWith('#send'))sdOpen();startNews(()=>{if(!startOff()&&!lbHost?.here&&!stOn()&&!sdOn())openStart();});startNotices();
+  if(location.hash==='#remote'||location.hash==='#stage'){const st=location.hash==='#stage';rmOpen();if(st&&rmOn())stSet(true);}if(location.hash.startsWith('#send'))sdOpen();startNews(async()=>{if(lbHost?.here||stOn()||sdOn())return;if(await tourDue())tourStart(true);else if(!startOff())openStart();});startNotices();
   await bootTeam();
 }
 function subscribe(){
@@ -9941,6 +9955,81 @@ async function showMan(k){
 }
 function openMan(k='plan'){closeRail();hideTip();if(!$('manDlg').open)$('manDlg').showModal();showMan(k);}
 MAN.forEach(m=>{const b=document.createElement('button');b.type='button';b.dataset.k=m[0];b.textContent=m[1];b.onclick=()=>showMan(m[0]);$('manToc').appendChild(b);});
+/* ---- 처음 둘러보기 · 샘플 예배 (12-07 호감) ----
+   새로 온 사람(예배가 하나도 없고 둘러보기를 안 본 계정)은 샘플 예배를 열어 두고 그 위에서 한 곳씩 소개해요.
+   본 것은 이 컴퓨터와 계정(로그인 정보)에 같이 적어서, 다른 컴퓨터에서도 다시 안 떠요 */
+const SAMPLE_NAME='샘플 예배 (둘러보기)';
+// 찬양 가사는 저작권 걱정이 없도록 호감슬라이드가 지은 예시 가사예요
+const SAMPLE_SVC=[
+  {t:'cover',title:'주일예배'},
+  {t:'notice',text:'예배가 곧 시작됩니다\n기도로 예배를 준비해 주세요'},
+  {t:'text',title:'사도신경',body:'전능하사 천지를 만드신 하나님 아버지를 내가 믿사오며\n그 외아들 우리 주 예수 그리스도를 믿사오니\n이는 성령으로 잉태하사 동정녀 마리아에게 나시고\n\n본디오 빌라도에게 고난을 받으사 십자가에 못 박혀 죽으시고\n장사한 지 사흘 만에 죽은 자 가운데서 다시 살아나시며\n하늘에 오르사 전능하신 하나님 우편에 앉아 계시다가\n저리로서 산 자와 죽은 자를 심판하러 오시리라\n\n성령을 믿사오며 거룩한 공회와 성도가 서로 교통하는 것과\n죄를 사하여 주시는 것과 몸이 다시 사는 것과\n영원히 사는 것을 믿사옵나이다 아멘'},
+  {t:'song',r:{title:'아침 햇살 같은 은혜 (예시 찬양)',linesUsed:2,sections:[
+    {label:'1절',slides:[['아침 햇살처럼 내게 오신 주','어두운 마음을 밝혀 주셨네'],['지친 나의 발걸음 붙드시고','오늘도 새 힘을 주시네']]},
+    {label:'후렴',slides:[['주님의 은혜 날마다 새로워','내 삶을 노래로 채우네'],['주님의 사랑 끝이 없으니','내 모든 날 주를 찬양해']]},
+    {label:'2절',slides:[['흔들리는 날에 손 내미신 주','넘어진 나를 일으키셨네'],['두려운 밤에도 함께하시니','내 맘에 평안이 넘치네']]},
+    {label:'후렴',slides:[['주님의 은혜 날마다 새로워','내 삶을 노래로 채우네'],['주님의 사랑 끝이 없으니','내 모든 날 주를 찬양해']]}]}},
+  {t:'notice',text:'대표기도\n○○○ 장로'},
+  {t:'word',book:'시편',ch:23,v1:1,v2:6},
+  {t:'sermon',title:'부족함이 없는 삶',who:'○○○ 목사',ref:'시편 23:1-6'},
+  {t:'point',title:'주님이 나의 목자가 되실 때'},
+  {t:'song',r:{title:'나의 목자 되신 주 (예시 찬양)',linesUsed:2,sections:[
+    {label:'1절',slides:[['푸른 풀밭 위로 나를 이끄시는','선하신 나의 목자 되신 주']]},
+    {label:'프리코러스',slides:[['내 잔이 넘치네','주의 사랑으로']]},
+    {label:'후렴',slides:[['나 주의 집에 영원히 살리라','평생에 주를 따르리'],['선하심과 인자하심이','나를 따르리 영원히']]},
+    {label:'브릿지',slides:[['사망의 골짜기 지날 때에도','주 나와 함께 계시네']]}]}},
+  {t:'notice',text:'봉헌'},
+  {t:'ad',title:'교회 소식',body:'새가족 환영\n처음 오신 분은 예배 후 안내 데스크로 와 주세요\n\n수요예배\n수요일 저녁 7시 30분 · 본당\n\n함께 식사해요\n예배 후 친교실에서 점심을 나눠요'},
+  {t:'notice',text:'축도\n○○○ 목사'}];
+// 샘플 예배를 열어요 (있으면 그걸, 없으면 새로 만들어서)
+async function sampleOpen(){const c=SESS.find(x=>x.name===SAMPLE_NAME&&hasWork(x));
+  if(c){if(curSess!==c.id){saveSession();loadSession(c.id);}return;}
+  saveSession();const n=newSessionObj();SESS.unshift(n);loadSession(n.id);$('docTitle').value=SAMPLE_NAME;fitTitle();SREADY=null;
+  const items=SAMPLE_SVC.map(o=>o.t==='song'?{...o,title:o.r.title,_song:newSong({mode:'lib',title:o.r.title,result:JSON.parse(JSON.stringify(o.r)),status:'done'})}:{...o});
+  contiPut(items);const sm=INFO.find(x=>x.id===items.find(o=>o.t==='sermon')._iid);if(sm)sm.ref='시편 23:1-6';
+  const w=items.find(o=>o._w);if(w)await hpKrv(w);saveInfo();saveSession();}
+$('hpSample').onclick=async()=>{closeConti();await sampleOpen();setPage('slides');toast('샘플 예배를 열었어요 · 예배 보관함에 남아 있어요');};
+const TOUR=[
+  {t:'호감슬라이드에 오신 걸 환영해요',d:'샘플 예배를 하나 열어 두었어요. 이걸로 주요 기능을 같이 둘러볼게요.',pg:'slides'},
+  {el:'#newSess',t:'새로 만들기 · AI 헬퍼',d:'주보나 악보 사진만 넣으면 AI 헬퍼가 예배 슬라이드를 통째로 만들어 줘요.'},
+  {el:'.railsec[data-sec=hist]',t:'예배 보관함',d:'만든 예배가 여기 모여요. 같은 교회 팀원과 함께 보고 고칠 수 있어요.'},
+  {el:'#ptabs [data-pg=song]',pg:'song',t:'찬양',d:'가사를 넣으면 1절·후렴·브릿지처럼 파트별로 슬라이드가 나뉘어요. 찬양 보관함에서 꺼내 쓸 수도 있어요.'},
+  {el:'#ptabs [data-pg=word]',pg:'word',t:'말씀',d:'성경 구절만 고르면 개역한글 본문이 자동으로 들어가요.'},
+  {el:'#ptabs [data-pg=info]',pg:'info',t:'순서·광고',d:'표지·사도신경·설교 제목·광고처럼 예배 순서 화면을 만들어요.'},
+  {el:'#ptabs [data-pg=slides]',pg:'slides',t:'슬라이드 미리보기',d:'만든 슬라이드를 한눈에 보고, 글자를 눌러 바로 고쳐요. 실수로 지워도 되돌릴 수 있어요.'},
+  {el:'#expW',pg:'slides',t:'내보내기 · 송출',d:'PPT·PDF로 내보내거나, 예배당 화면에 바로 띄울 수 있어요.'},
+  {t:'이제 호감슬라이드를 시작해 보세요',d:'샘플 예배는 예배 보관함에 남아 있어요. 언제든 다시 열어 보고, 필요 없으면 지워도 돼요.',pg:'slides'}];
+let TR=null;
+async function tourDue(){if(VIEW||LIVE||store.get('tourSeen',0))return false;if(SESS.some(x=>x.name!==SAMPLE_NAME&&inHist(x)))return false;
+  try{const u=(await sb.auth.getSession()).data.session?.user;if(u?.user_metadata?.tour)return store.set('tourSeen',1),false;}catch(e){}return true;}
+async function tourStart(first){if(TR)return;TR={i:0,first,back:first?null:curSess};$('contibox').classList.contains('on')&&closeConti();
+  await sampleOpen();$('tour').hidden=false;tourGo(0);addEventListener('resize',tourPlace);addEventListener('keydown',tourKey,true);}
+function tourGo(i){if(!TR)return;TR.i=Math.max(0,Math.min(TOUR.length-1,i));const st=TOUR[TR.i];if(st.pg&&curPage!==st.pg)setPage(st.pg);
+  if(st.pg==='slides')scrollTo(0,0);
+  $('tourN').textContent=`${TR.i+1} / ${TOUR.length}`;$('tourT').textContent=st.t;$('tourD').textContent=st.d;
+  $('tourPrev').hidden=!TR.i;const last=TR.i===TOUR.length-1;$('tourNext').textContent=last?'시작하기':TR.i?'다음':'둘러보기';$('tourSkip').hidden=last;
+  tourPlace();setTimeout(tourPlace,80);setTimeout(tourPlace,360);$('tourNext').focus({preventScroll:true});}
+// 가리킬 곳이 안 보이면(좁은 화면에서 접힌 메뉴 등) 가운데 말풍선만 띄워요
+function tourPlace(){if(!TR)return;const st=TOUR[TR.i],h=$('tourHole'),p=$('tourPop'),el=st.el&&document.querySelector(st.el),r=el?.getBoundingClientRect(),W=innerWidth,H=innerHeight;
+  const vis=r&&r.width>4&&r.height>4&&r.right>0&&r.bottom>0&&r.left<W&&r.top<H&&getComputedStyle(el).visibility!=='hidden';
+  const pw=p.offsetWidth,ph=p.offsetHeight,pad=6;
+  if(!vis){h.classList.add('mid');Object.assign(h.style,{left:W/2+'px',top:H/2+'px',width:'0px',height:'0px'});Object.assign(p.style,{left:(W-pw)/2+'px',top:Math.max(12,(H-ph)/2)+'px'});return;}
+  h.classList.remove('mid');const x=Math.max(2,r.left-pad),y=Math.max(2,r.top-pad),w=Math.min(W-4,r.right+pad)-x,hh=Math.min(H-4,r.bottom+pad)-y;
+  Object.assign(h.style,{left:x+'px',top:y+'px',width:w+'px',height:hh+'px'});
+  let L,T;const gap=14;
+  if(r.left<W*.3&&r.height>H*.25||r.left<W*.3&&r.right+gap+pw<W&&y+hh+gap+ph>H){L=x+w+gap;T=Math.min(H-ph-12,Math.max(12,y));}  // 옆 메뉴: 오른쪽에
+  else if(y+hh+gap+ph<=H-8){T=y+hh+gap;L=r.left+r.width/2-pw/2;}else{T=Math.max(12,y-gap-ph);L=r.left+r.width/2-pw/2;}
+  if(W<=600){L=12;T=H-ph-12;if(T<y+hh&&y>ph+24)T=12;}                    // 휴대폰: 아래쪽에 붙여요
+  Object.assign(p.style,{left:Math.max(12,Math.min(W-pw-12,L))+'px',top:T+'px'});}
+function tourKey(e){if(!TR)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();tourEnd(false);}
+  else if(e.key==='ArrowRight'){e.preventDefault();tourNext();}else if(e.key==='ArrowLeft'){e.preventDefault();tourGo(TR.i-1);}}
+function tourNext(){if(TR.i>=TOUR.length-1)tourEnd(true);else tourGo(TR.i+1);}
+function tourEnd(done){if(!TR)return;const t=TR;TR=null;$('tour').hidden=true;removeEventListener('resize',tourPlace);removeEventListener('keydown',tourKey,true);
+  store.set('tourSeen',1);try{if(sb&&me)sb.auth.updateUser({data:{tour:1}}).catch(()=>{});}catch(e){}
+  if(t.back&&t.back!==curSess&&SESS.some(x=>x.id===t.back)){saveSession();loadSession(t.back);}
+  if(t.first&&!startOff())openStart();else if(done)toast('둘러보기를 마쳤어요');}
+$('tourNext').onclick=tourNext;$('tourPrev').onclick=()=>tourGo(TR.i-1);$('tourSkip').onclick=()=>tourEnd(false);
+$('setTour').onclick=()=>{closeSet();tourStart(false);};
 $('gMan').onclick=()=>openMan();$('setMan').onclick=()=>{closeSet();openMan();};$('manX').onclick=()=>$('manDlg').close();
 $('manDlg').addEventListener('click',e=>{if(e.target===$('manDlg'))$('manDlg').close();});
 
