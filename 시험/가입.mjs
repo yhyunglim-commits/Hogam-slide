@@ -27,7 +27,9 @@ const shot=async f=>{if(SHOT)fs.writeFileSync(path.join(SHOT,f),Buffer.from((awa
 const fake=(o={})=>ev(`window.CALLS=[];window.MS=${JSON.stringify(o.ms||[])};window.AGREED=${JSON.stringify(o.agreed??false)};window.OUT=0;
   const q=d=>{const x={select:()=>x,eq:()=>x,order:()=>x,then:r=>r({data:d,error:null})};return x;};
   sb.from=t=>q(t==='members'?MS:t==='churches'?[{id:'c1',name:'옛교회'}]:[]);
-  sb.rpc=async(f,a)=>{if(f==='is_super')return {data:false,error:null};CALLS.push([f,a]);
+  window.TAKEN=false;window.ROADQ=[];
+  sb.rpc=async(f,a)=>{if(f==='is_super')return {data:false,error:null};
+    if(f==='road_taken'){ROADQ.push(a.p_road);return TAKEN==='missing'?{data:null,error:{code:'PGRST202'}}:{data:TAKEN,error:null};}CALLS.push([f,a]);
     if(f==='agreed')return AGREED==='missing'?{data:null,error:{code:'PGRST202'}}:{data:AGREED,error:null};
     if(f==='agree_terms')return {data:{ok:a.p_ver===1},error:null};
     if(f==='create_church'||f==='join_church')return {data:{ok:false,error:'(시험) 멈춤'},error:null};
@@ -66,6 +68,14 @@ try{
   await shot('2a-addr.png');
   await ev(`$('fakePick').click();await new Promise(r=>setTimeout(r,100))`);
   is('고르면 도로명 주소·우편번호가 들어가고 검색 칸이 닫히고 상세 주소로',await ev(`const b=$('gfAddr');return b.querySelector('[data-road]').value==='서울 성동구 한림말5길 33-9'&&b.dataset.zip==='04700'&&b.querySelector('[data-pick]').hidden&&document.activeElement===b.querySelector('[data-detail]')`));
+  const taken=`$('gfAddr').querySelector('[data-taken]')`;
+  is('처음 주소면 같은 주소 안내 없음 (서버에 고른 주소로 물어봄)',await ev(`await new Promise(r=>setTimeout(r,100));return ${taken}.hidden&&ROADQ.join()==='서울 성동구 한림말5길 33-9'`));
+  await ev(`TAKEN=true;$('gfAddr').querySelector('[data-find]').click();await new Promise(r=>setTimeout(r,200));$('fakePick').click();await new Promise(r=>setTimeout(r,200))`);
+  is('같은 주소 교회가 있으면 주소 아래 안내 (초대 링크 · 무료 50번 없음, 교회 이름은 안 보임)',await ev(`const t=${taken};return !t.hidden&&t.getClientRects().length>0&&t.textContent.includes('초대 링크')&&t.textContent.includes('50번')&&!t.textContent.includes('옛교회')`));
+  await shot('2b-taken.png');
+  await ev(`TAKEN='missing';$('gfAddr').querySelector('[data-find]').click();await new Promise(r=>setTimeout(r,200));$('fakePick').click();await new Promise(r=>setTimeout(r,200))`);
+  is('서버에 함수가 아직 없으면 안내 없이 그대로 만들 수 있음',await ev(`return ${taken}.hidden`));
+  await ev(`TAKEN=false`);
   await ev(`const b=$('gfAddr');b.querySelector('[data-detail]').value=' 2층 ';b.querySelector('details').open=true;b.querySelector('[data-phone]').value='02-가나';$('gfGo').click();await new Promise(r=>setTimeout(r,200))`);
   is('전화번호가 이상하면 막음',await ev(`return $('gfErr').textContent.includes('전화번호')`)&&(await calls())==='');
   await ev(`$('gfAddr').querySelector('[data-phone]').value='02-1234-5678';$('gfGo').click();await new Promise(r=>setTimeout(r,300))`);

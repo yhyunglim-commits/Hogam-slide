@@ -1904,3 +1904,16 @@ language sql security definer set search_path = public as $$
 $$;
 revoke execute on function public.clear_old_photo_cache() from public, anon, authenticated;
 select cron.schedule('hogam-clear-photo-cache', '20 19 * * *', 'select public.clear_old_photo_cache()');
+
+-- ───────────── 24단계 추가 (2026-12-07): 새 교회 만들 때 같은 주소 교회 미리 알리기 ─────────────
+-- 주소를 고르면 '이 주소에 이미 쓰는 교회가 있는지'만 알려 줘요(있다/없다). 교회 이름·수는 안 알려 줘요.
+-- 로그인한 사람만. 같은 주소 기준은 create_church와 같아요(road_key).
+create or replace function public.road_taken(p_road text) returns boolean
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception '먼저 로그인해 주세요'; end if;
+  if char_length(btrim(coalesce(p_road, ''))) not between 5 and 200 then return false; end if;
+  return exists (select 1 from public.church_info where road_key = public.road_key(p_road));
+end $$;
+revoke execute on function public.road_taken(text) from public, anon;
+grant execute on function public.road_taken(text) to authenticated;
