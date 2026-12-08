@@ -1982,6 +1982,20 @@ body:has(.logbox.on,.fmtbox.on,#slidebox.on,#lightbox.on) header.doc{z-index:40!
 .cform input{flex:1 1 0;min-width:0;height:34px;box-sizing:border-box;font-size:14px}
 .cform input.lab{flex:0 0 7.5em;font-weight:700}
 .cform input.who{flex:0 1 9em}
+/* 지난주 값 (12-08): 그대로 채워 둔 칸은 점선 · 비워 둔 칸은 흐린 글씨로 '지난주: …' */
+.cform input.was{border-style:dashed;color:var(--text2)}
+.cfhint{margin:0 0 2px;font-size:13px;line-height:1.5;color:var(--text3);word-break:keep-all}.cfhint b{color:var(--text2);font-weight:600}
+.hplast{margin:14px 22px 0 68px;gap:12px;padding:12px 14px;border-color:color-mix(in srgb,#8b5cf6 40%,var(--line));background:color-mix(in srgb,#8b5cf6 6%,var(--surface))}
+.hplast .sic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,#8b5cf6 15%,transparent);color:#7c4dff;font-size:22px}
+.hplast>div{min-width:0;flex:1 1 auto}
+.hplast b{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.hplast .free{flex:none;font:600 11.5px/1 var(--sans);font-style:normal;padding:4px 7px;border-radius:99px;background:var(--ok-soft);color:var(--ok)}
+.hplast small{display:block;margin-top:3px;line-height:1.45;word-break:keep-all}
+.hplast .btn{flex:none;white-space:nowrap}
+@media (max-width:900px){.hplast{flex-wrap:wrap}.hplast>div{flex-basis:calc(100% - 52px)}.hplast .btn{margin-left:0;width:100%}}@media (max-width:640px){.hplast{margin-left:22px}}
+/* 첫 화면에서 양식이 길면 '다음' 단추가 창 아래로 숨지 않게, 창 바닥에 붙여 둬요 */
+#contibox.start #contiFormP>.cfoot{position:sticky;bottom:-18px;z-index:2;margin:0 -20px -18px;padding:12px 20px 16px;background:var(--surface);border-top:1px solid var(--line)} /* -18px: 넘기는 칸(contiStep1)의 아래 여백만큼 내려 창 바닥에 딱 붙게 */
+@media (max-width:760px){#contibox.start #contiStep1{overflow:visible}#contibox.start #contiFormP>.cfoot{bottom:0}} /* 폰은 창 전체가 넘어가요 */
 .cform .mv{display:flex;flex:none}
 .cform .grip{flex:none;width:22px;height:30px;margin-left:-4px;border:0;background:none;color:var(--text3);cursor:grab;touch-action:none;border-radius:6px;display:grid;place-items:center;font-size:18px}
 .cform .grip:hover{color:var(--text);background:var(--surface)}
@@ -1991,7 +2005,12 @@ body:has(.logbox.on,.fmtbox.on,#slidebox.on,#lightbox.on) header.doc{z-index:40!
 .cform .mv button:hover{background:var(--surface);color:var(--text)}
 .cform .mv button:disabled{opacity:.25;cursor:default;background:none}
 .contic .cfadd{align-self:flex-start;flex:none;width:auto}
-@media (max-width:560px){.cform li{flex-wrap:wrap}.cform input.lab{flex:1 1 40%}.cform input.who{flex:1 1 40%}}
+@media (max-width:600px){ /* 폰 (12-08): 두 칸 줄(순서 이름+맡은 사람, 설교 제목+설교자)은 둘째 칸을 아랫줄 가득 */
+  .cform li{flex-wrap:wrap;row-gap:6px}
+  .cform li:has(input.lab) input.lab,.cform li:has(input.who) input[data-k=v]{flex:1 1 0;order:1}
+  .cform li:has(input.lab) .mv,.cform li:has(input.who) .mv{order:2}
+  .cform li:has(input.lab) input[data-k=v],.cform li:has(input.who) input.who{flex:1 1 100%;order:3}
+  .cwk:not(.hplast){flex-wrap:wrap}.cwk:not(.hplast)>div{flex:1 1 0;min-width:0}.cwk:not(.hplast) .btn{width:100%;margin-left:0}}
 /* 탭 페이지 */
 .page{margin-top:16px}
 body[data-page=song] #pgWord,body[data-page=song] #pgSlides,body[data-page=word] #pgSong,body[data-page=word] #pgSlides,body[data-page=slides] #pgSong,body[data-page=slides] #pgWord,body[data-page=song] #pgInfo,body[data-page=word] #pgInfo,body[data-page=slides] #pgInfo,body[data-page=info] #pgSong,body[data-page=info] #pgWord,body[data-page=info] #pgSlides{display:none}
@@ -2357,7 +2376,7 @@ body.viewonly .toast{bottom:76px}
 /* 아래 띠(약관 예고·공지)가 떠 있으면 알림은 띠 위로, 페이지 끝은 띠만큼 더 내려가게 (단추가 띠에 가려지지 않게).
    띠 높이는 화면 폭에 따라 달라져서 barsFit()이 재서 --barsH에 넣어요. left:50%라 반쪽 폭에서 접히던 것도 max-content로 막아요 */
 .viewbar{width:max-content}
-body{font-family:var(--sans);padding-bottom:var(--barsH,0px)}
+body{font-family:var(--sans);padding-bottom:var(--barsH,0px);word-break:keep-all;overflow-wrap:break-word} /* 12-08 호감: 한글은 단어 단위로만 줄바꿈 (시/간, 주세/요 같은 쪼개짐 막기) · 아주 긴 낱말만 넘칠 때 끊어요 */
 /* 2026-12-05 UI 점검 1번: 창·슬라이드 크게 보기·첫 화면이 열려 있으면 공지·약관 띠를 숨겨 단추를 가리지 않게. 세 칸 높이도 띠만큼 줄여요(--triH) */
 body:has(dialog[open]) :is(.nbar,.tbar),body:has(.logbox.on) :is(.nbar,.tbar),body:has(#slidebox.on) :is(.nbar,.tbar){visibility:hidden}
 body:not(.viewonly) .toast{bottom:max(24px,calc(var(--barsH,0px) + 10px))}
@@ -2971,6 +2990,34 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 @media(max-width:640px){.manpage ol li{grid-template-columns:minmax(0,1fr);gap:12px}.manhead,.manpage{padding-left:16px;padding-right:16px}#gate .gv-ask{padding:0 12px;font-size:13px}#gate .gtop .gv-ask svg{display:none}}
 @media(max-width:1150px){.lvtop{grid-template-columns:minmax(0,1fr)}.lvtop .lvbtns{justify-content:flex-start}.lvtop .lvend{display:none}}
 @media(max-width:800px){.lvscr{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== 12-08 글자·칸 크기 전체 점검 (시험/글자넘침.mjs) ===== */
+@container (max-width:380px){.krvv{display:none}} /* 말씀 칸이 좁으면 '개역한글'만: 휴지통이 칸 밖으로 밀리지 않게 */
+/* 미리보기 '2줄을 넘어요' 안내의 확인 단추를 돋보기가 덮지 않게: 돋보기는 그림 오른쪽 아래에 (그림은 16:9) */
+.shotw{container-type:inline-size}.shotw:has(>.ovnote)>.shotbig{bottom:auto;top:calc(100cqw * 9 / 16 - 34px)}
+@container (max-width:220px){.ovnote span{display:none}.ovnote{justify-content:space-between}} /* 미리보기가 아주 작으면(폰·33%) 안내는 ⚠와 확인 단추만: 글자가 한 자씩 세로로 쌓이지 않게 */
+@container (max-width:170px){.shotw>.shotbig{display:none}} /* 그림이 아주 작으면 돋보기는 빼요 (그림을 눌러도 크게 보여요) */
+/* 순서·광고 '넣기' 카드: 칸이 좁으면 아이콘을 위로 올려 이름이 한 줄에 들어가게 */
+.iadd{container-type:inline-size}
+@container (max-width:330px){.iadd button,.iadd .iabtn{grid-template-columns:1fr;row-gap:2px;padding:10px 11px}.iadd button>i,.iadd .iabtn>i{grid-row:auto;font-size:19px;margin-bottom:2px}}
+.lvwhat b{white-space:nowrap} /* 송출: '요한복음 3:16'이 3:/16으로 갈리지 않게 */
+.hplast b{flex-wrap:wrap;white-space:normal;row-gap:4px}
+/* 송출 위 줄: 단추가 많으면 둘째 줄로 (오프라인 표시·ON AIR가 단추를 덮지 않게) */
+.lvtop .lvbtns{flex-wrap:wrap;row-gap:8px}
+.lvtop{row-gap:8px}
+/* 좁으면: 첫 줄 예배 이름 · 오프라인 표시 · ON AIR, 둘째 줄부터 단추들 */
+@media (max-width:1100px){
+  .lvtop{flex-wrap:wrap}.lvtop>h2{flex:1 1 auto;order:0;max-width:none}.lvtop>.lvoff{order:1;margin-right:0}.lvtop>.lvst{order:2}
+  .lvtop>.lvsep{display:none}.lvtop>.lvbtns{order:3;flex:1 1 100%}
+}
+@media (max-width:900px){
+  .lvstage{flex:none;display:block} /* 그림이 위아래 칸(시계·이전/다음)을 덮지 않게 */
+  .lvwork,.lvcur,.lvside{min-height:auto}
+  .lvtop>.lvsep{display:none}
+}
+/* 아래 띠(약관 예고·공지·인터넷 끊김)는 옆 메뉴를 빼고 남은 칸 가운데에 (옆 메뉴 아래쪽 단추를 덮지 않게) */
+@media (min-width:961px) and (max-width:1100px){.viewbar{left:calc(50% + 134px);max-width:calc(100vw - 268px - 24px)}}
+@media (min-width:1101px){.viewbar{left:calc(50% + 36px);max-width:calc(100vw - 72px - 24px)}body.railpinned .viewbar{left:calc(50% + 134px);max-width:calc(100vw - 268px - 24px)}}
 </style>
 </head>
 <body>
@@ -3035,7 +3082,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
             <span class="ic"><i class="ph ph-upload-simple" aria-hidden="true"></i></span>
             <span><strong>악보 올리기</strong><span>사진·PDF·PPT</span></span>
           </label>
-          <div class="libpick"><span><i class="ph ph-magnifying-glass" aria-hidden="true"></i></span><input type="search" id="libQuick" placeholder="보관함에서 곡 찾아 넣기 (제목·초성·찬송가 번호)" autocomplete="off" aria-label="보관함에서 곡 찾아 넣기"><div class="libdrop hidden" id="libDrop"></div></div>
+          <div class="libpick"><span><i class="ph ph-magnifying-glass" aria-hidden="true"></i></span><input type="search" id="libQuick" placeholder="보관함에서 찾기 (제목·초성·찬송가 번호)" autocomplete="off" aria-label="보관함에서 곡 찾아 넣기"><div class="libdrop hidden" id="libDrop"></div></div>
           <ol class="setlist" id="setlist"></ol>
           <div id="emptySet" class="empty">콘티 순서대로 악보를 올리거나, 위 칸에서 보관함 곡을 찾아 넣어 주세요.</div>
           <div class="status" id="convStatus"></div>
@@ -3085,7 +3132,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <div class="page tri" id="pgWord">
       <section class="panel" id="wordPanel">
       <div class="ph2"><span class="pico c2 wpico" aria-hidden="true"><i class="ph-fill ph-book-open-text" aria-hidden="true"></i></span><h2 id="wPanT">설교 본문</h2><span class="meta" id="wordCount"></span>
-        <span class="acts tools rbtools"><button type="button" class="tbtn wkrv" id="wKrv" hidden title="저작권이 끝난 개역한글판(대한성서공회) 본문을 넣어요">개역한글 넣기</button><a class="tlink" id="wGp" data-tip="갓피아성경" href="https://www.godpia.com/read/reading.asp" target="_blank" rel="noopener" aria-label="갓피아성경 열기"><img src="brand/godpia.png" width="16" height="16" alt=""><span>갓피아성경</span></a><button class="tbtn" id="wordCopy" data-tip="복사" aria-label="말씀 자막 복사"><i class="ph ph-copy" aria-hidden="true"></i></button><button class="tbtn danger" id="wordClear" data-tip="비우기" aria-label="비우기"><i class="ph ph-trash" aria-hidden="true"></i></button></span></div>
+        <span class="acts tools rbtools"><button type="button" class="tbtn wkrv" id="wKrv" hidden title="저작권이 끝난 개역한글판(대한성서공회) 본문을 넣어요">개역한글<span class="krvv"> 넣기</span></button><a class="tlink" id="wGp" data-tip="갓피아성경" href="https://www.godpia.com/read/reading.asp" target="_blank" rel="noopener" aria-label="갓피아성경 열기"><img src="brand/godpia.png" width="16" height="16" alt=""><span>갓피아성경</span></a><button class="tbtn" id="wordCopy" data-tip="복사" aria-label="말씀 자막 복사"><i class="ph ph-copy" aria-hidden="true"></i></button><button class="tbtn danger" id="wordClear" data-tip="비우기" aria-label="비우기"><i class="ph ph-trash" aria-hidden="true"></i></button></span></div>
       <div class="foldbody" id="wordBody">
       <div class="songcopy" id="wTabs" role="group" aria-label="본문과 참고 구절"></div>
       <div class="wname">
@@ -3454,6 +3501,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
       <div class="hpdrop" id="hpDrop" hidden>
         <div class="hpcomp hpchat" id="hpComp">
         <div class="hpmsg"><span class="hpav" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 2l1.9 5.6L17.5 9.5l-5.6 1.9L10 17l-1.9-5.6L2.5 9.5l5.6-1.9zM18.5 13l.95 2.55L22 16.5l-2.55.95L18.5 20l-.95-2.55L15 16.5l2.55-.95z"/></svg></span><div class="hpbub" aria-live="polite"><p id="hpB1">안녕하세요! 이번 주 <b>주보나 악보</b>를 주시면 예배 슬라이드를 만들어 드릴게요.</p><p id="hpB2">사진 한 장이면 충분해요. 순서·말씀·찬양 가사·광고까지 알아서 나눠 드려요.</p><span class="hpdots" id="hpDots" hidden aria-label="입력 중"><i></i><i></i><i></i></span></div></div>
+        <div class="cwk hplast" id="hpLast" hidden></div>
         <div class="hpsug" id="hpSug"><button type="button" data-hk="jubo"><i class="ph ph-newspaper" aria-hidden="true"></i>주보 사진 넣기</button><button type="button" data-hk="score"><i class="ph ph-music-notes" aria-hidden="true"></i>악보 사진 넣기</button><button type="button" data-hk="ppt"><i class="ph ph-presentation" aria-hidden="true"></i>찬양 PPT 넣기</button><button type="button" data-cm="paste"><i class="ph ph-chat-text" aria-hidden="true"></i>콘티 붙여 넣기</button></div>
         <label class="hpbig" id="hpZone"><input type="file" id="hpPick" multiple accept="image/*,application/pdf,.pdf,.pptx,.ppt,.key" aria-label="주보·악보·PPT 넣기">
           <b>여기에 파일을 끌어다 놓아도 돼요</b><span>주보 사진·PDF · 악보 사진 · 찬양 PPT</span></label>
@@ -3483,7 +3531,8 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
       <div class="cfoot"><span class="clinks"><button type="button" class="btn ghost" data-cm="home"><i class="ph ph-arrow-left" aria-hidden="true"></i> 뒤로</button></span><button type="button" class="btn pri" data-read><i class="ph ph-magic-wand" aria-hidden="true"></i> 읽기</button></div>
       </div>
       <div class="cpane" id="contiFormP" hidden>
-      <ol class="cform" id="cfList"></ol>
+      <p class="cfhint" id="cfHint" hidden></p>
+       <ol class="cform" id="cfList"></ol>
       <select class="cfadd" id="cfAdd" aria-label="줄 더하기"></select>
       <div class="cfoot"><span class="clinks"><button type="button" class="btn ghost" data-cm="home"><i class="ph ph-arrow-left" aria-hidden="true"></i> 뒤로</button><button type="button" class="btn ghost" id="cfReset">기본 순서로</button></span><button type="button" class="btn pri" id="cfNext">다음</button></div>
       </div>
@@ -3718,9 +3767,10 @@ const safeImg=u=>typeof u==='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,
 /* ======================== 팀이 함께 쓰는 설정 ========================
    슬라이드 모양·곡 색·자막 양식·말씀 설정·저장한 양식·배경 사진·로고를 팀 서버(team_settings)에 두고,
    누가 바꾸면 모두의 화면에 바로 반영해요. 이 브라우저에도 같이 저장해서, 서버에 못 닿아도 마지막 설정으로 열려요. */
-const TEAM_KEYS=['look','songColors','fmt','bset','mine','media.song','media.word','media.quote','media.logo','media.info','infoLib'];
+const TEAM_KEYS=['look','songColors','fmt','bset','mine','media.song','media.word','media.quote','media.logo','media.info','infoLib','contiForm'];
 const TEAM={on:false,t:{},bad:{},ready:false,local:{},applying:false};
 function teamVal(k){
+  if(k==='contiForm')return CFD.week||CFD.learned?cfData():null; // 한 번도 안 쓴 기본 양식은 팀에 올리지 않아요
   if(k==='look')return CH_LOOK;if(k==='songColors')return CH_COLORS;if(k==='infoLib')return ILIB;if(k==='fmt')return DEF;if(k==='mine')return mine;
   if(k==='bset')return{max:BSET.max,nums:BSET.nums,heads:BSET.heads,auto:BSET.auto};
   if(k.startsWith('media.'))return CH_MEDIA[k.slice(6)]||null;
@@ -3752,6 +3802,10 @@ function teamApply(k,v){
       if(!SFMT&&(boot||!results.length)&&!fmtUndo){FMT=DEF;if(boot&&curS())loadSession(curSess);else{fillForm();renderFmtPreview();renderPresets();}}}
     else if(k==='bset'&&v){Object.assign(BSET,{max:+v.max||BSET.max,nums:!!v.nums,heads:!!v.heads,auto:!!v.auto});store.set('bset2',BSET);fillBible();rewrapWord();}
     else if(k==='mine'){mine=Array.isArray(v)?v.filter(m=>m&&m.f):[];store.set('mine',mine);renderMine();}
+    else if(k==='contiForm'){if(!v)return;CFD=cfParse(v);CF=CFD.rows;store.set('contiForm',cfData());
+      // 쓰던 칸이 있으면 다시 그린 뒤 같은 칸·같은 자리로 돌아가요
+      const a=document.activeElement,li=$('cfList').contains(a)?a.closest('li'):null,at=li?[li.dataset.i,a.dataset.k,a.selectionStart]:null;renderCF();renderHpLast();
+      if(at){const el=$('cfList').querySelector(`li[data-i="${at[0]}"] input[data-k="${at[1]}"]`);if(el){el.focus({preventScroll:true});try{el.setSelectionRange(at[2],at[2]);}catch(e){}}}}
     else if(k==='infoLib'){ILIB=Array.isArray(v)?v.filter(o=>o&&o.title):[];store.set('infoLib',ILIB);renderInfoEd();}
     else if(k.startsWith('media.')){CH_MEDIA[k.slice(6)]=safeImg(v);store.set('media',CH_MEDIA);buildLookUI();renderShots();}
   }finally{TEAM.applying=false;if(lk0&&lk0!==liveLookSig())liveHold=true;}
@@ -3781,7 +3835,7 @@ async function teamRemote(k){
   if(error||!data||Date.now()-(TEAM.local[k]||0)<3000)return;
   if(JSON.stringify(data.value)===JSON.stringify(teamVal(k)))return;
   teamApply(k,data.value);
-  if(data.updated_by_name&&data.updated_by_name!==me?.name)toast(`${data.updated_by_name}님이 팀 ${k==='fmt'||k==='mine'?'자막 양식':k==='bset'?'말씀 설정':k==='infoLib'?'고백문 보관함':'슬라이드 설정'}을 바꿨어요`);
+  if(data.updated_by_name&&data.updated_by_name!==me?.name)toast(`${data.updated_by_name}님이 팀 ${k==='fmt'||k==='mine'?'자막 양식':k==='contiForm'?'예배 양식':k==='bset'?'말씀 설정':k==='infoLib'?'고백문 보관함':'슬라이드 설정'}을 바꿨어요`);
 }
 
 /* ======================== 줄바꿈 엔진 ======================== */
@@ -7023,17 +7077,56 @@ const CF_DEF=[{t:'cover'},{t:'notice',l:'예배로 부름'},{t:'song'},{t:'song'
 const CF_MORE=['봉헌','간증','보고']; // 자주 쓰는 순서 줄 바로 더하기
 const CF_KIND={song:['s','찬양'],word:['w','본문'],sermon:['i','설교'],notice:['i','순서'],text:['i','고백문'],ad:['i','광고'],cover:['i','표지']};
 const CF_PH={song:'곡 제목 또는 찬송가 번호 (예: 305 나 같은 죄인)',word:'예) 요 3:16-18 · 누가복음 17장 11-19절',sermon:'설교 제목',notice:'맡은 사람 (예: 김철수 장로) · 없으면 비워 두세요',text:'예) 사도신경',ad:'광고 제목 (비우면 “광고”)',cover:'예배 이름 (예: 주일 2부 예배) · 비우면 표지 없이'};
-let CF=(store.get('contiForm',null)||CF_DEF).map(o=>({...o}));let contiMode='home';
-const cfKeep=()=>store.set('contiForm',CF.map(o=>({t:o.t,...(o.l!=null?{l:o.l}:{}),...(o.t==='text'?{v:o.v||''}:{})})));
+// 우리 교회 예배 양식 (12-08 호감): 주보를 AI로 한 번 읽으면 그 순서를 배워요. 다음 주부터는 지난주 값으로 채워 두고
+// 찬양·본문·설교 제목만 새로 쓰게 해요(AI 안 씀). 팀이 함께 써서 방송실 PC에도 같은 양식이 나와요 (team_settings 'contiForm')
+// 줄: {t,l(순서 이름),v(값),w(설교자),pv/pw(지난주 값)} · week: 마지막으로 쓴 주 · learned: 주보에서 배웠는지
+const CF_WEEKLY=new Set(['song','word','sermon']); // 새 주가 되면 비우는 칸 (설교는 제목만, 설교자는 그대로)
+const cfRows=a=>(Array.isArray(a)?a:[]).filter(o=>o&&CF_KIND[o.t]).map(o=>{const r={t:o.t};for(const k of ['l','v','w','pv','pw'])if(o[k]!=null&&o[k]!=='')r[k]=String(o[k]).slice(0,200);return r;});
+function cfParse(x){if(Array.isArray(x))return{rows:cfRows(x),week:'',learned:false,at:0};
+  if(x&&Array.isArray(x.rows)&&x.rows.length)return{rows:cfRows(x.rows),week:String(x.week||''),learned:!!x.learned,at:+x.at||0};
+  return{rows:CF_DEF.map(o=>({...o})),week:'',learned:false,at:0};}
+let CFD=cfParse(store.get('contiForm',null)),CF=CFD.rows;let contiMode='home';
+const cfData=()=>({rows:cfRows(CF),week:CFD.week,learned:CFD.learned,at:CFD.at});
+const cfKeep=()=>{CFD.rows=CF;store.set('contiForm',cfData());teamSet('contiForm');};
+// 새 주에 열면: 찬양·본문·설교 제목은 비우고 '지난주: …'로 보여 주고, 맡은 사람·고백문·광고 제목·예배 이름은 그대로 채워 둬요
+function cfNewWeek(){if(!CFD.week||CFD.week===sundayName())return;
+  for(const o of CF){const v=String(o.v||'').trim(),w=String(o.w||'').trim();
+    if(v)o.pv=v;else if(CF_WEEKLY.has(o.t))delete o.pv;if(o.t==='sermon'){if(w)o.pw=w;}
+    if(CF_WEEKLY.has(o.t))o.v='';}
+  CFD.week=sundayName();cfKeep();}
+// AI가 읽은 주보 순서 → 양식 줄 (찬양만 있는 콘티는 배우지 않아요)
+function cfRowOf(o){const s=x=>String(x??'').trim();
+  if(o.t==='song')return{t:'song',v:(o.hymn?`${o.hymn} ${s(o.title)}`:s(o.title)).trim()};
+  if(o.t==='word')return{t:'word',v:o.bad?`${s(o.book)} ${s(o.ch)}`.trim():`${o.book} ${o.ch}${o.v1?':'+o.v1+(o.v2&&+o.v2>+o.v1?'-'+o.v2:''):''}`};
+  if(o.t==='sermon')return{t:'sermon',v:s(o.title),w:s(o.who)};
+  if(o.t==='notice'){const L=s(o.text).split('\n');return{t:'notice',l:s(L[0]),v:L.slice(1).map(s).filter(Boolean).join(' ')};}
+  if(o.t==='text')return{t:'text',v:s(o.title)};
+  if(o.t==='ad')return{t:'ad',v:s(o.title)==='광고'?'':s(o.title)};
+  if(o.t==='cover')return{t:'cover',v:s(o.title)};
+  return null;}
+function cfLearn(items){if(VIEW||!Array.isArray(items))return false;const rows=items.map(cfRowOf).filter(Boolean).map(r=>{for(const k in r)if(r[k]==='')delete r[k];return r;});
+  if(rows.length<3||!rows.some(r=>r.t!=='song'))return false;
+  CF=rows;CFD={rows,week:sundayName(),learned:true,at:Date.now()};cfKeep();renderHpLast();return true;}
+// AI 헬퍼 첫 화면 맨 위: 배운(또는 써 본) 양식이 있으면 '지난주 순서로 채우기'
+function renderHpLast(){const b=$('hpLast');if(!b)return;const on=startMode&&!VIEW&&(CFD.learned||!!CFD.week)&&CF.length>0;b.hidden=!on;if(!on)return;
+  const n=CF.filter(o=>CF_WEEKLY.has(o.t)).length;
+  // 이번 주 예배를 이미 만들기 시작했으면 위 '이어서 만들기'가 먼저라, 이 단추는 파란색을 빼요 (파란 단추 두 개가 다투지 않게)
+  const wk=SESS.some(c=>c.name===sundayName()&&hasWork(c));
+  b.innerHTML=`<span class="sic" aria-hidden="true"><i class="ph ph-list-checks"></i></span><div><b>우리 교회 예배 양식<em class="free">AI 안 씀</em></b><small>${CFD.learned?'주보에서 배운':'지난번에 쓴'} ${CF.length}줄 · 찬양·본문·설교 제목 ${n}칸만 새로 쓰면 돼요</small></div><button type="button" class="btn${wk?'':' pri'}">지난주 순서로 채우기</button>`;
+  b.querySelector('button').onclick=()=>setContiMode('form');}
 function renderCF(){const box=$('cfList');
+  {const h=$('cfHint'),pv=CF.some(o=>o.pv!=null||o.pw!=null);h.hidden=!pv&&!CFD.learned;
+    h.innerHTML=pv?'지난주 값으로 채워 뒀어요. <b>흐린 글씨</b>는 지난주 것이라 새로 쓰고, <b>점선 칸</b>은 바뀌었으면 고쳐 주세요.':'주보에서 배운 우리 교회 순서예요. 줄을 끌어 옮기거나 빼도 다음 주에 그대로 나와요.';}
   box.innerHTML=CF.map((o,i)=>{const[c,n]=CF_KIND[o.t];
     const lab=o.t==='notice'?`<input type="text" class="lab" data-k="l" value="${esc(o.l||'')}" placeholder="순서 내용" aria-label="순서 내용">`:'';
-    const val=`<input type="text" data-k="v" value="${esc(o.v||'')}" placeholder="${esc(CF_PH[o.t])}" aria-label="${n}"${o.t==='text'?' list="cfLib"':''}>`;
-    const who=o.t==='sermon'?`<input type="text" class="who" data-k="w" value="${esc(o.w||'')}" placeholder="설교자" aria-label="설교자">`:'';
+    const was=(v,p)=>p!=null&&v!=null&&v!==''&&String(v)===String(p)?' class="was" title="지난주 값이에요 · 바뀌었으면 고쳐 주세요"':'';
+    const ph=CF_WEEKLY.has(o.t)&&o.pv&&!o.v?`지난주: ${o.pv}`:CF_PH[o.t];
+    const val=`<input type="text" data-k="v" value="${esc(o.v||'')}" placeholder="${esc(ph)}" aria-label="${n}"${o.t==='text'?' list="cfLib"':''}${CF_WEEKLY.has(o.t)?'':was(o.v,o.pv)}>`;
+    const who=o.t==='sermon'?`<input type="text" class="who${o.pw!=null&&o.w&&o.w===o.pw?' was':''}" data-k="w" value="${esc(o.w||'')}" placeholder="설교자" aria-label="설교자">`:'';
     return`<li data-i="${i}"><button type="button" class="grip" aria-label="${n} 줄 옮기기 (끌거나 위·아래 방향키)" title="끌어서 옮기기"><i class="ph ph-dots-six-vertical" aria-hidden="true"></i></button><i class="stag ${c}">${n}</i>${lab}${val}${who}<span class="mv"><button type="button" data-x aria-label="이 줄 빼기" title="이 줄 빼기">×</button></span></li>`;}).join('')
     +`<datalist id="cfLib">${ILIB.map(t=>`<option value="${esc(t.title)}">`).join('')}</datalist>`;
   box.querySelectorAll('li').forEach(li=>{const i=+li.dataset.i,o=CF[i];
-    li.querySelectorAll('input[data-k]').forEach(el=>el.oninput=()=>{o[el.dataset.k]=el.value;if(el.dataset.k==='l'||o.t==='text')cfKeep();});
+    li.querySelectorAll('input[data-k]').forEach(el=>el.oninput=()=>{o[el.dataset.k]=el.value;el.classList.remove('was');el.removeAttribute('title');cfKeep();});
     const g=li.querySelector('.grip');
     g.onkeydown=e=>{const d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0,j=i+d;if(!d)return;e.preventDefault();if(j<0||j>=CF.length)return;[CF[i],CF[j]]=[CF[j],CF[i]];cfKeep();renderCF();box.querySelector(`li[data-i="${j}"] .grip`)?.focus();};
     // 손잡이를 잡고 끌면 줄이 따라 움직이고, 놓으면 그 자리로 옮겨요 (마우스·손가락 모두)
@@ -7049,7 +7142,7 @@ function cfAdd(t,l){const o={t};if(t==='notice')o.l=l||'';CF.push(o);cfKeep();re
   const el=$('cfList').querySelector(`li[data-i="${CF.length-1}"] input`);el?.focus();el?.scrollIntoView({block:'nearest'});}
 $('cfAdd').innerHTML='<option value="">+ 줄 더하기</option>'+Object.entries(CF_KIND).map(([t,[,n]])=>`<option value="${t}">${n==='순서'?'순서 (직접 입력)':n}</option>`).join('')+CF_MORE.map(l=>`<option value="notice:${l}">${l}</option>`).join('');
 $('cfAdd').onchange=()=>{const[t,l]=$('cfAdd').value.split(':');$('cfAdd').value='';if(t)cfAdd(t,l);};
-$('cfReset').onclick=()=>{const old=CF;CF=CF_DEF.map(o=>({...o}));cfKeep();renderCF();toastUndo('기본 양식으로 돌렸어요',()=>{CF=old;cfKeep();renderCF();});};
+$('cfReset').onclick=()=>{const old=CF,od={...CFD};CF=CF_DEF.map(o=>({...o}));CFD={rows:CF,week:'',learned:false,at:0};cfKeep();renderCF();renderHpLast();toastUndo('기본 양식으로 돌렸어요',()=>{CF=old;CFD=od;cfKeep();renderCF();renderHpLast();});};
 const CPANE={home:'contiHomeP',image:'contiImgP',paste:'contiPasteP',form:'contiFormP'};
 function setContiMode(m){contiMode=m;for(const k in CPANE)$(CPANE[k]).hidden=k!==m;contiReady();
   ({home:$('contiHomeP'),image:$('contiPick'),paste:$('contiIn'),form:$('cfList').querySelector('input')})[m]?.focus();}
@@ -7070,8 +7163,8 @@ function cfToConti(){const out=[];
     else if(o.t==='ad')out.push({t:'ad',title:v||'광고',on:true});
     else if(o.t==='cover'){if(v)out.push({t:'cover',title:v,on:true});}}
   return out;}
-$('cfNext').onclick=()=>{CSVC=[];CSVI=0;CONTI=cfToConti();if(!CONTI.length){toast('칸을 하나 이상 채워 주세요');return;}renderSvc();renderConti();$('contiStep1').hidden=true;$('contiStep2').hidden=false;};
-function openConti(){closeRail();hideTip();$('contibox').classList.add('on');$('contiStep1').hidden=false;$('contiStep2').hidden=true;renderCF();setContiMode('home');clearContiFiles();contiInert(true);$('contiMeta').textContent='';
+$('cfNext').onclick=()=>{CSVC=[];CSVI=0;CONTI=cfToConti();if(!CONTI.length){toast('칸을 하나 이상 채워 주세요');return;}CFD.week=sundayName();cfKeep();renderSvc();renderConti();$('contiStep1').hidden=true;$('contiStep2').hidden=false;};
+function openConti(){closeRail();hideTip();$('contibox').classList.add('on');$('contiStep1').hidden=false;$('contiStep2').hidden=true;cfNewWeek();renderCF();setContiMode('home');clearContiFiles();contiInert(true);$('contiMeta').textContent='';
   const has=!!(combinedText().trim()||songs.length);$('contiNew').checked=has;$('contiNewL').hidden=!has;setTimeout(()=>$('contiHomeP').focus(),30);}
 // 창이 떠 있는 동안 뒤(위 표시줄·왼쪽 목록)는 흐리고 눌리지 않아요
 function contiInert(on){document.querySelectorAll('#v-home,#rail').forEach(e=>e.inert=on);}
@@ -7081,7 +7174,7 @@ var startMode=false;
 // '오늘 하루 안 보기': 이 기기에서 밤 12시까지 새로고침해도 저절로 안 떠요 (새 예배 자막 만들기를 누르면 떠요)
 const startOff=()=>store.get('startOff','')===new Date().toLocaleDateString('sv');
 $('contiOff').onchange=e=>store.set('startOff',e.target.checked?new Date().toLocaleDateString('sv'):'');
-function openStart(){openConti();startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start','hpon');$('contiTitle').textContent='예배 준비 AI 헬퍼';$('hpDrop').hidden=false;hpStage(HP.busy?'run':'home');$('hpSample').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&inHist(x));if(!HP.busy)hpGreet();hpTray();if(HP.busy)hpRunUI();hpMiniUI();
+function openStart(){openConti();startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start','hpon');$('contiTitle').textContent='예배 준비 AI 헬퍼';$('hpDrop').hidden=false;hpStage(HP.busy?'run':'home');$('hpSample').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&inHist(x));renderHpLast();if(!HP.busy)hpGreet();hpTray();if(HP.busy)hpRunUI();hpMiniUI();
   $('contiStartTop').hidden=$('contiHist').hidden=$('contiBlank').hidden=$('contiOffL').hidden=false;$('contiOff').checked=startOff();$('contiNewL').hidden=true;$('contiSvcTitle').value=sundayName();$('contiHistQ').value='';renderStartHist();}
 $('contiHistQ').oninput=renderStartHist;
 // 새 예배로 시작: 지금 예배가 비어 있으면 그걸 쓰고, 아니면 새로 만들어요
@@ -7161,7 +7254,7 @@ async function readConti(){if(VIEW){toast('읽기 전용으로 보는 중에는 
   const job=aiJob('bulletin');
   const b=$(CPANE[contiMode]).querySelector('[data-read]');contiBusy=true;contiReady();const t0=b.innerHTML;b.innerHTML='<span class="spin"></span> 읽는 중…';
   try{const v=await askJSON(contiPrompt(raw,imgs.length),imgs.length?{job,images:imgs,imgMax:2200}:{job,modelTier:'simple'});const sv=contiSvcs(v);
-    CSVC=sv.length>1?sv:[];CSVI=0;CONTI=sv.length?sv[0].items:[];
+    CSVC=sv.length>1?sv:[];CSVI=0;CONTI=sv.length?sv[0].items:[];if(CONTI.length)cfLearn(CONTI);
     if(!CONTI.length)throw{message:'화면으로 만들 항목을 찾지 못했어요. 글을 확인해 주세요.'};
     renderSvc();renderConti();$('contiStep1').hidden=true;$('contiStep2').hidden=false;}
   catch(e){toast(aiErr(e));}
@@ -7352,6 +7445,7 @@ async function hpBuild(){if(VIEW){toast('읽기 전용으로 보는 중에는 AI
       hpRunUI();}
     let list=svcs.length?svcs:[{name:'',items:[]}];
     if(svcs.length>1){const k=await hpPickSvc(svcs);list=k<0?svcs:[svcs[k]];}
+    if(svcs.length)cfLearn(list[0].items); // 이 주보 순서를 우리 교회 양식으로 (다음 주엔 AI 없이)
     await pSongs;
     const anyW=list.some(x=>x.items.some(o=>o.t==='word'&&!o.bad));let krvOk=false;
     if(tW){if(!anyW){tW.st='ok';tW.sub='주보에 성경 본문이 없어요';}else{tW.st='run';hpRunUI();try{await krvLoad();krvOk=true;}catch(e){tW.st='err';tW.sub=e.message||'개역한글 본문을 받지 못했어요';}}}
