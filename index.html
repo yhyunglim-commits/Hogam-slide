@@ -2737,6 +2737,12 @@ body.szing,body.szing *{user-select:none!important;-webkit-user-select:none!impo
 .lvtop .lvbtns{flex:1;display:flex;align-items:center;gap:8px;min-width:0}.lvtop .lvbtns .sp{flex:1}
 .lvtop .btn{height:34px}.lvtop kbd{margin-left:6px;font:500 11px var(--sans);color:var(--text3);background:none;border:0;padding:0}
 .lvst{font-weight:700;font-size:15px;color:var(--text3)}
+/* 오프라인 준비 (12-08): 인터넷이 끊겨도 송출이 이어질 준비가 됐는지 */
+.lvoff{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;margin-right:8px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text2);font:600 13px var(--sans);cursor:pointer;white-space:nowrap}
+.lvoff.ok{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+.lvoff.no{color:var(--warn-ink);border-color:var(--warn-line);background:var(--warn-soft)}
+.lvoff .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+body:has(#livebox.on) #offBar{visibility:hidden} /* 송출 화면에서는 위 '오프라인 준비' 표시로 알려요 */
 /* 방송국 ON AIR 표시등: 붉은 유리판에 흰 글자, 켜지면 은은하게 빛나요 */
 .lvst.on{position:relative;display:inline-flex;align-items:center;font:800 15px/1 "Noto Sans KR",var(--sans);letter-spacing:.12em;color:#fff;border-radius:10px;background:#e5252a;border:0;box-shadow:none}
 .lvst.on i{font-size:19px}
@@ -2969,6 +2975,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 </head>
 <body>
 <div class="viewbar" id="viewBar" role="status" hidden><i class="ph ph-eye" aria-hidden="true"></i><span><b>읽기 전용</b><span class="vlong">으로 보는 중</span> · <span id="viewName"></span><span class="vlong"> · 고쳐도 저장되지 않아요</span> · <span id="viewLeft"></span></span><button type="button" class="btn" id="viewOut">나가기<span class="vlong">(관리 홈으로)</span></button></div>
+<div class="viewbar offbar" id="offBar" role="status" hidden><i class="ph ph-warning-circle" aria-hidden="true"></i><span id="offBarT"></span></div>
 <div class="viewbar nbar" id="noticeBar" role="status" hidden><i class="ph ph-megaphone-simple" aria-hidden="true"></i><span><b id="nbT"></b><span class="vlong" id="nbB"></span></span><button type="button" class="btn" id="nbMore">자세히</button><button type="button" class="btn" id="nbX" aria-label="공지 닫기">닫기</button></div>
 <div class="viewbar tbar" id="termsBar" role="status" hidden><i class="ph ph-megaphone" aria-hidden="true"></i><span><b>12월 30일</b>부터 약관이 바뀌어요<span class="vlong"> · AI 충전·용량 추가, 운영자 읽기 전용 보기</span></span><a class="btn" href="terms2.html" target="_blank" rel="noopener">이용약관</a><a class="btn" href="privacy2.html" target="_blank" rel="noopener">개인정보</a><button type="button" class="btn" id="termsBarX" aria-label="알림 닫기">닫기</button></div>
 <div class="shell">
@@ -3610,7 +3617,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 </dialog>
 <div class="livebox" id="livebox" role="dialog" aria-modal="true" aria-labelledby="lvName">
   <!-- 송출 조작 화면: 파워포인트 발표자 보기처럼 (위 한 줄 도구 · 왼쪽 현재 크게 · 오른쪽 다음·순서 · 아래 한 줄 띠, 2026-11-29 호감 · 시안/송출화면.html) -->
-  <div class="lvtop"><h2 id="lvName">송출</h2><span class="lvsep" aria-hidden="true"></span><div class="lvbtns"><button type="button" class="btn lvtg" id="lvBgGreen" aria-pressed="false" title="방송 장비에서 초록을 빼고 자막만 얹을 때 · 한 번 더 누르면 원래 배경">초록 배경</button><button type="button" class="btn lvtg" id="lvBlack" aria-pressed="false" title="단축키 B · 한 번 더 누르면 꺼져요">검은 화면<kbd>B</kbd></button><button type="button" class="btn lvtg" id="lvClear" aria-pressed="false" title="단축키 C · 한 번 더 누르면 꺼져요">자막만 지우기<kbd>C</kbd></button><button type="button" class="btn" id="lvRm" aria-pressed="true" title="같은 교회 팀원이 폰에서 호감슬라이드를 열고 아래 ‘리모컨 열기’를 누르면 넘길 수 있어요 · 누르면 끄고 켜요"><i class="ph ph-device-mobile" aria-hidden="true"></i> <span id="lvRmT">폰 리모컨</span></button><button type="button" class="btn" id="lvObs" aria-pressed="false" title="OBS 브라우저 소스에 넣을 주소 · 지금 나가는 장의 글자만 투명하게 보내요"><i class="ph ph-video-camera" aria-hidden="true"></i> <span id="lvObsT">OBS</span></button><button type="button" class="btn" id="lvStage" title="찬양팀·설교자 모니터용 주소를 복사해요 · 무대 노트북이나 폰에서 팀원으로 로그인해 열어요"><i class="ph ph-monitor" aria-hidden="true"></i> 무대 화면</button><button type="button" class="btn" id="lvAll" aria-pressed="false" aria-controls="lvAllBox" title="예배당·OBS 자막·무대·로비 화면이 지금 무엇을 보여 주는지 한눈에"><i class="ph ph-squares-four" aria-hidden="true"></i> 모든 화면</button><span class="sp"></span><button type="button" class="btn" id="lvEdit">편집으로 돌아가기</button><button type="button" class="btn danger" id="lvEnd">송출 끝내기</button></div><span class="lvst" id="lvSt" role="status"></span></div>
+  <div class="lvtop"><h2 id="lvName">송출</h2><span class="lvsep" aria-hidden="true"></span><div class="lvbtns"><button type="button" class="btn lvtg" id="lvBgGreen" aria-pressed="false" title="방송 장비에서 초록을 빼고 자막만 얹을 때 · 한 번 더 누르면 원래 배경">초록 배경</button><button type="button" class="btn lvtg" id="lvBlack" aria-pressed="false" title="단축키 B · 한 번 더 누르면 꺼져요">검은 화면<kbd>B</kbd></button><button type="button" class="btn lvtg" id="lvClear" aria-pressed="false" title="단축키 C · 한 번 더 누르면 꺼져요">자막만 지우기<kbd>C</kbd></button><button type="button" class="btn" id="lvRm" aria-pressed="true" title="같은 교회 팀원이 폰에서 호감슬라이드를 열고 아래 ‘리모컨 열기’를 누르면 넘길 수 있어요 · 누르면 끄고 켜요"><i class="ph ph-device-mobile" aria-hidden="true"></i> <span id="lvRmT">폰 리모컨</span></button><button type="button" class="btn" id="lvObs" aria-pressed="false" title="OBS 브라우저 소스에 넣을 주소 · 지금 나가는 장의 글자만 투명하게 보내요"><i class="ph ph-video-camera" aria-hidden="true"></i> <span id="lvObsT">OBS</span></button><button type="button" class="btn" id="lvStage" title="찬양팀·설교자 모니터용 주소를 복사해요 · 무대 노트북이나 폰에서 팀원으로 로그인해 열어요"><i class="ph ph-monitor" aria-hidden="true"></i> 무대 화면</button><button type="button" class="btn" id="lvAll" aria-pressed="false" aria-controls="lvAllBox" title="예배당·OBS 자막·무대·로비 화면이 지금 무엇을 보여 주는지 한눈에"><i class="ph ph-squares-four" aria-hidden="true"></i> 모든 화면</button><span class="sp"></span><button type="button" class="btn" id="lvEdit">편집으로 돌아가기</button><button type="button" class="btn danger" id="lvEnd">송출 끝내기</button></div><button type="button" class="lvoff" id="lvOff" hidden title="인터넷이 끊겨도 이 컴퓨터만으로 송출을 이어갈 준비가 됐는지 · 누르면 빠진 것을 받아 둬요"></button><span class="lvst" id="lvSt" role="status"></span></div>
   <div class="lvnote lvrow hidden" id="lvGone"><span>송출 창이 닫혀 있어요. 다시 열면 같은 화면부터 이어져요.</span><button type="button" class="btn sm sp" id="lvReopen">송출 창 다시 열기</button></div>
   <div class="lvnote lvrow hidden" id="lvChg"><span id="lvChgTx"></span><button type="button" class="btn sm sp" id="lvApply">반영</button><button type="button" class="btn sm" id="lvLater">나중에</button></div>
   <div class="lvwork">
@@ -5516,7 +5523,9 @@ function bgLoad(id){if(BGI[id])return BGI[id].p;
   if(id.startsWith('k:')){const c=document.createElement('canvas');c.width=16;c.height=9;const x=c.getContext('2d');x.fillStyle=/^k:#[0-9a-f]{6}$/.test(id)?id.slice(2):'#000';x.fillRect(0,0,16,9);return(BGI[id]={img:c,p:Promise.resolve()}).p;} /* 단색(초록 화면·검정·고른 색) */
   const o=BGI[id]={img:null,p:null},ch=CH;
   o.p=(async()=>{try{let u=`brand/bg/${id}.webp`;
-      if(id.startsWith('c:')){const {data,error}=await sb.from('team_settings').select('value').eq('key','media.lib.'+id.slice(2)).maybeSingle();if(error)throw error;u=safeImg(data?.value);if(!u){o.gone=1;return;}}
+      if(id.startsWith('c:')){let v;const {data,error}=await sb.from('team_settings').select('value').eq('key','media.lib.'+id.slice(2)).maybeSingle();
+        if(error){v=await bgKept(id);if(!v)throw error;}else{v=data?.value;bgKeep(id,safeImg(v));}
+        u=safeImg(v);if(!u){o.gone=1;return;}}
       const im=new Image();im.src=u;await im.decode();if(ch!==CH)return;o.img=im;bgChanged();
     }catch(e){delete BGI[id];o.bad=1;setTimeout(()=>{if(!BGI[id])BGI[id]=null;},0);}})();return o.p;}
 function bgOf(sc){const e=bgTry||bgEntOf(sc);if(!e)return null;let o=BGI[e.b];if(!o){if(o===undefined)bgLoad(e.b);o=BGI[e.b];if(!o)return null;} /* 단색은 바로 만들어져요 */const tn=toneOf(sc);return o.img?{img:o.img,d:e.d,f:tn?TONE_F[tn]:''}:null;}
@@ -9138,7 +9147,8 @@ const TERMS_VER=1;
 {const b=$('termsBar'),k='hogam_terms2Seen';if(Date.now()<Date.parse('2026-12-30T00:00:00+09:00')&&!localStorage.getItem(k)&&!document.body.classList.contains('viewonly'))b.hidden=false;
   $('termsBarX').onclick=()=>{b.hidden=true;try{localStorage.setItem(k,'1');}catch(e){}};}
 // 아래 띠(공지·약관 예고)의 실제 높이를 재요: 둘 다 뜨면 약관 띠를 공지 띠 위로, 알림·페이지 끝은 띠 위로 (2026-12-02)
-{const bars=['noticeBar','termsBar'].map(id=>$(id)),fit=()=>{const[n,t]=bars;t.style.bottom=!n.hidden&&!t.hidden?Math.round(innerHeight-n.getBoundingClientRect().top+10)+'px':'';
+// 12-08: 맨 아래에 '인터넷 끊김' 띠가 오면 공지·약관 띠는 그 위로 차례로 쌓여요
+{const bars=['offBar','noticeBar','termsBar'].map(id=>$(id)),fit=()=>{let y=14;for(const b of bars){if(b.hidden){b.style.bottom='';continue;}b.style.bottom=y===14?'':y+'px';y+=b.getBoundingClientRect().height+10;} /* 맨 아래 띠는 CSS 자리(14px) 그대로: 아직 못 잰 띠가 겹치지 않게 */
   const vis=document.body.classList.contains('viewonly')?[]:bars.filter(b=>!b.hidden),top=Math.min(innerHeight,...vis.map(b=>b.getBoundingClientRect().top));
   document.documentElement.style.setProperty('--barsH',vis.length?Math.round(innerHeight-top+10)+'px':'0px');};
   if(window.ResizeObserver){const ro=new ResizeObserver(fit);bars.forEach(b=>ro.observe(b));}addEventListener('resize',fit);fit();}
@@ -9225,13 +9235,13 @@ $('gateForm').onsubmit=async e=>{
 };
 async function afterLogin(u){
   const [{data:ms,error},{data:cs,error:e2}]=await Promise.all([sb.from('members').select('name,church_id,role').eq('user_id',u.id).order('joined_at'),sb.from('churches').select('*')]);
-  if(error||e2){showGate();$('gErr').textContent='서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요';return;}
+  if(error||e2){if(await offBoot(u.id))return;showGate();$('gErr').textContent='서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요';return;}
   if(VIEW){if(!ms.some(m=>m.church_id===VIEW.id)&&(await sb.rpc('is_super')).data===true){await enterView(u);return;}
     viewEnd(ms.some(m=>m.church_id===VIEW.id)?'':'읽기 전용 보기를 끝냈어요',!ms.some(m=>m.church_id===VIEW.id));return;} // 팀원인 교회면 내 자료라 안 지워요
   const was=inWas(u.id)&&CH&&!ms.some(m=>m.church_id===CH); // 이 사람이 이 브라우저에서 쓰던 교회에서 빠졌을 때
   if(!ms.length){CHURCHES=[];canMake=!cs.some(c=>c.created_by===u.id);if((await sb.rpc('is_super')).data===true){showAdm(u);return;}showJoin(u);if(was){inSet('');$('jErr').textContent=$('pkErr').textContent='쓰던 교회에서 나가게 되었어요. 다시 들어가려면 관리자에게 새 초대 링크를 받아 주세요';}return;}
   // 14단계 전 서버(함수 없음)면 묻지 않아요. 순서는 SQL → 화면
-  const ag=await sb.rpc('agreed');if(ag.error&&ag.error.code!=='PGRST202'){showGate();$('gErr').textContent='서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요';return;}
+  const ag=await sb.rpc('agreed');if(ag.error&&ag.error.code!=='PGRST202'){if(await offBoot(u.id))return;showGate();$('gErr').textContent='서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요';return;}
   if(!ag.error&&ag.data!==true&&!await askAgree()){await goOut();return;}
   CHURCHES=ms.map(m=>({id:m.church_id,my:m.name,...cs.find(c=>c.id===m.church_id)}));canMake=!cs.some(c=>c.created_by===u.id);
   if(was){inSet('');showGone('removed');return;}
@@ -9244,7 +9254,7 @@ async function afterLogin(u){
     if(keepChurch(pick.church_id)){location.reload();return;}
     CH=pick.church_id;}
   keepChurch(CH);
-  me={id:u.id,name:pick.name,church:pick.church_id,role:pick.role};inSet(u.id+':'+me.church);$('meName').textContent=me.name;$('meAv').textContent=me.name.slice(0,1);$('meAv').title=`내 계정 · ${me.name}`;renderChurch();
+  me={id:u.id,name:pick.name,church:pick.church_id,role:pick.role};inSet(u.id+':'+me.church);OFFLINE=false;offKeep();offBarUI();$('meName').textContent=me.name;$('meAv').textContent=me.name.slice(0,1);$('meAv').title=`내 계정 · ${me.name}`;renderChurch();
   hideGate();await bootRemote();
   sb.rpc('is_super').then(({data})=>{$('openSuper').hidden=data!==true;spBadge();});aiLeft(true);
   offerKakaoLink(u);
@@ -9270,7 +9280,7 @@ function showJoin(u){const md=u.user_metadata||{},nick=String(md.name||md.full_n
       if(error)throw new Error('서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요');if(!data.ok)throw new Error(data.error);
       toast(madeMsg(data),data.free===false?7000:2200);await afterLogin(u);}
     catch(x){err.textContent=x.message||String(x);}finally{go.disabled=false;}};}
-async function goOut(){askKakao();await liveWipe();await sb.auth.signOut();me=null;$('jName').value=$('gfName').value='';showGate();}
+async function goOut(){offForget();askKakao();await liveWipe();await sb.auth.signOut();me=null;$('jName').value=$('gfName').value='';showGate();}
 document.querySelectorAll('[data-gout]').forEach(b=>b.onclick=goOut);
 $('pkFree').onclick=()=>showGate('free');$('pkCode').onclick=()=>showGate('join');
 document.querySelectorAll('[data-gback]').forEach(b=>b.onclick=()=>showGate('pick'));
@@ -9769,7 +9779,7 @@ async function resendFailed(){
   if(!Object.keys(failed).length&&!(TEAM.on&&Object.keys(TEAM.bad).length)&&!Object.keys(LIB_BAD).length)toast('다시 연결돼서 저장했어요');}
 addEventListener('online',()=>setTimeout(resendFailed,1500));
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkIn();});
-function showGone(why,church){liveWipe();
+function showGone(why,church){offForget();liveWipe();
   const left=[];
   if(me){saveSession();if(TM)TM=null;
     const fly={};SESS.forEach(c=>{if(inflight[c.id]>0)fly[c.id]=c;});
@@ -9880,10 +9890,84 @@ $('linkKakao').onclick=()=>{closeSet();linkKakao();};
 $('logbox').addEventListener('click',e=>{if(e.target.id==='logbox')closeLog();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('logbox').classList.contains('on'))closeLog();});
 
+/* ======================== 오프라인 준비 (2026-12-08) ========================
+   C-PLAY처럼, 예배 중 인터넷이 끊겨도 이 컴퓨터만으로 끝까지 송출해요.
+   - sw.js(오프라인 가방)가 앱 파일·글꼴·기본 배경을 받아 둬요. 송출 중에는 새 버전을 섞지 않아요
+   - 마지막으로 들어온 이름·교회를 기억했다가(15일), 서버에 못 닿으면 그걸로 들어가요
+   - 송출 화면 위 '오프라인 준비' 표시: 초록이면 끊겨도 끝까지 가요
+   폰 리모컨·무대 화면·OBS는 서버를 거쳐서, 끊기면 다시 연결될 때까지 멈춰요 */
+var OFFLINE=false,offLiveWas=null,offT=0,offReach=false;const OFF_DAYS=15;
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{
+  navigator.serviceWorker.register('sw.js').catch(e=>console.warn('오프라인 가방',e));
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{offLiveWas=null;offLive(!!LIVE);});});
+function offKeep(){if(VIEW||!me)return;try{localStorage.setItem('cj_off',JSON.stringify({uid:me.id,name:me.name,church:me.church,role:me.role,churches:CHURCHES,at:Date.now()}));}catch(e){}}
+function offForget(){try{localStorage.removeItem('cj_off');}catch(e){}try{caches?.delete('hogam-bg');}catch(e){}} // 나가면 이름표와 교회 배경 사진도 이 컴퓨터에서 지워요
+function offGet(uid){try{const o=JSON.parse(localStorage.getItem('cj_off')||'null');if(o&&uid&&o.uid===uid&&Date.now()-o.at<OFF_DAYS*864e5)return o;}catch(e){}return null;}
+// 로그인 열쇠가 만료돼 supabase가 세션을 비워 줘도, 저장된 자리에는 누구인지가 남아 있어요 (로그아웃하면 지워져요)
+function offUid(){try{for(const k of Object.keys(localStorage))if(/^sb-.+-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k));const id=v?.user?.id||v?.currentSession?.user?.id;if(id)return id;}}catch(e){}return null;}
+// 정말 끊겼는지: 브라우저가 끊겼다고 하거나, 서버 확인 주소에 4초 안에 닿지 않으면 (와이파이만 잡히고 인터넷이 안 될 때)
+async function offDown(){if(!navigator.onLine)return true;if(!CFG.SUPABASE_URL)return false;
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),4000);
+  try{await fetch(CFG.SUPABASE_URL.replace(/\/$/,'')+'/auth/v1/health',{headers:{apikey:CFG.SUPABASE_ANON_KEY},cache:'no-store',signal:ac.signal});return false;}catch(e){return true;}finally{clearTimeout(t);}}
+async function offBoot(uid,down){
+  if(VIEW||!uid)return false;const o=offGet(uid);if(!o||!(down||await offDown()))return false;
+  if(o.church!==CH){if(keepChurch(o.church)){location.reload();return true;}CH=o.church;}
+  CHURCHES=Array.isArray(o.churches)?o.churches:[];me={id:o.uid,name:o.name,church:o.church,role:o.role};OFFLINE=true;netQuiet=true;
+  $('meName').textContent=me.name;$('meAv').textContent=me.name.slice(0,1);$('meAv').title=`내 계정 · ${me.name}`;try{renderChurch();}catch(e){}
+  hideGate();offBarUI();clearInterval(offT);offT=setInterval(offBack,30000);return true;}
+// 다시 연결되면 서버와 맞춰요. 송출 중이면 끝날 때까지 기다려요 (예배 도중 화면이 바뀌지 않게)
+var offBusy=false;
+async function offBack(){if(!OFFLINE||offBusy)return;offBusy=true;
+  try{offReach=!await offDown();if(LIVE||!offReach){offBarUI();if(LIVE)offShow();return;}const {data:{session}}=await sb.auth.getSession();if(!session){offBarUI();return;}
+    clearInterval(offT);netQuiet=false;await afterLogin(session.user);if(!OFFLINE)toast('다시 연결됐어요. 서버와 맞췄어요',3000);}
+  finally{offBusy=false;}}
+addEventListener('online',()=>{offBarUI();setTimeout(offBack,1500);if(LIVE)offShow();});
+addEventListener('offline',()=>{offBarUI();if(LIVE)offShow();});
+function offBarUI(){const b=$('offBar');if(!b)return;let t='';
+  if(OFFLINE)t=offReach&&LIVE?'다시 연결됐어요 · 송출이 끝나면 서버와 맞춰요':'인터넷 없이 열었어요 · 송출과 고치기는 돼요 · 다시 연결되면 저절로 서버에 올려요';
+  else if(!navigator.onLine&&me)t=LIVE?'인터넷이 끊겼어요 · 송출은 그대로 이어져요 · 폰 리모컨·무대 화면·OBS는 다시 연결되면 움직여요':'인터넷이 끊겼어요 · 고친 것은 다시 연결되면 저절로 올려요';
+  $('offBarT').textContent=t;b.hidden=!t;}
+// 송출을 켜고 끌 때: 오프라인 가방에 알리고(새 버전 미루기), 준비 상태를 살펴요
+function offLive(on){if(on===offLiveWas)return;offLiveWas=on;
+  try{navigator.serviceWorker?.controller?.postMessage({t:'live',on});}catch(e){}
+  clearInterval(offLive.t);offBarUI();
+  if(on){offWarm().then(offShow);offLive.t=setInterval(offShow,60000);}else{$('lvOff').hidden=true;if(OFFLINE)setTimeout(offBack,500);}}
+const OFF_HOSTS=['fonts.gstatic.com','fonts.googleapis.com','cdn.jsdelivr.net'];
+// 이 화면이 이미 쓴 글꼴·도구 중 가방에 없는 것을 한 번 더 받아 가방에 넣어요 (가방이 생기기 전에 받은 것들)
+async function offWarm(){if(!('caches' in window)||!navigator.serviceWorker?.controller||!navigator.onLine)return;
+  const urls=[...new Set(performance.getEntriesByType('resource').map(e=>e.name).filter(u=>{try{return OFF_HOSTS.includes(new URL(u).hostname);}catch(e){return false;}}))];
+  await Promise.all(urls.map(async u=>{if(await caches.match(u))return;try{await fetch(u,{mode:'cors'});}catch(e){try{await fetch(u,{mode:'no-cors'});}catch(e2){}}}));}
+async function offCheck(){
+  if(!('serviceWorker' in navigator)||!('caches' in window))return {ok:false,miss:['이 브라우저는 미리 받아 두기를 못 해요(크롬·엣지·사파리 최신판을 써 주세요)'],app:true};
+  const miss=[],has=async u=>!!(await caches.match(new URL(u,location.href).href));
+  if(!navigator.serviceWorker.controller)return {ok:false,miss:['앱 저장 (송출이 끝난 뒤 한 번 새로고침하면 받아 둬요)'],app:true};
+  const sbJs=document.querySelector('script[src*="supabase-js"]')?.src;
+  if(!await has('index.html')||(sbJs&&!await has(sbJs)))miss.push('앱 파일');
+  const fonts=performance.getEntriesByType('resource').map(e=>e.name).filter(u=>/fonts\.(gstatic|googleapis)\.com|pretendard/.test(u));
+  let nf=0;for(const u of new Set(fonts))if(!await caches.match(u))nf++;if(nf)miss.push(`글꼴 ${nf}개`);
+  let nb=0;for(const id of bgUsed()){if(/^[mk]:/.test(id))continue;if(id.startsWith('c:')?!await bgKept(id):!await has(`brand/bg/${id}.webp`))nb++;}
+  if(nb)miss.push(`배경 사진 ${nb}장`);
+  return {ok:!miss.length,miss};}
+async function offShow(){const b=$('lvOff');if(!LIVE){b.hidden=true;return;}const r=await offCheck();if(!LIVE)return;
+  b.hidden=false;b.className='lvoff '+(r.ok?'ok':'no');b.dataset.miss=r.miss.join(' · ');
+  b.innerHTML=`<span class="dot" aria-hidden="true"></span>${r.ok?((OFFLINE&&!offReach)||!navigator.onLine?'인터넷 없이 송출 중':'오프라인 준비 ✓'):'오프라인 준비 안 됨'}`;
+  b.title=r.ok?'인터넷이 끊겨도 이 컴퓨터만으로 끝까지 송출해요. 폰 리모컨·무대 화면·OBS만 멈춰요':'빠진 것: '+r.miss.join(' · ')+' · 누르면 받아 둬요';}
+$('lvOff').onclick=async()=>{const b=$('lvOff');if(b.classList.contains('ok')){toast(b.title,4000);return;}
+  if(!navigator.onLine){toast('인터넷이 끊겨 있어서 받을 수 없어요. 빠진 것: '+(b.dataset.miss||''),5000);return;}
+  b.textContent='받아 두는 중…';await bgReady().catch(()=>{});await offWarm();await offShow();
+  toast(b.classList.contains('ok')?'다 받아 뒀어요. 인터넷이 끊겨도 끝까지 송출해요':'아직 빠진 것: '+(b.dataset.miss||''),5000);};
+// 교회 배경 사진(서버의 그림 글)을 이 컴퓨터 가방에도 넣어 둬요
+const bgKeyUrl=id=>new URL(`__bg/${encodeURIComponent(CH||'')}/${encodeURIComponent(id)}`,location.href).href;
+async function bgKeep(id,v){try{if(!('caches' in window))return;const c=await caches.open('hogam-bg');if(v)await c.put(bgKeyUrl(id),new Response(v));else await c.delete(bgKeyUrl(id));}catch(e){}}
+async function bgKept(id){try{if(!('caches' in window))return null;const r=await (await caches.open('hogam-bg')).match(bgKeyUrl(id));return r?await r.text():null;}catch(e){return null;}}
+
 async function initAuth(){
   if(!sb){showGate('setup');return;}
+  // 이름표가 있고 인터넷이 끊겼으면 바로 들어가요 (supabase는 열쇠를 새로 받으려고 30초쯤 다시 시도해서 기다리지 않아요)
+  {const u0=offUid();if(u0&&offGet(u0)&&await offDown()&&await offBoot(u0,true)){sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me){liveWipe();me=null;showGate();}});return;}}
   const {data:{session}}=await sb.auth.getSession();
-  if(session)await afterLogin(session.user);else{showGate();if(AUTH_ERR)$('gErr').textContent='카카오 로그인이 끝나지 않았어요. 다시 해 주세요';}
+  // 로그인 열쇠가 오래돼 새로 받아야 하는데 인터넷이 끊겼으면, 이 브라우저에 남은 이름표로 열어요
+  if(session)await afterLogin(session.user);else if(await offBoot(offUid()))return;else{showGate();if(AUTH_ERR)$('gErr').textContent='카카오 로그인이 끝나지 않았어요. 다시 해 주세요';}
   sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me){liveWipe();me=null;showGate();}});
 }
 
@@ -10193,6 +10277,7 @@ function liveMerge(d){
   LIVE={...LIVE,...d,slides:list,i,custom:!!LIVE.custom&&!fresh};liveHold=false;liveBuild();liveNow();liveKeepSoon();
 }
 function liveUI(){
+  offLive(!!LIVE);
   const on=!!LIVE,open=on&&liveWin&&!liveWin.closed;if(on){rmLiveOn();if(!obsChecked)obsInfo();if(store.get('lvAll',false)&&!allOn())allSet(true);}else if(allT){clearInterval(allT);allT=0;}
   $('dlLive').lastElementChild.textContent=on?'ON AIR':'송출';
   $('rgLive').classList.toggle('live',on);$('dlLive').classList.toggle('resume',on&&!open);$('dlLive').title=on?(open?'송출 중 · 눌러서 조작 화면 열기':'송출 창이 닫혀 있어요 · 눌러서 이어가기'):'예배당 화면에 바로 띄우기';if(on&&!open)$('dlLive').lastElementChild.textContent='송출 이어가기';
