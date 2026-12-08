@@ -9,7 +9,7 @@ const socks=new Set();
 const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));
   if(q.url.startsWith('/config.js'))return r.end('window.HOGAM_CONFIG={SUPABASE_URL:"https://example.invalid",SUPABASE_ANON_KEY:"x"};');
   if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.statusCode=404;return r.end();}
-  let body=fs.readFileSync(f);if(NEW&&f.endsWith('index.html'))body=Buffer.from(String(body).replace('<title>','<meta name="hogam-test" content="new"><title>'));
+  let body=fs.readFileSync(f);if(NEW&&/(index|terms|privacy)\.html$/.test(f))body=Buffer.from(String(body).replace('<title>','<meta name="hogam-test" content="new"><title>'));
   r.setHeader('content-type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.json':'application/json'})[path.extname(f)]||'application/octet-stream');r.end(body);});
 srv.on('connection',s=>{socks.add(s);s.on('close',()=>socks.delete(s));});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${srv.address().port}/index.html`;
@@ -40,6 +40,10 @@ try{
   is('오프라인 가방(sw.js)이 이 화면을 맡음',await until(`navigator.serviceWorker.controller`,15000));
   is('앱 화면·config·로그인 도구를 받아 둠',await until(`(await caches.match(new URL('index.html',location.href).href))&&(await caches.match(new URL('config.js',location.href).href))&&(await caches.match(document.querySelector('script[src*="supabase-js"]').src))`,15000));
   is('기본 배경 목록·개역한글도 받아 둠',await until(`(await caches.match(new URL('brand/bg/list.json',location.href).href))&&(await caches.match(new URL('brand/krv.json',location.href).href))`,15000));
+
+  await ev(`await fetch('terms.html')`);NEW=true;
+  is('약관은 새것을 먼저 받음 (전에 본 사람도 바뀐 약관을 바로 봄)',await ev(`return (await (await fetch('terms.html')).text()).includes('hogam-test')`));
+  NEW=false;
 
   // 2. 서버에 못 닿을 때 이름표로 들어감 (로그인 열쇠가 만료돼도)
   await ev(PAST);await reload();
@@ -85,4 +89,4 @@ try{
   if(errs.length)console.log('  오류:',errs.slice(0,5));
 }catch(e){bad++;console.log('멈춤:',e.message);}
 console.log(`\n통과 ${ok} · 실패 ${bad}`);
-ch.kill();srv.close();fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);
+ch.kill();srv.close();fs.rmSync(tmp,{recursive:true,force:true,maxRetries:10,retryDelay:300});process.exit(bad?1:0);
