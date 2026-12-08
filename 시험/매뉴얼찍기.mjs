@@ -109,6 +109,11 @@ try{
   await cap('live','OBS로 방송한다면 OBS 단추를 눌러요','#lvObs',1178,'#livebox');
   await ev(`$('lvObs').click();await new Promise(r=>setTimeout(r,300));$('obsNew').click();await new Promise(r=>setTimeout(r,500));$('obsUrl').value='https://yhyunglim-commits.github.io/Hogam-slide/obs.html#t=Ab3dEf7hIj9kLm1nOp2qRs4tUv6wXy8z';document.activeElement.blur();return 1`); // 사진엔 실제 사이트 주소 모양으로
   await cap('live','주소를 복사해 OBS 브라우저 소스에 넣어요','#obsCopy',560,'#obsDlg');
+  // 12-08 호감: 긴급 문자 · 장면 · 단축키(Stream Deck)
+  await ev(`$('obsDlg').close();document.activeElement.blur();return 1`);await z(300);
+  await cap('live','찬양 중에도 긴급 문자로 안내 띠를 띄워요 (차량 이동·부모님 호출)','#lvAlert',1178,'#livebox');
+  await cap('live','예배 전·찬양·설교·예배 후 장면을 한 번에 바꿔요','#lvScene',1178,'#livebox');
+  await cap('live','키보드·Stream Deck: → 다음 · B 검은 화면 · L 로고 · C 자막 지우기 · A 긴급 문자','.lvkeys',1178,'#livebox');
   fs.writeFileSync(path.join(DIR,'list.json'),JSON.stringify(M,null,1));
 }catch(e){console.log('멈춤',e.message);process.exitCode=1;}
 ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(process.exitCode||0);
