@@ -60,6 +60,11 @@ const SCAN=`(root)=>{const out=new Map();const add=(k,el,d)=>{const key=k+' · '
       // 5) 잘리는 칸(스크롤 아님) 안의 글
       if(/(hidden|clip)/.test(cs.overflowX)&&!ell&&el.scrollWidth>el.clientWidth+2)add('글자 잘림(칸)',el,'"'+txt(el)+'" '+(el.scrollWidth-el.clientWidth)+'px');
     }
+    // 5-1) 단추 글이 두 줄로 (안에 작은 글(span)이 있어도: '개역한글/넣기' 같은 것)
+    if(el.matches('button,.btn,a.btn')&&!el.querySelector('b,small,strong,div,p,br,img,canvas')&&!el.closest('.cwk,.lcard .cpick3,.iadd')){const lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.3,t=(el.innerText||'').trim();
+      if(t&&!t.includes('\\n')&&t.length<=24){const rg=document.createRange(),tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),tops=[];let nd;
+        while((nd=tw.nextNode())){if(!nd.data.trim()||nd.parentElement.closest('i,svg,kbd,[aria-hidden=true],.sr'))continue;rg.selectNodeContents(nd);for(const q of rg.getClientRects())if(q.width>1)tops.push(q.top);}
+        if(tops.length>1&&Math.max(...tops)-Math.min(...tops)>(parseFloat(cs.fontSize)*.9))add('단추 글이 두 줄로',el,'"'+t+'"');}}
     // 6) 단추가 다른 것에 가려짐
     if(el.matches('button,a.btn,label.btn,[role=tab]')&&r.width>6&&r.height>6&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth){
       const x=r.left+r.width/2,y=r.top+r.height/2;
@@ -102,7 +107,11 @@ const VIEWS=[
   ['배경 고르기',`setPage('slides');await W(500);bgOpen(0,'song');await W(600);return 1`,'#bgDlg'],
   ['테마 고르기',`setPage('slides');await W(500);thOpen();await W(600);return 1`,'#thDlg'],
   ['송출',`setPage('slides');await W(800);$('dlLive').click();await W(800);if(!$('lvStart').disabled)$('lvStart').click();await W(1500);return 1`,'#livebox'],
-  ['리모컨',`rmOpen();await W(800);return 1`,'#rmbox'],
+  ['리모컨',`rmOpen();await W(800);rmGot({src:'pc1',on:true,seq:Date.now()*100,off:false,open:true,name:'12월 13일 주일예배',i:3,n:8,black:false,clear:false,list:[['a',1,0],['b',2,1],['c',3,2],['d',4,2],['e',5,3],['f',6,4],['g',7,5],['h',8,6]],groups:['주일 2부 예배','예배로 부름','나 같은 죄인 살리신','사도신경','요한복음 3장 16-18절','이처럼 사랑하사','축도'],tags:['표지','순서','찬양 1','고백문','설교 본문','설교 제목','순서'],alib:['12가 3456 차량 이동 부탁드립니다'],alert:null,cur:{t:'나 같은 죄인 살리신',img:'',h:4,say:'나 같은 죄인 살리신\\n주 은혜 놀라워'},next:{t:'사도신경',img:'',h:5,say:''}});await W(300);return 1`,'#rmbox'],
+  ['리모컨 긴급 문자',`rmOpen();await W(800);rmGot({src:'pc1',on:true,seq:Date.now()*100,off:false,open:true,name:'12월 13일 주일예배',i:3,n:8,black:false,clear:false,list:[['a',1,0],['b',2,1],['c',3,2],['d',4,2],['e',5,3],['f',6,4],['g',7,5],['h',8,6]],groups:['주일 2부 예배','예배로 부름','나 같은 죄인 살리신','사도신경','요한복음 3장 16-18절','이처럼 사랑하사','축도'],tags:['표지','순서','찬양 1','고백문','설교 본문','설교 제목','순서'],alib:['12가 3456 차량 이동 부탁드립니다'],alert:null,cur:{t:'나 같은 죄인 살리신',img:'',h:4,say:'나 같은 죄인 살리신\\n주 은혜 놀라워'},next:{t:'사도신경',img:'',h:5,say:''}});await W(300);$('rmAlB').click();await W(300);return 1`,'#rmbox'],
+  ['무대 진행표',`rmOpen();await W(600);stSet(true);rmGot({src:'pc1',on:true,seq:Date.now()*100,off:false,open:true,name:'12월 13일 주일예배',i:3,n:8,black:false,clear:false,list:[['a',1,0],['b',2,1],['c',3,2],['d',4,2],['e',5,3],['f',6,4],['g',7,5],['h',8,6]],groups:['주일 2부 예배','예배로 부름','나 같은 죄인 살리신','사도신경','요한복음 3장 16-18절','이처럼 사랑하사','축도'],tags:['표지','순서','찬양 1','고백문','설교 본문','설교 제목','순서'],alib:['12가 3456 차량 이동 부탁드립니다'],alert:null,cur:{t:'나 같은 죄인 살리신',img:'',h:4,say:'나 같은 죄인 살리신\\n주 은혜 놀라워'},next:{t:'사도신경',img:'',h:5,say:''}});stPlanSet(true);await W(600);return 1`,'#rmbox'],
+  ['긴급 문자 창',`setPage('slides');await W(800);$('dlLive').click();await W(800);if(!$('lvStart').disabled)$('lvStart').click();await W(1500);$('lvAlert').click();await W(400);$('alTx').value='12가 3456 차량 이동 부탁드립니다';$('alTx').dispatchEvent(new Event('input'));return 1`,'#alDlg'],
+  ['송출 긴급 띠·로고',`setPage('slides');await W(800);$('dlLive').click();await W(800);if(!$('lvStart').disabled)$('lvStart').click();await W(1500);alertShow('○○ 어린이 부모님, 영아부실로 와 주세요','bottom',0);liveLogoTog(true);await W(600);return 1`,'#livebox'],
   ['무대 화면',`rmOpen();await W(600);stSet(true);await W(600);return 1`,'#rmbox'],
 ];
 const SIZES=[[1440,900],[1280,720],[1024,768],[768,1024],[390,844]].filter(([w])=>!process.env.SIZE||String(w)===process.env.SIZE);
