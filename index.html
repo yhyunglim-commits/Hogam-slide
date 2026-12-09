@@ -2785,7 +2785,7 @@ body:has(#livebox.on) #offBar{visibility:hidden} /* 송출 화면에서는 위 '
 .lvst.on{height:36px;box-sizing:border-box;padding:0 16px;gap:7px;font-size:14px;animation:onair 1.2s ease-in-out infinite;flex:none}
 .lvst:not(.on){white-space:nowrap;font-size:13px}
 /* 가운데: 왼쪽 현재 크게 · 오른쪽 다음·순서 */
-.lvwork{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,26%);gap:22px;padding:12px 22px 10px;min-height:0}
+.lvwork{display:grid;grid-template-columns:minmax(0,1fr) max(190px,min(26%,calc((100vh - 340px)*.66)));gap:22px;padding:12px 22px 10px;min-height:0}
 .lvcur{display:flex;flex-direction:column;min-height:0;min-width:0}
 .lvmeta{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .lvclk{font:600 24px var(--sans);font-variant-numeric:tabular-nums;color:var(--text)}
@@ -2808,6 +2808,9 @@ body:has(#livebox.on) #offBar{visibility:hidden} /* 송출 화면에서는 위 '
 .lvorder button:hover{background:var(--sunken)}.lvorder button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lvorder button.now{background:rgba(229,37,42,.18);color:var(--text);font-weight:700}.lvorder button.now:before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--bad)}
 .lvorder button.nx{color:var(--text)}
+/* 12-09: 낮은 화면에서 다음 장 칸이 좁아지면 순서 이름을 두 줄로 (구분 위 · 제목 아래) */
+.lvside{container-type:inline-size}
+@container (max-width:240px){.lvorder button{flex-wrap:wrap;gap:0 8px;padding:6px 8px}.lvorder .stag{flex:1 1 calc(100% - 20px);min-width:0}.lvorder button span{flex:1 1 100%}}
 .lvorder .stag{flex:none;font-style:normal;font-size:11px;font-weight:700;color:var(--text3);min-width:58px}
 .lvtop{grid-row:1}#lvGone{grid-row:2}#lvChg{grid-row:3}.lvwork{grid-row:4} /* 숨은 알림 칸이 있어도 가운데가 남은 높이를 다 써요 */
 .lvkeys{margin:auto 0 0;font-size:11.5px}.lvkeys .btn{margin-left:6px}
@@ -2818,6 +2821,10 @@ body:has(#livebox.on) #offBar{visibility:hidden} /* 송출 화면에서는 위 '
 .lvgrid button span{display:flex;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.lvgrid button em{font-style:normal;font-weight:700;color:var(--text3);overflow:hidden;text-overflow:ellipsis}
 .lvgrid button.gs{margin-left:10px}.lvgrid button.gs:before{content:'';position:absolute;left:-12px;top:4px;height:calc(100% - 28px);width:2px;border-radius:1px;background:var(--line2,#3a3a3c)}
 .lvgrid button[aria-current=true] img{outline:3px solid var(--bad);outline-offset:2px}.lvgrid button[aria-current=true] span{color:var(--text);font-weight:700}
+/* 12-09 낮은 노트북 화면(높이 800 아래): 아래 띠와 '모든 화면' 칸을 줄여 지금 장을 크게 */
+@media (max-height:800px) and (min-width:901px){.lvgrid{padding:8px 22px}.lvgrid button{width:150px}.lvgrid img{margin-bottom:4px}}
+.lvwork.allon{grid-template-columns:minmax(0,1fr) max(150px,min(26%,calc((100vh - 340px - 22vh)*.66)))}
+.lvwork.allon .lvat{max-height:15vh}.lvwork.allon .lvall{gap:10px;padding-bottom:8px}.lvwork.allon .lvall figcaption{margin-top:4px}.lvwork.allon .lvall figcaption .btn{min-height:28px;padding:2px 10px}
 .lvgrid button.drag{opacity:.4}.lvgrid button.dropL{box-shadow:-5px 0 0 var(--pri)}.lvgrid button.dropR{box-shadow:5px 0 0 var(--pri)}
 @media (max-width:900px){.livebox{overflow:auto;grid-template-rows:auto auto auto auto auto}.lvwork{grid-template-columns:1fr}.lvside{border-left:0;padding-left:0}.lvstage{container-type:normal}.lvstage canvas{width:100%}.lvtop{flex-wrap:wrap}.lvtop h2{max-width:none}}
 .lvscreens{display:grid;gap:6px;margin:10px 0}
@@ -2825,6 +2832,13 @@ body:has(#livebox.on) #offBar{visibility:hidden} /* 송출 화면에서는 위 '
 /* 모든 화면 (12-05) */.lvwork.allon{grid-template-rows:auto minmax(0,1fr)}.lvall{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .lvall figure{margin:0;min-width:0}.lvat{position:relative;aspect-ratio:16/9;max-height:20vh;margin:0 auto;background:#000;border-radius:6px;overflow:hidden}.lvat canvas,.lvat img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.lvat p{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:12px;line-height:1.5;color:#aeaeb2}.lvat p:empty{display:none}
 .lvat.chk{background:#2a2a2e repeating-conic-gradient(#3a3a40 0 25%,transparent 0 50%) 0 0/16px 16px}.lvat.stg{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px}.lvat.stg p{position:static;display:block;padding:0;white-space:pre-line;overflow:hidden}.lvat.stg .sn{color:#fff;font-size:13px;font-weight:700;max-height:70%}.lvat.stg .sx{color:#8e8e93;font-size:10px;max-height:25%}
+/* 12-09: 무대 칸 글이 줄 가운데서 잘리지 않게 줄 수로 끊고 … */
+.lvat.stg .sn,.lvat.stg .sx{display:-webkit-box;-webkit-box-orient:vertical;max-height:none;line-height:1.45}.lvat.stg .sn{-webkit-line-clamp:3}.lvat.stg .sx{-webkit-line-clamp:2}
+.lvwork.allon .lvat.stg .sn{-webkit-line-clamp:2}.lvwork.allon .lvat.stg .sx{-webkit-line-clamp:1}
+#lvBlack[aria-pressed=true] kbd{color:rgba(255,255,255,.72)}
+@media (max-height:800px) and (min-width:901px){.lvwork.allon .lvkeys{display:none}}
+/* 송출 화면이 떠 있는 동안 뒤 편집 화면의 스크롤 막대가 오른쪽에 비치지 않게 */
+html:has(#livebox.on),html:has(#livebox.on) body{overflow:hidden}
 .lvall figcaption{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;min-width:0}.lvall figcaption b{flex:none}.lvall figcaption span{flex:1;min-width:0;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lvall figcaption .btn{flex:none}
 @media (max-width:900px){.lvall{grid-template-columns:repeat(2,minmax(0,1fr))}}#lvDlg .lvrow{margin-top:16px}
 #lookBox #lookCtl>.rglive{position:sticky;right:-28px;z-index:3;justify-content:center;padding:0 14px;background:var(--ribbg,var(--surface))}
@@ -10688,7 +10702,9 @@ async function livePaint(){
 let obsOn=false,obsChecked=false,obsT=0,obsBusy=false,obsAgain=false,obsSent,obsFailAt=0;const obsPng=new Map();
 const obsKey=()=>'hogam_obs_'+CH,obsAdmin=()=>!!(me&&me.role==='admin');
 const obsUrlOf=t=>location.origin+location.pathname.replace(/[^/]*$/,'')+'obs.html#t='+t;
-async function obsInfo(){if(!sb||!me||VIEW)return;obsChecked=true;try{const{data,error}=await sb.rpc('obs_link_info');if(error)throw error;obsOn=!!(data&&data.on);}catch(e){obsChecked=false;}obsUI();if(obsOn)obsSoon();}
+async function obsInfo(){if(!sb||!me||VIEW)return;obsChecked=true;const was=obsOn;try{const{data,error}=await sb.rpc('obs_link_info');if(error)throw error;obsOn=!!(data&&data.on);}catch(e){obsChecked=false;}if(obsOn&&!was)obsSent=undefined;obsUI();if(obsOn)obsSoon();}
+// 송출 중인데 주소가 없으면 30초마다 다시 물어요: 다른 컴퓨터(관리자 노트북)에서 주소를 만들어도 이 컴퓨터가 알아서 올리기 시작해요
+setInterval(()=>{if(LIVE&&!obsOn&&!VIEW&&sb&&me)obsInfo();},30000);
 function obsUI(){$('lvObs').setAttribute('aria-pressed',obsOn);$('lvObsT').textContent=obsOn?'OBS 연결됨':'OBS';}
 const obsData=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b);});
 // 너무 크면(글자가 아주 많은 장) 1280으로 줄여 보내요. 서버 한도(약 2MB)를 넘지 않게
@@ -10701,7 +10717,9 @@ function obsSoon(){if(!obsOn)return;clearTimeout(obsT);obsT=setTimeout(obsSend,4
 // 검은 화면·자막만 지우기·송출 끝이면 비워요. 초록 배경이어도 글자는 보내요
 async function obsSend(){if(!obsOn||!sb)return;if(obsBusy){obsAgain=true;return;}obsBusy=true;
   try{const m=LIVE?liveMode():'black',s=LIVE&&LIVE.slides[LIVE.i],png=s&&!s.blank&&(m==='full'||m==='green')?await obsPngOf(s):null;
-    if(png!==obsSent){const{error}=await sb.rpc('obs_push',{p_png:png});if(error)throw error;obsSent=png;}}
+    if(png!==obsSent){const{data,error}=await sb.rpc('obs_push',{p_png:png});if(error)throw error;
+      if(data==null){obsOn=false;obsSent=undefined;obsUI();if($('obsDlg').open)obsDraw();return;} // 다른 컴퓨터에서 주소를 끊었어요
+      obsSent=png;}}
   catch(e){if(Date.now()-obsFailAt>30000){obsFailAt=Date.now();toast('OBS로 보내지 못했어요. 인터넷을 확인해 주세요');}setTimeout(obsSoon,3000);}
   finally{obsBusy=false;if(obsAgain){obsAgain=false;obsSoon();}}}
 function obsDraw(){const ad=obsAdmin(),u=obsOn?localStorage.getItem(obsKey()):null;

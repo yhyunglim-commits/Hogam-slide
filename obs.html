@@ -31,15 +31,18 @@ let seq=-1,cur=document.getElementById('a'),nxt=document.getElementById('b'),fai
 async function pull(){
   let wait=3000;
   try{
-    const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/obs_pull',{method:'POST',cache:'no-store',headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:'Bearer '+CFG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:T,p_seq:seq})});
-    const d=r.ok?await r.json():null;
+    // 와이파이가 반쯤 끊기면 대답이 영영 안 올 수 있어요 → 6초 넘으면 끊고 다시 물어요
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);
+    const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/obs_pull',{method:'POST',cache:'no-store',signal:ac.signal,headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:'Bearer '+CFG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:T,p_seq:seq})});
+    clearTimeout(to);const to2=setTimeout(()=>ac.abort(),20000); // 그림(수백 KB)은 느린 인터넷이면 오래 걸려도 받게
+    const d=r.ok?await r.json().finally(()=>clearTimeout(to2)):(clearTimeout(to2),null);
     if(!d)throw new Error(r.status);
     fails=0;
     if(!d.ok){show(null);say('이 주소는 끊겼어요. 호감슬라이드 송출 화면에서 새 OBS 주소를 받아 주세요');setTimeout(pull,10000);return;}
     if(!d.same){seq=d.seq;await show(d.png||null);}
     wait=shown?300:1000; // 송출 중이 아니거나 검은 화면이면 1초마다
     say(shown?'연결됨 · 송출 중인 글자가 보여요':'연결됨 · 송출을 시작하면 글자가 나와요');
-  }catch(e){fails++;wait=Math.min(10000,1000*fails);say('서버에 닿지 않아요. 인터넷을 확인해 주세요');}
+  }catch(e){fails++;wait=Math.min(5000,1000*fails);say('서버에 닿지 않아요. 인터넷을 확인해 주세요');}
   setTimeout(pull,wait);
 }
 // 다음 그림을 다 읽은 뒤 바꿔서 깜빡이지 않게
@@ -49,7 +52,10 @@ async function show(png){
   nxt.src=png;try{await nxt.decode();}catch(e){}
   nxt.classList.add('on');cur.classList.remove('on');[cur,nxt]=[nxt,cur];shown=png;
 }
-if(!T||!CFG.SUPABASE_URL)say('주소가 올바르지 않아요. 호감슬라이드에서 OBS 주소를 다시 복사해 주세요');else pull();
+// 컴퓨터를 켜자마자 OBS가 먼저 떠서 설정 파일(config.js)을 못 받았으면 5초 뒤 이 화면을 다시 불러요
+if(!T)say('주소가 올바르지 않아요. 호감슬라이드에서 OBS 주소를 다시 복사해 주세요');
+else if(!CFG.SUPABASE_URL){say('서버에 닿지 않아요. 인터넷을 확인해 주세요');setTimeout(()=>location.reload(),5000);}
+else pull();
 </script>
 </body>
 </html>
