@@ -3084,6 +3084,173 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 .stplan li.next{background:#1c1c1e}
 .stplan li.empty{display:block;text-align:center;color:#8e8e93;padding:10vh 0}
 @media (max-width:600px){.stplan li{grid-template-columns:1.6em 1fr auto;gap:.5em .7em;padding:1.2vh .9em}.stplan li .tg{grid-column:2;grid-row:1}.stplan li b{grid-column:2;grid-row:2}.stplan li .ct{grid-column:3;grid-row:2}.stplan li em{grid-column:3;grid-row:1}.stplan li .no{grid-row:1/span 2}}
+
+/* ===== 첫 화면 아래 소개 (12-09 호감) =====
+   색: 밤(첫 화면 그대로) → 종이(맑은 회백) → 예배당(검정) → 종이. 글꼴은 앱과 같은 Pretendard를 크게.
+   가장 공들인 곳: 송출 장면(송출 화면이 예배당 스크린으로 커짐). 나머지는 조용하게.
+   움직임은 스크롤을 따라와요 (#gate가 스크롤 칸). 동작 줄이기를 켠 분은 움직임 없이 다 보여요 */
+#gate{--gl-night:#0C0C10;--gl-paper:#F3F5F8;--gl-white:#FFFFFF;--gl-ink:#15171C;--gl-sub:#555C69;--gl-mute:#8D94A0;--gl-blue:#3586F7;--gl-red:#FF3B30;--gl-green:#30D158}
+#gate .gl-cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:10px 14px 10px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#D9D7E4;font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer;z-index:2}
+#gate .gl-cue svg{width:18px;height:18px;animation:glbob 1.8s ease-in-out infinite}
+#gate .gl-cue:hover{background:rgba(255,255,255,.1)}
+@keyframes glbob{50%{transform:translateY(3px)}}
+#gate:is([data-v=pick],[data-v=free],[data-v=join],[data-v=setup]) :is(.gl-land,.gl-cue){display:none}
+.gl-land{position:relative;color:var(--gl-ink);font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:break-word}
+.gl-land img{display:block;max-width:100%;height:auto}
+.gl-in{width:min(1180px,100% - 2*clamp(24px,5vw,72px));margin:0 auto}
+.gl-h{margin:0;font-size:clamp(34px,5vw,68px);line-height:1.16;font-weight:800;letter-spacing:-.04em}
+.gl-sub{margin:18px 0 0;max-width:34em;font-size:clamp(17px,1.5vw,20px);line-height:1.65;color:var(--gl-sub);font-weight:500}
+.gl-pin{position:relative}
+.gl-stick{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+
+/* 1. 주일 아침 (밤): 글자가 스크롤을 따라 하나씩 밝아지고, 60이 5로 */
+.gl-say{height:260vh;background:var(--gl-night);color:#fff}
+.gl-say .gl-stick{display:grid;align-content:center;justify-items:start;padding:0 clamp(24px,8vw,140px);gap:28px}
+.gl-saytx{margin:0;max-width:16em;font-size:clamp(30px,4.6vw,64px);line-height:1.3;font-weight:800;letter-spacing:-.035em;color:#3B3A47}
+.gl-saytx .w{transition:color .25s}.gl-saytx .w.on{color:#fff}
+.gl-five{position:absolute;right:clamp(24px,7vw,120px);bottom:12vh;margin:0;display:flex;align-items:baseline;gap:.08em;font-weight:800;letter-spacing:-.05em;line-height:1;color:#fff;opacity:var(--five,0);transform:translateY(calc((1 - var(--five,0))*40px))}
+.gl-five b{font-size:clamp(120px,18vw,280px);font-variant-numeric:tabular-nums}
+.gl-five span{font-size:clamp(36px,5vw,72px)}
+.gl-fivetx{margin:0;font-size:clamp(22px,2.4vw,32px);font-weight:700;letter-spacing:-.02em;opacity:var(--five,0)}
+.gl-fivetx b{color:var(--gl-blue)}
+.gl-fivetx small{display:block;margin-top:10px;font-size:14px;font-weight:500;color:#8E8C9C;letter-spacing:0}
+
+/* 2. 주보 사진 한 장이면 (종이가 위로 올라오며 밝아짐) */
+.gl-steps{position:relative;z-index:1;margin-top:-6vh;padding:clamp(80px,12vh,140px) 0 clamp(60px,10vh,120px);background:var(--gl-paper);border-radius:40px 40px 0 0}
+.gl-stepgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);margin-top:clamp(32px,6vh,72px)}
+.gl-steplist{list-style:none;margin:0;padding:0}
+.gl-step{min-height:78vh;display:flex;flex-direction:column;justify-content:center;opacity:.38;transition:opacity .4s}
+.gl-step.on{opacity:1}
+.gl-no{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gl-ink);color:#fff;font-weight:700;font-size:15px;margin-bottom:18px}
+.gl-step h3{margin:0;font-size:clamp(24px,2.4vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.3}
+.gl-step p{margin:12px 0 0;font-size:18px;line-height:1.65;color:var(--gl-sub);max-width:24em}
+.gl-stepimg{display:none!important}
+.gl-frame{position:sticky;top:12vh;height:76vh;display:flex;align-items:center}
+.gl-win{width:100%;border-radius:18px;overflow:hidden;background:#1A1A1E;box-shadow:0 40px 80px -30px rgba(20,30,60,.45),0 0 0 1px rgba(0,0,0,.06)}
+.gl-winbar{display:flex;align-items:center;gap:7px;height:38px;padding:0 16px;background:#202024;color:#8E8C9C;font-size:12.5px;font-weight:600}
+.gl-winbar i{width:11px;height:11px;border-radius:50%;background:#3A3A40}.gl-winbar span{margin-left:10px}
+.gl-shots{position:relative;aspect-ratio:2160/1260}
+.gl-shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.03);transition:opacity .6s,transform .9s cubic-bezier(.2,.7,.2,1)}
+.gl-shots img.on{opacity:1;transform:none}
+
+/* 3. 송출: 송출 화면이 예배당 스크린처럼 화면 가득 커져요 */
+.gl-live{height:340vh;background:var(--gl-paper)}
+.gl-live .gl-stick{background:color-mix(in srgb,#000 calc(var(--dark,0)*100%),var(--gl-paper))}
+.gl-livehead{position:absolute;left:0;right:0;top:clamp(40px,8vh,88px);text-align:center;opacity:calc(1 - var(--z,0)*2.2);transform:translateY(calc(var(--z,0)*-40px))}
+.gl-livehead .gl-sub{margin:14px auto 0}
+.gl-zoom{position:absolute;left:50%;top:50%;width:min(1180px,92vw,(100vh - 40px)*1.684);aspect-ratio:2560/1520;transform:translate(-50%,calc(-50% + (1 - var(--z,0))*22vh)) scale(calc(.58 + var(--z,0)*.42));border-radius:calc(22px - var(--z,0)*22px);overflow:hidden;background:#111;box-shadow:0 50px 100px -40px rgba(0,0,0,.5)}
+.gl-zoom img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 송출 화면 속 '지금 슬라이드'(가로 9.8~62.5%, 세로 19.5~69.2%)를 가운데로 당겨 1.9배 → 그 자리에서 예배당 화면으로 바꿔요 */
+.gl-z0{transform-origin:36.17% 44.34%;transform:translate(calc(var(--q,0)*13.83%),calc(var(--q,0)*5.66%)) scale(calc(1 + var(--q,0)*.898));opacity:calc(1 - var(--s1,0))}
+.gl-z1,.gl-z2{object-fit:contain!important;background:#000}
+.gl-z1{opacity:var(--s1,0)}.gl-z2{opacity:var(--s2,0)}
+.gl-caps{position:absolute;left:clamp(24px,6vw,96px);right:clamp(24px,6vw,96px);bottom:clamp(28px,7vh,64px);margin:0;padding:0;list-style:none;opacity:var(--capv,0)}
+.gl-caps li{position:absolute;left:0;bottom:0;width:max-content;max-width:100%;white-space:nowrap;padding:12px 18px;border-radius:14px;background:rgba(18,18,22,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:clamp(15px,1.5vw,19px);font-weight:700;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+.gl-caps li.on{opacity:1;transform:none}
+
+/* 4. 폰 (어두운 예배당 그대로) */
+.gl-phone{background:#000;color:#fff;padding:clamp(80px,16vh,180px) 0}
+.gl-phone .gl-sub{color:#A4A3B2}
+.gl-phonegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
+.gl-ticks{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:12px;font-size:17px;font-weight:600;color:#E4E3EC}
+.gl-ticks li{display:flex;align-items:center;gap:12px}
+.gl-ticks li::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--gl-red)}
+.gl-phones{position:relative;display:flex;justify-content:center;gap:clamp(14px,2vw,28px);padding:40px 0}
+.gl-ph{width:min(300px,46%);border-radius:36px;padding:8px;background:#1C1C1F;box-shadow:0 0 0 1px #2C2C30,0 40px 80px -30px rgba(0,0,0,.8);overflow:hidden}
+.gl-ph img{border-radius:29px}
+.gl-ph1{transform:translateY(var(--py1,40px))}.gl-ph2{transform:translateY(var(--py2,100px))}
+
+/* 5. 인터넷이 끊겨도 */
+.gl-off{height:240vh;background:#000;color:#fff}
+.gl-off .gl-stick{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,80px);align-items:center}
+.gl-off .gl-sub{color:#A4A3B2}
+.gl-offbox{border-radius:22px;background:#141417;box-shadow:0 0 0 1px #26262B;overflow:hidden}
+.gl-offbar{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #26262B;font-size:15px;font-weight:600}
+.gl-wifi{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#222227;color:var(--gl-green);transition:color .3s}
+.gl-wifi svg{width:20px;height:20px}
+.gl-cut{position:absolute;left:6px;right:6px;top:50%;height:2.4px;border-radius:2px;background:var(--gl-red);transform:rotate(-40deg) scaleX(var(--cut,0));transition:transform .3s}
+.gl-off.cut .gl-wifi{color:#6E6D78}
+.gl-net{color:#C9C8D3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gl-off.cut .gl-net{color:#FF8A82}
+.gl-chip{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:99px;border:1px solid #2F6B43;background:#0F2A19;color:#6BE38D;font-size:13.5px;white-space:nowrap}
+.gl-chip i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 rgba(107,227,141,.6);animation:glping 1.6s infinite}
+.gl-chip em{font-style:normal}
+@keyframes glping{70%{box-shadow:0 0 0 7px rgba(107,227,141,0)}100%{box-shadow:0 0 0 0 rgba(107,227,141,0)}}
+.gl-air{flex:none;padding:7px 12px;border-radius:9px;background:var(--gl-red);color:#fff;font-size:13px;font-weight:800;letter-spacing:.08em}
+.gl-offslides{position:relative;aspect-ratio:16/9;overflow:hidden;background:radial-gradient(120% 90% at 70% 30%,#5f86b8,#2b4a7a 60%,#1d3257)}
+.gl-ostrip{position:absolute;inset:0}
+.gl-ostrip span{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(20px,2.6vw,34px);font-weight:800;color:#fff;letter-spacing:-.02em;opacity:0;animation:glfade 9.6s infinite}
+.gl-ostrip span:nth-child(2){animation-delay:1.6s}.gl-ostrip span:nth-child(3){animation-delay:3.2s}.gl-ostrip span:nth-child(4){animation-delay:4.8s}.gl-ostrip span:nth-child(5){animation-delay:6.4s}.gl-ostrip span:nth-child(6){animation-delay:8s}
+@keyframes glfade{0%,1%{opacity:0;transform:translateY(8px)}4%,15%{opacity:1;transform:none}17%,100%{opacity:0}}
+
+/* 6. 작은 것까지 */
+.gl-small{background:var(--gl-paper);padding:clamp(100px,16vh,180px) 0 clamp(40px,8vh,80px);border-radius:40px 40px 0 0;margin-top:-40px;position:relative;z-index:1}
+.gl-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,80px);align-items:center;margin-top:clamp(56px,10vh,110px)}
+.gl-rowtx h3,.gl-pair h3{margin:0;font-size:clamp(22px,2.2vw,30px);font-weight:800;letter-spacing:-.03em;line-height:1.3}
+.gl-rowtx p,.gl-pair p{margin:12px 0 0;font-size:17.5px;line-height:1.7;color:var(--gl-sub);max-width:26em}
+.gl-demo{border-radius:24px;background:var(--gl-white);padding:clamp(22px,3vw,36px);box-shadow:0 1px 0 rgba(0,0,0,.04),0 24px 48px -32px rgba(30,40,70,.35)}
+.gl-input{display:flex;align-items:center;height:56px;padding:0 18px;border-radius:14px;border:2px solid var(--gl-blue);font-size:20px;font-weight:700}
+.gl-caret{width:2px;height:24px;margin-left:2px;background:var(--gl-blue);animation:glblink 1s steps(1) infinite}
+@keyframes glblink{50%{opacity:0}}
+.gl-verse{margin-top:18px;font-size:16.5px;line-height:1.85;color:#2C3038;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
+.gl-verse b{color:var(--gl-blue);margin-right:6px;font-size:13px}
+.gl-refdemo.done .gl-verse{opacity:1;transform:none}
+.gl-formdemo{display:grid;gap:10px}
+.gl-formdemo div{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:12px}
+.gl-formdemo span{font-size:14px;font-weight:700;color:var(--gl-sub)}
+.gl-formdemo i,.gl-formdemo b{display:block;padding:13px 14px;border-radius:12px;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl-formdemo i{font-style:normal;border:1.5px solid #E1E4EA;color:#A6ACB6}
+.gl-formdemo b{font-weight:600;border:1.5px dashed #B9C3D3;color:#3A3F48}
+@media (max-width:400px){.gl-formdemo div{grid-template-columns:4.4em minmax(0,1fr);gap:8px}.gl-formdemo i,.gl-formdemo b{font-size:14.5px;padding:12px;white-space:normal;text-overflow:clip}}
+.gl-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gl-keys div{display:grid;justify-items:center;gap:10px;text-align:center}
+.gl-keys kbd{display:grid;place-items:center;width:100%;max-width:84px;aspect-ratio:1;border-radius:18px;background:#F1F3F7;box-shadow:inset 0 -4px 0 #D9DEE6,0 1px 0 #C9CFD9;font-family:inherit;font-size:clamp(22px,2.4vw,30px);font-weight:800;line-height:1;color:var(--gl-ink);border:0;padding:0;min-width:0;height:auto}
+.gl-keys span{font-size:14px;font-weight:600;color:var(--gl-sub)}
+.gl-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);margin-top:clamp(64px,12vh,120px);padding-top:clamp(40px,6vh,64px);border-top:1px solid #DFE3EA}
+.gl-rev{opacity:0;transform:translateY(36px);transition:opacity .8s,transform .9s cubic-bezier(.2,.7,.2,1)}
+.gl-rev.in{opacity:1;transform:none}
+
+/* 7. 마무리 */
+.gl-end{background:var(--gl-paper);padding:clamp(80px,14vh,160px) 0 clamp(100px,16vh,180px);text-align:center}
+.gl-end .gl-sub{margin-left:auto;margin-right:auto}
+.gl-endbtns{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:36px}
+#gate .gl-kakao{display:inline-flex;width:min(400px,100%);height:58px;border-radius:14px;font-size:17px}
+.gl-codebtn{border:0;background:none;padding:10px 14px;min-height:44px;font-family:inherit;font-size:15px;font-weight:600;color:var(--gl-sub);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.gl-codebtn:hover{color:var(--gl-ink)}
+.gl-land :focus-visible,#gate .gl-cue:focus-visible{outline:3px solid var(--gl-blue);outline-offset:3px}
+
+/* 폰·태블릿 */
+@media (max-width:900px){
+  #gate .gl-cue{position:static;transform:none;margin:8px auto 28px;display:flex;width:max-content}
+  .gl-say{height:220vh}
+  .gl-five{position:static;opacity:var(--five,0)}
+  .gl-stepgrid{grid-template-columns:1fr}
+  .gl-frame{display:none}
+  .gl-step{min-height:0;opacity:1;margin-bottom:56px}
+  .gl-stepimg{display:block!important;margin-top:24px;border-radius:14px;box-shadow:0 24px 48px -28px rgba(20,30,60,.5)}
+  .gl-live{height:280vh}
+  .gl-zoom{width:94vw}
+  .gl-caps li{white-space:normal}
+  .gl-air{display:none}
+  .gl-phonegrid{grid-template-columns:1fr}
+  .gl-ph{width:min(220px,44%)}
+  .gl-off{height:auto}
+  .gl-off .gl-stick{position:static;height:auto;grid-template-columns:1fr;padding:clamp(80px,14vh,140px) 0}
+  .gl-row{grid-template-columns:1fr;gap:24px}
+  .gl-pair{grid-template-columns:1fr}
+  .gl-keys{gap:8px}
+}
+/* 동작 줄이기: 고정·확대 없이 마지막 모습 그대로 */
+@media (prefers-reduced-motion:reduce){
+  .gl-pin,.gl-say,.gl-live,.gl-off{height:auto!important}
+  .gl-stick{position:static;height:auto;overflow:visible}
+  .gl-say .gl-stick{padding:120px clamp(24px,8vw,140px)}.gl-saytx .w{color:#fff}.gl-five,.gl-fivetx{opacity:1;transform:none;position:static}
+  .gl-livehead{position:static;padding:100px 24px 32px;opacity:1;transform:none}
+  .gl-zoom{position:relative;left:auto;top:auto;transform:none;margin:0 auto;border-radius:16px}
+  .gl-z0{opacity:1;transform:none}.gl-z1,.gl-z2{display:none}.gl-caps{position:static;opacity:1;padding:24px;display:grid;gap:8px}.gl-caps li{position:static;opacity:1;transform:none}
+  .gl-ph1,.gl-ph2{transform:none}.gl-rev{opacity:1;transform:none}
+  .gl-ostrip,.gl-ostrip span,.gl-chip i,.gl-caret,#gate .gl-cue svg{animation:none}.gl-ostrip span:first-child{opacity:1}
+  .gl-shots img{transition:none}.gl-refdemo .gl-verse{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
@@ -3495,6 +3662,102 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <p lang="en">Designed &amp; built by HOGAM (hogamcommunity) · © 2026 HOGAM. All rights reserved.</p>
     <p>호감슬라이드의 저작권 및 지식재산권은 호감에 있습니다.</p>
   </footer>
+  <button class="gl-cue" id="glCue" type="button">아래에서 더 알아보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+ </div>
+
+ <!-- ===== 첫 화면 아래 소개 (12-09 호감): 스크롤하면 장면이 바뀌어요. 사진은 brand/intro · brand/first (시험/소개찍기.mjs) ===== -->
+ <div class="gl-land" id="gLand" role="region" aria-label="호감슬라이드 소개">
+  <section class="gl-say gl-pin" data-pin="say" aria-label="주일 아침">
+   <div class="gl-stick">
+    <p class="gl-saytx" id="glSay">주일 아침마다 가사를 옮겨 적고, 한 줄 한 줄 나누고, 슬라이드를 만들던 한 시간.</p>
+    <p class="gl-five" aria-hidden="true"><b id="glMin">60</b><span>분</span></p>
+    <p class="gl-fivetx">이제 <b>5분</b>이면 돼요.<small>실제로 쓰는 교회에서 들은 이야기예요.</small></p>
+   </div>
+  </section>
+
+  <section class="gl-steps" aria-labelledby="glStepsT">
+   <div class="gl-in">
+    <h2 class="gl-h" id="glStepsT">주보와 악보 사진이면<br>예배가 만들어져요</h2>
+    <div class="gl-stepgrid">
+     <ol class="gl-steplist">
+      <li class="gl-step" data-step="0"><span class="gl-no">1</span><h3>주보와 악보를 사진으로 넣어요</h3><p>주보 한 장, 악보 몇 장이면 충분해요. PDF나 찬양 PPT를 넣어도 돼요.</p><img class="gl-stepimg" data-src="brand/first/helper.webp" alt="" width="2160" height="1260"></li>
+      <li class="gl-step" data-step="1"><span class="gl-no">2</span><h3>AI가 가사를 읽고 줄을 나눠요</h3><p>악보에서 가사를 읽어 한 장에 두 줄씩 슬라이드로 만들어요. 고칠 곳만 고치면 끝이에요.</p><img class="gl-stepimg" data-src="brand/first/song.webp" alt="" width="2160" height="1260"></li>
+      <li class="gl-step" data-step="2"><span class="gl-no">3</span><h3>말씀과 순서까지 한 번에</h3><p>본문 구절은 개역한글로 바로 넣고, 예배 순서와 광고도 주보 그대로 채워요.</p><img class="gl-stepimg" data-src="brand/first/word.webp" alt="" width="2160" height="1260"></li>
+     </ol>
+     <div class="gl-frame" aria-hidden="true"><div class="gl-win"><div class="gl-winbar"><i></i><i></i><i></i><span>12월 13일 주일예배</span></div>
+      <div class="gl-shots"><img class="on" data-src="brand/first/helper.webp" alt="" width="2160" height="1260"><img data-src="brand/first/song.webp" alt="" width="2160" height="1260"><img data-src="brand/first/word.webp" alt="" width="2160" height="1260"></div></div></div>
+    </div>
+   </div>
+  </section>
+
+  <section class="gl-live gl-pin" data-pin="live" aria-labelledby="glLiveT">
+   <div class="gl-stick">
+    <div class="gl-livehead"><h2 class="gl-h" id="glLiveT">버튼 하나로<br>예배당 화면에</h2><p class="gl-sub">프로젝터나 TV를 연결하고 송출을 누르면 끝이에요.</p></div>
+    <div class="gl-zoom">
+     <img class="gl-z0" data-src="brand/intro/live.webp" alt="지금 장과 다음 장을 보며 넘기는 송출 화면" width="2560" height="1520">
+     <img class="gl-z1" data-src="brand/intro/screen.webp" alt="" width="2400" height="1350">
+     <img class="gl-z2" data-src="brand/intro/screen-alert.webp" alt="찬양 슬라이드 아래에 긴급 문자 띠가 뜬 예배당 화면" width="2400" height="1350">
+    </div>
+    <ul class="gl-caps">
+     <li class="on">지금 장과 다음 장을 보며 넘겨요</li>
+     <li>예배당에는 슬라이드만 크게 나가요</li>
+     <li>찬양을 멈추지 않고 긴급 문자를 띄워요</li>
+    </ul>
+   </div>
+  </section>
+
+  <section class="gl-phone" aria-labelledby="glPhoneT">
+   <div class="gl-in gl-phonegrid">
+    <div class="gl-phonetx"><h2 class="gl-h" id="glPhoneT">폰 하나로<br>넘기고, 따라가요</h2>
+     <p class="gl-sub">방송실이 멀어도 괜찮아요. 폰을 리모컨으로 쓰고, 사회자와 반주자는 진행표로 지금 순서를 봐요.</p>
+     <ul class="gl-ticks"><li>앞뒤 넘기기, 검은 화면, 긴급 문자</li><li>지금 순서에 불이 들어오는 진행표</li><li>앱 설치 없이 QR로 연결</li></ul></div>
+    <div class="gl-phones" aria-hidden="true">
+     <div class="gl-ph gl-ph1"><img data-src="brand/intro/phone-remote.webp" alt="" width="1170" height="2532"></div>
+     <div class="gl-ph gl-ph2"><img data-src="brand/intro/phone-plan.webp" alt="" width="1170" height="2532"></div>
+    </div>
+   </div>
+  </section>
+
+  <section class="gl-off gl-pin" data-pin="off" aria-labelledby="glOffT">
+   <div class="gl-stick gl-in">
+    <div class="gl-offtx"><h2 class="gl-h" id="glOffT">인터넷이 끊겨도<br>예배는 계속돼요</h2>
+     <p class="gl-sub">앱과 글꼴, 배경 사진을 이 컴퓨터에 미리 받아 둬요. 예배 중에 와이파이가 끊겨도 끝까지 송출하고, 다시 연결되면 고친 것도 저절로 올라가요.</p></div>
+    <div class="gl-offbox" aria-hidden="true">
+     <div class="gl-offbar"><span class="gl-wifi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9.2a14 14 0 0 1 19 0"/><path d="M5.8 12.6a9.2 9.2 0 0 1 12.4 0"/><path d="M9.1 16a4.4 4.4 0 0 1 5.8 0"/><circle cx="12" cy="19.3" r="1.2" fill="currentColor" stroke="none"/></svg><i class="gl-cut"></i></span><span class="gl-net">인터넷 연결됨</span><span class="gl-chip"><i></i><em>오프라인 준비 ✓</em></span><span class="gl-air">ON AIR</span></div>
+     <div class="gl-offslides"><div class="gl-ostrip"><span>만복의 근원 하나님</span><span>온 백성 찬송 드리고</span><span>저 천사여 찬송하세</span><span>찬송 성부 성자 성령</span><span>아멘</span><span>만복의 근원 하나님</span></div></div>
+    </div>
+   </div>
+  </section>
+
+  <section class="gl-small" aria-labelledby="glSmallT">
+   <div class="gl-in">
+    <h2 class="gl-h" id="glSmallT">매주 쓰는 사람을 위해<br>작은 것까지 챙겼어요</h2>
+    <div class="gl-row gl-rev">
+     <div class="gl-rowtx"><h3>성경 구절은 줄여 써도 돼요</h3><p>‘요3:16-18’이라고 쓰고 Enter를 누르면 개역한글 본문이 바로 들어가요. 쉼표로 여러 구절도 한 번에 넣어요.</p></div>
+     <div class="gl-demo gl-refdemo" aria-hidden="true"><div class="gl-input"><span class="gl-typed" id="glTyped"></span><i class="gl-caret"></i></div><div class="gl-verse"><b>16</b> 하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니<br><b>17</b> 하나님이 그 아들을 세상에 보내신 것은<br><b>18</b> 저를 믿는 자는 심판을 받지 아니하는 것이요</div></div>
+    </div>
+    <div class="gl-row gl-rev">
+     <div class="gl-rowtx"><h3>다음 주엔 바뀐 칸만 써요</h3><p>주보를 한 번 읽으면 우리 교회 순서를 기억해요. 맡은 분은 지난주 그대로, 찬양과 본문만 새로 쓰면 돼요.</p></div>
+     <div class="gl-demo gl-formdemo" aria-hidden="true"><div><span>찬양</span><i>지난주: 305 나 같은 죄인</i></div><div><span>대표기도</span><b>박영희 권사</b></div><div><span>설교 본문</span><i>지난주: 요한복음 3:16-18</i></div><div><span>축도</span><b>담임목사</b></div></div>
+    </div>
+    <div class="gl-row gl-rev">
+     <div class="gl-rowtx"><h3>키보드와 Stream Deck으로</h3><p>송출 중에는 키 하나로 움직여요. Stream Deck 단추에 같은 키를 넣으면 단추 하나로 끝나요.</p></div>
+     <div class="gl-demo gl-keys" aria-hidden="true"><div><kbd>→</kbd><span>다음 장</span></div><div><kbd>B</kbd><span>검은 화면</span></div><div><kbd>L</kbd><span>로고 화면</span></div><div><kbd>A</kbd><span>긴급 문자</span></div></div>
+    </div>
+    <div class="gl-pair gl-rev">
+     <div><h3>OBS 방송 자막도 같이</h3><p>유튜브로 예배를 내보낸다면 OBS에 주소 하나만 넣으세요. 가사가 방송 화면 아래에 함께 나가요.</p></div>
+     <div><h3>팀이 같이 만들어요</h3><p>예배를 팀원과 함께 고치고, 누가 무엇을 고쳤는지 기록으로 남아요.</p></div>
+    </div>
+   </div>
+  </section>
+
+  <section class="gl-end" aria-labelledby="glEndT">
+   <div class="gl-in">
+    <h2 class="gl-h" id="glEndT">이번 주 예배부터<br>바로 써 보세요</h2>
+    <p class="gl-sub">교회 하나, 팀원 5명까지 무료로 시작해요.</p>
+    <div class="gl-endbtns"><button class="gkakao gl-kakao" id="glKakao" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.54 2 10.9c0 2.83 1.88 5.31 4.71 6.7l-.96 3.53c-.08.3.26.54.52.37l4.2-2.78c.5.06 1 .09 1.53.09 5.52 0 10-3.54 10-7.9S17.52 3 12 3z"/></svg>카카오로 시작하기</button><button class="gl-codebtn" id="glCode" type="button">초대 코드로 들어가기</button></div>
+   </div>
+  </section>
  </div>
  <dialog class="gv-inq" id="gInq" aria-labelledby="gInqT">
   <form id="gInqF" novalidate>
@@ -10190,6 +10453,50 @@ async function startNews(next){if(VIEW)return;
   $('newsDlg').onclose=()=>{store.set('newsSeen',n.v);if(man){openMan(n.man);$('manDlg').addEventListener('close',next,{once:true});}else next();};
   $('newsDlg').showModal();
 }
+/* ===== 첫 화면 아래 소개 (12-09 호감): 스크롤에 따라 장면이 움직여요 (#gate가 스크롤 칸) =====
+   장면마다 0~1 진행도를 재서 CSS 변수(--z, --dark…)로 넘겨요. 사진은 가까워질 때 받아요. 동작 줄이기면 움직임 없이 */
+(()=>{const G=$('gate'),L=$('gLand');if(!G||!L)return;const RM=matchMedia('(prefers-reduced-motion: reduce)');
+  // 1. 글자 하나하나(어절)로 나눠요
+  const say=$('glSay');say.innerHTML=say.textContent.split(/(\s+)/).map(w=>/\s/.test(w)?w:`<span class="w">${esc(w)}</span>`).join('');const W=[...say.querySelectorAll('.w')];
+  const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(p,a,b)=>cl((p-a)/(b-a));
+  const prog=el=>{const r=el.getBoundingClientRect(),vh=G.clientHeight;return cl(-r.top/Math.max(1,r.height-vh));};
+  const FX={
+    say(el,p){const k=Math.round(seg(p,.05,.55)*W.length);W.forEach((w,i)=>w.classList.toggle('on',i<k));const f=seg(p,.6,.85);el.style.setProperty('--five',f.toFixed(3));
+      $('glMin').textContent=f<=0?'60':Math.max(5,Math.round(60-55*Math.pow(f,.7)));},
+    live(el,p){const z=seg(p,.04,.34),q=seg(p,.36,.56),d=seg(p,.34,.44),s1=seg(p,.53,.6),s2=seg(p,.72,.8);
+      el.style.setProperty('--z',z.toFixed(4));el.style.setProperty('--q',(q*q*(3-2*q)).toFixed(4));el.style.setProperty('--dark',d.toFixed(3));el.style.setProperty('--s1',s1.toFixed(3));el.style.setProperty('--s2',s2.toFixed(3));el.style.setProperty('--capv',seg(p,.08,.16).toFixed(3));
+      const c=p<.5?0:p<.72?1:2;el.querySelectorAll('.gl-caps li').forEach((li,i)=>li.classList.toggle('on',i===c));},
+    off(el,p){const cut=p>.38;el.classList.toggle('cut',cut);el.style.setProperty('--cut',cut?1:0);
+      el.querySelector('.gl-net').textContent=cut?'인터넷 끊김':'인터넷 연결됨';el.querySelector('.gl-chip em').textContent=cut?'인터넷 없이 송출 중':'오프라인 준비 ✓';}
+  };
+  const pins=[...L.querySelectorAll('[data-pin]')],steps=[...L.querySelectorAll('.gl-step')],shots=[...L.querySelectorAll('.gl-shots img')],ph=L.querySelector('.gl-phones');
+  let raf=0;
+  function tick(){raf=0;if(!G.classList.contains('on')||L.offsetParent===null)return;const still=RM.matches;
+    for(const el of pins)FX[el.dataset.pin](el,still?1:prog(el));
+    // 2. 가운데에 가장 가까운 단계를 켜요
+    const mid=G.clientHeight/2;let best=0,bd=1e9;steps.forEach((s,i)=>{const r=s.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-mid);if(d<bd){bd=d;best=i;}});
+    steps.forEach((s,i)=>s.classList.toggle('on',i===best));shots.forEach((im,i)=>im.classList.toggle('on',i===best));
+    // 4. 폰 두 대가 다른 속도로 올라와요
+    if(ph&&!still){const r=ph.getBoundingClientRect(),t=cl(1-(r.top+r.height/2)/(G.clientHeight*1.2));ph.style.setProperty('--py1',`${Math.round(60-110*t)}px`);ph.style.setProperty('--py2',`${Math.round(140-200*t)}px`);}}
+  const go=()=>{if(!raf)raf=requestAnimationFrame(tick);};
+  G.addEventListener('scroll',go,{passive:true});addEventListener('resize',go);RM.addEventListener?.('change',go);
+  // 사진은 가까워질 때 받아요 · 아래 장면은 들어올 때 한 번 떠올라요
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;
+    if(t.dataset.src){t.src=t.dataset.src;t.removeAttribute('data-src');}
+    io.unobserve(t);}),{root:G,rootMargin:'900px 0px'});
+  L.querySelectorAll('img[data-src]').forEach(im=>io.observe(im));
+  const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(e.target.querySelector('.gl-refdemo'))glType();io2.unobserve(e.target);}}),{root:G,threshold:.25});
+  L.querySelectorAll('.gl-rev').forEach(x=>io2.observe(x));
+  // 성경 약어: 한 글자씩 쓰고 Enter를 누른 것처럼 이름이 풀려요
+  let typed=false;function glType(){if(typed)return;typed=true;const el=$('glTyped'),box=L.querySelector('.gl-refdemo'),a='요3:16-18',b='요한복음 3장 16-18절';
+    if(RM.matches){el.textContent=b;box.classList.add('done');return;}let i=0;const t=setInterval(()=>{el.textContent=a.slice(0,++i);if(i>=a.length){clearInterval(t);setTimeout(()=>{el.textContent=b;box.classList.add('done');},650);}},140);}
+  // 단추
+  $('glCue').onclick=()=>G.scrollTo({top:L.offsetTop,behavior:RM.matches?'auto':'smooth'});
+  $('glKakao').onclick=()=>$('gKakao').click();
+  $('glCode').onclick=()=>{G.scrollTo({top:0,behavior:RM.matches?'auto':'smooth'});setTimeout(()=>{if($('gCodeOpen').getAttribute('aria-expanded')!=='true')$('gCodeOpen').click();$('gCode')?.focus({preventScroll:true});},RM.matches?0:500);};
+  go();
+})();
+
 /* 호감 매뉴얼: 캡처는 brand/manual (node 시험/매뉴얼찍기.mjs brand/manual 로 다시 찍어요) */
 const MAN=[['plan','예배 준비','예배 준비 AI 헬퍼 열기',()=>openStart()],['song','찬양','찬양 열기',()=>setPage('song')],['word','말씀','말씀 열기',()=>setPage('word')],['info','순서·광고','순서·광고 열기',()=>setPage('info')],['look','편집','슬라이드 미리보기 열기',()=>setPage('slides')],['down','내려받기','슬라이드 미리보기 열기',()=>setPage('slides')],['live','송출','슬라이드 미리보기 열기',()=>setPage('slides')],['lib','보관함·양식','찬양 보관함 열기',()=>openLib()],['team','팀원·교회','설정 열기',()=>openSet()],['news','지난 소식']];
 let MANSHOTS=null;
