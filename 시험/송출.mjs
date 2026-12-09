@@ -74,6 +74,27 @@ try{
   // 파워포인트 발표자 보기처럼 (2026-11-29 호감): 이전·다음은 현재 슬라이드 아래 가운데 · ON AIR는 오른쪽 위 구석 · 아래 띠는 한 줄 · 현재가 다음보다 2배 넘게 큼 · 화면 전체는 안 밀림
   is('이전·다음이 현재 슬라이드 아래 가운데',await ev(`const a=$('lvPrev').getBoundingClientRect(),b=$('lvGo').getBoundingClientRect(),c=$('lvNow').getBoundingClientRect();return Math.abs((a.left+b.right)/2-(c.left+c.right)/2)<6&&a.top>c.bottom`));
   is('ON AIR는 오른쪽 위 구석 · 아래 띠는 한 줄 · 현재:다음 파워포인트처럼 2.5배 넘게(2026-11-29 호감)',await ev(`const o=$('lvSt').getBoundingClientRect(),W=$('livebox').clientWidth,g=$('lvGrid'),tops=new Set([...g.children].map(b=>Math.round(b.getBoundingClientRect().top))),n=$('lvNow').getBoundingClientRect().width,x=$('lvNext').getBoundingClientRect().width;return W-o.right<30&&o.top<20&&tops.size===1&&n>x*2.5&&$('livebox').scrollHeight<=$('livebox').clientHeight+1`));
+  // 12-10 호감: 다음 슬라이드 아래 순서 목록이 좁고 짧아지면 줄이 눌려 글이 겹쳐 보였어요 → 칸이 좁아 두 줄이 돼도 줄마다 제 높이
+  is('순서 목록: 좁고 짧은 칸에서도 줄끼리 안 겹침',await ev(`const o=$('lvOrder'),sd=o.parentElement,k=o.style.cssText,k2=sd.style.cssText;sd.style.width='200px';sd.style.flex='none';o.style.cssText='max-height:60px;flex:none';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const bs=[...o.children];const bad=bs.filter(b=>b.scrollHeight>b.clientHeight+1).length;let ov=0;for(let i=1;i<bs.length;i++)if(bs[i-1].getBoundingClientRect().bottom>bs[i].getBoundingClientRect().top+1)ov++;o.style.cssText=k;sd.style.cssText=k2;return bs.length>1&&!bad&&!ov`));
+  is('순서 목록: 칸이 짧아도 지금 순서가 보임',await ev(`const o=$('lvOrder'),k=o.style.cssText;o.style.cssText='max-height:34px;flex:none';o.scrollTop=0;liveMove(LIVE.slides.length-1);await new Promise(r=>setTimeout(r,120));const b=o.querySelector('.now').getBoundingClientRect(),R=o.getBoundingClientRect(),ok=b.top>=R.top-1&&b.bottom<=R.bottom+1;o.style.cssText=k;liveMove(0);return ok`));
+  // 12-10 호감: 칸 크기 끌어 조절 — 현재↔다음 경계(손잡이 화살표로), 아래 띠, 기억, 두 번 누르면 원래대로, 손잡이에선 장이 안 넘어감
+  {await ev(`window.__af=document.activeElement;return 1`);const w0=await ev(`return document.querySelector('.lvside').offsetWidth`),i0=await ev(`return LIVE.i`),n0=await ev(`return document.querySelector('.lvstage').clientWidth`);
+   await ev(`$('lvSzSide').focus();return 1`);for(let k=0;k<3;k++)await key('ArrowLeft','ArrowLeft');await z(300);
+   const w1=await ev(`return document.querySelector('.lvside').offsetWidth`),n1=await ev(`return document.querySelector('.lvstage').clientWidth`);
+   console.log('  너비',w0,'→',w1,'· 현재 장 칸',Math.round(n0),'→',Math.round(n1),'· 장',i0,await ev(`return LIVE.i`));
+   is('현재·다음 경계를 왼쪽으로: 다음 칸 넓어지고 현재 장 작아짐 · 장은 그대로',w1>=w0+50&&n1<n0&&await ev(`return LIVE.i`)===i0);
+   is('정한 너비를 이 컴퓨터에 기억',await ev(`return store.get('lvSize',{}).side`)===w1);
+   const hs=await ev(`const h=$('lvSzSide').getBoundingClientRect(),a=$('lvNow').getBoundingClientRect(),b=document.querySelector('.lvside').getBoundingClientRect();return h.left>=a.right-2&&h.right<=b.left+2&&h.height>100`);
+   is('경계 손잡이는 현재 장과 다음 칸 사이',hs);
+   await ev(`$('lvSzSide').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));return 1`);await z(300);
+   is('두 번 누르면 원래 너비',Math.abs(await ev(`return document.querySelector('.lvside').offsetWidth`)-w0)<=2&&!(await ev(`return store.get('lvSize',{}).side`)));
+   const t0=await ev(`return $('lvGrid').querySelector('button').offsetWidth`);await ev(`$('lvSzThumb').focus();return 1`);
+   for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'ArrowUp',code:'ArrowUp',windowsVirtualKeyCode:38},S);await z(300);
+   const t1=await ev(`return $('lvGrid').querySelector('button').offsetWidth`);
+   is('아래 슬라이드 띠 손잡이를 위로: 썸네일이 커짐',t1>t0&&await ev(`return LIVE.i`)===i0);
+   await ev(`$('lvSzThumb').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));return 1`);await z(200);
+   is('띠도 두 번 누르면 원래 크기',Math.abs(await ev(`return $('lvGrid').querySelector('button').offsetWidth`)-t0)<=1);
+   await ev(`$('lvSzThumb').focus();return 1`);await key('b','KeyB');await z(200);is('손잡이를 고른 채로도 B(검은 화면) 같은 단축키는 됨',await ev(`return LIVE.black`));await key('b','KeyB');await z(200);await ev(`document.activeElement.blur();window.__af?.focus?.();return 1`);}
   // 끌어서 순서 바꾸기 (첫 화면을 맨 뒤로)
   const ids=()=>ev(`return LIVE.slides.map(x=>x.id).join()`),o0=await ids();
   await ev(`const g=$('lvGrid').children,a=g[0],b=g[g.length-1],dt=new DataTransfer(),r=b.getBoundingClientRect();a.dispatchEvent(new DragEvent('dragstart',{dataTransfer:dt,bubbles:true}));for(const t of ['dragover','drop'])b.dispatchEvent(new DragEvent(t,{dataTransfer:dt,clientX:r.right-4,clientY:r.top+9,bubbles:true,cancelable:true}));a.dispatchEvent(new DragEvent('dragend',{dataTransfer:dt}))`);await z(500);

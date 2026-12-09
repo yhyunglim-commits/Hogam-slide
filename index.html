@@ -2804,7 +2804,13 @@ body:has(#livebox.on) #offBar{visibility:hidden} /* 송출 화면에서는 위 '
 .lvside canvas{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px}
 .lvwhat{margin:0;font-size:13px;color:var(--text2);line-height:1.6}.lvwhat b{color:var(--text)}
 .lvorder{display:flex;flex-direction:column;gap:2px;overflow:auto;min-height:0;border-top:1px solid var(--line);padding-top:8px}
-.lvorder button{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--text2);font:inherit;font-size:13px;text-align:left;padding:5px 8px;border-radius:7px;cursor:pointer;min-height:30px}
+.lvorder button{flex:none;display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--text2);font:inherit;font-size:13px;text-align:left;padding:5px 8px;border-radius:7px;cursor:pointer;min-height:30px}
+/* 송출 칸 크기 끌어 조절 (12-10 호감): 현재↔다음 슬라이드 경계 · 모든 화면 높이 · 아래 슬라이드 띠. 이 컴퓨터에 기억, 두 번 누르면 원래대로 */
+.lvwork{position:relative}.szx{position:absolute;height:14px;cursor:row-resize;z-index:6}.szx::after{top:5px;height:4px;left:50%;width:56px;margin-left:-28px}.szx:hover::after,.szx.drag::after{left:0;width:100%;margin:0}
+.livebox.szside .lvwork{grid-template-columns:minmax(0,1fr) var(--lvside)!important}
+.livebox.szthumb .lvgrid button{width:var(--lvthumb)!important}
+.livebox.szall .lvwork.allon .lvat{max-height:var(--lvall)!important}
+@media (max-width:900px){.lvsz{display:none!important}}
 .lvorder button:hover{background:var(--sunken)}.lvorder button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lvorder button.now{background:rgba(229,37,42,.18);color:var(--text);font-weight:700}.lvorder button.now:before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--bad)}
 .lvorder button.nx{color:var(--text)}
@@ -4078,9 +4084,10 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
       <div class="lvrow lvvid hidden" id="lvVid" role="group" aria-label="동영상"><b><i class="ph-fill ph-film-strip" aria-hidden="true"></i> 동영상</b><button type="button" class="btn sm" id="lvVPlay">▶ 재생</button><button type="button" class="btn sm" id="lvVBack">처음부터</button><span class="lvvt" id="lvVT">0:00</span><button type="button" class="btn sm ibtn" id="lvVMute" aria-pressed="false" aria-label="음소거" title="음소거"><i class="ph-fill ph-speaker-high" aria-hidden="true"></i></button><label class="lvvol">소리 <input type="range" id="lvVVol" min="0" max="100" step="1" aria-label="소리 크기"><em id="lvVVolT"></em></label></div>
     </div>
     <aside class="lvside"><h3>다음 슬라이드</h3><canvas id="lvNext" width="640" height="360"></canvas><p class="lvwhat" id="lvWhat"></p><div class="lvorder" id="lvOrder" role="list" aria-label="예배 순서"></div>
-      <p class="hint lvkeys">← → 스페이스로 넘기기(발표용 리모컨도 돼요) · ] [ 다음·앞 순서 · B 검은 화면 · L 로고 · C 자막만 지우기 · A 긴급 문자 · <b class="kbtip">⌘(Ctrl)을 길게 누르면 단축키 모두 보기</b> · 아래 띠를 누르면 바로 나가고, 끌면 송출 순서가 바뀌어요.<button type="button" class="btn sm hidden" id="lvOrder0">원래 순서로</button></p></aside>
+      <p class="hint lvkeys">← → 스페이스로 넘기기(발표용 리모컨도 돼요) · ] [ 다음·앞 순서 · B 검은 화면 · L 로고 · C 자막만 지우기 · A 긴급 문자 · <b class="kbtip">⌘(Ctrl)을 길게 누르면 단축키 모두 보기</b> · 아래 띠를 누르면 바로 나가고, 끌면 송출 순서가 바뀌어요.<button type="button" class="btn sm hidden" id="lvOrder0">원래 순서로</button></p></aside><div class="szr szw lvsz" id="lvSzSide" role="separator" tabindex="0" aria-orientation="vertical" aria-label="현재·다음 슬라이드 너비 조절" title="끌어서 크기 조절 · 두 번 누르면 원래대로"></div><div class="szr szx lvsz" id="lvSzAll" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="모든 화면 높이 조절" title="끌어서 크기 조절 · 두 번 누르면 원래대로" hidden></div>
   </div>
   <div class="lvgrid" id="lvGrid" aria-label="모든 슬라이드"></div>
+  <div class="szr szx lvsz" id="lvSzThumb" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="아래 슬라이드 띠 크기 조절" title="끌어서 크기 조절 · 두 번 누르면 원래대로"></div>
 </div>
 <button type="button" class="rmfab" id="rmFab" hidden><span class="dot" aria-hidden="true"></span><i class="ph ph-device-mobile" aria-hidden="true"></i>송출 중 · 리모컨 열기</button>
 <div class="rmbox" id="rmbox" role="dialog" aria-modal="true" aria-labelledby="rmName">
@@ -10883,11 +10890,28 @@ function liveUI(){
   const n=LIVE.slides[LIVE.i+1],cs=LIVE.slides[LIVE.i],nm=g=>{const G=LIVE.groups[g];return G.title||G.tag;};$('lvPos').textContent=`${LIVE.i+1} / ${LIVE.slides.length}`;$('lvBar').style.width=((LIVE.i+1)/LIVE.slides.length*100)+'%';
   $('lvWhat').innerHTML='';if(cs){const w=$('lvWhat');w.append('지금 ');const b1=document.createElement('b');b1.textContent=nm(cs.g);w.append(b1);w.append(n?(n.g!==cs.g?' · 다음 ':' · 다음도 같은 순서'):' · 마지막 화면이에요');if(n&&n.g!==cs.g){const b2=document.createElement('b');b2.textContent=nm(n.g);w.append(b2);}}
   [...$('lvOrder').children].forEach(b=>{b.classList.toggle('now',!!cs&&+b.dataset.g===cs.g);b.classList.toggle('nx',!!n&&!!cs&&n.g!==cs.g&&+b.dataset.g===n.g);});
+  lvOrderSeen();
   $('lvBlack').setAttribute('aria-pressed',LIVE.black);$('lvClear').setAttribute('aria-pressed',LIVE.clear);
   $('lvBgGreen').setAttribute('aria-pressed',LIVE.bg==='green');
   [...$('lvGrid').children].forEach((b,i)=>{const c=i===LIVE.i;if(c&&b.getAttribute('aria-current')!=='true'&&shown){const g=$('lvGrid');g.scrollTo({left:b.offsetLeft-g.clientWidth/2+b.clientWidth/2,behavior:'smooth'});}b.setAttribute('aria-current',c);}); // 띠만 옆으로 (화면 전체는 안 움직여요)
 }
 function liveShow(){$('livebox').classList.add('on');liveUI();livePaint();$('lvGo').focus();}
+{const B=$('livebox'),W=B.querySelector('.lvwork'),SD=B.querySelector('.lvside'),AL=$('lvAllBox'),G=$('lvGrid'),hs=$('lvSzSide'),ha=$('lvSzAll'),ht=$('lvSzThumb');
+  const K={side:['--lvside','szside'],thumb:['--lvthumb','szthumb'],all:['--lvall','szall']},sv=store.get('lvSize',{})||{};
+  const put=(k,v)=>{const [c,cl]=K[k];if(v){B.style.setProperty(c,v+'px');B.classList.add(cl);sv[k]=v;}else{B.style.removeProperty(c);B.classList.remove(cl);delete sv[k];}};
+  const lay=()=>{if(!B.classList.contains('on'))return;hs.style.left=(SD.offsetLeft-18)+'px';hs.style.top=SD.offsetTop+'px';hs.style.height=SD.offsetHeight+'px';
+    ha.hidden=AL.hidden;if(!AL.hidden){ha.style.left=AL.offsetLeft+'px';ha.style.width=AL.offsetWidth+'px';ha.style.top=(AL.offsetTop+AL.offsetHeight-7)+'px';}
+    ht.style.left='0';ht.style.right='0';ht.style.top=(G.offsetTop-7)+'px';if(LIVE&&LIVE.alert)alFitPrev();};
+  const keep=()=>{store.set('lvSize',{...sv});lay();};
+  for(const k of Object.keys(K))put(k,sv[k]);
+  let a0=0;
+  sizer(hs,{axis:'x',start:()=>{a0=SD.offsetWidth;},move:d=>{put('side',Math.round(Math.min(W.clientWidth*.55,Math.max(180,a0-d))));lay();},end:keep,reset:()=>{put('side',0);keep();}});
+  sizer(ha,{axis:'y',start:()=>{a0=AL.querySelector('.lvat').offsetHeight;},move:d=>{put('all',Math.round(Math.min(innerHeight*.4,Math.max(50,a0+d))));lay();},end:keep,reset:()=>{put('all',0);keep();}});
+  sizer(ht,{axis:'y',start:()=>{a0=G.querySelector('button')?.offsetWidth||190;},move:d=>{put('thumb',Math.round(Math.min(400,Math.max(100,a0-d*16/9))));lay();},end:keep,reset:()=>{put('thumb',0);keep();}});
+  if(window.ResizeObserver){const ro=new ResizeObserver(lay);[W,SD,AL,G].forEach(e=>ro.observe(e));}addEventListener('resize',lay);}
+// 지금 순서가 목록 칸 밖이면 가운데로 (목록만 움직여요) · 장을 넘길 때와 칸 크기가 바뀔 때 (12-10)
+function lvOrderSeen(){const o=$('lvOrder'),nb=o.querySelector('.now');if(!nb||!o.clientHeight)return;const r=nb.getBoundingClientRect(),R=o.getBoundingClientRect();if(r.top<R.top||r.bottom>R.bottom)o.scrollTop+=r.top-R.top-(R.height-r.height)/2;}
+if(window.ResizeObserver)new ResizeObserver(()=>lvOrderSeen()).observe($('lvOrder'));
 function liveKey(e){
   if(!LIVE||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;const k=e.key,c=e.code;let hit=true;
   // 12-09 단축키 늘림 — ProPresenter(F1·F2·F6)·EasyWorship(Home·End·.·Backspace)·PowerPoint(숫자+Enter)를 쓰던 사람도 손에 익게
@@ -10948,6 +10972,7 @@ addEventListener('blur',()=>{clearTimeout(kbT);if(kbHold)kbShow(false);});
 $('kbSheet').addEventListener('click',e=>{if(!kbHold)kbShow(false);});
 addEventListener('keydown',e=>{if(!$('livebox').classList.contains('on')||$('gate').classList.contains('on')||document.querySelector('dialog[open]'))return;
   if(kbOn){if(e.key==='Escape'||e.key==='?'){e.preventDefault();e.stopImmediatePropagation();kbShow(false);}return;}
+  if(e.target&&e.target.classList&&e.target.classList.contains('lvsz')&&/^(Arrow|Enter$)/.test(e.key))return; // 크기 손잡이에서 화살표·Enter는 크기 조절만
   liveKey(e);if(e.key==='Escape')e.stopImmediatePropagation();},true); // Esc는 전체 화면에서 나올 때 쓰니 송출을 닫지 않아요
 $('lvVPlay').onclick=()=>{const v=liveV();if(!v)return;v.paused?v.play().catch(()=>{}):v.pause();};$('lvVBack').onclick=()=>{const v=liveV();if(v){v.currentTime=0;v.play().catch(()=>{});}};
 $('lvVMute').onclick=()=>{const v=liveV();if(v)v.muted=!v.muted;};$('lvVVol').oninput=e=>{const v=liveV();if(v){v.volume=+e.target.value/100;if(v.muted&&v.volume>0)v.muted=false;}};
