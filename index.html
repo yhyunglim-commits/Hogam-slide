@@ -3104,10 +3104,11 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
    가장 공들인 곳: 송출 장면(송출 화면이 예배당 스크린으로 커짐). 나머지는 조용하게.
    움직임은 스크롤을 따라와요 (#gate가 스크롤 칸). 동작 줄이기를 켠 분은 움직임 없이 다 보여요 */
 #gate{--gl-night:#0C0C10;--gl-paper:#F3F5F8;--gl-white:#FFFFFF;--gl-ink:#15171C;--gl-sub:#555C69;--gl-mute:#8D94A0;--gl-blue:#3586F7;--gl-red:#FF3B30;--gl-green:#30D158}
-#gate .gl-cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:10px 14px 10px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#D9D7E4;font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer;z-index:2}
-#gate .gl-cue svg{width:18px;height:18px;animation:glbob 1.8s ease-in-out infinite}
-#gate .gl-cue:hover{background:rgba(255,255,255,.1)}
-@keyframes glbob{50%{transform:translateY(3px)}}
+#gate .gl-cue{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 18px 0;border:0;background:none;color:#D9D7E4;font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.32em;text-indent:.32em;line-height:1;cursor:pointer;z-index:2}
+#gate .gl-cue i{position:relative;display:block;width:1px;height:64px;overflow:hidden;background:rgba(255,255,255,.14)}
+#gate .gl-cue i:after{content:'';position:absolute;inset:0;background:linear-gradient(#fff,rgba(255,255,255,.85));transform-origin:top;animation:glline 2.2s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes glline{0%{transform:scaleY(0);transform-origin:top}48%{transform:scaleY(1);transform-origin:top}52%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+#gate .gl-cue:hover{color:#fff}
 #gate:is([data-v=pick],[data-v=free],[data-v=join],[data-v=setup]) :is(.gl-land,.gl-cue){display:none}
 .gl-land{position:relative;color:var(--gl-ink);font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:break-word}
 .gl-land img{display:block;max-width:100%;height:auto}
@@ -3234,7 +3235,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 
 /* 폰·태블릿 */
 @media (max-width:900px){
-  #gate .gl-cue{position:static;transform:none;margin:8px auto 28px;display:flex;width:max-content}
+  #gate .gl-cue{position:static;transform:none;margin:8px auto 0;width:max-content}#gate .gl-cue i{height:56px}
   .gl-say{height:220vh}
   .gl-five{position:static;opacity:var(--five,0)}
   .gl-stepgrid{grid-template-columns:1fr}
@@ -3262,12 +3263,57 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
   .gl-zoom{position:relative;left:auto;top:auto;transform:none;margin:0 auto;border-radius:16px}
   .gl-z0{opacity:1;transform:none}.gl-z1,.gl-z2{display:none}.gl-caps{position:static;opacity:1;padding:24px;display:grid;gap:8px}.gl-caps li{position:static;opacity:1;transform:none}
   .gl-ph1,.gl-ph2{transform:none}.gl-rev{opacity:1;transform:none}
-  .gl-ostrip,.gl-ostrip span,.gl-chip i,.gl-caret,#gate .gl-cue svg{animation:none}.gl-ostrip span:first-child{opacity:1}
+  .gl-ostrip,.gl-ostrip span,.gl-chip i,.gl-caret,#gate .gl-cue i:after{animation:none;transform:none}.gl-ostrip span:first-child{opacity:1}
   .gl-shots img{transition:none}.gl-refdemo .gl-verse{opacity:1;transform:none}
 }
+
+/* ===== 12-09 소개 움직임 더하기: 제목 줄이 아래에서 올라오고, 단계 선이 차오르고, 폰이 바로 서고, 키가 눌리고, 칸이 채워져요 ===== */
+.gl-h .ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.gl-h .ln>span{display:block;transform:translateY(108%);transition:transform 1s cubic-bezier(.2,.75,.15,1)}
+.gl-h .ln+.ln>span{transition-delay:.1s}
+.gl-h.in .ln>span{transform:none}
+.gl-steplist{position:relative}
+.gl-rail{position:absolute;left:16px;top:var(--rt,0);height:var(--rh,0);width:2px;background:#DCE1E9;border-radius:2px;pointer-events:none}
+.gl-rail i{position:absolute;inset:0;background:var(--gl-blue);transform-origin:top;transform:scaleY(var(--sp,0));border-radius:2px}
+.gl-no{position:relative;z-index:1;transition:background .35s,transform .35s cubic-bezier(.2,.8,.2,1.3)}
+.gl-step.on .gl-no{background:var(--gl-blue);transform:scale(1.12)}
+.gl-ph1{transform:translateY(var(--py1,40px)) rotate(var(--r1,0deg))}.gl-ph2{transform:translateY(var(--py2,100px)) rotate(var(--r2,0deg))}
+.gl-keys kbd{transition:transform .14s ease-out,box-shadow .14s,background .2s,color .2s}
+.gl-keys span{transition:color .2s}
+.gl-keys div.hit kbd{transform:translateY(3px);box-shadow:inset 0 -1px 0 #C9D9F5,0 0 0 #C9CFD9;background:#E8F1FF;color:var(--gl-blue)}
+.gl-keys div.hit span{color:var(--gl-ink)}
+.gl-formdemo i{transition:border-color .3s,color .3s,background .3s}
+.gl-formdemo i.typing,.gl-formdemo i.done{color:var(--gl-ink);font-weight:600;border-color:var(--gl-blue);background:#F5F9FF}
+.gl-formdemo i.done{border-color:#BFD6FB}
+.gl-formdemo i.typing:after{content:'';display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:var(--gl-blue);animation:glblink 1s steps(1) infinite}
+@keyframes glblink{50%{opacity:0}}
+@media (min-width:901px){.gl-step{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:24px;align-content:center}.gl-step>*{grid-column:2}.gl-step>.gl-no{grid-column:1;grid-row:1 / span 3;align-self:start;margin:2px 0 0}}
+@media (max-width:900px){.gl-rail{display:none}}
+@media (prefers-reduced-motion:reduce){.gl-h .ln>span{transform:none;transition:none}.gl-ph1,.gl-ph2{transform:none}.gl-keys kbd,.gl-no{transition:none}.gl-formdemo i.typing:after{animation:none}}
+
+/* ===== 12-09 단축키 보기: ⌘(Ctrl)을 길게 누르거나 ? ===== */
+.kbsheet{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:24px;background:rgba(8,9,12,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:kbIn .16s ease-out}
+.kbsheet[hidden]{display:none}
+@keyframes kbIn{from{opacity:0}}@keyframes kbUp{from{opacity:0;transform:translateY(10px) scale(.985)}}
+.kbpanel{width:min(1040px,100%);max-height:calc(100vh - 48px);overflow:auto;background:rgba(22,23,28,.96);color:#F2F3F5;border:1px solid rgba(255,255,255,.08);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.45);padding:26px 30px 22px;animation:kbUp .2s cubic-bezier(.2,.8,.2,1)}
+.kbhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.kbhead h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;color:#fff}
+.kbhead p{margin:0;font-size:13.5px;color:#A9AEB8}
+.kbcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 34px}
+.kbsec h3{margin:10px 0 6px;font-size:13px;font-weight:700;color:#8FB8FF}
+.kbsec.dim{opacity:.55}
+.kbrow{display:grid;grid-template-columns:minmax(6.5em,1fr) auto;align-items:center;gap:12px;padding:7px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14.5px;line-height:1.35}
+.kbrow:first-of-type{border-top:0}
+.kbrow span{min-width:0;color:#E6E8EC}
+.kbkeys{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;font-size:12px;color:#7D838F}
+.kbkeys kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:7px;background:#2E3038;border:1px solid #42454F;border-bottom-width:2px;color:#fff;font:600 13px/1 Pretendard,system-ui,sans-serif;white-space:nowrap}
+.kbfoot{margin:16px 0 0;font-size:12.5px;color:#8B909B}
+@media (max-width:600px){.kbpanel{padding:20px 18px}.kbrow{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.kbsheet,.kbpanel{animation:none}}
 </style>
 </head>
 <body>
+<div class="kbsheet" id="kbSheet" hidden role="dialog" aria-modal="false" aria-labelledby="kbTitle"><div class="kbpanel"><div class="kbhead"><h2 id="kbTitle">단축키</h2><p id="kbHint"></p></div><div class="kbcols" id="kbCols"></div><p class="kbfoot">Stream Deck이나 발표용 리모컨도 이 키를 보내도록 만들면 그대로 돼요.</p></div></div>
 <div class="viewbar" id="viewBar" role="status" hidden><i class="ph ph-eye" aria-hidden="true"></i><span><b>읽기 전용</b><span class="vlong">으로 보는 중</span> · <span id="viewName"></span><span class="vlong"> · 고쳐도 저장되지 않아요</span> · <span id="viewLeft"></span></span><button type="button" class="btn" id="viewOut">나가기<span class="vlong">(관리 홈으로)</span></button></div>
 <div class="viewbar offbar" id="offBar" role="status" hidden><i class="ph ph-warning-circle" aria-hidden="true"></i><span id="offBarT"></span></div>
 <div class="viewbar nbar" id="noticeBar" role="status" hidden><i class="ph ph-megaphone-simple" aria-hidden="true"></i><span><b id="nbT"></b><span class="vlong" id="nbB"></span></span><button type="button" class="btn" id="nbMore">자세히</button><button type="button" class="btn" id="nbX" aria-label="공지 닫기">닫기</button></div>
@@ -3676,7 +3722,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <p lang="en">Designed &amp; built by HOGAM (hogamcommunity) · © 2026 HOGAM. All rights reserved.</p>
     <p>호감슬라이드의 저작권 및 지식재산권은 호감에 있습니다.</p>
   </footer>
-  <button class="gl-cue" id="glCue" type="button">아래에서 더 알아보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button class="gl-cue" id="glCue" type="button" aria-label="아래로 내려 호감슬라이드 소개 보기">SCROLL<i aria-hidden="true"></i></button>
  </div>
 
  <!-- ===== 첫 화면 아래 소개 (12-09 호감): 스크롤하면 장면이 바뀌어요. 사진은 brand/intro · brand/first (시험/소개찍기.mjs) ===== -->
@@ -3693,7 +3739,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
    <div class="gl-in">
     <h2 class="gl-h" id="glStepsT">주보와 악보 사진이면<br>예배가 만들어져요</h2>
     <div class="gl-stepgrid">
-     <ol class="gl-steplist">
+     <ol class="gl-steplist"><li class="gl-rail" aria-hidden="true"><i></i></li>
       <li class="gl-step" data-step="0"><span class="gl-no">1</span><h3>주보와 악보를 사진으로 넣어요</h3><p>주보 한 장, 악보 몇 장이면 충분해요. PDF나 찬양 PPT를 넣어도 돼요.</p><img class="gl-stepimg" data-src="brand/first/helper.webp" alt="" width="2160" height="1260"></li>
       <li class="gl-step" data-step="1"><span class="gl-no">2</span><h3>AI가 가사를 읽고 줄을 나눠요</h3><p>악보에서 가사를 읽어 한 장에 두 줄씩 슬라이드로 만들어요. 고칠 곳만 고치면 끝이에요.</p><img class="gl-stepimg" data-src="brand/first/song.webp" alt="" width="2160" height="1260"></li>
       <li class="gl-step" data-step="2"><span class="gl-no">3</span><h3>말씀과 순서까지 한 번에</h3><p>본문 구절은 개역한글로 바로 넣고, 예배 순서와 광고도 주보 그대로 채워요.</p><img class="gl-stepimg" data-src="brand/first/word.webp" alt="" width="2160" height="1260"></li>
@@ -4026,7 +4072,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
       <div class="lvrow lvvid hidden" id="lvVid" role="group" aria-label="동영상"><b><i class="ph-fill ph-film-strip" aria-hidden="true"></i> 동영상</b><button type="button" class="btn sm" id="lvVPlay">▶ 재생</button><button type="button" class="btn sm" id="lvVBack">처음부터</button><span class="lvvt" id="lvVT">0:00</span><button type="button" class="btn sm ibtn" id="lvVMute" aria-pressed="false" aria-label="음소거" title="음소거"><i class="ph-fill ph-speaker-high" aria-hidden="true"></i></button><label class="lvvol">소리 <input type="range" id="lvVVol" min="0" max="100" step="1" aria-label="소리 크기"><em id="lvVVolT"></em></label></div>
     </div>
     <aside class="lvside"><h3>다음 슬라이드</h3><canvas id="lvNext" width="640" height="360"></canvas><p class="lvwhat" id="lvWhat"></p><div class="lvorder" id="lvOrder" role="list" aria-label="예배 순서"></div>
-      <p class="hint lvkeys">← → 스페이스로 넘기기(발표용 리모컨도 돼요) · B 검은 화면 · L 로고 · C 자막만 지우기 · A 긴급 문자 · Stream Deck은 이 키로 단추를 만들면 돼요 · 아래 띠를 누르면 바로 나가고, 끌면 송출 순서가 바뀌어요.<button type="button" class="btn sm hidden" id="lvOrder0">원래 순서로</button></p></aside>
+      <p class="hint lvkeys">← → 스페이스로 넘기기(발표용 리모컨도 돼요) · ] [ 다음·앞 순서 · B 검은 화면 · L 로고 · C 자막만 지우기 · A 긴급 문자 · <b class="kbtip">⌘(Ctrl)을 길게 누르면 단축키 모두 보기</b> · 아래 띠를 누르면 바로 나가고, 끌면 송출 순서가 바뀌어요.<button type="button" class="btn sm hidden" id="lvOrder0">원래 순서로</button></p></aside>
   </div>
   <div class="lvgrid" id="lvGrid" aria-label="모든 슬라이드"></div>
 </div>
@@ -10483,6 +10529,9 @@ async function startNews(next){if(VIEW)return;
     off(el,p){const cut=p>.38;el.classList.toggle('cut',cut);el.style.setProperty('--cut',cut?1:0);
       el.querySelector('.gl-net').textContent=cut?'인터넷 끊김':'인터넷 연결됨';el.querySelector('.gl-chip em').textContent=cut?'인터넷 없이 송출 중':'오프라인 준비 ✓';}
   };
+  const rail=L.querySelector('.gl-rail'),nos=[...L.querySelectorAll('.gl-step .gl-no')];
+  // 제목은 줄마다 감싸서 아래에서 올라오게 (가리개 안에서)
+  L.querySelectorAll('.gl-h').forEach(h=>{h.innerHTML=h.innerHTML.split(/<br\s*\/?>/i).map(x=>`<span class="ln"><span>${x}</span></span>`).join('');});
   const pins=[...L.querySelectorAll('[data-pin]')],steps=[...L.querySelectorAll('.gl-step')],shots=[...L.querySelectorAll('.gl-shots img')],ph=L.querySelector('.gl-phones');
   let raf=0;
   function tick(){raf=0;if(!G.classList.contains('on')||L.offsetParent===null)return;const still=RM.matches;
@@ -10490,8 +10539,11 @@ async function startNews(next){if(VIEW)return;
     // 2. 가운데에 가장 가까운 단계를 켜요
     const mid=G.clientHeight/2;let best=0,bd=1e9;steps.forEach((s,i)=>{const r=s.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-mid);if(d<bd){bd=d;best=i;}});
     steps.forEach((s,i)=>s.classList.toggle('on',i===best));shots.forEach((im,i)=>im.classList.toggle('on',i===best));
+    // 단계 왼쪽 선: 첫 번호에서 마지막 번호까지, 화면 가운데가 지난 만큼 파랗게 차요
+    if(rail&&nos.length){const lr=rail.parentElement.getBoundingClientRect(),a=nos[0].getBoundingClientRect(),b=nos[nos.length-1].getBoundingClientRect(),t0=a.top+a.height/2,t1=b.top+b.height/2;
+      rail.style.setProperty('--rt',`${Math.round(t0-lr.top)}px`);rail.style.setProperty('--rh',`${Math.max(0,Math.round(t1-t0))}px`);rail.style.setProperty('--sp',(still?1:cl((mid-t0)/Math.max(1,t1-t0))).toFixed(3));}
     // 4. 폰 두 대가 다른 속도로 올라와요
-    if(ph&&!still){const r=ph.getBoundingClientRect(),t=cl(1-(r.top+r.height/2)/(G.clientHeight*1.2));ph.style.setProperty('--py1',`${Math.round(60-110*t)}px`);ph.style.setProperty('--py2',`${Math.round(140-200*t)}px`);}}
+    if(ph&&!still){const r=ph.getBoundingClientRect(),t=cl(1-(r.top+r.height/2)/(G.clientHeight*1.2));ph.style.setProperty('--py1',`${Math.round(60-110*t)}px`);ph.style.setProperty('--py2',`${Math.round(140-200*t)}px`);const u=1-cl(t*1.6);ph.style.setProperty('--r1',`${(-7*u).toFixed(2)}deg`);ph.style.setProperty('--r2',`${(8*u).toFixed(2)}deg`);}}
   const go=()=>{if(!raf)raf=requestAnimationFrame(tick);};
   G.addEventListener('scroll',go,{passive:true});addEventListener('resize',go);RM.addEventListener?.('change',go);
   // 사진은 가까워질 때 받아요 · 아래 장면은 들어올 때 한 번 떠올라요
@@ -10501,6 +10553,18 @@ async function startNews(next){if(VIEW)return;
   L.querySelectorAll('img[data-src]').forEach(im=>io.observe(im));
   const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(e.target.querySelector('.gl-refdemo'))glType();io2.unobserve(e.target);}}),{root:G,threshold:.25});
   L.querySelectorAll('.gl-rev').forEach(x=>io2.observe(x));
+  const io3=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io3.unobserve(e.target);}}),{root:G,threshold:.35});
+  L.querySelectorAll('.gl-h').forEach(h=>io3.observe(h));
+  // 키보드: 보일 때만 → B L A 를 차례로 눌러요
+  const kd=[...L.querySelectorAll('.gl-keys div')];let kt=0,kn=0;
+  if(kd.length)new IntersectionObserver(es=>es.forEach(e=>{clearInterval(kt);kd.forEach(d=>d.classList.remove('hit'));if(!e.isIntersecting||RM.matches)return;
+    kt=setInterval(()=>{kd.forEach((d,i)=>d.classList.toggle('hit',i===kn%kd.length));setTimeout(()=>kd[kn%kd.length].classList.remove('hit'),420);kn++;},900);}),{root:G,threshold:.5}).observe(L.querySelector('.gl-keys'));
+  // 예배 양식: 지난주 칸 두 개에 이번 주 찬양·본문을 써 넣어요 (맡은 분 칸은 그대로)
+  const fd=L.querySelector('.gl-formdemo');let fdone=false;
+  if(fd)new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||fdone)return;fdone=true;const f=[...fd.querySelectorAll('i')],v=['364 내 기도하는 그 시간','마태복음 5:1-12'];
+    if(RM.matches){f.forEach((x,i)=>{x.textContent=v[i];x.classList.add('done');});return;}
+    const typ=(x,t,next)=>{x.classList.add('typing');x.textContent='';let i=0;const h=setInterval(()=>{x.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(h);setTimeout(()=>{x.classList.remove('typing');x.classList.add('done');next&&next();},350);}},75);};
+    setTimeout(()=>typ(f[0],v[0],()=>setTimeout(()=>typ(f[1],v[1]),300)),700);}),{root:G,threshold:.6}).observe(fd);
   // 성경 약어: 한 글자씩 쓰고 Enter를 누른 것처럼 이름이 풀려요
   let typed=false;function glType(){if(typed)return;typed=true;const el=$('glTyped'),box=L.querySelector('.gl-refdemo'),a='요3:16-18',b='요한복음 3장 16-18절';
     if(RM.matches){el.textContent=b;box.classList.add('done');return;}let i=0;const t=setInterval(()=>{el.textContent=a.slice(0,++i);if(i>=a.length){clearInterval(t);setTimeout(()=>{el.textContent=b;box.classList.add('done');},650);}},140);}
@@ -10816,20 +10880,65 @@ function liveUI(){
 }
 function liveShow(){$('livebox').classList.add('on');liveUI();livePaint();$('lvGo').focus();}
 function liveKey(e){
-  if(!LIVE||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;const k=e.key;let hit=true;
-  if(k==='Enter'&&liveNum){liveMove(+liveNum-1);liveNum='';}
-  else if(/^\d$/.test(k)){liveNum=(liveNum+k).slice(-3);}
+  if(!LIVE||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;const k=e.key,c=e.code;let hit=true;
+  // 12-09 단축키 늘림 — ProPresenter(F1·F2·F6)·EasyWorship(Home·End·.·Backspace)·PowerPoint(숫자+Enter)를 쓰던 사람도 손에 익게
+  if(k==='Enter'&&liveNum){liveMove(+liveNum-1);liveNum='';$('toast').classList.remove('on');}
+  else if(/^\d$/.test(k)&&!e.shiftKey){liveNum=(liveNum+k).slice(-3);toast(`${liveNum}번째 장 · Enter를 누르면 가요`,1800);}
   else{liveNum='';
     // 발표용 리모컨(클리커)은 대개 PageDown·PageUp, 몇몇은 ↓↑를 보내요
     if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '){if(!e.repeat)liveMove(LIVE.i+1);}
-    else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){if(!e.repeat)liveMove(LIVE.i-1);}
-    else if(e.code==='KeyB'||k==='.'){if(!e.repeat){LIVE.black=!LIVE.black;if(LIVE.black)LIVE.logo=false;liveNow();}}
-    else if(e.code==='KeyC'){if(!e.repeat){LIVE.clear=!LIVE.clear;LIVE.black=false;liveNow();}}
-    else if(e.code==='KeyL'){if(!e.repeat)liveLogoTog();}
+    else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){if(!e.repeat)liveMove(LIVE.i-1);}
+    else if(k==='Home'){liveMove(0);}
+    else if(k==='End'){liveMove(LIVE.slides.length-1);}
+    else if(c==='BracketRight'){if(!e.repeat)liveGroupJump(1);}
+    else if(c==='BracketLeft'){if(!e.repeat)liveGroupJump(-1);}
+    else if(c==='KeyB'||k==='.'||k==='F1'){if(!e.repeat){LIVE.black=!LIVE.black;if(LIVE.black)LIVE.logo=false;liveNow();}}
+    else if(c==='KeyC'||k==='F2'){if(!e.repeat){LIVE.clear=!LIVE.clear;LIVE.black=false;liveNow();}}
+    else if(c==='KeyL'||k==='F6'){if(!e.repeat)liveLogoTog();}
+    else if(c==='KeyG'){if(!e.repeat)$('lvBgGreen').click();}
+    else if(c==='KeyM'){if(!e.repeat)$('lvAll').click();}
+    else if(c==='KeyT'){if(!e.repeat)$('lvTPause').click();}
+    else if(e.shiftKey&&/^Digit[1-4]$/.test(c)){if(!e.repeat)liveScene(['pre','song','word','post'][+c.slice(5)-1]);}
     else hit=false;}
   if(hit){e.preventDefault();e.stopImmediatePropagation();}
 }
+// ] 다음 곡(묶음) 첫 장 · [ 지금 곡 처음, 이미 처음이면 앞 곡 처음 (파워포인트 구역처럼)
+function liveGroupJump(d){if(!LIVE)return;const S=LIVE.slides,i=LIVE.i,g=(S[i]||{}).g;let j=i;
+  if(d>0){while(j<S.length&&S[j].g===g)j++;if(j>=S.length){toast('마지막 순서예요',1400);return;}}
+  else{while(j>0&&S[j-1].g===g)j--;if(j===i){if(j===0){toast('첫 순서예요',1400);return;}const pg=S[j-1].g;j--;while(j>0&&S[j-1].g===pg)j--;}}
+  liveMove(j);const gr=LIVE.groups[S[j].g]||{};toast(`${gr.tag||''}${gr.title?' · '+gr.title:''}`,1400);}
+
+/* ===== 12-09 단축키 보기 — ⌘(윈도우는 Ctrl)을 0.6초 누르고 있으면 나오고, 떼면 사라져요. ? 를 누르면 켜고 끄기 ===== */
+const KB_MAC=/Mac|iPhone|iPad/i.test(navigator.platform||navigator.userAgent);
+function kbData(){const M=KB_MAC?'⌘':'Ctrl';
+  const live=[['넘기기',[['→|Space|PageDown','다음 장'],['←|Backspace|PageUp','이전 장'],[']','다음 순서(곡) 처음'],['[','지금 순서 처음 · 한 번 더 누르면 앞 순서'],['Home','첫 장'],['End','마지막 장'],['숫자+Enter','그 번째 장으로 (예: 12 Enter)']]],
+    ['화면',[['B|.|F1','검은 화면 켜기·끄기'],['C|F2','자막만 지우기 (배경은 그대로)'],['L|F6','로고 화면'],['G','초록 배경 (크로마키)'],['A','긴급 문자']]],
+    ['장면 · 도구',[['Shift+1','예배 전'],['Shift+2','찬양'],['Shift+3','설교'],['Shift+4','예배 후'],['M','모든 화면 보기'],['T','시간 멈춤·다시'],['?','이 안내 켜고 끄기']]]];
+  const edit=[['만들기 · 저장',[[M+'+S','지금 바로 저장'],[M+'+Z','되돌리기'],[M+'+Shift+Z','다시 하기'],['Esc','열린 창 닫기']]],
+    ['미리보기에서 칸 고른 뒤',[['방향키','조금 옮기기 (Shift와 함께: 크게)'],['Tab','다음 칸'],['Enter','글 고치기'],['Delete','칸 숨기기'],[M+'+C','복사'],[M+'+X','잘라내기'],[M+'+V','붙여 넣기'],[M+'+D','복제'],[M+'+A','모두 고르기']]],
+    ['글 고칠 때',[[M+'+B','굵게'],[M+'+I','기울임'],[M+'+U','밑줄'],[M+'+Enter','고치기 끝']]]];
+  return{live,edit};}
+function kbKeys(spec){return spec.split('|').map(alt=>alt.split('+').map(k=>`<kbd>${esc(k)}</kbd>`).join('<span aria-hidden="true">+</span>')).join('<span>또는</span>');}
+function kbSec(t,rows,dim){return`<section class="kbsec${dim?' dim':''}"><h3>${esc(t)}</h3>${rows.map(([k,l])=>`<div class="kbrow"><span>${esc(l)}</span><span class="kbkeys">${kbKeys(k)}</span></div>`).join('')}</section>`;}
+let kbOn=false,kbHold=false,kbT=0;
+function kbShow(on,hold){if(on===kbOn)return;kbOn=on;kbHold=!!hold;const el=$('kbSheet');
+  if(on){const d=kbData(),live=LIVE&&$('livebox').classList.contains('on');
+    $('kbCols').innerHTML=(live?d.live:d.edit).map(([t,r])=>kbSec(t,r)).join('')+(live?'':`<section class="kbsec dim"><h3>송출 화면</h3><div class="kbrow"><span>송출 중에 누르면 송출 단축키(넘기기·검은 화면·로고 등)가 나와요</span></div></section>`);
+    $('kbHint').textContent=hold?`${KB_MAC?'⌘':'Ctrl'}에서 손을 떼면 닫혀요`:'Esc나 ? 를 누르면 닫혀요';}
+  el.hidden=!on;}
+const kbTyping=t=>t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+addEventListener('keydown',e=>{
+  if(e.key==='Meta'||e.key==='Control'){if(!e.repeat&&!e.shiftKey&&!e.altKey){clearTimeout(kbT);kbT=setTimeout(()=>kbShow(true,true),600);}return;}
+  clearTimeout(kbT); // ⌘S처럼 다른 키와 같이 누르면 안 나와요
+  if(kbOn&&kbHold){kbShow(false);return;}
+  if(kbOn&&(e.key==='Escape'||e.key==='?')){e.preventDefault();e.stopImmediatePropagation();kbShow(false);return;}
+  if(e.key==='?'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!kbTyping(e.target)&&!e.isComposing&&!document.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();kbShow(true);}
+},true);
+addEventListener('keyup',e=>{if(e.key==='Meta'||e.key==='Control'){clearTimeout(kbT);if(kbHold)kbShow(false);}},true);
+addEventListener('blur',()=>{clearTimeout(kbT);if(kbHold)kbShow(false);});
+$('kbSheet').addEventListener('click',e=>{if(!kbHold)kbShow(false);});
 addEventListener('keydown',e=>{if(!$('livebox').classList.contains('on')||$('gate').classList.contains('on')||document.querySelector('dialog[open]'))return;
+  if(kbOn){if(e.key==='Escape'||e.key==='?'){e.preventDefault();e.stopImmediatePropagation();kbShow(false);}return;}
   liveKey(e);if(e.key==='Escape')e.stopImmediatePropagation();},true); // Esc는 전체 화면에서 나올 때 쓰니 송출을 닫지 않아요
 $('lvVPlay').onclick=()=>{const v=liveV();if(!v)return;v.paused?v.play().catch(()=>{}):v.pause();};$('lvVBack').onclick=()=>{const v=liveV();if(v){v.currentTime=0;v.play().catch(()=>{});}};
 $('lvVMute').onclick=()=>{const v=liveV();if(v)v.muted=!v.muted;};$('lvVVol').oninput=e=>{const v=liveV();if(v){v.volume=+e.target.value/100;if(v.muted&&v.volume>0)v.muted=false;}};
