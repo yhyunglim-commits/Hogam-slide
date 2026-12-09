@@ -76,7 +76,8 @@ try{
     if(r.none){if(!r.blank)empty.push(`${i}(${r.tag}${r.video?' 영상':''})`);continue;}
     maxLen=Math.max(maxLen,r.len);worst=Math.max(worst,r.diff);
     if(r.w!==1920&&r.w!==1280)rep.push(`${i}: 크기 ${r.w}x${r.h}`);
-    if(r.diff>4||r.hi>.01)rep.push(`${i}(${r.tag}): 예배당과 다름 평균 ${r.diff.toFixed(1)} · 많이 다른 곳 ${(r.hi*100).toFixed(2)}%`);
+    // 많이 다른 곳 1.5%까지: 고백문·설교 본문처럼 글자가 많은 장은 글자 가장자리만 달라도 1%를 넘어요 (12-10 눈으로 겹쳐 보니 같음)
+    if(r.diff>4||r.hi>.015)rep.push(`${i}(${r.tag}): 예배당과 다름 평균 ${r.diff.toFixed(1)} · 많이 다른 곳 ${(r.hi*100).toFixed(2)}%`);
     if(r.op>.6||r.corner>0)leak.push(`${i}(${r.tag}): 불투명 ${(r.op*100).toFixed(0)}%`);
     if(r.op===0)empty.push(`${i}(${r.tag}) 글자 없음`);
   }

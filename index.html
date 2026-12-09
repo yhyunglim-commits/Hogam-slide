@@ -1592,7 +1592,7 @@ details.look>summary .lkundo:disabled{opacity:.35;cursor:default}
 .wgrid4 .wc.a{container-type:inline-size}
 @container (max-width:340px){.wc.a .bpick{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr)!important}.wc.a .bpick #bBook{grid-column:1/-1!important}}
 
-/* 앱 이름은 '호감슬라이드' 한 가지로 (2026-12-02 호감: 영어 HOGAM SLIDE 번갈아 보이기 뺌) */
+/* 앱 이름은 '호감슬라이드' (12-08 호감: 첫 화면 왼쪽 위만 영어 HOGAMSLIDE와 번갈아) */
 .brandtx{white-space:nowrap}
 /* 앱 이름 글씨: 전부 굵게·한 색 (2026-12-02 호감 결정) */
 .brand b.brandtx,#gate .gtop .brandtx{font-weight:800!important;letter-spacing:-.04em}
@@ -3110,6 +3110,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 #gate .gl-top.on{visibility:visible;opacity:1;transform:none}#gate .gl-top i{font-size:18px}#gate .gl-top:hover{background:var(--gl-blue);border-color:var(--gl-blue)}
 @media (max-width:600px){#gate .gl-top{right:16px;bottom:16px;width:46px;height:46px}}
 #gate .gl-cue i{position:relative;display:block;width:1px;height:64px;overflow:hidden;background:rgba(255,255,255,.14)}
+@media (min-width:901px){#gate .gwrap{padding-bottom:60px}#gate .gl-cue{gap:8px}#gate .gl-cue i{height:34px}#gate .gvw{max-width:calc((100vh - 300px)*1.71)}} /* 12-10 호감: SCROLL이 앱 사진 아래 설명과 겹쳐서, 그 자리만큼 비워 둬요 */
 #gate .gl-cue i:after{content:'';position:absolute;inset:0;background:linear-gradient(#fff,rgba(255,255,255,.85));transform-origin:top;animation:glline 2.2s cubic-bezier(.65,0,.35,1) infinite}
 @keyframes glline{0%{transform:scaleY(0);transform-origin:top}48%{transform:scaleY(1);transform-origin:top}52%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 #gate .gl-cue:hover{color:#fff}

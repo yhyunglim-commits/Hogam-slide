@@ -42,7 +42,7 @@ try{
   // 아래 줄 톱니와 메일 아이콘 높이·색이 같음 (2026-12-02 호감)
   is('아래 줄 톱니와 메일 아이콘이 나란함',await ev(`const g=document.querySelector('.rail .megear i').getBoundingClientRect(),m=document.querySelector('#openMail i').getBoundingClientRect(),c=e=>getComputedStyle(document.querySelector(e)).color;return Math.abs((g.top+g.bottom)-(m.top+m.bottom))<2&&c('.rail .megear i')===c('#openMail i')`));
   // 앱 이름은 '호감슬라이드' 한 가지 (2026-12-02 호감)
-  is('앱 이름이 어디서나 호감슬라이드',await ev(`const b=[...document.querySelectorAll('.brandtx')];return b.length>=2&&b.every(x=>x.textContent.trim()==='호감슬라이드')&&!/HOGAM ?SLIDE|호감 슬라이드/.test(document.body.innerHTML)`));
+  is('앱 이름이 어디서나 호감슬라이드 (첫 화면 왼쪽 위만 HOGAMSLIDE와 번갈아, 읽어 주는 이름은 호감슬라이드)',await ev(`const b=[...document.querySelectorAll('.brandtx')],L=document.querySelector('.brandtx.lname');return b.length>=2&&b.every(x=>x===L?x.getAttribute('aria-label')==='호감슬라이드'&&[...x.children].map(c=>c.textContent).join('|')==='호감슬라이드|HOGAMSLIDE':x.textContent.trim()==='호감슬라이드')&&!/HOGAM ?SLIDE|호감 슬라이드/.test(document.body.innerHTML.replace(L?L.outerHTML:'',''))`));
   is('사이드바 이름이 예배 보관함이고 전체 보기가 있음',await ev(`return document.querySelector('[data-sec=hist] .rfold').textContent.includes('예배 보관함')&&$('svOpen').textContent==='전체 보기'&&!$('svOpen').hidden`));
   is('사이드바에는 최근 5개만 (지금 여는 오래된 예배도 포함)',await ev(`const li=[...$('histList').children];return li.length===5&&li.some(x=>x.classList.contains('on'))`));
   is('개수가 보임',await ev(`return $('svCount').textContent==='7개'`));

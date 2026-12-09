@@ -182,5 +182,15 @@ try{
   is('휴대폰 폭: 설정 카드 2칸, 옆으로 안 넘침',await ev(`return getComputedStyle(document.querySelector('.sgrid')).gridTemplateColumns.split(' ').length===2&&document.querySelector('.setcard').scrollWidth<=innerWidth`));
   await shot('9-phone-set.png');
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,200)));
+  // 첫 화면 SCROLL (12-10 호감): 흔한 노트북 크기에서 첫 화면 안에 보이고, 앱 사진 아래 설명과 겹치지 않음
+  {const bad2=[];for(const [w,h] of [[1280,720],[1366,768],[1440,800],[1440,900],[1536,864],[1920,1080],[1024,700]]){
+    await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false},S);
+    await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof afterLogin==='function'`);await z(900);
+    const r=await ev(`const c=$('glCue'),g=$('gate');g.scrollTop=0;const b=c.getBoundingClientRect(),rg=document.createRange();rg.selectNodeContents(c.firstChild);const t=rg.getBoundingClientRect();
+      const hit=[...g.querySelectorAll('.gvw-under,.gvw,.gfoot,form')].filter(e=>{const x=e.getBoundingClientRect();return Math.min(b.right,x.right)>Math.max(b.left,x.left)&&Math.min(b.bottom,x.bottom)>Math.max(b.top,x.top);}).map(e=>e.className||e.tagName);
+      return {seen:t.bottom<=innerHeight,hit}`);
+    if(!r.seen||r.hit.length)bad2.push(`${w}x${h}${r.seen?'':' 화면 밖'}${r.hit.length?' 겹침:'+r.hit.join(','):''}`);}
+  await send('Emulation.clearDeviceMetricsOverride',{},S);
+  is('첫 화면 SCROLL: 노트북 7가지 크기에서 화면 안 · 겹침 없음'+(bad2.length?' — '+bad2.join(' / '):''),!bad2.length);}
 }catch(e){bad++;console.log('멈춤',e.message);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

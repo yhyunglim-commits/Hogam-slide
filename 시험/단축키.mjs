@@ -1,10 +1,5 @@
-// 단축키 시험: node 시험/OBS검증.mjs  (크롬만 있으면 돼요. 실제 서버에는 붙지 않아요)
-// 시험/OBS.mjs가 '기능이 있는지'를 본다면, 이 파일은 실제 예배에서 어긋날 수 있는 곳을 봐요.
-//  1) 샘플 예배의 모든 장: OBS 그림을 예배당 배경 위에 얹으면 예배당 화면과 같은지 (글자 자리·크기·색)
-//  2) 서버가 느리거나 실패해도, 빨리 넘겨도 OBS는 결국 '지금 장'을 보여 주는지
-//  3) OBS 쪽: 서버 대답이 멈추거나 config.js를 못 받아도 저절로 다시 붙는지
-//  4) 로고·장면·긴급 문자·검은 화면·송출 끝
-//  5) 다른 컴퓨터에서 주소를 만들거나 끊었을 때 송출 컴퓨터가 따라가는지
+// 단축키 시험: node 시험/단축키.mjs  (30초 안팎 · 크롬만 있으면 돼요. 실제 서버에는 붙지 않아요)
+// 송출 단축키(PowerPoint·ProPresenter·EasyWorship식) · ⌘(Ctrl)을 길게 누르면 지금 화면의 단축키 안내 · ? 로 켜고 끄기 · 글 쓰는 칸에선 안 먹힘 (2026-12-09)
 // CHROME=크롬 경로 (없으면 맥 기본 위치)
 import http from 'http';import fs from 'fs';import os from 'os';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
 const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),CHROME=process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
