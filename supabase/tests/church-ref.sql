@@ -17,6 +17,7 @@ begin
   for t in select * from (values
     -- 누구(0=서버, -1=로그인 안 함), 교회, 무엇, 바라는 것('{save}'면 값을 {s}로 기억), 이름
     (-1,'','select public.my_ref()::text','ERR:%','로그인 안 하면 못 봄'),
+    (3,'','select count(*) from public.referrals','ERR:%permission%','추천 표는 사용자가 직접 못 읽음'),
     (2,cx,'select public.my_ref()->>''ok''','false','빠지는 교회(위클레시아)는 추천 코드 없음'),
     (1,ca,'select public.my_ref()->>''code''','{save}','A교회 추천 코드 받기'),
     (1,ca,'select public.my_ref()->>''code'' = ''{s}''','true','다시 열어도 같은 코드'),
@@ -26,7 +27,7 @@ begin
     (4,'','select create_church(''같은주소교회'',''새사람'',''{"road":"서울 중구 같은주소로 1","ref":"{s}"}'')->>''ref''','false','이미 있는 주소면 안 침'),
     (5,'','select create_church(''A팀원교회'',''새사람'',''{"road":"서울 새주소로 5","ref":"{s}"}'')->>''ref''','false','추천한 교회 팀원이 만든 교회는 안 침'),
     (6,'','select create_church(''틀린코드교회'',''새사람'',''{"road":"서울 새주소로 6","ref":"ZZZZ2222"}'')->>''ok''','true','틀린 코드여도 교회는 만들어짐'),
-    (6,'','select count(*) from public.referrals where church_id = (select id from churches where name=''틀린코드교회'')','0','틀린 코드는 추천 없음'),
+    (0,'','select count(*) from public.referrals where church_id = (select id from churches where name=''틀린코드교회'')','0','틀린 코드는 추천 없음'),
     (7,'','select create_church(''AI교회'',''새사람'',''{"road":"서울 새주소로 7","ref":"{s}"}'')->>''ref''','true','둘째 추천 적힘'),
     (1,ca,'select public.my_ref()->>''n''','2','추천 2곳'),
     -- 실제로 쓰기 전엔 안 줌 (가입 기록·같은 날 편집만)
