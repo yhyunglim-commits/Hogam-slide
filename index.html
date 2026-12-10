@@ -3250,12 +3250,12 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 .gl-wonn.pop{animation:glPop .7s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes glPop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .gl-free{margin:18px 0 0;font-size:clamp(22px,2.6vw,32px);font-weight:700;letter-spacing:-.02em;color:#E6E9F2}.gl-free b{color:#fff;background:linear-gradient(transparent 62%,rgba(53,134,247,.55) 62%)}
-.gl-pl{list-style:none;margin:clamp(36px,6vh,56px) auto 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:820px;text-align:left}
+.gl-pl{list-style:none;margin:clamp(36px,6vh,56px) auto 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1040px;text-align:left}
 .gl-pl li{display:flex;gap:14px;padding:22px 22px 20px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
 .gl-pic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:rgba(53,134,247,.18);color:#8FB8FF;font-size:20px}
 .gl-pl b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em}.gl-pl p{margin:6px 0 0;font-size:14.5px;line-height:1.6;color:#A4A3B2}
 .gl-pfine{margin:26px 0 0;font-size:13px;line-height:1.6;color:#7D7B8E}
-@media (max-width:700px){.gl-pl{grid-template-columns:1fr}}
+@media (max-width:900px){.gl-pl{grid-template-columns:1fr;max-width:520px}}
 #gate .gl-kakao{display:inline-flex;width:min(400px,100%);height:58px;border-radius:14px;font-size:17px}
 .gl-codebtn{border:0;background:none;padding:10px 14px;min-height:44px;font-family:inherit;font-size:15px;font-weight:600;color:var(--gl-sub);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .gl-codebtn:hover{color:var(--gl-ink)}
@@ -3855,8 +3855,10 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <ul class="gl-pl">
      <li><span class="gl-pic"><i class="ph ph-magic-wand" aria-hidden="true"></i></span><div><b>AI 50번 무료</b><p>악보 한 곡에 1번, 주보는 한 번 넣을 때 1번 빠져요.</p></div></li>
      <li><span class="gl-pic"><i class="ph ph-tray-arrow-down" aria-hidden="true"></i></span><div><b>저장 공간 20MB</b><p>예배 하나 약 5KB · 곡 하나 약 2KB · 배경 사진 한 장 약 300KB.<br>예배만 담으면 4천 개쯤이에요.</p></div></li>
+     <li><span class="gl-pic"><i class="ph ph-users" aria-hidden="true"></i></span><div><b>팀원 5명까지</b><p>한 교회에서 다섯 명이 같이 만들고, 같이 송출해요.</p></div></li>
     </ul>
     <p class="gl-pfine">무료 AI 50번을 다 쓰면 50번에 5,000원 · 저장 공간은 50MB에 5,000원이에요.</p>
+    <div class="gl-endbtns"><button class="gkakao gl-kakao" id="glKakao2" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.54 2 10.9c0 2.83 1.88 5.31 4.71 6.7l-.96 3.53c-.08.3.26.54.52.37l4.2-2.78c.5.06 1 .09 1.53.09 5.52 0 10-3.54 10-7.9S17.52 3 12 3z"/></svg>카카오로 무료 시작하기</button></div>
    </div>
   </section>
  </div>
@@ -10618,7 +10620,7 @@ async function startNews(next){if(VIEW)return;
   // 맨 위로 (12-10 호감): 소개로 내려오면 오른쪽 아래에 떠 있어요
   const tp=$('glTop'),tpOn=()=>{const on=G.scrollTop>L.offsetTop-innerHeight/2;tp.classList.toggle('on',on);tp.tabIndex=on?0:-1;};G.addEventListener('scroll',tpOn,{passive:true});tpOn();
   tp.onclick=()=>G.scrollTo({top:0,behavior:RM.matches?'auto':'smooth'});
-  $('glKakao').onclick=()=>$('gKakao').click();
+  $('glKakao').onclick=$('glKakao2').onclick=()=>$('gKakao').click();
   $('glCode').onclick=()=>{G.scrollTo({top:0,behavior:RM.matches?'auto':'smooth'});setTimeout(()=>{if($('gCodeOpen').getAttribute('aria-expanded')!=='true')$('gCodeOpen').click();$('gCode')?.focus({preventScroll:true});},RM.matches?0:500);};
   go();
 })();
