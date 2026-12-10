@@ -81,6 +81,11 @@ try{
   is('망가진 장은 그 장만 표시 (어두운 빨강) · 알림',one.red&&one.lay&&/그리지 못한/.test(one.toast),JSON.stringify(one));
   is('송출 준비도 끝나고, 망가진 장은 검은 화면 · 몇 장인지 앎',one.live&&!one.live.err&&one.live.fails===1&&one.live.black,JSON.stringify(one.live));
   is('망가진 장 다음 장은 멀쩡히 그려짐 (옮김·자르기가 안 남음)',one.live&&one.live.nextOk,JSON.stringify(one.live));
+  // 설교 본문 (12-10 호감 실제 예배): 말씀 탭에 본문 이름과 원문만 있고 아직 넣기 전 → 설교 제목의 '본문' 빈칸이면 그 이름이 들어가야 해요
+  {const r=await ev(`const id='sr'+Date.now();SESS.unshift({id,name:'설교 본문 시험',created:Date.now(),updated:Date.now(),text:IMARK+JSON.stringify({id:'s1',k:'sermon',title:'성도 본연의 일',ref:'',who:'남기환 목사'}),results:[],verseIn:'7 우리 각 사람에게 그리스도의 선물의 분량대로 은혜를 주셨나니',bTitle:'에베소서 4장 7-13절',dirty:false});loadSession(id);await new Promise(r=>setTimeout(r,800));
+      const a=sermonRef();$('wordText').value='요한복음 3장 16절\\n16 하나님이 세상을 이처럼 사랑하사';const b=sermonRef();return JSON.stringify({a,b})`);const o=JSON.parse(r);
+   is('말씀 탭에 본문 이름만 있어도 설교 본문 빈칸에 들어감',o.a==='에베소서 4장 7-13절',r);
+   is('말씀을 넣으면 넣은 말씀의 본문이 먼저',o.b==='요한복음 3장 16절',r);}
   const mine=errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e));is('코드 오류 없음',!mine.length,mine.slice(0,3).join('\n    '));
 }catch(e){bad++;console.log('멈춤',e.message);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

@@ -7187,7 +7187,9 @@ function infoScreens(){const out=[],W=1920,H=1080;
 // 방송 자막(아래쪽 상자): 배경 없이 상자만 · 표지는 늘 전체 화면
 function infoCapSc(sc){return!!sc&&sc.type==='info'&&!['cover','media','point'].includes(sc.ik)&&LOOK.info.style==='cap';} // 설교 요점은 표지처럼 늘 전체 화면 (찬양 제목 카드는 2026-12-03부터 방송 자막도)
 let _sref={k:null,v:''};
-function sermonRef(){const k=$('wordText').value;if(_sref.k===k)return _sref.v;const w=parseScreens().find(s=>s.type==='word'&&s.ed!=='quote');_sref={k,v:(w&&w.ref)||''};return _sref.v;}
+// 설교 본문 이름: 넣은 말씀의 첫 본문 → 없으면 말씀 탭 '본문' 칸에 적어 둔 이름 (12-10 호감: 본문 이름만 적고 글을 아직 안 넣은 예배에서 빈칸이던 것)
+function sermonRef(){const pend=String((typeof wPend!=='undefined'&&wPend.w.title)||$('bTitle').value||'').replace(/\s+/g,' ').trim(),k=$('wordText').value+'\u0001'+pend;if(_sref.k===k)return _sref.v;
+  const w=parseScreens().find(s=>s.type==='word'&&s.ed!=='quote');_sref={k,v:(w&&w.ref)||pend};return _sref.v;}
 const inkOn=hex=>{const n=parseInt(String(hex||'#000000').replace('#','').padEnd(6,'0').slice(0,6),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255>.6?'#1d1d1d':'#ffffff';};
 // 배경 색 동그라미 → 띠·머리표·방송 자막 색 조합 (2026-12-03 호감 1·4·7번). 테마는 테마 색 그대로
 const AUTO_C={bandr_c:'dk',tagr_c:'dk',band2r_c:'lt',tag2r_c:'lt',cbox_c:'cm',cbox2_c:'cl'};
