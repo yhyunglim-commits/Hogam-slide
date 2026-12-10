@@ -57,13 +57,34 @@ try{
   is('빠지는 교회(서버가 ok:false)면 안 보임',await ev(`return $('openRef').hidden`));
   await ev(`$('setClose').click();REFD={ok:true,open:true,code:'AB12CD34',n:3,done:1};openSet();${W(300)}`);
   is(OPEN?'이벤트 중이면 설정에 추천 타일':'끝나면 타일 안 보임',await ev(`return $('openRef').hidden===!${OPEN}`));
-  if(OPEN){await ev(`$('openRef').click();${W(300)}`);
-    is('추천 창: 링크 · 3곳 · 받은 AI 10번 · 기다리는 곳 2곳',await ev(`return $('refDlg').open&&$('refLink').value.endsWith('/index.html?ref=AB12CD34')&&$('refNum').textContent.replace(/\\s+/g,' ').includes('3곳')&&$('refNum').textContent.includes('10번')&&$('refNum').textContent.includes('기다리는 곳 2곳')`));
-    is('창에 이벤트 조건(12월 31일 · AI 10번 · 실제로 쓰기)',await ev(`const t=$('refDlg').textContent;return t.includes('12월 31일')&&t.includes('AI 10번')&&t.includes('실제로 쓰기')`));
+  if(OPEN){is('왼쪽 메뉴에도 🎁 추천 이벤트',await ev(`return !$('railRefS').hidden`));
+    await ev(`$('setClose').click();$('railRef').click();${W(300)}`);
+    is('추천 창: 링크 · 3곳 · 받은 AI +10회 · 기다리는 2곳',await ev(`const t=$('refNum').textContent;return $('refDlg').open&&$('refLink').textContent.endsWith('/index.html?ref=AB12CD34')&&t.includes('3곳')&&t.includes('+10회')&&t.includes('2곳')`));
+    is('창에 이벤트 글(12월 31일 · 추천할 때마다 · AI 10회)',await ev(`const t=$('refDlg').textContent;return t.includes('12월 31일')&&t.includes('추천할 때마다')&&t.includes('AI 10회')`));
+    is('컴퓨터: 추천 글 복사가 큰 단추 · 링크만 복사 · 카톡 단추 없음',await ev(`return $('refMsg').className==='evcta'&&!$('refCopy').hidden&&$('refShare').hidden`));
+    await ev(`window.CLIP='';navigator.clipboard.writeText=async t=>{CLIP=t};$('refMsg').click();${W(100)}`);
+    is('추천 글과 함께 복사: 소개 글 + 링크',await ev(`return CLIP.includes('호감슬라이드')&&CLIP.trim().endsWith('?ref=AB12CD34')`));
+    is('노트북 높이(900): 오늘 하루 보지 않기 띠가 스크롤 없이 보임',await ev(`const f=$('refToday').getBoundingClientRect();return f.bottom<=innerHeight&&f.top>0&&document.elementFromPoint(f.left+f.width/2,f.top+f.height/2)?.closest('#refToday')===$('refToday')`));
     await shot('2-ref.png');
-    await ev(`$('refX').click()`);is('닫기',await ev(`return !$('refDlg').open`));
-    await ev(`me={...me,role:'viewer'};$('setClose').click();CALLS=[];openSet();${W(300)}`);
+    await ev(`$('refClose').click()`);is('닫기',await ev(`return !$('refDlg').open`));
+    // 앱을 열면 하루 한 번 저절로
+    await ev(`store.set('refSkip','');refAutoDone=false;await refAuto();${W(200)}`);
+    is('앱을 열면 저절로 뜸',await ev(`return $('refDlg').open`));
+    await ev(`$('refToday').click();${W(100)}`);
+    is('오늘 하루 보지 않기: 닫히고 오늘 날짜를 기억',await ev(`return !$('refDlg').open&&store.get('refSkip','')===kstDay()`));
+    await ev(`refAutoDone=false;await refAuto();${W(200)}`);
+    is('오늘은 다시 안 뜸',await ev(`return !$('refDlg').open`));
+    await ev(`store.set('refSkip','2026-01-01');refAutoDone=false;$('livebox').classList.add('on');const p=refAuto();${W(400)}window.__o1=$('refDlg').open;$('livebox').classList.remove('on');${W(1800)}`);
+    is('송출 중엔 안 뜨고, 끝나면 뜸',await ev(`return window.__o1===false&&$('refDlg').open`));
+    await ev(`$('refX').click();me={...me,role:'viewer'};CALLS=[];openSet();${W(300)}`);
     is('읽기 전용(호감이 보는 중)에는 서버를 안 부르고 타일 숨김',await ev(`return $('openRef').hidden&&!CALLS.some(c=>c[0]==='my_ref')`));}
+  // 폰 크기: 창이 화면 안 · 오른쪽 그림 숨김
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true},S);
+  await ev(`$('setClose').click();me={...me,role:'admin'};REF={...REFD,church:'c1'};refOpen();${W(400)}`);
+  is('폰: 오늘 하루 보지 않기 띠가 스크롤 없이 보임',await ev(`const f=$('refToday').getBoundingClientRect();return f.bottom<=innerHeight&&document.elementFromPoint(f.left+f.width/2,f.top+f.height/2)?.closest('#refToday')===$('refToday')`));
+  is('폰: 창이 화면 폭 안 · 그림 숨김 · 가로 넘침 없음',await ev(`const d=$('refDlg').getBoundingClientRect(),q=document.querySelector('.evd');return d.left>=0&&d.right<=innerWidth&&getComputedStyle(document.querySelector('.evart')).display==='none'&&q.scrollWidth<=q.clientWidth+1`));
+  await shot('2b-ref-phone.png');
+  await ev(`$('refDlg').close()`);await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false},S);
   // 3) 관리 홈 카드
   await ev(`$('setClose').click();me=null;await showAdm();${W(300)}`);
   is('관리 홈에 추천 이벤트 카드: 지급 1 / 2곳',await ev(`const c=document.querySelector('#admGrid [data-k=ref]');return !!c&&c.textContent.includes('지급 1 / 2곳')`));

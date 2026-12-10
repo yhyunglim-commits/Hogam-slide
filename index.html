@@ -2421,7 +2421,36 @@ body.viewonly #rgLive,body.viewonly #dlLive,body.viewonly #convertBtn,body.viewo
 .payacct{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:12px;background:var(--sunken);padding:12px 14px;margin-bottom:12px;font-size:13px;color:var(--text2)}
 .payacct b{display:block;font-size:16px;color:var(--text);letter-spacing:.01em}.payacct small{display:block;font-size:12px}
 .paydlg label{display:block;margin-bottom:12px}.paydlg #payGo{width:100%}
-/* 추천 이벤트 창 (12-10 호감) */.refmsg{margin:0 0 8px;font-size:15px;line-height:1.6}.reffine{margin:0 0 14px;font-size:12.5px;line-height:1.55;color:var(--text3)}.refdlg .reflink{display:block;margin-bottom:10px}.refdlg #refLink{font-size:13px}.refdlg #refCopy{width:100%}.refnum{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--sunken);font-size:14px;line-height:1.6;color:var(--text2)}.refnum b{color:var(--text)}
+/* 추천 이벤트 창 (12-11 호감 시안 4: 새해 해돋이 · 앱이 어두워도 늘 밝게) */
+.evdlg{width:min(780px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:20px;background:none;overflow:auto;box-shadow:0 40px 90px -30px rgba(0,0,0,.7)}.evdlg::backdrop{background:rgba(10,12,14,.55)}
+.evd{--ink:#0F3B3E;--acc:#E8502E;position:relative;overflow:clip;padding:30px 40px 0;color:var(--ink);font-family:var(--sans);word-break:keep-all;
+  background:radial-gradient(45% 55% at 88% 42%,rgba(255,196,92,.95),rgba(255,150,80,.45) 45%,transparent 72%),radial-gradient(80% 60% at 10% 110%,rgba(255,214,186,.9),transparent 70%),linear-gradient(175deg,#FFFBF4 0%,#FFF1E2 55%,#FFE3CC 100%)}
+.evx{position:absolute;top:18px;right:18px;z-index:3;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(15,59,62,.08);color:var(--ink);font-size:20px;cursor:pointer}.evx:hover{background:rgba(15,59,62,.15)}
+.evchip{display:inline-block;padding:5px 10px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:600}
+.evpre{margin:18px 0 0;font-size:15px;font-weight:500}.evpre br.m{display:none}
+.evttl{margin:8px 0 0;font-size:64px;line-height:1.02;font-weight:900;letter-spacing:-.055em;color:var(--ink)}
+.evnum{margin:18px 0 0}.evnum .when{display:block;font-size:17px;font-weight:800;color:var(--acc)}.evnum .val{display:flex;align-items:flex-end;gap:10px;margin-top:-14px}
+.evnum i{font-style:normal;font-size:30px;font-weight:900;line-height:1;padding-bottom:10px}.evnum b{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:96px;line-height:.86;letter-spacing:-.03em}.evnum .val span{font-size:26px;font-weight:800;padding-bottom:8px}
+.evlead{margin:18px 0 0;font-size:16px;line-height:1.6;font-weight:600}.evlead em{font-style:normal;color:var(--acc)}.evlead2{margin:8px 0 0;font-size:15px;line-height:1.6;color:#2E5457}
+.evacts{display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin:24px 0 0}
+.evcta{display:inline-flex;align-items:center;justify-content:space-between;gap:18px;min-height:52px;padding:0 24px;border:0;background:var(--ink);color:#fff;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}.evcta:hover{background:#17555A}
+.evlk{display:inline-flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;padding:6px 0;box-shadow:inset 0 -1.5px 0 var(--ink);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.evd :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.evurl{display:flex;align-items:center;gap:8px;margin:18px 0 0;max-width:420px;padding:10px 12px;background:rgba(255,255,255,.6);border:1px solid rgba(15,59,62,.14);font-size:12.5px;color:#3E5A5C}
+.evurl code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:inherit}.evurl small{flex:none;font-weight:700;color:var(--ink)}
+.evstat{display:flex;gap:22px;margin:22px 0 0;padding:14px 0 0;border-top:1px solid rgba(15,59,62,.16);max-width:420px}.evstat div{font-size:12.5px;color:#557073}.evstat b{display:block;font-size:22px;font-weight:800;color:var(--ink)}
+.evfine{margin:12px 0 0;max-width:420px;font-size:11.5px;line-height:1.6;color:#5E7375}
+.evart{position:absolute;right:34px;top:118px;width:250px;height:320px;perspective:900px;pointer-events:none}
+.evart .scr{position:absolute;right:0;top:20px;width:210px;height:270px;border-radius:6px;transform:rotateY(-24deg) rotateX(4deg);transform-origin:right center;background:linear-gradient(180deg,#FFE6B8 0%,#FFB37A 50%,#F2785A 100%);box-shadow:-30px 40px 60px -20px rgba(160,80,30,.45),inset 0 0 0 6px var(--ink);overflow:hidden}
+.evart .scr p{position:absolute;left:0;right:0;top:38%;margin:0;text-align:center;color:#fff;font-weight:800;font-size:15px;text-shadow:0 2px 10px rgba(160,70,20,.45)}.evart .scr p b{display:block;font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:56px;line-height:1}
+.evart .tk{position:absolute;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.8);box-shadow:0 10px 30px -10px rgba(160,80,30,.4);font-size:13px;font-weight:800;color:var(--ink);animation:evfl 4s ease-in-out infinite}.evart .tk em{font-style:normal;color:var(--acc)}
+.evart .a{left:-6px;top:70px}.evart .b{left:20px;top:250px;animation-delay:-1.4s}.evart .c{right:-10px;top:0;animation-delay:-2.6s}
+@keyframes evfl{50%{transform:translateY(-8px)}}
+.evfoot{position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;align-items:center;margin:22px -40px 0;padding:0 40px;min-height:50px;background:rgba(15,59,62,.94);color:#fff;font-size:13.5px}
+.evfoot button{display:inline-flex;align-items:center;gap:8px;min-height:50px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.evfoot .box{width:16px;height:16px;border:1.5px solid rgba(255,255,255,.75);border-radius:4px}
+@media (max-height:900px) and (min-width:701px){.evd{padding-top:24px}.evpre{margin-top:12px}.evttl{font-size:52px}.evnum{margin-top:12px}.evnum b{font-size:80px}.evlead{margin-top:12px}.evacts{margin-top:18px}.evstat{margin-top:16px}.evart{top:96px}}
+@media (max-width:700px){.evd{padding:26px 22px 0}.evpre br.m{display:inline}.evttl{font-size:46px}.evnum b{font-size:76px}.evnum .val span{font-size:22px}.evnum i{font-size:24px;padding-bottom:8px}.evnum .when{font-size:15.5px}.evlead{font-size:15px}
+  .evart{display:none}.evacts{gap:14px}.evacts .evcta{width:100%}.evfoot{margin:20px -22px 0;padding:0 22px}.evstat{gap:16px}}
 .payfine{margin:10px 0 0;font-size:12px;color:var(--text3)}.payfine a{color:inherit}
 .aisrc{font-size:12px;color:var(--text3)}
 /* 관리 홈 유료 신청·입금 */.apay .admkpi{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -3361,6 +3390,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <div class="railsec" data-sec="lib"><span class="ricon" aria-hidden="true" data-l="찬양 보관함"><i class="ph ph-music-notes" aria-hidden="true"></i></span><h4><button class="rfold" type="button" aria-expanded="true"><i class="ph ph-caret-down" aria-hidden="true"></i>찬양 보관함</button> <span class="row" style="gap:6px"><span id="libCount"></span><button type="button" class="libopen" id="libOpen">전체 보기</button></span></h4>
       <span class="libsw"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><input type="search" class="libsearch" id="libSearch" placeholder="제목·초성·가사 찾기" aria-label="보관함에서 곡 찾기"></span>
       <ul class="rlist" id="libList"></ul></div>
+    <div class="railsec railtr" data-sec="ref" id="railRefS" hidden><span class="ricon" aria-hidden="true" data-l="추천 이벤트"><i class="ph ph-gift" aria-hidden="true"></i></span><button type="button" class="trashopen" id="railRef"><i class="ph ph-gift" aria-hidden="true"></i><span>추천 이벤트 🎁</span></button></div>
     <div class="railsec railtr" data-sec="trash"><span class="ricon" aria-hidden="true" data-l="휴지통"><i class="ph ph-trash" aria-hidden="true"></i></span><button type="button" class="trashopen" id="trashOpen"><i class="ph ph-trash" aria-hidden="true"></i><span>휴지통</span></button></div>
     <div class="railfoot" id="railFoot">
     <div class="rfrow"><div class="foot mebox" id="meBox"><span class="av" id="meAv" aria-hidden="true"></span><i class="spdot" id="spDot" role="img" aria-label="새 교회가 있어요" hidden></i><span class="megear" aria-hidden="true"><i class="ph-fill ph-gear-six"></i></span><div class="mt"><b id="meName">로그인 전</b><small class="meai" id="meAi" hidden></small></div></div><button type="button" class="railmail" id="openMail" title="의견 보내기 · hogamcommunity@gmail.com" aria-label="의견 보내기"><i class="ph ph-envelope-simple" aria-hidden="true"></i><span class="sr">의견 보내기</span></button></div>
@@ -4030,13 +4060,22 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <p class="hint2">교회는 한 사람이 한 곳만 만들 수 있어요. 같은 주소의 교회가 이미 있으면 처음 무료 AI 50번은 없어요.</p>
     <button type="submit" class="btn pri" id="chNewGo">만들기</button></div></form>
 </dialog>
-<dialog class="maildlg chdlg refdlg" id="refDlg" aria-labelledby="refT">
-  <div class="chhead"><h2 id="refT">교회 추천 이벤트</h2><button type="button" class="btn ghost ibtn" id="refX" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button></div>
-  <p class="refmsg">2027년 새해 맞이 이벤트예요. <b>12월 31일까지</b> 우리 교회 링크로 다른 교회가 호감슬라이드를 시작하고 실제로 쓰기 시작하면, 우리 교회에 <b>AI 10번</b>을 드려요. 추천한 만큼 받아요.</p>
-  <p class="reffine">실제로 쓰기: 그 교회가 AI를 한 번 쓰거나, 가입한 날 말고 다른 날에도 편집했을 때예요. 이미 호감슬라이드를 쓰는 주소의 교회는 세지 않아요.</p>
-  <label class="reflink"><span>우리 교회 추천 링크</span><input type="text" id="refLink" readonly></label>
-  <button type="button" class="btn pri" id="refCopy">링크 복사</button>
-  <p class="refnum" id="refNum" role="status"></p>
+<dialog class="evdlg" id="refDlg" aria-labelledby="refT">
+ <div class="evd">
+  <button type="button" class="evx" id="refX" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+  <span class="evchip">🗓️ 2027 새해 맞이 · 12월 31일까지</span>
+  <p class="evpre">호감슬라이드와 함께해 주신 <br class="m">교회를 위해 준비한</p>
+  <h2 class="evttl" id="refT">교회 추천<br>이벤트</h2>
+  <div class="evnum"><span class="when">추천할 때마다</span><div class="val"><i>AI</i><b>+10</b><span>회 플러스</span></div></div>
+  <p class="evlead">내가 만든 추천 링크로<br>다른 교회가 호감슬라이드를 사용하면<br><em>AI 10회</em>를 드려요!</p>
+  <p class="evlead2">추천한 만큼 무료 AI 횟수를<br>마음껏 받아 사용하세요.</p>
+  <div class="evacts"><button type="button" class="evcta" id="refShare" hidden>카톡으로 보내기 <span aria-hidden="true">→</span></button><button type="button" class="evcta" id="refMsg">추천 글과 함께 복사 <span aria-hidden="true">→</span></button><button type="button" class="evlk" id="refCopy">링크만 복사 <span aria-hidden="true">→</span></button></div>
+  <div class="evurl"><code id="refLink"></code><small>우리 교회 링크</small></div>
+  <div class="evstat" id="refNum" role="status"></div>
+  <p class="evfine">그 교회가 AI를 한 번 쓰거나,<br>가입한 날 말고 다른 날에도 편집하면 드려요.<br>이미 호감슬라이드를 쓰는 주소의 교회는 세지 않아요.</p>
+  <div class="evart" aria-hidden="true"><div class="scr"><p><b>+10</b>AI 10회</p></div><span class="tk a">🙌🏻 추천 <em>+10회</em></span><span class="tk b">🔥 또 추천 <em>+10회</em></span><span class="tk c">❣️ <em>+10회</em></span></div>
+  <div class="evfoot"><button type="button" id="refToday"><span class="box" aria-hidden="true"></span>오늘 하루 보지 않기</button><button type="button" id="refClose"><b>닫기</b></button></div>
+ </div>
 </dialog>
 <dialog class="maildlg chdlg paydlg" id="payDlg" aria-labelledby="payTitle">
   <div class="chhead"><h2 id="payTitle">충전 신청</h2><button type="button" class="btn ghost ibtn" id="payClose" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button></div>
@@ -9838,7 +9877,7 @@ async function afterLogin(u){
   keepChurch(CH);
   me={id:u.id,name:pick.name,church:pick.church_id,role:pick.role};inSet(u.id+':'+me.church);OFFLINE=false;offKeep();offBarUI();$('meName').textContent=me.name;$('meAv').textContent=me.name.slice(0,1);$('meAv').title=`내 계정 · ${me.name}`;renderChurch();
   hideGate();await bootRemote();
-  sb.rpc('is_super').then(({data})=>{$('openSuper').hidden=data!==true;spBadge();});aiLeft(true);
+  sb.rpc('is_super').then(({data})=>{$('openSuper').hidden=data!==true;spBadge();});aiLeft(true);setTimeout(()=>refAuto().catch(()=>{}),2500);
   offerKakaoLink(u);
   const jc=store.get('joinCode',null);if(jc)openInvite(jc); // 이미 들어온 사람이 다른 교회 초대 링크를 눌렀을 때
 }
@@ -9894,14 +9933,29 @@ async function copyInvite(){let inv=null;
 // 추천 이벤트 (12-10 호감): 서버가 이 교회 코드를 주면(이벤트 중 · 빠지는 교회 아님) 설정에 타일을 보여요. 옛 서버면 안 보여요
 let REF=null;
 async function refLoad(){if(!me||me.role==='viewer'||Date.now()>=REF_END)return null;const {data,error}=await sb.rpc('my_ref');if(error||!data?.ok||!data.open)return null;REF={...data,church:me.church};return REF;}
-function refTile(){const t=$('openRef');t.hidden=!(REF&&REF.church===me?.church);refLoad().then(d=>{t.hidden=!d;}).catch(()=>{});}
-function refPaint(){const d=REF;if(!d)return;$('refLink').value=`${backTo()}?ref=${d.code}`;const n=+d.n||0,k=+d.done||0;
-  $('refNum').innerHTML=n?`추천으로 시작한 교회 <b>${n}곳</b> · 받은 AI <b>${k*10}번</b>`+(n>k?`<br><small>실제로 쓰기를 기다리는 곳 ${n-k}곳</small>`:''):'아직 추천으로 시작한 교회가 없어요';}
-$('openRef').onclick=()=>{refPaint();$('refDlg').showModal();$('refCopy').focus();refLoad().then(refPaint).catch(()=>{});};
-$('refX').onclick=()=>$('refDlg').close();
-$('refCopy').onclick=async()=>{const l=$('refLink').value;if(!l)return;
-  if(matchMedia('(pointer:coarse)').matches&&navigator.share){try{await navigator.share({title:'호감슬라이드',text:'예배 자막·슬라이드를 쉽게 만드는 호감슬라이드예요. 이 링크로 시작해 보세요.',url:l});return;}catch(e){if(e?.name==='AbortError')return;}}
-  copy(l);};
+function refTile(){const on=()=>!!(REF&&REF.church===me?.church);$('openRef').hidden=$('railRefS').hidden=!on();refLoad().then(d=>{$('openRef').hidden=$('railRefS').hidden=!d;}).catch(()=>{});}
+const refPhone=()=>matchMedia('(pointer:coarse)').matches&&!!navigator.share;
+const refUrl=()=>REF?`${backTo()}?ref=${REF.code}`:'';
+const refText=()=>`예배 자막·슬라이드를 쉽게 만드는 '호감슬라이드'를 소개해요.\n악보 사진만 올리면 찬양 자막이 되고, 말씀·순서까지 한 번에 만들어져요. 개척교회·중소형교회에 특히 좋아요.\n이 링크로 무료로 시작해 보세요 👇\n${refUrl()}`;
+function refPaint(){const d=REF;if(!d)return;$('refLink').textContent=refUrl().replace(/^https?:\/\//,'');const n=+d.n||0,k=+d.done||0;
+  $('refNum').innerHTML=`<div><b>${n}곳</b>추천으로 시작</div><div><b>+${k*10}회</b>받은 AI</div>`+(n>k?`<div><b>${n-k}곳</b>쓰기 기다리는 중</div>`:'');
+  const ph=refPhone();$('refShare').hidden=!ph;$('refMsg').className=ph?'evlk':'evcta';$('refCopy').hidden=ph;}
+// 세리프 숫자 글꼴은 이 창을 처음 열 때만 불러요
+function refFont(){if($('refFontL'))return;const l=document.createElement('link');l.id='refFontL';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&display=swap&text=%2B0123456789';document.head.appendChild(l);}
+function refOpen(){if(!REF)return;refFont();refPaint();if(!$('refDlg').open)$('refDlg').showModal();($('refShare').hidden?$('refMsg'):$('refShare')).focus();refLoad().then(refPaint).catch(()=>{});}
+$('openRef').onclick=$('railRef').onclick=refOpen;
+$('refX').onclick=$('refClose').onclick=()=>$('refDlg').close();
+// 오늘 하루 보지 않기: 한국 날짜로 오늘을 적어 두면 그날은 저절로 안 떠요 (설정·왼쪽 메뉴에서는 열려요)
+const kstDay=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+$('refToday').onclick=()=>{store.set('refSkip',kstDay());$('refDlg').close();toast('오늘은 다시 안 떠요. 설정이나 왼쪽 메뉴 🎁에서 언제든 열 수 있어요',3500);};
+// 앱을 열면 하루 한 번 저절로: 다른 창·송출·첫 화면이 떠 있으면 기다렸다가, 끝내 비지 않으면 이번엔 건너뛰어요
+let refAutoDone=false;
+async function refAuto(){if(refAutoDone||VIEW||Date.now()>=REF_END||store.get('refSkip','')===kstDay())return;refAutoDone=true;
+  const d=await refLoad().catch(()=>null);$('openRef').hidden=$('railRefS').hidden=!d;if(!d)return;
+  for(let t=0;t<20;t++){const busy=$('gate').classList.contains('on')||$('livebox').classList.contains('on')||document.querySelector('dialog[open],[role=dialog].on,.logbox.on');if(!busy){refOpen();return;}await new Promise(r=>setTimeout(r,1500));}}
+$('refMsg').onclick=async()=>{try{await navigator.clipboard.writeText(refText());toast('추천 글과 링크를 복사했어요. 카톡에 붙여 넣으세요',3000);}catch(e){toast('복사가 막혔어요. 링크를 길게 눌러 직접 복사해 주세요');}};
+$('refCopy').onclick=()=>copy(refUrl());
+$('refShare').onclick=async()=>{try{await navigator.share({title:'호감슬라이드',text:refText().replace(refUrl(),'').trim(),url:refUrl()});}catch(e){if(e?.name!=='AbortError')$('refMsg').click();}};
 // 내 이름 바꾸기 (15단계): 이 교회 안에서만, 지난 기록은 그대로
 $('setNameEd').onclick=()=>{$('setNameF').hidden=false;$('setNameE').textContent='';$('setNameI').value=me?.name||'';$('setNameI').focus();$('setNameI').select();};
 $('setNameX').onclick=()=>{$('setNameF').hidden=true;$('setNameEd').focus();};
