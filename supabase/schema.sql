@@ -1917,3 +1917,125 @@ begin
 end $$;
 revoke execute on function public.road_taken(text) from public, anon;
 grant execute on function public.road_taken(text) to authenticated;
+
+-- ───────────── 25단계 (2026-12-10 호감): 2027 새해 맞이 추천 이벤트 ─────────────
+-- 12월 31일(한국 시각)까지 추천 링크로 만든 새 교회가 실제로 쓰기 시작하면 추천한 교회에 AI 10번(50점).
+-- '실제로 쓰기' = AI 1번 이상, 또는 가입한 날 말고 다른 날에도 편집(편집한 날이 이틀 이상). 새 교회 덤은 없어요. 상한 없어요.
+-- 가입하면 빈 예배가 저절로 저장돼서 '첫 예배'로는 가짜 교회를 못 걸러요(실측 12-10).
+-- 빼는 교회: 옥수교회 · 위클레시아 교회 · 시험용 옥수교회(12-07). 같은 주소 교회·추천한 교회 팀원이 만든 교회는 안 쳐요.
+alter table public.churches add column if not exists ref_code text;
+create unique index if not exists churches_ref_code on public.churches (ref_code);
+create table if not exists public.referrals (
+  church_id   uuid primary key references public.churches on delete cascade, -- 추천받아 새로 만든 교회
+  referrer    uuid not null references public.churches on delete cascade,    -- 추천한 교회
+  at          timestamptz not null default now(),
+  rewarded_at timestamptz                                                     -- AI 10번을 준 때 (없으면 기다리는 중)
+);
+create index if not exists referrals_referrer on public.referrals (referrer);
+alter table public.referrals enable row level security;
+revoke all on public.referrals from public, anon, authenticated;
+
+create or replace function public.ref_open() returns boolean
+language sql stable as $$ select now() < '2027-01-01T00:00:00+09:00'::timestamptz $$;
+create or replace function public.ref_out(c uuid) returns boolean
+language sql immutable as $$
+  select c in ('52a31723-5c2a-4110-8c4c-18f9d6f7ff39', '4bd002df-a29f-4956-8e3a-8fce5cfddcaf', '00b6fa84-630b-4382-8a70-93fe71c43e3e')
+$$;
+
+-- 기다리는 추천을 확인해서 AI 10번을 줘요 (10분마다, 그리고 추천 창을 열 때)
+create or replace function public.ref_settle() returns int
+language plpgsql security definer set search_path = public as $$
+declare r record; v_n int := 0;
+begin
+  for r in select f.*, ch.name new_name from public.referrals f join public.churches ch on ch.id = f.church_id
+            where f.rewarded_at is null for update of f skip locked loop
+    if exists (select 1 from public.ai_daily d where d.church_id = r.church_id and d.n > 0)
+       or (select count(distinct (l.at at time zone 'Asia/Seoul')::date) from public.edit_log l
+            where l.church_id = r.church_id and l.action <> 'join') >= 2 then
+      update public.churches set free_pts = free_pts + 50 where id = r.referrer;
+      update public.referrals set rewarded_at = now() where church_id = r.church_id;
+      insert into public.super_log (church_id, what) values (r.referrer, '추천 보상 AI 10번 (' || r.new_name || ')');
+      v_n := v_n + 1;
+    end if;
+  end loop;
+  return v_n;
+end $$;
+revoke execute on function public.ref_settle() from public, anon, authenticated;
+select cron.schedule('hogam-ref-settle', '*/10 * * * *', 'select public.ref_settle()');
+
+-- 우리 교회 추천 코드와 현황 (팀원 누구나)
+create or replace function public.my_ref() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_ch public.churches;
+begin
+  select * into v_ch from public.churches where id = public.my_church() for update;
+  if not found or not public.in_church(v_ch.id) then raise exception '팀원만 볼 수 있어요'; end if;
+  if public.ref_out(v_ch.id) then return jsonb_build_object('ok', false); end if;
+  perform public.ref_settle();
+  if v_ch.ref_code is null then
+    update public.churches set ref_code = public.new_invite_code() where id = v_ch.id returning * into v_ch;
+  end if;
+  return jsonb_build_object('ok', true, 'code', v_ch.ref_code, 'open', public.ref_open(),
+    'n',    (select count(*) from public.referrals where referrer = v_ch.id),
+    'done', (select count(*) from public.referrals where referrer = v_ch.id and rewarded_at is not null));
+end $$;
+revoke execute on function public.my_ref() from public, anon;
+grant execute on function public.my_ref() to authenticated;
+
+-- 관리 홈: 추천 목록
+create or replace function public.super_referrals() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_super() then raise exception '전체 관리자만 볼 수 있어요'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('from', a.name, 'to', b.name, 'at', f.at, 'done', f.rewarded_at) order by f.at desc)
+    from public.referrals f join public.churches a on a.id = f.referrer join public.churches b on b.id = f.church_id), '[]'::jsonb);
+end $$;
+revoke execute on function public.super_referrals() from public, anon;
+grant execute on function public.super_referrals() to authenticated;
+
+-- 새 교회 만들기: p_info.ref(추천 코드)가 있으면 추천을 적어 둬요. 코드가 틀려도 교회는 그대로 만들어요.
+create or replace function public.create_church(p_church text, p_name text, p_info jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_uid    uuid := auth.uid();
+  v_ch     public.churches;
+  v_church text := regexp_replace(btrim(coalesce(p_church, '')), '\s+', ' ', 'g');
+  v_name   text := regexp_replace(btrim(coalesce(p_name, '')), '\s+', ' ', 'g');
+  v_err    text := public.info_error(coalesce(p_info, '{}'));
+  v_road   text := regexp_replace(btrim(coalesce(p_info->>'road', '')), '\s+', ' ', 'g');
+  v_free   boolean;
+  v_ref    uuid;
+  v_refd   boolean := false;
+begin
+  if v_uid is null then raise exception '먼저 로그인해 주세요'; end if;
+  if not public.agreed() then return jsonb_build_object('ok', false, 'error', '이용약관과 개인정보 처리방침에 먼저 동의해 주세요'); end if;
+  if char_length(v_church) < 2 or char_length(v_church) > 20 then
+    return jsonb_build_object('ok', false, 'error', '교회 이름은 2~20글자로 적어 주세요');
+  end if;
+  if char_length(v_name) < 2 or char_length(v_name) > 10 then
+    return jsonb_build_object('ok', false, 'error', '이름은 2~10글자로 적어 주세요');
+  end if;
+  if v_err is not null then return jsonb_build_object('ok', false, 'error', v_err); end if;
+  perform pg_advisory_xact_lock(hashtext('hogam_road:' || public.road_key(v_road))); -- 같은 주소로 동시에 만들어도 무료는 한 곳만
+  v_free := not exists (select 1 from public.church_info where road_key = public.road_key(v_road));
+  insert into public.churches (name, created_by, free_pts) values (v_church, v_uid, case when v_free then 250 else 0 end)
+    on conflict (created_by) do nothing returning * into v_ch;
+  if v_ch.id is null then
+    return jsonb_build_object('ok', false, 'error', '교회는 한 사람이 한 곳만 만들 수 있어요');
+  end if;
+  insert into public.church_info (church_id, road, road_key, detail, zip, denom, phone)
+    values (v_ch.id, v_road, public.road_key(v_road), btrim(coalesce(p_info->>'detail', '')), coalesce(p_info->>'zip', ''),
+            btrim(coalesce(p_info->>'denom', '')), btrim(coalesce(p_info->>'phone', '')));
+  insert into public.members (user_id, name, church_id, role) values (v_uid, v_name, v_ch.id, 'admin');
+  insert into public.edit_log (church_id, user_id, name, action, target_type, target_id, summary)
+    values (v_ch.id, v_uid, v_name, 'join', 'member', v_name, v_name);
+  if public.ref_open() and v_free and coalesce(p_info->>'ref', '') <> '' then
+    select id into v_ref from public.churches where ref_code = upper(btrim(p_info->>'ref'));
+    if v_ref is not null and v_ref <> v_ch.id and not public.ref_out(v_ref)
+       and not exists (select 1 from public.members where church_id = v_ref and user_id = v_uid) then
+      insert into public.referrals (church_id, referrer) values (v_ch.id, v_ref);
+      v_refd := true;
+    end if;
+  end if;
+  return jsonb_build_object('ok', true, 'church', v_ch.name, 'church_id', v_ch.id, 'free', v_free, 'ref', v_refd);
+end $$;

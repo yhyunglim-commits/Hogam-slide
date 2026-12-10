@@ -155,7 +155,7 @@ try{
   await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof openSet==='function'`);await z(800);
   is('2판 예고 띠: 닫은 뒤 다시 열어도 안 뜸',await ev(`return $('termsBar').hidden`));
   await ev(`window.CALLS=[];sb.rpc=async(f,a)=>{CALLS.push([f,a]);return a.p_name==='겹침이름'?{data:{ok:false,error:'이 교회에 같은 이름이 있어요'},error:null}:{data:{ok:true,name:a.p_name},error:null};};
-    me={id:'u1',name:'옛이름',church:'c1',role:'member'};CHURCHES=[{id:'c1',name:'호감교회',my:'옛이름'}];$('meName').textContent='옛이름';$('meAv').textContent='옛';hideGate();openSet();$('setNameEd').click()`);
+    me={id:'u1',name:'옛이름',church:'c1',role:'member'};CHURCHES=[{id:'c1',name:'호감교회',my:'옛이름'}];$('meName').textContent='옛이름';$('meAv').textContent='옛';hideGate();openSet();$('setNameEd').click();await new Promise(r=>setTimeout(r,100));CALLS.length=0`); // 설정을 열면 추천 이벤트 확인(my_ref)을 불러요 (12-10)
   await shot('7-name.png');
   is('설정에서 연필 → 지금 이름이 채워진 칸',await ev(`return !$('setNameF').hidden&&$('setNameI').value==='옛이름'`));
   await ev(`$('setNameI').value='가';$('setNameGo').click();await new Promise(r=>setTimeout(r,200))`);
