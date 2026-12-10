@@ -3035,6 +3035,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
   .lvstage{flex:none;display:block} /* 그림이 위아래 칸(시계·이전/다음)을 덮지 않게 */
   .lvwork,.lvcur,.lvside{min-height:auto}
   .lvtop>.lvsep{display:none}
+  .livebox .lvwork.lvwork.lvwork{grid-template-columns:minmax(0,1fr)!important} /* 12-10 호감: '모든 화면'·칸 크기 기억이 두 칸을 되살려 폰에서 겹쳤어요 → 좁으면 늘 한 칸 */
 }
 /* 아래 띠(약관 예고·공지·인터넷 끊김)는 옆 메뉴를 빼고 남은 칸 가운데에 (옆 메뉴 아래쪽 단추를 덮지 않게) */
 @media (min-width:961px) and (max-width:1100px){.viewbar{left:calc(50% + 134px);max-width:calc(100vw - 268px - 24px)}}
@@ -3244,7 +3245,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 .gl-price::before{content:'';position:absolute;left:50%;top:38%;width:min(900px,120vw);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(53,134,247,.28),transparent 70%);pointer-events:none}
 .gl-price .gl-in{position:relative}
 .gl-pk{margin:0;font-size:13px;font-weight:700;letter-spacing:.32em;text-indent:.32em;color:#8FB8FF}
-.gl-won{margin:10px 0 0;display:flex;justify-content:center;align-items:baseline;gap:.06em;font-size:clamp(110px,19vw,230px);line-height:1;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.gl-won{margin:clamp(14px,2vw,28px) 0 0;display:flex;justify-content:center;align-items:baseline;gap:.06em;font-size:clamp(110px,19vw,230px);line-height:1;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .gl-wonn{background:linear-gradient(180deg,#FFFFFF 10%,#9CC3FF 95%);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
 .gl-wonu{font-size:.36em;font-weight:800;color:#CFE0FF}
 .gl-wonn.pop{animation:glPop .7s cubic-bezier(.2,1.6,.4,1) both}
