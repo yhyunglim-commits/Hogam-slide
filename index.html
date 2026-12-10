@@ -2457,6 +2457,7 @@ body.viewonly #rgLive,body.viewonly #dlLive,body.viewonly #convertBtn,body.viewo
 .apay .sptr{margin-top:8px}.apay .sptr i.hi{background:var(--amber)}
 .apflt{display:flex;gap:6px;flex-wrap:wrap}.antf{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);max-width:720px}.antw{display:grid;gap:6px}.antw>span,.antrow span{font-size:12.5px;color:var(--text2);font-weight:600}.antf input:not([type=checkbox]),.antf textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;background:var(--canvas);color:var(--text)}.antrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.antrow label{display:grid;gap:6px}.antimp{display:flex;gap:7px;align-items:center;font-size:13.5px}.antpick{display:grid;gap:8px}.antcl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 12px;max-height:220px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:9px}.antcl label{display:flex;gap:6px;align-items:center;font-size:13.5px}.anth{font-size:15px;margin:22px 0 8px}.antl{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:720px}.aother .antl li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;justify-content:stretch;gap:6px;background:var(--surface)}.antl li>div:first-child{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.antl p{margin:0;white-space:pre-wrap;font-size:13.5px;color:var(--text2)}.antl small{color:var(--text3)}.antl .acts{display:flex;gap:6px}.apflt button{border:1px solid var(--line);background:var(--surface);color:var(--text2);border-radius:99px;padding:6px 12px;font-weight:600;font-size:13px;cursor:pointer}
 .apflt button[aria-pressed=true]{background:var(--pri-soft,var(--sunken));border-color:var(--pri);color:var(--pri)}
+.aref .antrow input{min-height:44px}.aref textarea::placeholder{color:var(--text3);opacity:1}.aref .antimp small{color:var(--text3)}
 .aptw{overflow-x:auto;min-width:0}.aother.apay{max-width:none;min-width:0}.aptbl{width:100%;border-collapse:collapse;font-size:14px}.aptbl th{text-align:left;font-size:12px;color:var(--text3);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
 .aptbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}.aptbl td small{display:block;color:var(--text3);font-size:12px}
 .aptbl tr.pending td{background:var(--warn-soft)}.aptbl .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}.aptbl .acts .btn{height:34px;padding:0 12px;font-size:13px}
@@ -3940,7 +3941,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
       <h3 class="ssec">우리 교회 · <span id="setChurch"></span></h3>
       <button type="button" class="stile" id="invite"><span class="sic"><i class="ph ph-user-plus" aria-hidden="true"></i></span><b>팀원 초대</b><span>7일 동안 쓰는 링크를 보내요</span></button>
       <button type="button" class="stile" id="setUse"><span class="sic"><i class="ph ph-chart-bar" aria-hidden="true"></i></span><b>사용량</b><span>AI 횟수 · 팀원 수 · 용량</span></button>
-      <button type="button" class="stile" id="openRef" hidden><span class="sic"><i class="ph ph-gift" aria-hidden="true"></i></span><b>교회 추천 이벤트</b><span>12월 31일까지 · 한 곳에 AI 10번</span></button>
+      <button type="button" class="stile" id="openRef" hidden><span class="sic"><i class="ph ph-gift" aria-hidden="true"></i></span><b>교회 추천 이벤트</b><span id="refTileS">12월 31일까지 · 한 곳에 AI 10번</span></button>
       <button type="button" class="stile" id="openTeam" hidden><span class="sic"><i class="ph ph-users" aria-hidden="true"></i></span><b>팀원 관리</b><span>내보내기 · 관리자 세우기</span></button>
       <button type="button" class="stile" id="openLog"><span class="sic"><i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i></span><b>편집 기록</b><span>누가 언제 무엇을 고쳤는지</span></button>
       <button type="button" class="stile" data-ch="join"><span class="sic"><i class="ph ph-sign-in" aria-hidden="true"></i></span><b>다른 교회 들어가기</b><span>초대 코드로</span></button>
@@ -4063,17 +4064,17 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 <dialog class="evdlg" id="refDlg" aria-labelledby="refT">
  <div class="evd">
   <button type="button" class="evx" id="refX" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
-  <span class="evchip">🗓️ 2027 새해 맞이 · 12월 31일까지</span>
-  <p class="evpre">호감슬라이드와 함께해 주신 <br class="m">교회를 위해 준비한</p>
+  <span class="evchip" id="refChip">🗓️ 2027 새해 맞이 · 12월 31일까지</span>
+  <p class="evpre" id="refPre">호감슬라이드와 함께해 주신 <br class="m">교회를 위해 준비한</p>
   <h2 class="evttl" id="refT">교회 추천<br>이벤트</h2>
-  <div class="evnum"><span class="when">추천할 때마다</span><div class="val"><i>AI</i><b>+10</b><span>회 플러스</span></div></div>
-  <p class="evlead">내가 만든 추천 링크로<br>다른 교회가 호감슬라이드를 사용하면<br><em>AI 10회</em>를 드려요!</p>
-  <p class="evlead2">추천한 만큼 무료 AI 횟수를<br>마음껏 받아 사용하세요.</p>
+  <div class="evnum"><span class="when" id="refWhen">추천할 때마다</span><div class="val"><i>AI</i><b id="refBig" data-rn="+">+10</b><span>회 플러스</span></div></div>
+  <p class="evlead" id="refLead">내가 만든 추천 링크로<br>다른 교회가 호감슬라이드를 사용하면<br><em>AI 10회</em>를 드려요!</p>
+  <p class="evlead2" id="refLead2">추천한 만큼 무료 AI 횟수를<br>마음껏 받아 사용하세요.</p>
   <div class="evacts"><button type="button" class="evcta" id="refShare" hidden>카톡으로 보내기 <span aria-hidden="true">→</span></button><button type="button" class="evcta" id="refMsg">추천 글과 함께 복사 <span aria-hidden="true">→</span></button><button type="button" class="evlk" id="refCopy">링크만 복사 <span aria-hidden="true">→</span></button></div>
   <div class="evurl"><code id="refLink"></code><small>우리 교회 링크</small></div>
   <div class="evstat" id="refNum" role="status"></div>
-  <p class="evfine">그 교회가 AI를 한 번 쓰거나,<br>가입한 날 말고 다른 날에도 편집하면 드려요.<br>이미 호감슬라이드를 쓰는 주소의 교회는 세지 않아요.</p>
-  <div class="evart" aria-hidden="true"><div class="scr"><p><b>+10</b>AI 10회</p></div><span class="tk a">🙌🏻 추천 <em>+10회</em></span><span class="tk b">🔥 또 추천 <em>+10회</em></span><span class="tk c">❣️ <em>+10회</em></span></div>
+  <p class="evfine" id="refFine">그 교회가 AI를 한 번 쓰거나,<br>가입한 날 말고 다른 날에도 편집하면 드려요.<br>이미 호감슬라이드를 쓰는 주소의 교회는 세지 않아요.</p>
+  <div class="evart" aria-hidden="true"><div class="scr"><p><b data-rn="+">+10</b>AI <span data-rn="">10</span>회</p></div><span class="tk a">🙌🏻 추천 <em data-rn="+" data-rh="회">+10회</em></span><span class="tk b">🔥 또 추천 <em data-rn="+" data-rh="회">+10회</em></span><span class="tk c">❣️ <em data-rn="+" data-rh="회">+10회</em></span></div>
   <div class="evfoot"><button type="button" id="refToday"><span class="box" aria-hidden="true"></span>오늘 하루 보지 않기</button><button type="button" id="refClose"><b>닫기</b></button></div>
  </div>
 </dialog>
@@ -9742,7 +9743,9 @@ async function fnErrMsg(error,fn){
 const REF_END=Date.parse('2027-01-01T00:00:00+09:00');
 (()=>{const q=new URLSearchParams(location.search);const c=q.get('ref');if(!c)return;if(/^[A-Z0-9]{8}$/i.test(c))store.set('refCode',c.toUpperCase());q.delete('ref');
   history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);})();
-const refCodeNow=()=>Date.now()<REF_END?(store.get('refCode',null)||''):'';
+// 서버 설정(26단계 ref_state)을 받으면 그걸 따르고, 옛 서버면 위 날짜로 (12-11 호감)
+let REF_ST=null;const refLive=()=>REF_ST?!!REF_ST.open:Date.now()<REF_END;
+const refCodeNow=()=>refLive()?(store.get('refCode',null)||''):'';
 const backTo=()=>location.origin+location.pathname;
 // 로그아웃하면 표시를 남겨요. 브라우저에 카카오 로그인이 남아 있어 같은 계정으로 바로 들어가지 않게, 다음 한 번은 카카오가 계정을 다시 물어요
 $('gCodeOpen').onclick=()=>{const b=$('gCodeBox'),open=b.classList.toggle('hidden')===false;$('gCodeOpen').setAttribute('aria-expanded',open);if(open)$('gCode').focus();};
@@ -9883,7 +9886,7 @@ async function afterLogin(u){
 }
 // 교회에 아직 안 들어간 사람: 초대 링크로 왔으면 코드 넣기, 아니면 '무료로 시작 / 초대 코드' 고르기
 function showJoin(u){const md=u.user_metadata||{},nick=String(md.name||md.full_name||md.nickname||md.preferred_username||'').trim().slice(0,10);
-  $('jCode').value=store.get('joinCode',null)||'';if(!$('jName').value)$('jName').value=nick;if(!$('gfName').value)$('gfName').value=nick;$('gfRefL').hidden=Date.now()>=REF_END;if(!$('gfRef').value)$('gfRef').value=refCodeNow();
+  $('jCode').value=store.get('joinCode',null)||'';if(!$('jName').value)$('jName').value=nick;if(!$('gfName').value)$('gfName').value=nick;$('gfRefL').hidden=!refLive();if(sb&&!REF_ST)sb.rpc('ref_state').then(({data,error})=>{if(!error&&data){REF_ST=data;$('gfRefL').hidden=!data.open;}}).catch(()=>{});if(!$('gfRef').value)$('gfRef').value=refCodeNow();
   $('jErr').textContent=$('gfErr').textContent=$('pkErr').textContent='';showGate($('jCode').value?'join':'pick');
   $('jGo').onclick=async()=>{const code=$('jCode').value.trim(),name=normName($('jName').value),err=$('jErr');err.textContent='';
     if(!code)return err.textContent='초대 코드를 넣어 주세요';if(name.length<2)return err.textContent='이름을 2글자 이상 적어 주세요';
@@ -9894,7 +9897,7 @@ function showJoin(u){const md=u.user_metadata||{},nick=String(md.name||md.full_n
       store.set('joinCode',null);toast(`${data.church}에 들어왔어요`);await afterLogin(u);}
     catch(x){err.textContent=x.message||String(x);}finally{go.disabled=false;}};
   $('gfGo').onclick=async()=>{const church=normName($('gfChurch').value),name=normName($('gfName').value),info=addrVal('gfAddr'),err=$('gfErr');err.textContent='';
-    const rc=$('gfRef').value.trim().toUpperCase();if(rc&&Date.now()<REF_END){if(!/^[A-Z0-9]{8}$/.test(rc))return err.textContent='추천 코드는 영어·숫자 8글자예요. 모르면 비워 두세요';info.ref=rc;}
+    const rc=$('gfRef').value.trim().toUpperCase();if(rc&&refLive()){if(!/^[A-Z0-9]{8}$/.test(rc))return err.textContent='추천 코드는 영어·숫자 8글자예요. 모르면 비워 두세요';info.ref=rc;}
     if(church.length<2)return err.textContent='교회 이름을 2글자 이상 적어 주세요';const ae=addrErr(info);if(ae)return err.textContent=ae;if(name.length<2)return err.textContent='이름을 2글자 이상 적어 주세요';
     if(!agreedIn('gfAgree'))return err.textContent='이용약관과 개인정보 처리방침에 동의해 주세요';
     const go=$('gfGo');go.disabled=true;
@@ -9932,29 +9935,46 @@ async function copyInvite(){let inv=null;
   toastUndo(msg,()=>send().catch(()=>{}),'보내기',12000);send().catch(()=>{});}
 // 추천 이벤트 (12-10 호감): 서버가 이 교회 코드를 주면(이벤트 중 · 빠지는 교회 아님) 설정에 타일을 보여요. 옛 서버면 안 보여요
 let REF=null;
-async function refLoad(){if(!me||me.role==='viewer'||Date.now()>=REF_END)return null;const {data,error}=await sb.rpc('my_ref');if(error||!data?.ok||!data.open)return null;REF={...data,church:me.church};return REF;}
-function refTile(){const on=()=>!!(REF&&REF.church===me?.church);$('openRef').hidden=$('railRefS').hidden=!on();refLoad().then(d=>{$('openRef').hidden=$('railRefS').hidden=!d;}).catch(()=>{});}
+async function refLoad(){if(!me||me.role==='viewer')return null;const {data,error}=await sb.rpc('my_ref');if(error||!data?.ok||!data.open)return null;REF={...data,church:me.church};return REF;}
+function refTile(){const on=()=>!!(REF&&REF.church===me?.church),sub=d=>{if(d)$('refTileS').textContent=`${refEndTxt(d)}까지 · 한 곳에 AI ${refN(d)}번`;};$('openRef').hidden=$('railRefS').hidden=!on();if(on())sub(REF);refLoad().then(d=>{$('openRef').hidden=$('railRefS').hidden=!d;sub(d);}).catch(()=>{});}
 const refPhone=()=>matchMedia('(pointer:coarse)').matches&&!!navigator.share;
-const refUrl=()=>REF?`${backTo()}?ref=${REF.code}`:'';
-const refText=()=>`예배 자막·슬라이드를 쉽게 만드는 '호감슬라이드'를 소개해요.\n악보 사진만 올리면 찬양 자막이 되고, 말씀·순서까지 한 번에 만들어져요. 개척교회·중소형교회에 특히 좋아요.\n이 링크로 무료로 시작해 보세요 👇\n${refUrl()}`;
-function refPaint(){const d=REF;if(!d)return;$('refLink').textContent=refUrl().replace(/^https?:\/\//,'');const n=+d.n||0,k=+d.done||0;
-  $('refNum').innerHTML=`<div><b>${n}곳</b>추천으로 시작</div><div><b>+${k*10}회</b>받은 AI</div>`+(n>k?`<div><b>${n-k}곳</b>쓰기 기다리는 중</div>`:'');
+const refUrl=(d=REF)=>d?`${backTo()}?ref=${d.code}`:'';
+// 창 글: 관리 홈에서 고친 글(texts)이 있으면 그것, 없으면 기본 글. {n}=AI 횟수 · {end}=마지막 날 · **강조** · Enter=줄 바꿈 (12-11 호감)
+const REF_TX={chip:'🗓️ 2027 새해 맞이 · {end}까지',pre:'호감슬라이드와 함께해 주신 <br class="m">교회를 위해 준비한',title:'교회 추천<br>이벤트',when:'추천할 때마다',
+  lead:'내가 만든 추천 링크로<br>다른 교회가 호감슬라이드를 사용하면<br><em>AI {n}회</em>를 드려요!',lead2:'추천한 만큼 무료 AI 횟수를<br>마음껏 받아 사용하세요.',
+  fine:'그 교회가 AI를 한 번 쓰거나,<br>가입한 날 말고 다른 날에도 편집하면 드려요.<br>이미 호감슬라이드를 쓰는 주소의 교회는 세지 않아요.',
+  msg:"예배 자막·슬라이드를 쉽게 만드는 '호감슬라이드'를 소개해요.\n악보 사진만 올리면 찬양 자막이 되고, 말씀·순서까지 한 번에 만들어져요. 개척교회·중소형교회에 특히 좋아요.\n이 링크로 무료로 시작해 보세요 👇"};
+const REF_TXN={chip:'맨 위 작은 띠',pre:'제목 위 작은 글',title:'큰 제목',when:'큰 숫자 위 글',lead:'설명',lead2:'설명 둘째 단락',fine:'맨 아래 작은 글',msg:'복사되는 추천 글 (링크 앞)'};
+const refPlain=k=>REF_TX[k].replace(/<br class="m">/g,'').replace(/<br>/g,'\n').replace(/<\/?em>/g,'**');
+// 마지막 날: 끝나는 때(그 시각부터 닫힘)의 바로 전 순간을 한국 날짜로
+const refLast=d=>{const e=Date.parse(d?.ends||'')||REF_END;return new Date(e-1+9*36e5);};
+const refEndTxt=d=>{const t=refLast(d);return `${t.getUTCMonth()+1}월 ${t.getUTCDate()}일`;};
+const refN=d=>+d?.reward||10;
+const refFmt=(d,t)=>String(t).replace(/\{n\}/g,refN(d)).replace(/\{end\}/g,refEndTxt(d));
+const refHtml=(d,k)=>{const c=d?.texts?.[k];return c?esc(refFmt(d,c)).replace(/\*\*(.+?)\*\*/g,'<em>$1</em>').replace(/\n/g,'<br>'):refFmt(d,REF_TX[k]);};
+const refText=(d=REF)=>`${refFmt(d,d?.texts?.msg||REF_TX.msg)}\n${refUrl(d)}`;
+function refPaint(d=REF){if(!d)return;$('refLink').textContent=refUrl(d).replace(/^https?:\/\//,'');const n=+d.n||0,k=+d.done||0,got=d.got!=null?+d.got:k*refN(d);
+  $('refChip').innerHTML=refHtml(d,'chip');$('refPre').innerHTML=refHtml(d,'pre');$('refT').innerHTML=refHtml(d,'title');$('refWhen').innerHTML=refHtml(d,'when');
+  $('refLead').innerHTML=refHtml(d,'lead');$('refLead2').innerHTML=refHtml(d,'lead2');$('refFine').innerHTML=refHtml(d,'fine');
+  $('refDlg').querySelectorAll('[data-rn]').forEach(e=>e.textContent=e.dataset.rn+refN(d)+(e.dataset.rh||''));
+  $('refNum').innerHTML=`<div><b>${n}곳</b>추천으로 시작</div><div><b>+${got}회</b>받은 AI</div>`+(n>k?`<div><b>${n-k}곳</b>쓰기 기다리는 중</div>`:'');
   const ph=refPhone();$('refShare').hidden=!ph;$('refMsg').className=ph?'evlk':'evcta';$('refCopy').hidden=ph;}
 // 세리프 숫자 글꼴은 이 창을 처음 열 때만 불러요
 function refFont(){if($('refFontL'))return;const l=document.createElement('link');l.id='refFontL';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&display=swap&text=%2B0123456789';document.head.appendChild(l);}
 function refOpen(){if(!REF)return;refFont();refPaint();if(!$('refDlg').open)$('refDlg').showModal();($('refShare').hidden?$('refMsg'):$('refShare')).focus();refLoad().then(refPaint).catch(()=>{});}
 $('openRef').onclick=$('railRef').onclick=refOpen;
 $('refX').onclick=$('refClose').onclick=()=>$('refDlg').close();
+$('refDlg').addEventListener('close',()=>{delete $('refDlg').dataset.prev;});
 // 오늘 하루 보지 않기: 한국 날짜로 오늘을 적어 두면 그날은 저절로 안 떠요 (설정·왼쪽 메뉴에서는 열려요)
 const kstDay=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
-$('refToday').onclick=()=>{store.set('refSkip',kstDay());$('refDlg').close();toast('오늘은 다시 안 떠요. 설정이나 왼쪽 메뉴 🎁에서 언제든 열 수 있어요',3500);};
+$('refToday').onclick=()=>{if($('refDlg').dataset.prev)return $('refDlg').close();store.set('refSkip',kstDay());$('refDlg').close();toast('오늘은 다시 안 떠요. 설정이나 왼쪽 메뉴 🎁에서 언제든 열 수 있어요',3500);};
 // 앱을 열면 하루 한 번 저절로: 다른 창·송출·첫 화면이 떠 있으면 기다렸다가, 끝내 비지 않으면 이번엔 건너뛰어요
 let refAutoDone=false;
-async function refAuto(){if(refAutoDone||VIEW||Date.now()>=REF_END||store.get('refSkip','')===kstDay())return;refAutoDone=true;
-  const d=await refLoad().catch(()=>null);$('openRef').hidden=$('railRefS').hidden=!d;if(!d)return;
+async function refAuto(){if(refAutoDone||VIEW||store.get('refSkip','')===kstDay())return;refAutoDone=true;
+  const d=await refLoad().catch(()=>null);$('openRef').hidden=$('railRefS').hidden=!d;if(!d||d.auto===false)return;
   for(let t=0;t<20;t++){const busy=$('gate').classList.contains('on')||$('livebox').classList.contains('on')||document.querySelector('dialog[open],[role=dialog].on,.logbox.on');if(!busy){refOpen();return;}await new Promise(r=>setTimeout(r,1500));}}
-$('refMsg').onclick=async()=>{try{await navigator.clipboard.writeText(refText());toast('추천 글과 링크를 복사했어요. 카톡에 붙여 넣으세요',3000);}catch(e){toast('복사가 막혔어요. 링크를 길게 눌러 직접 복사해 주세요');}};
-$('refCopy').onclick=()=>copy(refUrl());
+$('refMsg').onclick=async()=>{try{await navigator.clipboard.writeText(refText($('refDlg').dataset.prev?REF_PV:REF));toast('추천 글과 링크를 복사했어요. 카톡에 붙여 넣으세요',3000);}catch(e){toast('복사가 막혔어요. 링크를 길게 눌러 직접 복사해 주세요');}};
+$('refCopy').onclick=()=>copy(refUrl($('refDlg').dataset.prev?REF_PV:REF));
 $('refShare').onclick=async()=>{try{await navigator.share({title:'호감슬라이드',text:refText().replace(refUrl(),'').trim(),url:refUrl()});}catch(e){if(e?.name!=='AbortError')$('refMsg').click();}};
 // 내 이름 바꾸기 (15단계): 이 교회 안에서만, 지난 기록은 그대로
 $('setNameEd').onclick=()=>{$('setNameF').hidden=false;$('setNameE').textContent='';$('setNameI').value=me?.name||'';$('setNameI').focus();$('setNameI').select();};
@@ -10238,10 +10258,10 @@ $('openTeam').onclick=()=>openTeam({church:me.church});$('openSuper').onclick=()
 let ADM_U=null;
 const admLs={get(k,d){try{return JSON.parse(localStorage.getItem('hogam_adm_'+k))??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem('hogam_adm_'+k,JSON.stringify(v));}catch(e){}}};
 const ADM_ORDER=['churches','usage','pay','ref','notice','terms','mail','log','forms','manual'];
-let ADMC={},ADMP='home',ADMD=null,ADM_REF=null;
+let ADMC={},ADMP='home',ADMD=null,ADM_REF=null,ADM_RCF=null;
 $('admChurches').appendChild(document.querySelector('#spDlg .spwrap'));
 async function showAdm(u,p='home'){if(u)ADM_U=u;hideGate();$('adm').hidden=false;$('admErr').textContent='';admGo(p,true);
-  const [h,c,rf]=await Promise.all([sb.rpc('super_home'),sb.rpc('super_churches'),sb.rpc('super_referrals')]);ADM_REF=rf?.error?null:(rf?.data||[]);
+  const [h,c,rf,rc]=await Promise.all([sb.rpc('super_home'),sb.rpc('super_churches'),sb.rpc('super_referrals'),sb.rpc('super_ref_config')]);ADM_REF=rf?.error?null:(rf?.data||[]);ADM_RCF=rc?.error||!rc?.data?null:rc.data;
   if(h.error||c.error){$('admErr').textContent='관리 숫자를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요';return;}
   ADMD=[h.data,c.data||[]];admRender(...ADMD);if(ADMP!=='home'&&ADMP!=='churches')admGo(ADMP,true);}
 // 사이드바: 관리 홈 · 교회 관리 · 카드별 페이지
@@ -10251,7 +10271,7 @@ function admGo(p,quiet){if(ADMP==='churches'&&p!=='churches'&&!spLeave())return;
   const c=ADMC[p];$('admT').textContent=p==='home'?'관리 홈':p==='churches'?'교회 관리':c?.t||'';$('adm').scrollTop=0;
   if(c?.sig){const s2=admLs.get('seen',{});if(s2[p]!==c.sig){s2[p]=c.sig;admLs.set('seen',s2);document.querySelector(`#admGrid [data-k=${p}] .anew`)?.remove();}}
   if(p==='churches'){spF='all';$('spQ').value='';spHome();}
-  else if(p!=='home'&&c){$('admOther').innerHTML=`<div class="aother">${c.page||c.body}</div>`;$('admOther').querySelector('[data-copy]')?.addEventListener('click',()=>copy(HOGAM_MAIL));if(p==='manual'&&!quiet)openMan();if(p==='pay')admPay();if(p==='notice')admNotice();}
+  else if(p!=='home'&&c){$('admOther').innerHTML=`<div class="aother">${c.page||c.body}</div>`;$('admOther').querySelector('[data-copy]')?.addEventListener('click',()=>copy(HOGAM_MAIL));if(p==='manual'&&!quiet)openMan();if(p==='pay')admPay();if(p==='notice')admNotice();if(p==='ref')admRef();}
   if(!quiet)$('admT').focus();}
 $('admSide').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>admGo(b.dataset.p));
 function hideAdm(){$('adm').hidden=true;}
@@ -10318,6 +10338,53 @@ function antDraw(){const o=$('admOther'),cs=(ADMD?.[1]||[]).slice().sort((a,b)=>
     b.disabled=true;const {error}=await sb.from('notices').update({ends_at:new Date(Math.max(Date.now(),Date.parse(n.starts_at))).toISOString()}).eq('id',n.id); /* 내 컴퓨터 시계가 늦어도 시작보다 앞이 안 되게 */if(error){b.disabled=false;$('antErr').textContent='내리지 못했어요. 다시 해 주세요';return;}toast('공지를 내렸어요');admNotice();});
   o.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const n=ANT.find(x=>x.id===b.dataset.del);if(!n||!confirm(`‘${n.title}’ 공지를 지울까요? 되돌릴 수 없어요.`))return;
     b.disabled=true;const {error}=await sb.from('notices').delete().eq('id',n.id);if(error){b.disabled=false;$('antErr').textContent='지우지 못했어요. 다시 해 주세요';return;}toast('공지를 지웠어요');admNotice();});}
+// 추천 이벤트 관리 (12-11 호감): 켜기 · 저절로 뜨기 · 마지막 날 · AI 횟수 · 창 글 · 빼는 교회 · 추천 목록(직접 지급 · 취소)
+let ARF={f:'all',q:'',out:null},REF_PV=null;
+const arDay=d=>{const t=refLast({ends:d});return t.toISOString().slice(0,10);};
+const arEnds=v=>new Date(Date.parse(v+'T00:00:00+09:00')+864e5).toISOString(); // 마지막 날 다음 날 0시(한국)부터 닫힘
+async function admRef(){const o=$('admOther');o.innerHTML='<div class="aother aref"><p class="anote">불러오는 중…</p></div>';
+  const [a,b]=await Promise.all([sb.rpc('super_ref_config'),sb.rpc('super_referrals')]);if(ADMP!=='ref')return;
+  if(!b.error)ADM_REF=b.data||[];
+  if(a.error||!a.data){o.innerHTML=`<div class="aother aref"><p class="anote">${a.error&&/super_ref_config|PGRST202|schema cache|function/i.test((a.error.message||'')+(a.error.code||''))?'서버에 아직 이벤트 관리 기능이 없어요 (26단계를 넣어야 해요).':'불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.'}</p>${ADMC.ref?.page||''}</div>`;return;}
+  ADM_RCF=a.data;ARF.out=new Set(a.data.out_ids||[]);arDraw();}
+function arDraft(){const tx={};document.querySelectorAll('#arF [data-tx]').forEach(t=>{if(t.value.trim())tx[t.dataset.tx]=t.value.trim();});
+  return {enabled:$('arOn').checked,auto:$('arAuto').checked,ends_at:$('arEnd').value?arEnds($('arEnd').value):null,reward:+$('arRw').value,texts:tx,out_ids:[...ARF.out]};}
+function arDraw(){const o=$('admOther'),cf=ADM_RCF,cs=(ADMD?.[1]||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')),L=ADM_REF||[];
+  const keep=$('arF')?arDraft():null,v=keep||{...cf,ends_at:cf.ends_at},tx=v.texts||{};
+  const shown=L.filter(x=>ARF.f==='all'||(ARF.f==='wait'?!x.done:!!x.done)),wait=L.filter(x=>!x.done).length;
+  o.innerHTML=`<div class="aother aref"><form class="antf" id="arF" novalidate>
+    <label class="antimp"><input type="checkbox" id="arOn"${v.enabled?' checked':''}> 이벤트 켜기 <small>(끄면 교회 화면에서 창·타일이 사라지고, 새 추천도 안 받아요)</small></label>
+    <label class="antimp"><input type="checkbox" id="arAuto"${v.auto?' checked':''}> 앱을 열면 하루 한 번 저절로 띄우기</label>
+    <div class="antrow"><label><span>마지막 날 (이날 밤 12시까지)</span><input type="date" id="arEnd" value="${v.ends_at?arDay(v.ends_at):''}"></label><label><span>추천 한 곳에 AI 몇 번 (1~100)</span><input type="number" id="arRw" min="1" max="100" step="1" value="${+v.reward||10}"></label></div>
+    <p class="anote">횟수를 바꾸면 그 뒤에 적힌 추천부터 바뀐 횟수로 줘요. 이미 적힌 추천은 그대로예요.</p>
+    <h3 class="anth">창 글</h3><p class="anote">비워 두면 기본 글이 나와요. Enter로 줄 바꿈 · **두 별표 사이**는 강조색 · {n}은 AI 횟수, {end}는 마지막 날로 바뀌어요.</p>
+    ${Object.keys(REF_TXN).map(k=>`<label class="antw"><span>${REF_TXN[k]}</span><textarea data-tx="${k}" maxlength="300" rows="${k==='msg'||k==='fine'||k==='lead'?3:2}" placeholder="${esc(refPlain(k))}">${esc(tx[k]||'')}</textarea></label>`).join('')}
+    <h3 class="anth">빼는 교회 ${ARF.out.size}곳</h3><p class="anote">고른 교회는 추천 창이 안 보이고, 그 교회 링크로 와도 추천으로 안 쳐요.</p>
+    <div class="antpick"><input id="arQ" placeholder="교회 이름 찾기" value="${esc(ARF.q)}" aria-label="빼는 교회 찾기"><div class="antcl">${cs.filter(c=>!ARF.q||String(c.name).includes(ARF.q)||ARF.out.has(c.id)).map(c=>`<label><input type="checkbox" value="${c.id}"${ARF.out.has(c.id)?' checked':''}> ${esc(c.name)}</label>`).join('')}</div></div>
+    <p class="cherr" id="arErr" role="alert"></p><div class="spacts"><button type="button" class="btn" id="arPrev">창 미리 보기</button><button type="submit" class="btn pri" id="arGo">저장</button></div>
+    <p class="anote">마지막 저장 ${cf.updated_at?ymd(cf.updated_at):'—'}</p></form>
+    <h3 class="anth">추천 목록 ${L.length}곳</h3>
+    <div class="apflt" role="group" aria-label="추천 목록 거르기"><button type="button" data-f="all" aria-pressed="${ARF.f==='all'}">전체 ${L.length}</button><button type="button" data-f="wait" aria-pressed="${ARF.f==='wait'}">기다리는 중 ${wait}</button><button type="button" data-f="done" aria-pressed="${ARF.f==='done'}">지급 ${L.length-wait}</button></div>
+    ${shown.length?`<ul class="antl" id="arL">${shown.map(x=>`<li><div><span class="paytag ${x.done?'approved':'pending'}">${x.done?'지급':'기다리는 중'}</span><b>${esc(x.from)} → ${esc(x.to)}</b></div>
+      <small>${ymd(x.at)} 가입 · AI ${(+x.pts||50)/5}번${x.done?` · ${ymd(x.done)} 지급`:''}${x.ai!=null?` · ${x.ai?'AI 씀':'AI 안 씀'} · 편집한 날 ${+x.days||0}일`:''}</small>
+      ${x.id?`<div class="acts">${x.done?'':`<button type="button" class="btn" data-pay="${x.id}">지금 지급</button>`}<button type="button" class="btn danger" data-cancel="${x.id}">추천 취소</button></div>`:''}</li>`).join('')}</ul>`:`<p class="anote">${L.length?'이 조건에 맞는 추천이 없어요.':'아직 추천으로 시작한 교회가 없어요.'}</p>`}</div>`;
+  const q=$('arQ');q.oninput=()=>{ARF.q=q.value.trim();const p=q.selectionStart;arDraw();const q2=$('arQ');q2.focus();q2.setSelectionRange(p,p);};
+  o.querySelectorAll('.antcl input').forEach(i=>i.onchange=()=>{i.checked?ARF.out.add(i.value):ARF.out.delete(i.value);o.querySelector('.aref h3.anth:nth-of-type(2)').textContent=`빼는 교회 ${ARF.out.size}곳`;});
+  o.querySelector('.apflt').onclick=e=>{const b=e.target.closest('button');if(b){ARF.f=b.dataset.f;arDraw();o.querySelector(`.apflt [data-f=${ARF.f}]`).focus();}};
+  $('arPrev').onclick=()=>{const d=arDraft();REF_PV={code:'AB12CD34',n:3,done:1,got:refN(d),reward:d.reward,ends:d.ends_at||cf.ends_at,texts:d.texts};
+    refFont();refPaint(REF_PV);$('refDlg').dataset.prev=1;if(!$('refDlg').open)$('refDlg').showModal();};
+  $('arF').onsubmit=async e=>{e.preventDefault();const err=$('arErr'),d=arDraft();err.textContent='';
+    if(!d.ends_at){err.textContent='마지막 날을 정해 주세요';$('arEnd').focus();return;}
+    if(!Number.isInteger(d.reward)||d.reward<1||d.reward>100){err.textContent='AI 횟수는 1~100번으로 적어 주세요';$('arRw').focus();return;}
+    if(!confirm(`추천 이벤트 설정을 저장할까요?\n${d.enabled?'켜짐':'꺼짐'} · ${refEndTxt({ends:d.ends_at})}까지 · 한 곳에 AI ${d.reward}번\n모든 교회 화면에 바로 반영돼요.`))return;
+    const bt=$('arGo');bt.disabled=true;const {data,error}=await sb.rpc('super_ref_set',{p:d});if(ADMP!=='ref')return;bt.disabled=false;
+    if(error||!data?.ok){err.textContent=data?.error||'저장하지 못했어요. 다시 해 주세요';return;}
+    toast('추천 이벤트 설정을 저장했어요');$('arF').remove();admRef();};
+  const act=(sel,fn,ask,done)=>o.querySelectorAll(sel).forEach(b=>b.onclick=async()=>{const x=L.find(y=>y.id===b.dataset[sel.slice(6,-1)]);if(!x||!confirm(ask(x)))return;
+    b.disabled=true;const {data,error}=await sb.rpc(fn,{p_church:x.id});if(ADMP!=='ref')return;
+    if(error||!data?.ok){b.disabled=false;toast(data?.error||'하지 못했어요. 다시 해 주세요');return;}toast(done(x,data));admRef();});
+  act('[data-pay]','super_ref_pay',x=>`${x.from}에 AI ${(+x.pts||50)/5}번을 지금 줄까요?\n${x.to}가 아직 기준(AI 1번 · 이틀 편집)을 못 채웠어도 줘요.`,x=>`${x.from}에 AI ${(+x.pts||50)/5}번을 줬어요`);
+  act('[data-cancel]','super_ref_cancel',x=>`${x.from} → ${x.to} 추천을 취소할까요?${x.done?`\n이미 준 AI ${(+x.pts||50)/5}번을 ${x.from}의 남은 무료 AI에서 거둬요.`:''}\n되돌릴 수 없어요.`,(x,d)=>d.took?`추천을 취소하고 AI ${Math.round(d.took/5*10)/10}번을 거뒀어요`:'추천을 취소했어요');}
 async function admPay(){const o=$('admOther');APC=null;o.innerHTML='<div class="aother apay"><p class="anote">불러오는 중…</p></div>';
   const {data,error}=await sb.rpc('super_pay_list');if(ADMP!=='pay')return;
   if(error||!data){o.innerHTML='<div class="aother apay"><p class="anote">불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>';return;}
@@ -10368,8 +10435,9 @@ function admRender(h,cs){
       body:`<div class="aspark" role="img" aria-label="최근 14일 AI 읽기, 가장 많은 날 ${mx}번">${h.ai_days.map(n=>`<i style="height:${Math.round(n/mx*100)}%" title="${n}번"></i>`).join('')}</div><ul>${li('서비스 전체 한도',`${spNum(h.ai_month)} / ${spNum(h.ai_service)}`)+li('이번 달 보낸·받은 토큰',`${spNum(tok.claude_in)} · ${spNum(tok.claude_out)}`)+li('용량 합계',spSize(bytes))}</ul>`,
       page:`<div class="aspark" role="img" aria-label="최근 14일 AI 읽기">${h.ai_days.map(n=>`<i style="height:${Math.round(n/mx*100)}%" title="${n}번"></i>`).join('')}</div><ul>${li('서비스 전체 한도',`${spNum(h.ai_month)} / ${spNum(h.ai_service)}`)+li('이번 달 보낸·받은 토큰',`${spNum(tok.claude_in)} · ${spNum(tok.claude_out)}`)+li('용량 합계',spSize(bytes))}</ul><h3 style="margin:8px 0 0;font-size:15px">교회별 이번 달 AI</h3><div class="ausage">${[...cs].sort((a,b)=>b.ai_month-a.ai_month).map(c=>`<div class="aurow"><b>${esc(c.name)}</b>${spM('',+c.ai_month,+c.ai_limit,spNum)}<span class="ausz">${spSize(c.bytes)}</span></div>`).join('')}</div>`},
     pay:{t:'유료 신청·입금',ic:'ph-credit-card',cnt:+h.pay_pending?`확인 중 ${spNum(h.pay_pending)}`:'없음',warn:!!+h.pay_pending,nw:+h.pay_new>0,body:`<ul>${li('입금 확인 중',spNum(h.pay_pending||0)+'건')+li('새 신청',spNum(h.pay_new||0)+'건')+li('서버 전체 사용량',h.db_bytes==null?'—':spSize(h.db_bytes)+' / 500MB')}</ul><p class="anote">AI 50번 · 용량 50MB, 각 5천 원. 입금을 확인하고 승인해요.</p>`},
-    ...(ADM_REF?{ref:(()=>{const n=ADM_REF.length,k=ADM_REF.filter(x=>x.done).length;return {t:'추천 이벤트',ic:'ph-gift',cnt:`지급 ${k} / ${n}곳`,sig:ADM_REF.map(x=>x.to).join(),
-      body:`<ul>${li('추천으로 시작한 교회',n+'곳')+li('AI 10번 지급',k+'곳')+li('실제로 쓰기 기다리는 중',(n-k)+'곳')}</ul><p class="anote">12월 31일까지 만든 교회 · 10분마다 확인해서 줘요</p>`,
+    ...(ADM_REF?{ref:(()=>{const n=ADM_REF.length,k=ADM_REF.filter(x=>x.done).length,cf=ADM_RCF,live=cf?cf.enabled&&Date.parse(cf.ends_at)>Date.now():null,
+      st=cf?(live?`켜짐 · ${refEndTxt({ends:cf.ends_at})}까지 · 한 곳에 AI ${cf.reward}번`:cf.enabled?'끝남 (마지막 날 지남)':'꺼짐'):'';return {t:'추천 이벤트',ic:'ph-gift',cnt:`지급 ${k} / ${n}곳`+(cf&&!live?' · 꺼짐':''),sig:ADM_REF.map(x=>x.to).join(),
+      body:`<ul>${(st?li('이벤트',st):'')+li('추천으로 시작한 교회',n+'곳')+li('AI 지급',k+'곳')+li('실제로 쓰기 기다리는 중',(n-k)+'곳')}</ul><p class="anote">${cf?'열어서 켜기·기간·횟수·창 글·빼는 교회를 바꿔요':'12월 31일까지 만든 교회 · 10분마다 확인해서 줘요'}</p>`,
       page:n?`<ul>${ADM_REF.map(x=>li(`${esc(x.from)} → ${esc(x.to)}`,`${ymd(x.at)} · ${x.done?'지급':'기다리는 중'}`)).join('')}</ul>`:'<p class="anote">아직 추천으로 시작한 교회가 없어요.</p>'};})()}:{}),
     notice:{t:'공지',ic:'ph-megaphone-simple',cnt:'쓰기',body:`<p class="anote">전체 교회나 고른 교회에 공지를 띄워요. 그 교회 팀원 모두에게 보여요.</p>`},
     terms:{t:'약관·동의',ic:'ph-shield-check',cnt:`${h.terms_ver}판`,body:`<ul>${li('동의한 팀원',spNum(h.agreed))+li('아직 안 한 팀원',spNum(notYet))}</ul><div class="alinks"><a href="terms.html" target="_blank" rel="noopener">이용약관</a><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></div>`},
@@ -10635,7 +10703,7 @@ function ntShow(){const n=NTS[0],b=$('noticeBar');if(!n){b.hidden=true;return;}
   $('nbT').textContent=(n.important?'[중요] ':'')+n.title;$('nbB').textContent=n.body?' · '+String(n.body).split('\n')[0]:'';$('nbMore').hidden=!n.body;b.hidden=false;}
 function ntOpen(n){$('noticeBar').hidden=true;$('ntT').textContent=n.title;$('ntB').textContent=n.body||'';$('ntB').hidden=!n.body;$('ntD').textContent=ymd(n.starts_at);
   // 공지에 '추천 이벤트'가 들어 있으면 그 창을 바로 여는 단추 (12-11 호감) · 이 교회가 이벤트 대상일 때만
-  const ev=/추천\s*이벤트/.test(`${n.title} ${n.body||''}`)&&!VIEW&&Date.now()<REF_END;$('ntRef').hidden=!(ev&&REF&&REF.church===me?.church);if(ev&&$('ntRef').hidden)refLoad().then(d=>{$('ntRef').hidden=!d;}).catch(()=>{});
+  const ev=/추천\s*이벤트/.test(`${n.title} ${n.body||''}`)&&!VIEW;$('ntRef').hidden=!(ev&&REF&&REF.church===me?.church);if(ev&&$('ntRef').hidden)refLoad().then(d=>{$('ntRef').hidden=!d;}).catch(()=>{});
   if(!$('ntDlg').open)$('ntDlg').showModal();}
 $('ntRef').onclick=()=>{$('ntDlg').close();refOpen();};
 const ntDone=()=>{const n=NTS.shift();if(n)ntMark(n.id);ntShow();};

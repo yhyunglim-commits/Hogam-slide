@@ -28,7 +28,7 @@ const fake=(o={})=>ev(`window.CALLS=[];window.MS=${JSON.stringify(o.ms||[])};win
   const q=d=>{const x={select:()=>x,eq:()=>x,order:()=>x,then:r=>r({data:d,error:null})};return x;};
   sb.from=t=>q(t==='members'?MS:t==='churches'?[{id:'c1',name:'옛교회'}]:[]);
   window.TAKEN=false;window.ROADQ=[];
-  sb.rpc=async(f,a)=>{if(f==='is_super')return {data:false,error:null};
+  sb.rpc=async(f,a)=>{if(f==='is_super')return {data:false,error:null};if(f==='ref_state')return {data:null,error:null};
     if(f==='road_taken'){ROADQ.push(a.p_road);return TAKEN==='missing'?{data:null,error:{code:'PGRST202'}}:{data:TAKEN,error:null};}CALLS.push([f,a]);
     if(f==='agreed')return AGREED==='missing'?{data:null,error:{code:'PGRST202'}}:{data:AGREED,error:null};
     if(f==='agree_terms')return {data:{ok:a.p_ver===1},error:null};

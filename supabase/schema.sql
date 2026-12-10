@@ -2039,3 +2039,158 @@ begin
   end if;
   return jsonb_build_object('ok', true, 'church', v_ch.name, 'church_id', v_ch.id, 'free', v_free, 'ref', v_refd);
 end $$;
+
+-- ───────────── 26단계 (2026-12-11 호감): 추천 이벤트 관리 ─────────────
+-- 켜기·끄기, 저절로 뜨기, 끝나는 날, 한 번에 주는 AI 횟수, 창 글, 빼는 교회를 관리 홈에서 바꿔요 (줄 하나짜리 설정 표).
+-- 보상은 추천이 적힐 때의 횟수로 줘요. 중간에 횟수를 바꿔도 이미 적힌 추천은 그대로.
+create table if not exists public.ref_config (
+  id         boolean primary key default true check (id),
+  enabled    boolean not null default true,
+  auto       boolean not null default true,                                  -- 앱을 열면 하루 한 번 저절로 띄우기
+  ends_at    timestamptz not null default '2027-01-01T00:00:00+09:00',       -- 이 때부터 새 추천을 안 받아요
+  reward     int not null default 10 check (reward between 1 and 100),        -- 한 곳에 AI 몇 번
+  texts      jsonb not null default '{}'::jsonb,                              -- 창 글 (비우면 기본 글)
+  out_ids    uuid[] not null default '{52a31723-5c2a-4110-8c4c-18f9d6f7ff39,4bd002df-a29f-4956-8e3a-8fce5cfddcaf,00b6fa84-630b-4382-8a70-93fe71c43e3e}',
+  updated_at timestamptz not null default now()
+);
+insert into public.ref_config (id) values (true) on conflict (id) do nothing;
+alter table public.ref_config enable row level security;
+revoke all on public.ref_config from public, anon, authenticated;
+
+alter table public.referrals add column if not exists pts int; -- 줄 점수 (AI 1번 = 5점). 없으면 50
+create or replace function public.ref_pts() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin new.pts := coalesce(new.pts, (select reward * 5 from public.ref_config), 50); return new; end $$;
+drop trigger if exists referrals_pts on public.referrals;
+create trigger referrals_pts before insert on public.referrals for each row execute function public.ref_pts();
+
+create or replace function public.ref_open() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select enabled and now() < ends_at from public.ref_config), false) $$;
+create or replace function public.ref_out(c uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select c = any(out_ids) from public.ref_config), false) $$;
+
+create or replace function public.ref_settle() returns int
+language plpgsql security definer set search_path = public as $$
+declare r record; v_n int := 0;
+begin
+  for r in select f.*, ch.name new_name from public.referrals f join public.churches ch on ch.id = f.church_id
+            where f.rewarded_at is null for update of f skip locked loop
+    if exists (select 1 from public.ai_daily d where d.church_id = r.church_id and d.n > 0)
+       or (select count(distinct (l.at at time zone 'Asia/Seoul')::date) from public.edit_log l
+            where l.church_id = r.church_id and l.action <> 'join') >= 2 then
+      update public.churches set free_pts = free_pts + coalesce(r.pts, 50) where id = r.referrer;
+      update public.referrals set rewarded_at = now() where church_id = r.church_id;
+      insert into public.super_log (church_id, what) values (r.referrer, '추천 보상 AI ' || coalesce(r.pts, 50) / 5 || '번 (' || r.new_name || ')');
+      v_n := v_n + 1;
+    end if;
+  end loop;
+  return v_n;
+end $$;
+revoke execute on function public.ref_settle() from public, anon, authenticated;
+
+-- 새 교회 만들기 화면에서 추천 코드 칸을 보일지 (로그인한 사람)
+create or replace function public.ref_state() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('open', public.ref_open(), 'ends', (select ends_at from public.ref_config)) $$;
+revoke execute on function public.ref_state() from public, anon;
+grant execute on function public.ref_state() to authenticated;
+
+create or replace function public.my_ref() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_ch public.churches; v_cf public.ref_config;
+begin
+  select * into v_ch from public.churches where id = public.my_church() for update;
+  if not found or not public.in_church(v_ch.id) then raise exception '팀원만 볼 수 있어요'; end if;
+  if public.ref_out(v_ch.id) then return jsonb_build_object('ok', false); end if;
+  perform public.ref_settle();
+  if v_ch.ref_code is null then
+    update public.churches set ref_code = public.new_invite_code() where id = v_ch.id returning * into v_ch;
+  end if;
+  select * into v_cf from public.ref_config;
+  return jsonb_build_object('ok', true, 'code', v_ch.ref_code, 'open', public.ref_open(),
+    'auto', coalesce(v_cf.auto, true), 'ends', v_cf.ends_at, 'reward', coalesce(v_cf.reward, 10), 'texts', coalesce(v_cf.texts, '{}'::jsonb),
+    'n',    (select count(*) from public.referrals where referrer = v_ch.id),
+    'done', (select count(*) from public.referrals where referrer = v_ch.id and rewarded_at is not null),
+    'got',  (select coalesce(sum(coalesce(pts, 50)), 0) / 5 from public.referrals where referrer = v_ch.id and rewarded_at is not null));
+end $$;
+revoke execute on function public.my_ref() from public, anon;
+grant execute on function public.my_ref() to authenticated;
+
+-- 관리 홈: 추천 목록 (AI를 썼는지 · 편집한 날 수도 같이 · 기다리는 까닭을 보게)
+create or replace function public.super_referrals() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_super() then raise exception '전체 관리자만 볼 수 있어요'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', f.church_id, 'from_id', f.referrer, 'from', a.name, 'to', b.name, 'at', f.at,
+      'done', f.rewarded_at, 'pts', coalesce(f.pts, 50),
+      'ai', exists (select 1 from public.ai_daily d where d.church_id = f.church_id and d.n > 0),
+      'days', (select count(distinct (l.at at time zone 'Asia/Seoul')::date) from public.edit_log l where l.church_id = f.church_id and l.action <> 'join'))
+      order by f.at desc)
+    from public.referrals f join public.churches a on a.id = f.referrer join public.churches b on b.id = f.church_id), '[]'::jsonb);
+end $$;
+revoke execute on function public.super_referrals() from public, anon;
+grant execute on function public.super_referrals() to authenticated;
+
+create or replace function public.super_ref_config() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_super() then raise exception '전체 관리자만 볼 수 있어요'; end if;
+  return (select to_jsonb(c) from public.ref_config c);
+end $$;
+
+-- 설정 바꾸기. 글은 정해 둔 칸만, 한 칸 300글자까지 (빈 칸은 기본 글)
+create or replace function public.super_ref_set(p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_t jsonb := '{}'::jsonb; k text; v text; v_end timestamptz; v_rw int; v_out uuid[];
+begin
+  if not public.is_super() then raise exception '전체 관리자만 바꿀 수 있어요'; end if;
+  begin v_end := (p->>'ends_at')::timestamptz; v_rw := (p->>'reward')::int;
+    v_out := coalesce((select array_agg(distinct x::uuid) from jsonb_array_elements_text(coalesce(p->'out_ids', '[]')) x), '{}');
+  exception when others then return jsonb_build_object('ok', false, 'error', '값 모양이 틀렸어요'); end;
+  if v_end is null then return jsonb_build_object('ok', false, 'error', '끝나는 날을 정해 주세요'); end if;
+  if v_rw is null or v_rw not between 1 and 100 then return jsonb_build_object('ok', false, 'error', 'AI 횟수는 1~100번으로 정해 주세요'); end if;
+  if cardinality(v_out) > 100 then return jsonb_build_object('ok', false, 'error', '빼는 교회가 너무 많아요'); end if;
+  if jsonb_typeof(coalesce(p->'texts', '{}')) <> 'object' then return jsonb_build_object('ok', false, 'error', '값 모양이 틀렸어요'); end if;
+  for k, v in select key, btrim(value) from jsonb_each_text(coalesce(p->'texts', '{}')) loop
+    if k not in ('chip', 'pre', 'title', 'when', 'lead', 'lead2', 'fine', 'msg') then return jsonb_build_object('ok', false, 'error', '모르는 글 칸이에요: ' || k); end if;
+    if char_length(v) > 300 then return jsonb_build_object('ok', false, 'error', '글은 한 칸에 300글자까지예요'); end if;
+    if v <> '' then v_t := v_t || jsonb_build_object(k, v); end if;
+  end loop;
+  update public.ref_config set enabled = coalesce((p->>'enabled')::boolean, enabled), auto = coalesce((p->>'auto')::boolean, auto),
+    ends_at = v_end, reward = v_rw, texts = v_t, out_ids = v_out, updated_at = now();
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- 직접 지급 (기준을 아직 못 채웠어도) · 추천 취소 (이미 줬으면 남은 무료 AI에서 그만큼 거둬요)
+create or replace function public.super_ref_pay(p_church uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare r record;
+begin
+  if not public.is_super() then raise exception '전체 관리자만 할 수 있어요'; end if;
+  select f.*, ch.name new_name into r from public.referrals f join public.churches ch on ch.id = f.church_id where f.church_id = p_church for update of f;
+  if not found then return jsonb_build_object('ok', false, 'error', '추천 기록이 없어요'); end if;
+  if r.rewarded_at is not null then return jsonb_build_object('ok', false, 'error', '이미 줬어요'); end if;
+  update public.churches set free_pts = free_pts + coalesce(r.pts, 50) where id = r.referrer;
+  update public.referrals set rewarded_at = now() where church_id = p_church;
+  insert into public.super_log (church_id, what) values (r.referrer, '추천 보상 AI ' || coalesce(r.pts, 50) / 5 || '번 직접 지급 (' || r.new_name || ')');
+  return jsonb_build_object('ok', true);
+end $$;
+create or replace function public.super_ref_cancel(p_church uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare r record; v_take int := 0;
+begin
+  if not public.is_super() then raise exception '전체 관리자만 할 수 있어요'; end if;
+  select f.*, ch.name new_name into r from public.referrals f join public.churches ch on ch.id = f.church_id where f.church_id = p_church for update of f;
+  if not found then return jsonb_build_object('ok', false, 'error', '추천 기록이 없어요'); end if;
+  if r.rewarded_at is not null then
+    select least(free_pts, coalesce(r.pts, 50)) into v_take from public.churches where id = r.referrer for update;
+    update public.churches set free_pts = free_pts - v_take where id = r.referrer;
+  end if;
+  delete from public.referrals where church_id = p_church;
+  insert into public.super_log (church_id, what) values (r.referrer, '추천 취소 (' || r.new_name || ')' || case when v_take > 0 then ' · 무료 AI ' || round(v_take / 5.0, 1) || '번 거둠' else '' end);
+  return jsonb_build_object('ok', true, 'took', v_take);
+end $$;
+revoke execute on function public.super_ref_config(), public.super_ref_set(jsonb), public.super_ref_pay(uuid), public.super_ref_cancel(uuid) from public, anon;
+grant execute on function public.super_ref_config(), public.super_ref_set(jsonb), public.super_ref_pay(uuid), public.super_ref_cancel(uuid) to authenticated;

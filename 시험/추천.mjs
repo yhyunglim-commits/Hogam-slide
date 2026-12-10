@@ -1,6 +1,7 @@
 // 추천 이벤트 시험: node 시험/추천.mjs  (1분 안팎 · 크롬만 있으면 돼요. 실제 서버에는 붙지 않아요. SHOT=폴더 면 찍어요)
 // ?ref=코드 기억 · 새 교회 만들 때 추천 코드 보냄 · 설정 '교회 추천 이벤트' 타일과 창 · 관리 홈 추천 카드 (2026-12-10 호감)
-// 서버 쪽(보상 기준·빠지는 교회·두 번 안 줌)은 supabase/tests/church-ref.sql
+// 관리 홈 이벤트 관리(켜기·마지막 날·횟수·창 글·빼는 교회·직접 지급·취소)와 그 설정을 따르는 교회 창 (2026-12-11 호감)
+// 서버 쪽(보상 기준·빠지는 교회·두 번 안 줌·관리자만 바꿈)은 supabase/tests/church-ref.sql
 import http from 'http';import fs from 'fs';import os from 'os';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
 const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const SHOT=process.env.SHOT,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hogam-ref-')),z=ms=>new Promise(r=>setTimeout(r,ms));
@@ -25,10 +26,14 @@ const until=async(e,ms=20000)=>{const t=Date.now();while(Date.now()-t<ms){if(awa
 let ok=0,bad=0;const is=(name,v)=>{v?ok++:bad++;console.log(v?'통과':'실패',name);};
 const shot=async f=>{if(SHOT)fs.writeFileSync(path.join(SHOT,f),Buffer.from((await send('Page.captureScreenshot',{format:'png'},S)).result.data,'base64'));};
 const OPEN=Date.now()<Date.parse('2027-01-01T00:00:00+09:00');
-const fake=()=>ev(`window.CALLS=[];window.REFD={ok:true,open:true,code:'AB12CD34',n:3,done:1};window.REFS=[{from:'광명교회',to:'새빛교회',at:new Date().toISOString(),done:null},{from:'광명교회',to:'한빛교회',at:new Date().toISOString(),done:new Date().toISOString()}];
+const fake=()=>ev(`window.CALLS=[];window.REFD={ok:true,open:true,code:'AB12CD34',n:3,done:1};window.REFS=[{id:'n1',from:'광명교회',to:'새빛교회',at:new Date().toISOString(),done:null,pts:50,ai:false,days:1},{id:'n2',from:'광명교회',to:'한빛교회',at:new Date().toISOString(),done:new Date().toISOString(),pts:50,ai:true,days:1}];
+  window.RCF={enabled:true,auto:true,ends_at:'2027-01-01T00:00:00+09:00',reward:10,texts:{},out_ids:['c9'],updated_at:new Date().toISOString()};window.RST=null;
   const q=d=>{const x={select:()=>x,eq:()=>x,order:()=>x,then:r=>r({data:d,error:null})};return x;};sb.from=()=>q([]);
   sb.rpc=async(f,a)=>{CALLS.push([f,a]);if(f==='is_super')return {data:false,error:null};if(f==='agreed')return {data:true,error:null};if(f==='agree_terms')return {data:{ok:true},error:null};
     if(f==='my_ref')return REFD==='missing'?{data:null,error:{code:'PGRST202'}}:{data:REFD,error:null};
+    if(f==='super_ref_config')return RCF==='missing'?{data:null,error:{code:'PGRST202',message:'Could not find the function public.super_ref_config'}}:{data:RCF,error:null};
+    if(f==='super_ref_set'||f==='super_ref_pay'||f==='super_ref_cancel')return {data:{ok:true,took:f==='super_ref_cancel'?50:0},error:null};
+    if(f==='ref_state')return {data:RST,error:null};
     if(f==='super_referrals')return REFS==='missing'?{data:null,error:{code:'PGRST202'}}:{data:REFS,error:null};
     if(f==='super_home')return {data:{ai_month:1,ai_service:3000,ai_days:Array(14).fill(0),tokens:{},people:3,agreed:3,terms_ver:1,log:[]},error:null};
     if(f==='super_churches')return {data:[],error:null};
@@ -49,6 +54,9 @@ try{
   is(OPEN?'교회를 만들 때 추천 코드를 같이 보냄':'끝나면 추천 코드 안 보냄',await ev(`const c=CALLS.find(c=>c[0]==='create_church');return !!c&&(${OPEN}?c[1].p_info.ref==='AB12CD34':!('ref' in c[1].p_info))&&c[1].p_info.road==='서울 성동구 한림말5길 33-9'`));
   await ev(`$('gfRef').value='';CALLS=[];$('gfGo').click();${W(400)}`);
   is('코드 칸을 비우면 추천 없이 만듦',await ev(`const c=CALLS.find(c=>c[0]==='create_church');return !!c&&!('ref' in c[1].p_info)`));
+  await ev(`REF_ST=null;RST={open:false};showJoin(U);${W(300)}`);
+  is('서버 설정이 꺼짐이면 추천 코드 칸 숨김 · 코드도 안 씀',await ev(`return $('gfRefL').hidden&&refCodeNow()===''`));
+  await ev(`REF_ST=null;RST=null`);
   // 2) 설정: 교회 추천 이벤트
   await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof openSet==='function'`);await z(1200);await fake();
   await ev(`$('gate').classList.remove('on');me={id:'u1',name:'김목자',church:'c1',role:'admin'};CHURCHES=[{id:'c1',name:'광명교회',my:'김목자'}];REFD='missing';openSet();${W(300)}`);
@@ -84,6 +92,14 @@ try{
     await ev(`$('refX').click();ntOpen({title:'성탄 예배 안내',body:'12월 24일',starts_at:new Date().toISOString()});${W(300)}`);
     is('다른 공지에는 단추 없음',await ev(`return $('ntDlg').open&&$('ntRef').hidden`));
     await ev(`$('ntOk').click();${W(100)}`);
+    await ev(`$('ntOk').click();REFD={ok:true,open:true,code:'AB12CD34',n:3,done:2,got:30,reward:20,ends:'2026-12-26T00:00:00+09:00',texts:{title:'성탄 추천\\n이벤트',lead:'**AI {n}회** 받기 <b>x</b>'}};REF=null;openSet();${W(300)}`);
+    is('설정 타일: 바꾼 마지막 날 · 횟수',await ev(`return $('refTileS').textContent==='12월 25일까지 · 한 곳에 AI 20번'`));
+    await ev(`$('setClose').click();$('railRef').click();${W(300)}`);
+    is('창: 바꾼 제목(줄 바꿈) · 강조 · 횟수 +20 · 마지막 날 · 받은 AI +30회',await ev(`return $('refT').innerHTML==='성탄 추천<br>이벤트'&&$('refLead').innerHTML.includes('<em>AI 20회</em>')&&$('refBig').textContent==='+20'&&$('refChip').textContent.includes('12월 25일까지')&&$('refNum').textContent.includes('+30회')&&[...document.querySelectorAll('.evart em')].every(e=>e.textContent==='+20회')`));
+    is('관리자가 쓴 글의 꺾쇠는 글자로만 (코드로 안 돌아감)',await ev(`return !$('refLead').querySelector('b')&&$('refLead').textContent.includes('<b>x</b>')`));
+    is('안 고친 칸은 기본 글 (횟수만 바뀜)',await ev(`return $('refLead2').textContent.includes('추천한 만큼')&&$('refWhen').textContent==='추천할 때마다'`));
+    await ev(`$('refX').click();REFD={...REFD,auto:false};store.set('refSkip','');refAutoDone=false;await refAuto();${W(200)}`);
+    is('저절로 뜨기를 끄면 안 뜸 (타일은 그대로)',await ev(`return !$('refDlg').open&&!$('openRef').hidden`));
     await ev(`me={...me,role:'viewer'};CALLS=[];openSet();${W(300)}`);
     is('읽기 전용(호감이 보는 중)에는 서버를 안 부르고 타일 숨김',await ev(`return $('openRef').hidden&&!CALLS.some(c=>c[0]==='my_ref')`));}
   // 폰 크기: 창이 화면 안 · 오른쪽 그림 숨김
@@ -99,6 +115,29 @@ try{
   await ev(`document.querySelector('#admGrid [data-k=ref] .aopen').click();${W(200)}`);
   is('카드를 열면 누가 누구를 추천했는지 목록',await ev(`const t=$('admOther').textContent;return t.includes('광명교회 → 새빛교회')&&t.includes('기다리는 중')&&t.includes('지급')`));
   await shot('3-adm.png');
+  is('카드에 이벤트 상태: 켜짐 · 12월 31일까지 · AI 10번',await ev(`document.querySelector('#admSide [data-p=home]').click();${W(100)}return document.querySelector('#admGrid [data-k=ref]').textContent.includes('켜짐 · 12월 31일까지 · 한 곳에 AI 10번')`));
+  await ev(`ADMD[1]=[{id:'c1',name:'광명교회'},{id:'c9',name:'옥수교회'}];document.querySelector('#admGrid [data-k=ref] .aopen').click();${W(300)}`);
+  is('관리: 켜짐 · 저절로 · 마지막 날 12-31 · 10번 · 빼는 교회 1곳(옥수 체크)',await ev(`return $('arOn').checked&&$('arAuto').checked&&$('arEnd').value==='2026-12-31'&&$('arRw').value==='10'&&$('admOther').textContent.includes('빼는 교회 1곳')&&document.querySelector('.antcl input[value=c9]').checked&&!document.querySelector('.antcl input[value=c1]').checked`));
+  is('관리: 창 글 칸 8개 · 빈 칸엔 기본 글이 흐리게',await ev(`const t=[...document.querySelectorAll('#arF [data-tx]')];return t.length===8&&t.every(x=>!x.value&&x.placeholder)&&$('arF').querySelector('[data-tx=lead]').placeholder.includes('**AI {n}회**')`));
+  is('목록: 기다리는 까닭(AI 안 씀 · 편집 1일) · 기다리는 것만 지금 지급 단추',await ev(`const t=$('arL').textContent;return t.includes('AI 안 씀 · 편집한 날 1일')&&document.querySelectorAll('#arL [data-pay]').length===1&&document.querySelectorAll('#arL [data-cancel]').length===2`));
+  await ev(`document.querySelector('.apflt [data-f=wait]').click();${W(100)}`);
+  is('거르기: 기다리는 중만',await ev(`return document.querySelectorAll('#arL li').length===1&&$('arL').textContent.includes('새빛교회')`));
+  await ev(`$('adm').scrollTop=99999`);await shot('5-adm-list.png');
+  await ev(`$('arRw').value='0';CALLS=[];$('arGo').click();${W(200)}`);
+  is('횟수 0이면 막고 서버를 안 부름',await ev(`return $('arErr').textContent.includes('1~100')&&!CALLS.some(c=>c[0]==='super_ref_set')`));
+  await ev(`$('arRw').value='20';$('arEnd').value='2026-12-25';$('arF').querySelector('[data-tx=title]').value='성탄\\n이벤트';const c=document.querySelector('.antcl input[value=c9]');c.checked=false;c.dispatchEvent(new Event('change'));$('arPrev').click();${W(300)}`);
+  is('미리 보기: 고친 글·횟수가 창에 바로 (저장 전)',await ev(`return $('refDlg').open&&$('refT').innerHTML==='성탄<br>이벤트'&&$('refBig').textContent==='+20'&&$('refChip').textContent.includes('12월 25일까지')`));
+  await shot('4-adm-preview.png');
+  await ev(`store.set('refSkip','x');$('refToday').click();${W(100)}`);
+  is('미리 보기의 오늘 하루 보지 않기는 닫기만 (기억 안 함)',await ev(`return !$('refDlg').open&&store.get('refSkip','')==='x'`));
+  await ev(`CALLS=[];$('arGo').click();${W(300)}`);
+  is('저장: 켜짐 · 12-25 마지막 날(다음 날 0시) · 20번 · 제목 · 빼는 교회 없음',await ev(`const c=CALLS.find(c=>c[0]==='super_ref_set')?.[1]?.p;return !!c&&c.enabled===true&&c.ends_at==='2026-12-25T15:00:00.000Z'&&c.reward===20&&JSON.stringify(c.texts)===JSON.stringify({title:'성탄\\n이벤트'})&&c.out_ids.length===0`));
+  await ev(`${W(300)}CALLS=[];document.querySelector('#arL [data-pay]').click();${W(300)}`);
+  is('지금 지급: 그 교회로 서버 부름',await ev(`return CALLS.some(c=>c[0]==='super_ref_pay'&&c[1].p_church==='n1')`));
+  await ev(`${W(300)}CALLS=[];document.querySelector('#arL [data-cancel]').click();${W(300)}`);
+  is('추천 취소: 서버 부름',await ev(`return CALLS.some(c=>c[0]==='super_ref_cancel')`));
+  await ev(`RCF='missing';document.querySelector('#admSide [data-p=home]').click();${W(100)}document.querySelector('#admGrid [data-k=ref] .aopen').click();${W(300)}`);
+  is('서버에 26단계가 없으면 알림 + 예전 목록',await ev(`const t=$('admOther').textContent;return t.includes('26단계')&&t.includes('광명교회 → 새빛교회')`));
   await ev(`REFS='missing';document.querySelector('#admSide [data-p=home]').click();await showAdm();${W(200)}`);
   is('서버에 아직 없으면 카드 없음 (다른 카드는 그대로)',await ev(`return !document.querySelector('#admGrid [data-k=ref]')&&!!document.querySelector('#admGrid [data-k=pay]')`));
   is('코드 오류 없음',!errs.length);if(errs.length)console.log(errs.slice(0,3));
