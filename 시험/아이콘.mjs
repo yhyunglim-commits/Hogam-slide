@@ -22,7 +22,7 @@ try{
   // 1. 코드만 보고
   const src=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
   const map=Object.fromEntries([...src.matchAll(/\.ph-([a-z0-9-]+)::before\{content:"([a-z0-9_]+)"\}/g)].map(m=>[m[1],m[2]]));
-  const used=[...new Set([...src.matchAll(/ph-([a-z0-9-]+)/g)].map(m=>m[1]))].filter(k=>k!=='fill');
+  const used=[...new Set([...src.matchAll(/(?<![\w-])ph-([a-z][a-z0-9-]*)/g)].map(m=>m[1]))].filter(k=>k!=='fill'); // 'H-ph-12' 같은 뺄셈은 빼요 (12-10)
   const miss=used.filter(k=>!map[k]);
   is(`쓰는 아이콘 ${used.length}종 모두 구글 아이콘 짝이 있음${miss.length?' — 없음: '+miss.join(', '):''}`,!miss.length);
   const want=(src.match(/icon_names=([a-z0-9_,]+)/)||[])[1]?.split(',')||[];
