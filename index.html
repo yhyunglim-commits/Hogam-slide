@@ -4211,7 +4211,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 <dialog class="mandlg thdlg" id="thDlg" aria-labelledby="thT"><div class="manhead"><div><h2 id="thT">디자인 테마 <small>한 벌을 고르면 고른 슬라이드가 같이 바뀌어요. 표지·찬양 가사도 바뀌어요</small></h2><button type="button" class="btn ghost ibtn" id="thX" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button></div><div class="thpw"><div class="thpick" id="thPick" role="radiogroup" aria-label="테마"></div><button type="button" class="thnav" data-d="-1" aria-label="앞 테마 보기" hidden><i class="ph ph-caret-left" aria-hidden="true"></i></button><button type="button" class="thnav" data-d="1" aria-label="다음 테마 보기" hidden><i class="ph ph-caret-right" aria-hidden="true"></i></button></div></div>
 <div class="thbody"><div id="thOpts"></div><div class="thgrid" id="thGrid"></div></div>
 <div class="dmfoot"><span class="hint" id="thMsg" role="status">고른 슬라이드의 글꼴·색·크기·배치가 테마로 바뀌어요. ‘이 슬라이드만’ 꾸민 건 그대로이고, 입힌 뒤 되돌릴 수 있어요.</span><span class="bgbt"><button type="button" class="btn" id="thOff">테마 빼기</button><button type="button" class="btn pri" id="thGo">이 테마 입히기</button></span></div></dialog>
-<dialog class="newsdlg ntdlg" id="ntDlg" aria-labelledby="ntT"><div class="newstop"><b>공지</b><span class="newsver" id="ntD"></span></div><h2 id="ntT"></h2><p class="ntbody" id="ntB"></p><div class="newsbt"><button type="button" class="btn pri" id="ntOk" autofocus>확인</button></div></dialog>
+<dialog class="newsdlg ntdlg" id="ntDlg" aria-labelledby="ntT"><div class="newstop"><b>공지</b><span class="newsver" id="ntD"></span></div><h2 id="ntT"></h2><p class="ntbody" id="ntB"></p><div class="newsbt"><button type="button" class="btn" id="ntRef" hidden>🎁 추천 이벤트 열기</button><button type="button" class="btn pri" id="ntOk" autofocus>확인</button></div></dialog>
 <div class="tour" id="tour" hidden><div class="tourhole" id="tourHole"></div><button type="button" class="tourskip" id="tourSkip">건너뛰기</button>
 <div class="tourpop" id="tourPop" role="dialog" aria-modal="true" aria-labelledby="tourT" aria-describedby="tourD"><div class="tourn" id="tourN"></div><h3 id="tourT"></h3><p id="tourD"></p><div class="tourbt"><button type="button" class="btn ghost" id="tourPrev">이전</button><button type="button" class="btn pri" id="tourNext">다음</button></div></div></div>
 <dialog class="newsdlg" id="newsDlg" aria-labelledby="newsT"><div class="newstop"><b>NEW</b><span class="newsver" id="newsV"></span></div><h2 id="newsT"></h2><ul class="newsul" id="newsB"></ul><div class="newsbt"><button type="button" class="btn" id="newsMan">호감 매뉴얼 보기</button><button type="button" class="btn pri" id="newsOk" autofocus>확인</button></div></dialog>
@@ -10633,7 +10633,11 @@ async function startNotices(){if(VIEW||!sb)return;const {data,error}=await sb.rp
 function ntShow(){const n=NTS[0],b=$('noticeBar');if(!n){b.hidden=true;return;}
   if(n.important&&!document.querySelector('dialog[open]')){ntOpen(n);return;}
   $('nbT').textContent=(n.important?'[중요] ':'')+n.title;$('nbB').textContent=n.body?' · '+String(n.body).split('\n')[0]:'';$('nbMore').hidden=!n.body;b.hidden=false;}
-function ntOpen(n){$('noticeBar').hidden=true;$('ntT').textContent=n.title;$('ntB').textContent=n.body||'';$('ntB').hidden=!n.body;$('ntD').textContent=ymd(n.starts_at);if(!$('ntDlg').open)$('ntDlg').showModal();}
+function ntOpen(n){$('noticeBar').hidden=true;$('ntT').textContent=n.title;$('ntB').textContent=n.body||'';$('ntB').hidden=!n.body;$('ntD').textContent=ymd(n.starts_at);
+  // 공지에 '추천 이벤트'가 들어 있으면 그 창을 바로 여는 단추 (12-11 호감) · 이 교회가 이벤트 대상일 때만
+  const ev=/추천\s*이벤트/.test(`${n.title} ${n.body||''}`)&&!VIEW&&Date.now()<REF_END;$('ntRef').hidden=!(ev&&REF&&REF.church===me?.church);if(ev&&$('ntRef').hidden)refLoad().then(d=>{$('ntRef').hidden=!d;}).catch(()=>{});
+  if(!$('ntDlg').open)$('ntDlg').showModal();}
+$('ntRef').onclick=()=>{$('ntDlg').close();refOpen();};
 const ntDone=()=>{const n=NTS.shift();if(n)ntMark(n.id);ntShow();};
 $('nbMore').onclick=()=>NTS[0]&&ntOpen(NTS[0]);$('nbX').onclick=ntDone;$('ntOk').onclick=()=>$('ntDlg').close();$('ntDlg').addEventListener('close',ntDone);
 async function startNews(next){if(VIEW)return;

@@ -76,7 +76,15 @@ try{
     is('오늘은 다시 안 뜸',await ev(`return !$('refDlg').open`));
     await ev(`store.set('refSkip','2026-01-01');refAutoDone=false;$('livebox').classList.add('on');const p=refAuto();${W(400)}window.__o1=$('refDlg').open;$('livebox').classList.remove('on');${W(1800)}`);
     is('송출 중엔 안 뜨고, 끝나면 뜸',await ev(`return window.__o1===false&&$('refDlg').open`));
-    await ev(`$('refX').click();me={...me,role:'viewer'};CALLS=[];openSet();${W(300)}`);
+    // 공지에서 바로 열기
+    await ev(`$('refX').click();ntOpen({title:'공지: 2027 새해 맞이 추천 이벤트',body:'추천할 때마다 AI 10회',starts_at:new Date().toISOString()});${W(300)}`);
+    is('공지에 추천 이벤트가 있으면 공지 창에 열기 단추',await ev(`return $('ntDlg').open&&!$('ntRef').hidden&&$('ntRef').getClientRects().length>0`));
+    await ev(`$('ntRef').click();${W(300)}`);
+    is('단추를 누르면 공지가 닫히고 추천 창이 열림',await ev(`return !$('ntDlg').open&&$('refDlg').open`));
+    await ev(`$('refX').click();ntOpen({title:'성탄 예배 안내',body:'12월 24일',starts_at:new Date().toISOString()});${W(300)}`);
+    is('다른 공지에는 단추 없음',await ev(`return $('ntDlg').open&&$('ntRef').hidden`));
+    await ev(`$('ntOk').click();${W(100)}`);
+    await ev(`me={...me,role:'viewer'};CALLS=[];openSet();${W(300)}`);
     is('읽기 전용(호감이 보는 중)에는 서버를 안 부르고 타일 숨김',await ev(`return $('openRef').hidden&&!CALLS.some(c=>c[0]==='my_ref')`));}
   // 폰 크기: 창이 화면 안 · 오른쪽 그림 숨김
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true},S);
