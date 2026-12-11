@@ -1,4 +1,4 @@
--- 시험 프로젝트 전용: 25·26단계(추천 이벤트 · 관리 홈에서 이벤트 관리). 실제 서버에서는 돌리지 마세요.
+-- 시험 프로젝트 전용: 25·26·27단계(추천 이벤트 · 관리 홈에서 이벤트 관리). 실제 서버에서는 돌리지 마세요.
 -- 끝에 일부러 오류를 내서 넣은 것을 모두 되돌려요. '모두 통과 N개'라는 오류가 나오면 성공이에요.
 -- 시험 안에서 이벤트 설정을 '켜짐 · 2099년까지'로 바꿔 두고 시작해요 (끝나면 되돌려져요).
 do $$
@@ -58,6 +58,7 @@ begin
     (8,'','select string_agg((x->>''to'') || '':'' || (x->>''pts'') || '':'' || (x->>''ai''), '','' order by x->>''to'') from jsonb_array_elements(public.super_referrals()) x','AI교회:50:true,추천새교회:50:false','목록에 점수 · AI 썼는지'),
     (8,'','select public.super_ref_set(''{"ends_at":"2099-01-01","reward":0}'')->>''ok''','false','0번은 막음'),
     (8,'','select public.super_ref_set(''{"ends_at":"2099-01-01","reward":10,"texts":{"evil":"x"}}'')->>''ok''','false','모르는 글 칸은 막음'),
+    (8,'','select public.super_ref_set(''{"ends_at":"2099-01-01","reward":10,"texts":{"unit":"번 더","btn_msg":"복사","btn_link":"링크","btn_share":"보내기","link_lbl":"링크","st_n":"곳","st_got":"AI","st_wait":"대기","tk_a":"1","tk_b":"2","tk_c":"3"}}'')->>''ok''','true','27단계: 단추·이름표·그림 띠 칸도 받음'),
     (8,'','select public.super_ref_set(''{"reward":10}'')->>''ok''','false','끝나는 날 없으면 막음'),
     (8,'','select public.super_ref_set(''{"ends_at":"2099-01-01T00:00:00+09:00","reward":20,"texts":{"title":" 새 제목 ","pre":""},"out_ids":["4bd002df-a29f-4956-8e3a-8fce5cfddcaf"]}'')->>''ok''','true','20번 · 제목 바꾸기'),
     (1,ca,'select (public.my_ref()->>''reward'') || '','' || (public.my_ref()->''texts''->>''title'') || '','' || (public.my_ref()->''texts'' ? ''pre'')','20,새 제목,false','교회 창에 20번 · 새 제목 · 빈 칸은 기본 글'),

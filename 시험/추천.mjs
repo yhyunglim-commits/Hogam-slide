@@ -118,20 +118,24 @@ try{
   is('카드에 이벤트 상태: 켜짐 · 12월 31일까지 · AI 10번',await ev(`document.querySelector('#admSide [data-p=home]').click();${W(100)}return document.querySelector('#admGrid [data-k=ref]').textContent.includes('켜짐 · 12월 31일까지 · 한 곳에 AI 10번')`));
   await ev(`ADMD[1]=[{id:'c1',name:'광명교회'},{id:'c9',name:'옥수교회'}];document.querySelector('#admGrid [data-k=ref] .aopen').click();${W(300)}`);
   is('관리: 켜짐 · 저절로 · 마지막 날 12-31 · 10번 · 빼는 교회 1곳(옥수 체크)',await ev(`return $('arOn').checked&&$('arAuto').checked&&$('arEnd').value==='2026-12-31'&&$('arRw').value==='10'&&$('admOther').textContent.includes('빼는 교회 1곳')&&document.querySelector('.antcl input[value=c9]').checked&&!document.querySelector('.antcl input[value=c1]').checked`));
-  is('관리: 창 글 칸 8개 · 빈 칸엔 기본 글이 흐리게',await ev(`const t=[...document.querySelectorAll('#arF [data-tx]')];return t.length===8&&t.every(x=>!x.value&&x.placeholder)&&$('arF').querySelector('[data-tx=lead]').placeholder.includes('**AI {n}회**')`));
+  is('관리: 글 칸 19개 · 지금 창 글이 칸 안에 채워져 있음',await ev(`const t=[...document.querySelectorAll('#arF [data-tx]')];return t.length===19&&t.every(x=>x.value.trim())&&$('arTx_lead').value.includes('**AI {n}회**')&&$('arTx_title').value==='교회 추천\\n이벤트'&&$('arTx_btn_msg').value==='추천 글과 함께 복사'&&$('arTx_tk_a').value==='🙌🏻 추천'`));
+  await ev(`$('arTx_lead2').scrollIntoView({block:'start'})`);await shot('3b-adm-text.png');
+  {const sv=fs.readFileSync(path.join(ROOT,'supabase/schema.sql'),'utf8'),m=[...sv.matchAll(/if k not in \(([^)]*)\) then/g)].pop(),srvK=m[1].match(/'(\w+)'/g).map(x=>x.slice(1,-1)).sort().join();
+    is('관리 글 칸 목록 = 서버가 받는 칸 목록 (어긋나면 저장이 막힘)',await ev(`return Object.keys(REF_TXN).sort().join()`)===srvK);}
   is('목록: 기다리는 까닭(AI 안 씀 · 편집 1일) · 기다리는 것만 지금 지급 단추',await ev(`const t=$('arL').textContent;return t.includes('AI 안 씀 · 편집한 날 1일')&&document.querySelectorAll('#arL [data-pay]').length===1&&document.querySelectorAll('#arL [data-cancel]').length===2`));
   await ev(`document.querySelector('.apflt [data-f=wait]').click();${W(100)}`);
   is('거르기: 기다리는 중만',await ev(`return document.querySelectorAll('#arL li').length===1&&$('arL').textContent.includes('새빛교회')`));
   await ev(`$('adm').scrollTop=99999`);await shot('5-adm-list.png');
   await ev(`$('arRw').value='0';CALLS=[];$('arGo').click();${W(200)}`);
   is('횟수 0이면 막고 서버를 안 부름',await ev(`return $('arErr').textContent.includes('1~100')&&!CALLS.some(c=>c[0]==='super_ref_set')`));
-  await ev(`$('arRw').value='20';$('arEnd').value='2026-12-25';$('arF').querySelector('[data-tx=title]').value='성탄\\n이벤트';const c=document.querySelector('.antcl input[value=c9]');c.checked=false;c.dispatchEvent(new Event('change'));$('arPrev').click();${W(300)}`);
+  await ev(`$('arTx_btn_msg').value='복사해서 보내기';$('arTx_tk_a').value='🎄 성탄 추천';$('arTx_st_n').value='추천한 곳';$('arTx_unit').value='번 더';$('arTx_chip').value='';document.querySelector('[data-rst=lead]').click();$('arRw').value='20';$('arEnd').value='2026-12-25';$('arF').querySelector('[data-tx=title]').value='성탄\\n이벤트';const c=document.querySelector('.antcl input[value=c9]');c.checked=false;c.dispatchEvent(new Event('change'));$('arPrev').click();${W(300)}`);
   is('미리 보기: 고친 글·횟수가 창에 바로 (저장 전)',await ev(`return $('refDlg').open&&$('refT').innerHTML==='성탄<br>이벤트'&&$('refBig').textContent==='+20'&&$('refChip').textContent.includes('12월 25일까지')`));
+  is('미리 보기: 단추 · 숫자 이름표 · 그림 띠 · 숫자 옆 글도 바뀜',await ev(`return $('refMsg').textContent.startsWith('복사해서 보내기')&&$('refNum').textContent.includes('추천한 곳')&&document.querySelector('.evart .tk.a').textContent.startsWith('🎄 성탄 추천')&&$('refBig').nextElementSibling.textContent==='번 더'&&$('refLead').innerHTML.includes('<em>AI 20회</em>')`));
   await shot('4-adm-preview.png');
   await ev(`store.set('refSkip','x');$('refToday').click();${W(100)}`);
   is('미리 보기의 오늘 하루 보지 않기는 닫기만 (기억 안 함)',await ev(`return !$('refDlg').open&&store.get('refSkip','')==='x'`));
   await ev(`CALLS=[];$('arGo').click();${W(300)}`);
-  is('저장: 켜짐 · 12-25 마지막 날(다음 날 0시) · 20번 · 제목 · 빼는 교회 없음',await ev(`const c=CALLS.find(c=>c[0]==='super_ref_set')?.[1]?.p;return !!c&&c.enabled===true&&c.ends_at==='2026-12-25T15:00:00.000Z'&&c.reward===20&&JSON.stringify(c.texts)===JSON.stringify({title:'성탄\\n이벤트'})&&c.out_ids.length===0`));
+  is('저장: 켜짐 · 12-25 · 20번 · 고친 칸만 보냄(기본 글과 같거나 비운 칸은 안 보냄) · 빼는 교회 없음',await ev(`const c=CALLS.find(c=>c[0]==='super_ref_set')?.[1]?.p;return !!c&&c.enabled===true&&c.ends_at==='2026-12-25T15:00:00.000Z'&&c.reward===20&&JSON.stringify(c.texts)===JSON.stringify({title:'성탄\\n이벤트',unit:'번 더',btn_msg:'복사해서 보내기',st_n:'추천한 곳',tk_a:'🎄 성탄 추천'})&&c.out_ids.length===0`));
   await ev(`${W(300)}CALLS=[];document.querySelector('#arL [data-pay]').click();${W(300)}`);
   is('지금 지급: 그 교회로 서버 부름',await ev(`return CALLS.some(c=>c[0]==='super_ref_pay'&&c[1].p_church==='n1')`));
   await ev(`${W(300)}CALLS=[];document.querySelector('#arL [data-cancel]').click();${W(300)}`);

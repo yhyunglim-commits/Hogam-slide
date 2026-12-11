@@ -2194,3 +2194,28 @@ begin
 end $$;
 revoke execute on function public.super_ref_config(), public.super_ref_set(jsonb), public.super_ref_pay(uuid), public.super_ref_cancel(uuid) from public, anon;
 grant execute on function public.super_ref_config(), public.super_ref_set(jsonb), public.super_ref_pay(uuid), public.super_ref_cancel(uuid) to authenticated;
+
+-- ───────────── 27단계 (2026-12-11 호감): 추천 창 글 칸 늘리기 ─────────────
+-- 큰 숫자 옆 글 · 단추 3개 · 링크 이름표 · 숫자 이름표 3개 · 그림 속 띠 3개도 관리 홈에서 고쳐요. 칸 목록은 index.html REF_TXN 과 같아요.
+create or replace function public.super_ref_set(p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_t jsonb := '{}'::jsonb; k text; v text; v_end timestamptz; v_rw int; v_out uuid[];
+begin
+  if not public.is_super() then raise exception '전체 관리자만 바꿀 수 있어요'; end if;
+  begin v_end := (p->>'ends_at')::timestamptz; v_rw := (p->>'reward')::int;
+    v_out := coalesce((select array_agg(distinct x::uuid) from jsonb_array_elements_text(coalesce(p->'out_ids', '[]')) x), '{}');
+  exception when others then return jsonb_build_object('ok', false, 'error', '값 모양이 틀렸어요'); end;
+  if v_end is null then return jsonb_build_object('ok', false, 'error', '끝나는 날을 정해 주세요'); end if;
+  if v_rw is null or v_rw not between 1 and 100 then return jsonb_build_object('ok', false, 'error', 'AI 횟수는 1~100번으로 정해 주세요'); end if;
+  if cardinality(v_out) > 100 then return jsonb_build_object('ok', false, 'error', '빼는 교회가 너무 많아요'); end if;
+  if jsonb_typeof(coalesce(p->'texts', '{}')) <> 'object' then return jsonb_build_object('ok', false, 'error', '값 모양이 틀렸어요'); end if;
+  for k, v in select key, btrim(value) from jsonb_each_text(coalesce(p->'texts', '{}')) loop
+    if k not in ('chip', 'pre', 'title', 'when', 'unit', 'lead', 'lead2', 'fine', 'msg', 'btn_msg', 'btn_link', 'btn_share', 'link_lbl',
+                  'st_n', 'st_got', 'st_wait', 'tk_a', 'tk_b', 'tk_c') then return jsonb_build_object('ok', false, 'error', '모르는 글 칸이에요: ' || k); end if;
+    if char_length(v) > 300 then return jsonb_build_object('ok', false, 'error', '글은 한 칸에 300글자까지예요'); end if;
+    if v <> '' then v_t := v_t || jsonb_build_object(k, v); end if;
+  end loop;
+  update public.ref_config set enabled = coalesce((p->>'enabled')::boolean, enabled), auto = coalesce((p->>'auto')::boolean, auto),
+    ends_at = v_end, reward = v_rw, texts = v_t, out_ids = v_out, updated_at = now();
+  return jsonb_build_object('ok', true);
+end $$;

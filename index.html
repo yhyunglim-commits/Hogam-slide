@@ -2457,7 +2457,7 @@ body.viewonly #rgLive,body.viewonly #dlLive,body.viewonly #convertBtn,body.viewo
 .apay .sptr{margin-top:8px}.apay .sptr i.hi{background:var(--amber)}
 .apflt{display:flex;gap:6px;flex-wrap:wrap}.antf{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);max-width:720px}.antw{display:grid;gap:6px}.antw>span,.antrow span{font-size:12.5px;color:var(--text2);font-weight:600}.antf input:not([type=checkbox]),.antf textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;background:var(--canvas);color:var(--text)}.antrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.antrow label{display:grid;gap:6px}.antimp{display:flex;gap:7px;align-items:center;font-size:13.5px}.antpick{display:grid;gap:8px}.antcl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 12px;max-height:220px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:9px}.antcl label{display:flex;gap:6px;align-items:center;font-size:13.5px}.anth{font-size:15px;margin:22px 0 8px}.antl{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:720px}.aother .antl li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;justify-content:stretch;gap:6px;background:var(--surface)}.antl li>div:first-child{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.antl p{margin:0;white-space:pre-wrap;font-size:13.5px;color:var(--text2)}.antl small{color:var(--text3)}.antl .acts{display:flex;gap:6px}.apflt button{border:1px solid var(--line);background:var(--surface);color:var(--text2);border-radius:99px;padding:6px 12px;font-weight:600;font-size:13px;cursor:pointer}
 .apflt button[aria-pressed=true]{background:var(--pri-soft,var(--sunken));border-color:var(--pri);color:var(--pri)}
-.aref .antrow input{min-height:44px}.aref textarea::placeholder{color:var(--text3);opacity:1}.aref .antimp small{color:var(--text3)}
+.aref .antrow input{min-height:44px}.artx{display:grid;gap:12px}.artx.two{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.arlb{display:flex;justify-content:space-between;align-items:center;gap:8px}.arrst{border:0;background:none;color:var(--text3);font:inherit;font-size:12px;cursor:pointer;padding:2px 0;text-decoration:underline}.arrst:hover{color:var(--pri)}.aref .anth small{font-weight:500;color:var(--text3);font-size:12px}.aref textarea::placeholder{color:var(--text3);opacity:1}.aref .antimp small{color:var(--text3)}
 .aptw{overflow-x:auto;min-width:0}.aother.apay{max-width:none;min-width:0}.aptbl{width:100%;border-collapse:collapse;font-size:14px}.aptbl th{text-align:left;font-size:12px;color:var(--text3);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
 .aptbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}.aptbl td small{display:block;color:var(--text3);font-size:12px}
 .aptbl tr.pending td{background:var(--warn-soft)}.aptbl .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}.aptbl .acts .btn{height:34px;padding:0 12px;font-size:13px}
@@ -4064,17 +4064,17 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 <dialog class="evdlg" id="refDlg" aria-labelledby="refT">
  <div class="evd">
   <button type="button" class="evx" id="refX" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
-  <span class="evchip" id="refChip">🗓️ 2027 새해 맞이 · 12월 31일까지</span>
-  <p class="evpre" id="refPre">호감슬라이드와 함께해 주신 <br class="m">교회를 위해 준비한</p>
-  <h2 class="evttl" id="refT">교회 추천<br>이벤트</h2>
-  <div class="evnum"><span class="when" id="refWhen">추천할 때마다</span><div class="val"><i>AI</i><b id="refBig" data-rn="+">+10</b><span>회 플러스</span></div></div>
-  <p class="evlead" id="refLead">내가 만든 추천 링크로<br>다른 교회가 호감슬라이드를 사용하면<br><em>AI 10회</em>를 드려요!</p>
-  <p class="evlead2" id="refLead2">추천한 만큼 무료 AI 횟수를<br>마음껏 받아 사용하세요.</p>
+  <span class="evchip" id="refChip" data-rt="chip">🗓️ 2027 새해 맞이 · 12월 31일까지</span>
+  <p class="evpre" id="refPre" data-rt="pre">호감슬라이드와 함께해 주신 <br class="m">교회를 위해 준비한</p>
+  <h2 class="evttl" id="refT" data-rt="title">교회 추천<br>이벤트</h2>
+  <div class="evnum"><span class="when" id="refWhen" data-rt="when">추천할 때마다</span><div class="val"><i>AI</i><b id="refBig" data-rn="+">+10</b><span data-rt="unit">회 플러스</span></div></div>
+  <p class="evlead" id="refLead" data-rt="lead">내가 만든 추천 링크로<br>다른 교회가 호감슬라이드를 사용하면<br><em>AI 10회</em>를 드려요!</p>
+  <p class="evlead2" id="refLead2" data-rt="lead2">추천한 만큼 무료 AI 횟수를<br>마음껏 받아 사용하세요.</p>
   <div class="evacts"><button type="button" class="evcta" id="refShare" hidden>카톡으로 보내기 <span aria-hidden="true">→</span></button><button type="button" class="evcta" id="refMsg">추천 글과 함께 복사 <span aria-hidden="true">→</span></button><button type="button" class="evlk" id="refCopy">링크만 복사 <span aria-hidden="true">→</span></button></div>
-  <div class="evurl"><code id="refLink"></code><small>우리 교회 링크</small></div>
+  <div class="evurl"><code id="refLink"></code><small data-rt="link_lbl">우리 교회 링크</small></div>
   <div class="evstat" id="refNum" role="status"></div>
-  <p class="evfine" id="refFine">그 교회가 AI를 한 번 쓰거나,<br>가입한 날 말고 다른 날에도 편집하면 드려요.<br>이미 호감슬라이드를 쓰는 주소의 교회는 세지 않아요.</p>
-  <div class="evart" aria-hidden="true"><div class="scr"><p><b data-rn="+">+10</b>AI <span data-rn="">10</span>회</p></div><span class="tk a">🙌🏻 추천 <em data-rn="+" data-rh="회">+10회</em></span><span class="tk b">🔥 또 추천 <em data-rn="+" data-rh="회">+10회</em></span><span class="tk c">❣️ <em data-rn="+" data-rh="회">+10회</em></span></div>
+  <p class="evfine" id="refFine" data-rt="fine">그 교회가 AI를 한 번 쓰거나,<br>가입한 날 말고 다른 날에도 편집하면 드려요.<br>이미 호감슬라이드를 쓰는 주소의 교회는 세지 않아요.</p>
+  <div class="evart" aria-hidden="true"><div class="scr"><p><b data-rn="+">+10</b>AI <span data-rn="">10</span>회</p></div><span class="tk a"><span data-rt="tk_a">🙌🏻 추천</span> <em data-rn="+" data-rh="회">+10회</em></span><span class="tk b"><span data-rt="tk_b">🔥 또 추천</span> <em data-rn="+" data-rh="회">+10회</em></span><span class="tk c"><span data-rt="tk_c">❣️</span> <em data-rn="+" data-rh="회">+10회</em></span></div>
   <div class="evfoot"><button type="button" id="refToday"><span class="box" aria-hidden="true"></span>오늘 하루 보지 않기</button><button type="button" id="refClose"><b>닫기</b></button></div>
  </div>
 </dialog>
@@ -9943,8 +9943,14 @@ const refUrl=(d=REF)=>d?`${backTo()}?ref=${d.code}`:'';
 const REF_TX={chip:'🗓️ 2027 새해 맞이 · {end}까지',pre:'호감슬라이드와 함께해 주신 <br class="m">교회를 위해 준비한',title:'교회 추천<br>이벤트',when:'추천할 때마다',
   lead:'내가 만든 추천 링크로<br>다른 교회가 호감슬라이드를 사용하면<br><em>AI {n}회</em>를 드려요!',lead2:'추천한 만큼 무료 AI 횟수를<br>마음껏 받아 사용하세요.',
   fine:'그 교회가 AI를 한 번 쓰거나,<br>가입한 날 말고 다른 날에도 편집하면 드려요.<br>이미 호감슬라이드를 쓰는 주소의 교회는 세지 않아요.',
-  msg:"예배 자막·슬라이드를 쉽게 만드는 '호감슬라이드'를 소개해요.\n악보 사진만 올리면 찬양 자막이 되고, 말씀·순서까지 한 번에 만들어져요. 개척교회·중소형교회에 특히 좋아요.\n이 링크로 무료로 시작해 보세요 👇"};
-const REF_TXN={chip:'맨 위 작은 띠',pre:'제목 위 작은 글',title:'큰 제목',when:'큰 숫자 위 글',lead:'설명',lead2:'설명 둘째 단락',fine:'맨 아래 작은 글',msg:'복사되는 추천 글 (링크 앞)'};
+  msg:"예배 자막·슬라이드를 쉽게 만드는 '호감슬라이드'를 소개해요.\n악보 사진만 올리면 찬양 자막이 되고, 말씀·순서까지 한 번에 만들어져요. 개척교회·중소형교회에 특히 좋아요.\n이 링크로 무료로 시작해 보세요 👇",
+  unit:'회 플러스',btn_msg:'추천 글과 함께 복사',btn_link:'링크만 복사',btn_share:'카톡으로 보내기',link_lbl:'우리 교회 링크',st_n:'추천으로 시작',st_got:'받은 AI',st_wait:'쓰기 기다리는 중',tk_a:'🙌🏻 추천',tk_b:'🔥 또 추천',tk_c:'❣️'};
+// 관리 홈 글 칸: [묶음, 이름, 여러 줄인지] — 서버 super_ref_set 의 칸 목록과 같아야 해요
+const REF_TXN={chip:['글','맨 위 작은 띠'],pre:['글','제목 위 작은 글',1],title:['글','큰 제목',1],when:['글','큰 숫자 위 글'],unit:['글','큰 숫자 옆 글'],
+  lead:['글','설명',1],lead2:['글','설명 둘째 단락',1],fine:['글','맨 아래 작은 글',1],msg:['글','복사되는 추천 글 (링크 앞)',1],
+  btn_msg:['단추','추천 글 복사 단추 (컴퓨터)'],btn_link:['단추','링크만 복사 단추 (컴퓨터)'],btn_share:['단추','카톡으로 보내기 단추 (폰)'],link_lbl:['단추','링크 옆 이름표'],
+  st_n:['단추','숫자 이름표: 추천한 곳'],st_got:['단추','숫자 이름표: 받은 AI'],st_wait:['단추','숫자 이름표: 기다리는 곳'],
+  tk_a:['그림','그림 속 띠 1'],tk_b:['그림','그림 속 띠 2'],tk_c:['그림','그림 속 띠 3']};
 const refPlain=k=>REF_TX[k].replace(/<br class="m">/g,'').replace(/<br>/g,'\n').replace(/<\/?em>/g,'**');
 // 마지막 날: 끝나는 때(그 시각부터 닫힘)의 바로 전 순간을 한국 날짜로
 const refLast=d=>{const e=Date.parse(d?.ends||'')||REF_END;return new Date(e-1+9*36e5);};
@@ -9954,10 +9960,10 @@ const refFmt=(d,t)=>String(t).replace(/\{n\}/g,refN(d)).replace(/\{end\}/g,refEn
 const refHtml=(d,k)=>{const c=d?.texts?.[k];return c?esc(refFmt(d,c)).replace(/\*\*(.+?)\*\*/g,'<em>$1</em>').replace(/\n/g,'<br>'):refFmt(d,REF_TX[k]);};
 const refText=(d=REF)=>`${refFmt(d,d?.texts?.msg||REF_TX.msg)}\n${refUrl(d)}`;
 function refPaint(d=REF){if(!d)return;$('refLink').textContent=refUrl(d).replace(/^https?:\/\//,'');const n=+d.n||0,k=+d.done||0,got=d.got!=null?+d.got:k*refN(d);
-  $('refChip').innerHTML=refHtml(d,'chip');$('refPre').innerHTML=refHtml(d,'pre');$('refT').innerHTML=refHtml(d,'title');$('refWhen').innerHTML=refHtml(d,'when');
-  $('refLead').innerHTML=refHtml(d,'lead');$('refLead2').innerHTML=refHtml(d,'lead2');$('refFine').innerHTML=refHtml(d,'fine');
+  $('refDlg').querySelectorAll('[data-rt]').forEach(e=>e.innerHTML=refHtml(d,e.dataset.rt));
+  [['refMsg','btn_msg'],['refCopy','btn_link'],['refShare','btn_share']].forEach(([id,k])=>$(id).innerHTML=refHtml(d,k)+' <span aria-hidden="true">→</span>');
   $('refDlg').querySelectorAll('[data-rn]').forEach(e=>e.textContent=e.dataset.rn+refN(d)+(e.dataset.rh||''));
-  $('refNum').innerHTML=`<div><b>${n}곳</b>추천으로 시작</div><div><b>+${got}회</b>받은 AI</div>`+(n>k?`<div><b>${n-k}곳</b>쓰기 기다리는 중</div>`:'');
+  $('refNum').innerHTML=`<div><b>${n}곳</b>${refHtml(d,'st_n')}</div><div><b>+${got}회</b>${refHtml(d,'st_got')}</div>`+(n>k?`<div><b>${n-k}곳</b>${refHtml(d,'st_wait')}</div>`:'');
   const ph=refPhone();$('refShare').hidden=!ph;$('refMsg').className=ph?'evlk':'evcta';$('refCopy').hidden=ph;}
 // 세리프 숫자 글꼴은 이 창을 처음 열 때만 불러요
 function refFont(){if($('refFontL'))return;const l=document.createElement('link');l.id='refFontL';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&display=swap&text=%2B0123456789';document.head.appendChild(l);}
@@ -10347,7 +10353,7 @@ async function admRef(){const o=$('admOther');o.innerHTML='<div class="aother ar
   if(!b.error)ADM_REF=b.data||[];
   if(a.error||!a.data){o.innerHTML=`<div class="aother aref"><p class="anote">${a.error&&/super_ref_config|PGRST202|schema cache|function/i.test((a.error.message||'')+(a.error.code||''))?'서버에 아직 이벤트 관리 기능이 없어요 (26단계를 넣어야 해요).':'불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.'}</p>${ADMC.ref?.page||''}</div>`;return;}
   ADM_RCF=a.data;ARF.out=new Set(a.data.out_ids||[]);arDraw();}
-function arDraft(){const tx={};document.querySelectorAll('#arF [data-tx]').forEach(t=>{if(t.value.trim())tx[t.dataset.tx]=t.value.trim();});
+function arDraft(){const tx={};document.querySelectorAll('#arF [data-tx]').forEach(t=>{const v=t.value.trim();if(v&&v!==refPlain(t.dataset.tx).trim())tx[t.dataset.tx]=v;});
   return {enabled:$('arOn').checked,auto:$('arAuto').checked,ends_at:$('arEnd').value?arEnds($('arEnd').value):null,reward:+$('arRw').value,texts:tx,out_ids:[...ARF.out]};}
 function arDraw(){const o=$('admOther'),cf=ADM_RCF,cs=(ADMD?.[1]||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')),L=ADM_REF||[];
   const keep=$('arF')?arDraft():null,v=keep||{...cf,ends_at:cf.ends_at},tx=v.texts||{};
@@ -10357,9 +10363,10 @@ function arDraw(){const o=$('admOther'),cf=ADM_RCF,cs=(ADMD?.[1]||[]).slice().so
     <label class="antimp"><input type="checkbox" id="arAuto"${v.auto?' checked':''}> 앱을 열면 하루 한 번 저절로 띄우기</label>
     <div class="antrow"><label><span>마지막 날 (이날 밤 12시까지)</span><input type="date" id="arEnd" value="${v.ends_at?arDay(v.ends_at):''}"></label><label><span>추천 한 곳에 AI 몇 번 (1~100)</span><input type="number" id="arRw" min="1" max="100" step="1" value="${+v.reward||10}"></label></div>
     <p class="anote">횟수를 바꾸면 그 뒤에 적힌 추천부터 바뀐 횟수로 줘요. 이미 적힌 추천은 그대로예요.</p>
-    <h3 class="anth">창 글</h3><p class="anote">비워 두면 기본 글이 나와요. Enter로 줄 바꿈 · **두 별표 사이**는 강조색 · {n}은 AI 횟수, {end}는 마지막 날로 바뀌어요.</p>
-    ${Object.keys(REF_TXN).map(k=>`<label class="antw"><span>${REF_TXN[k]}</span><textarea data-tx="${k}" maxlength="300" rows="${k==='msg'||k==='fine'||k==='lead'?3:2}" placeholder="${esc(refPlain(k))}">${esc(tx[k]||'')}</textarea></label>`).join('')}
-    <h3 class="anth">빼는 교회 ${ARF.out.size}곳</h3><p class="anote">고른 교회는 추천 창이 안 보이고, 그 교회 링크로 와도 추천으로 안 쳐요.</p>
+    <h3 class="anth">창 글</h3><p class="anote">지금 창에 나오는 글이 들어 있어요. 고치고 싶은 곳만 고치세요. Enter로 줄 바꿈 · **두 별표 사이**는 강조색 · {n}은 AI 횟수, {end}는 마지막 날로 바뀌어요. 비우면 기본 글로 돌아가요.</p>
+    ${[['글',''],['단추','<h3 class="anth">단추·이름표</h3>'],['그림','<h3 class="anth">오른쪽 그림 속 띠 <small>(컴퓨터에서만 보여요)</small></h3>']].map(([g,h])=>h+`<div class="artx${g==='글'?'':' two'}">`+Object.keys(REF_TXN).filter(k=>REF_TXN[k][0]===g).map(k=>{const[,nm,ml]=REF_TXN[k],val=esc(tx[k]??refPlain(k)),id='arTx_'+k;
+      return `<div class="antw"><span class="arlb"><label for="${id}">${nm}</label><button type="button" class="arrst" data-rst="${k}" title="기본 글로 되돌리기">기본 글로</button></span>${ml?`<textarea id="${id}" data-tx="${k}" maxlength="300" rows="${k==='msg'?4:k==='fine'||k==='lead'?3:2}">${val}</textarea>`:`<input id="${id}" data-tx="${k}" maxlength="300" value="${val}">`}</div>`;}).join('')+'</div>').join('')}
+    <h3 class="anth" id="arOutH">빼는 교회 ${ARF.out.size}곳</h3><p class="anote">고른 교회는 추천 창이 안 보이고, 그 교회 링크로 와도 추천으로 안 쳐요.</p>
     <div class="antpick"><input id="arQ" placeholder="교회 이름 찾기" value="${esc(ARF.q)}" aria-label="빼는 교회 찾기"><div class="antcl">${cs.filter(c=>!ARF.q||String(c.name).includes(ARF.q)||ARF.out.has(c.id)).map(c=>`<label><input type="checkbox" value="${c.id}"${ARF.out.has(c.id)?' checked':''}> ${esc(c.name)}</label>`).join('')}</div></div>
     <p class="cherr" id="arErr" role="alert"></p><div class="spacts"><button type="button" class="btn" id="arPrev">창 미리 보기</button><button type="submit" class="btn pri" id="arGo">저장</button></div>
     <p class="anote">마지막 저장 ${cf.updated_at?ymd(cf.updated_at):'—'}</p></form>
@@ -10369,7 +10376,8 @@ function arDraw(){const o=$('admOther'),cf=ADM_RCF,cs=(ADMD?.[1]||[]).slice().so
       <small>${ymd(x.at)} 가입 · AI ${(+x.pts||50)/5}번${x.done?` · ${ymd(x.done)} 지급`:''}${x.ai!=null?` · ${x.ai?'AI 씀':'AI 안 씀'} · 편집한 날 ${+x.days||0}일`:''}</small>
       ${x.id?`<div class="acts">${x.done?'':`<button type="button" class="btn" data-pay="${x.id}">지금 지급</button>`}<button type="button" class="btn danger" data-cancel="${x.id}">추천 취소</button></div>`:''}</li>`).join('')}</ul>`:`<p class="anote">${L.length?'이 조건에 맞는 추천이 없어요.':'아직 추천으로 시작한 교회가 없어요.'}</p>`}</div>`;
   const q=$('arQ');q.oninput=()=>{ARF.q=q.value.trim();const p=q.selectionStart;arDraw();const q2=$('arQ');q2.focus();q2.setSelectionRange(p,p);};
-  o.querySelectorAll('.antcl input').forEach(i=>i.onchange=()=>{i.checked?ARF.out.add(i.value):ARF.out.delete(i.value);o.querySelector('.aref h3.anth:nth-of-type(2)').textContent=`빼는 교회 ${ARF.out.size}곳`;});
+  o.querySelectorAll('.antcl input').forEach(i=>i.onchange=()=>{i.checked?ARF.out.add(i.value):ARF.out.delete(i.value);$('arOutH').textContent=`빼는 교회 ${ARF.out.size}곳`;});
+  o.querySelectorAll('[data-rst]').forEach(b=>b.onclick=()=>{const t=$('arTx_'+b.dataset.rst);t.value=refPlain(b.dataset.rst);t.focus();});
   o.querySelector('.apflt').onclick=e=>{const b=e.target.closest('button');if(b){ARF.f=b.dataset.f;arDraw();o.querySelector(`.apflt [data-f=${ARF.f}]`).focus();}};
   $('arPrev').onclick=()=>{const d=arDraft();REF_PV={code:'AB12CD34',n:3,done:1,got:refN(d),reward:d.reward,ends:d.ends_at||cf.ends_at,texts:d.texts};
     refFont();refPaint(REF_PV);$('refDlg').dataset.prev=1;if(!$('refDlg').open)$('refDlg').showModal();};
