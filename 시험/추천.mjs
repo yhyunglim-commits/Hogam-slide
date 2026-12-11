@@ -97,7 +97,7 @@ try{
     await ev(`$('setClose').click();$('railRef').click();${W(300)}`);
     is('창: 바꾼 제목(줄 바꿈) · 강조 · 횟수 +20 · 마지막 날 · 받은 AI +30회',await ev(`return $('refT').innerHTML==='성탄 추천<br>이벤트'&&$('refLead').innerHTML.includes('<em>AI 20회</em>')&&$('refBig').textContent==='+20'&&$('refChip').textContent.includes('12월 25일까지')&&$('refNum').textContent.includes('+30회')&&[...document.querySelectorAll('.evart em')].every(e=>e.textContent==='+20회')`));
     is('관리자가 쓴 글의 꺾쇠는 글자로만 (코드로 안 돌아감)',await ev(`return !$('refLead').querySelector('b')&&$('refLead').textContent.includes('<b>x</b>')`));
-    is('안 고친 칸은 기본 글 (횟수만 바뀜)',await ev(`return $('refLead2').textContent.includes('추천한 만큼')&&$('refWhen').textContent==='추천할 때마다'`));
+    is('안 고친 칸은 기본 글 (횟수만 바뀜)',await ev(`return $('refFine').textContent.includes('이틀 넘게')&&getComputedStyle($('refLead2')).display==='none'&&$('refWhen').textContent==='추천할 때마다'`));
     await ev(`$('refX').click();REFD={...REFD,auto:false};store.set('refSkip','');refAutoDone=false;await refAuto();${W(200)}`);
     is('저절로 뜨기를 끄면 안 뜸 (타일은 그대로)',await ev(`return !$('refDlg').open&&!$('openRef').hidden`));
     await ev(`me={...me,role:'viewer'};CALLS=[];openSet();${W(300)}`);
@@ -118,7 +118,7 @@ try{
   is('카드에 이벤트 상태: 켜짐 · 12월 31일까지 · AI 10번',await ev(`document.querySelector('#admSide [data-p=home]').click();${W(100)}return document.querySelector('#admGrid [data-k=ref]').textContent.includes('켜짐 · 12월 31일까지 · 한 곳에 AI 10번')`));
   await ev(`ADMD[1]=[{id:'c1',name:'광명교회'},{id:'c9',name:'옥수교회'}];document.querySelector('#admGrid [data-k=ref] .aopen').click();${W(300)}`);
   is('관리: 켜짐 · 저절로 · 마지막 날 12-31 · 10번 · 빼는 교회 1곳(옥수 체크)',await ev(`return $('arOn').checked&&$('arAuto').checked&&$('arEnd').value==='2026-12-31'&&$('arRw').value==='10'&&$('admOther').textContent.includes('빼는 교회 1곳')&&document.querySelector('.antcl input[value=c9]').checked&&!document.querySelector('.antcl input[value=c1]').checked`));
-  is('관리: 글 칸 19개 · 지금 창 글이 칸 안에 채워져 있음',await ev(`const t=[...document.querySelectorAll('#arF [data-tx]')];return t.length===19&&t.every(x=>x.value.trim())&&$('arTx_lead').value.includes('**AI {n}회**')&&$('arTx_title').value==='교회 추천\\n이벤트'&&$('arTx_btn_msg').value==='추천 글과 함께 복사'&&$('arTx_tk_a').value==='🙌🏻 추천'`));
+  is('관리: 글 칸 19개 · 지금 창 글이 칸 안에 채워져 있음 (기본이 빈 칸 2개는 비어 있음)',await ev(`const t=[...document.querySelectorAll('#arF [data-tx]')];return t.length===19&&t.every(x=>['pre','lead2'].includes(x.dataset.tx)?x.value==='':x.value.trim())&&$('arTx_lead').value.includes('**AI {n}회**')&&$('arTx_title').value==='교회 추천\\n이벤트'&&$('arTx_btn_msg').value==='추천 글과 함께 복사'&&$('arTx_tk_a').value==='🙌🏻 추천'`));
   await ev(`$('arTx_lead2').scrollIntoView({block:'start'})`);await shot('3b-adm-text.png');
   {const sv=fs.readFileSync(path.join(ROOT,'supabase/schema.sql'),'utf8'),m=[...sv.matchAll(/if k not in \(([^)]*)\) then/g)].pop(),srvK=m[1].match(/'(\w+)'/g).map(x=>x.slice(1,-1)).sort().join();
     const noW=[...sv.replace(/--[^\n]*/g,'').matchAll(/\b(?:update\s+[\w.]+\s+set|delete\s+from)\b[^;]*;/gi)].filter(x=>!/\bwhere\b/i.test(x[0])).length;

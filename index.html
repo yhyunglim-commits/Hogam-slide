@@ -2427,7 +2427,7 @@ body.viewonly #rgLive,body.viewonly #dlLive,body.viewonly #convertBtn,body.viewo
   background:radial-gradient(45% 55% at 88% 42%,rgba(255,196,92,.95),rgba(255,150,80,.45) 45%,transparent 72%),radial-gradient(80% 60% at 10% 110%,rgba(255,214,186,.9),transparent 70%),linear-gradient(175deg,#FFFBF4 0%,#FFF1E2 55%,#FFE3CC 100%)}
 .evx{position:absolute;top:18px;right:18px;z-index:3;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(15,59,62,.08);color:var(--ink);font-size:20px;cursor:pointer}.evx:hover{background:rgba(15,59,62,.15)}
 .evchip{display:inline-block;padding:5px 10px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:600}
-.evpre{margin:18px 0 0;font-size:15px;font-weight:500}.evpre br.m{display:none}
+.evpre{margin:18px 0 0;font-size:15px;font-weight:500}.evpre br.m{display:none}.evpre:empty,.evlead2:empty{display:none}.evpre:empty+.evttl{margin-top:18px}
 .evttl{margin:8px 0 0;font-size:64px;line-height:1.02;font-weight:900;letter-spacing:-.055em;color:var(--ink)}
 .evnum{margin:18px 0 0}.evnum .when{display:block;font-size:17px;font-weight:800;color:var(--acc)}.evnum .val{display:flex;align-items:flex-end;gap:10px;margin-top:-14px}
 .evnum i{font-style:normal;font-size:30px;font-weight:900;line-height:1;padding-bottom:10px}.evnum b{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:96px;line-height:.86;letter-spacing:-.03em}.evnum .val span{font-size:26px;font-weight:800;padding-bottom:8px}
@@ -4064,16 +4064,16 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 <dialog class="evdlg" id="refDlg" aria-labelledby="refT">
  <div class="evd">
   <button type="button" class="evx" id="refX" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
-  <span class="evchip" id="refChip" data-rt="chip">🗓️ 2027 새해 맞이 · 12월 31일까지</span>
-  <p class="evpre" id="refPre" data-rt="pre">호감슬라이드와 함께해 주신 <br class="m">교회를 위해 준비한</p>
+  <span class="evchip" id="refChip" data-rt="chip">🗓️ 12월 31일까지</span>
+  <p class="evpre" id="refPre" data-rt="pre"></p>
   <h2 class="evttl" id="refT" data-rt="title">교회 추천<br>이벤트</h2>
   <div class="evnum"><span class="when" id="refWhen" data-rt="when">추천할 때마다</span><div class="val"><i>AI</i><b id="refBig" data-rn="+">+10</b><span data-rt="unit">회 플러스</span></div></div>
-  <p class="evlead" id="refLead" data-rt="lead">내가 만든 추천 링크로<br>다른 교회가 호감슬라이드를 사용하면<br><em>AI 10회</em>를 드려요!</p>
-  <p class="evlead2" id="refLead2" data-rt="lead2">추천한 만큼 무료 AI 횟수를<br>마음껏 받아 사용하세요.</p>
+  <p class="evlead" id="refLead" data-rt="lead">내 링크로 다른 교회가 시작하면<br><em>AI 10회</em>를 드려요</p>
+  <p class="evlead2" id="refLead2" data-rt="lead2"></p>
   <div class="evacts"><button type="button" class="evcta" id="refShare" hidden>카톡으로 보내기 <span aria-hidden="true">→</span></button><button type="button" class="evcta" id="refMsg">추천 글과 함께 복사 <span aria-hidden="true">→</span></button><button type="button" class="evlk" id="refCopy">링크만 복사 <span aria-hidden="true">→</span></button></div>
   <div class="evurl"><code id="refLink"></code><small data-rt="link_lbl">우리 교회 링크</small></div>
   <div class="evstat" id="refNum" role="status"></div>
-  <p class="evfine" id="refFine" data-rt="fine">그 교회가 AI를 한 번 쓰거나,<br>가입한 날 말고 다른 날에도 편집하면 드려요.<br>이미 호감슬라이드를 쓰는 주소의 교회는 세지 않아요.</p>
+  <p class="evfine" id="refFine" data-rt="fine">그 교회가 AI를 쓰거나 이틀 넘게 편집하면 드려요.</p>
   <div class="evart" aria-hidden="true"><div class="scr"><p><b data-rn="+">+10</b>AI <span data-rn="">10</span>회</p></div><span class="tk a"><span data-rt="tk_a">🙌🏻 추천</span> <em data-rn="+" data-rh="회">+10회</em></span><span class="tk b"><span data-rt="tk_b">🔥 또 추천</span> <em data-rn="+" data-rh="회">+10회</em></span><span class="tk c"><span data-rt="tk_c">❣️</span> <em data-rn="+" data-rh="회">+10회</em></span></div>
   <div class="evfoot"><button type="button" id="refToday"><span class="box" aria-hidden="true"></span>오늘 하루 보지 않기</button><button type="button" id="refClose"><b>닫기</b></button></div>
  </div>
@@ -9940,9 +9940,9 @@ function refTile(){const on=()=>!!(REF&&REF.church===me?.church),sub=d=>{if(d)$(
 const refPhone=()=>matchMedia('(pointer:coarse)').matches&&!!navigator.share;
 const refUrl=(d=REF)=>d?`${backTo()}?ref=${d.code}`:'';
 // 창 글: 관리 홈에서 고친 글(texts)이 있으면 그것, 없으면 기본 글. {n}=AI 횟수 · {end}=마지막 날 · **강조** · Enter=줄 바꿈 (12-11 호감)
-const REF_TX={chip:'🗓️ 2027 새해 맞이 · {end}까지',pre:'호감슬라이드와 함께해 주신 <br class="m">교회를 위해 준비한',title:'교회 추천<br>이벤트',when:'추천할 때마다',
-  lead:'내가 만든 추천 링크로<br>다른 교회가 호감슬라이드를 사용하면<br><em>AI {n}회</em>를 드려요!',lead2:'추천한 만큼 무료 AI 횟수를<br>마음껏 받아 사용하세요.',
-  fine:'그 교회가 AI를 한 번 쓰거나,<br>가입한 날 말고 다른 날에도 편집하면 드려요.<br>이미 호감슬라이드를 쓰는 주소의 교회는 세지 않아요.',
+const REF_TX={chip:'🗓️ {end}까지',pre:'',title:'교회 추천<br>이벤트',when:'추천할 때마다',
+  lead:'내 링크로 다른 교회가 시작하면<br><em>AI {n}회</em>를 드려요',lead2:'',
+  fine:'그 교회가 AI를 쓰거나 이틀 넘게 편집하면 드려요.',
   msg:"예배 자막·슬라이드를 쉽게 만드는 '호감슬라이드'를 소개해요.\n악보 사진만 올리면 찬양 자막이 되고, 말씀·순서까지 한 번에 만들어져요. 개척교회·중소형교회에 특히 좋아요.\n이 링크로 무료로 시작해 보세요 👇",
   unit:'회 플러스',btn_msg:'추천 글과 함께 복사',btn_link:'링크만 복사',btn_share:'카톡으로 보내기',link_lbl:'우리 교회 링크',st_n:'추천으로 시작',st_got:'받은 AI',st_wait:'쓰기 기다리는 중',tk_a:'🙌🏻 추천',tk_b:'🔥 또 추천',tk_c:'❣️'};
 // 관리 홈 글 칸: [묶음, 이름, 여러 줄인지] — 서버 super_ref_set 의 칸 목록과 같아야 해요
