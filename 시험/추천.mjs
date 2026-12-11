@@ -121,6 +121,8 @@ try{
   is('관리: 글 칸 19개 · 지금 창 글이 칸 안에 채워져 있음',await ev(`const t=[...document.querySelectorAll('#arF [data-tx]')];return t.length===19&&t.every(x=>x.value.trim())&&$('arTx_lead').value.includes('**AI {n}회**')&&$('arTx_title').value==='교회 추천\\n이벤트'&&$('arTx_btn_msg').value==='추천 글과 함께 복사'&&$('arTx_tk_a').value==='🙌🏻 추천'`));
   await ev(`$('arTx_lead2').scrollIntoView({block:'start'})`);await shot('3b-adm-text.png');
   {const sv=fs.readFileSync(path.join(ROOT,'supabase/schema.sql'),'utf8'),m=[...sv.matchAll(/if k not in \(([^)]*)\) then/g)].pop(),srvK=m[1].match(/'(\w+)'/g).map(x=>x.slice(1,-1)).sort().join();
+    const noW=[...sv.replace(/--[^\n]*/g,'').matchAll(/\b(?:update\s+[\w.]+\s+set|delete\s+from)\b[^;]*;/gi)].filter(x=>!/\bwhere\b/i.test(x[0])).length;
+    is('서버 SQL: WHERE 없는 UPDATE·DELETE 0개 (실제 서버는 화면 요청에서 막음)',noW===0);
     is('관리 글 칸 목록 = 서버가 받는 칸 목록 (어긋나면 저장이 막힘)',await ev(`return Object.keys(REF_TXN).sort().join()`)===srvK);}
   is('목록: 기다리는 까닭(AI 안 씀 · 편집 1일) · 기다리는 것만 지금 지급 단추',await ev(`const t=$('arL').textContent;return t.includes('AI 안 씀 · 편집한 날 1일')&&document.querySelectorAll('#arL [data-pay]').length===1&&document.querySelectorAll('#arL [data-cancel]').length===2`));
   await ev(`document.querySelector('.apflt [data-f=wait]').click();${W(100)}`);

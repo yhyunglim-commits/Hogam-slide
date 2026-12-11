@@ -2159,7 +2159,8 @@ begin
     if v <> '' then v_t := v_t || jsonb_build_object(k, v); end if;
   end loop;
   update public.ref_config set enabled = coalesce((p->>'enabled')::boolean, enabled), auto = coalesce((p->>'auto')::boolean, auto),
-    ends_at = v_end, reward = v_rw, texts = v_t, out_ids = v_out, updated_at = now();
+    ends_at = v_end, reward = v_rw, texts = v_t, out_ids = v_out, updated_at = now()
+    where id;  -- 실제 서버는 화면에서 온 요청의 WHERE 없는 UPDATE를 막아요 (pg_safeupdate)
   return jsonb_build_object('ok', true);
 end $$;
 
@@ -2216,6 +2217,7 @@ begin
     if v <> '' then v_t := v_t || jsonb_build_object(k, v); end if;
   end loop;
   update public.ref_config set enabled = coalesce((p->>'enabled')::boolean, enabled), auto = coalesce((p->>'auto')::boolean, auto),
-    ends_at = v_end, reward = v_rw, texts = v_t, out_ids = v_out, updated_at = now();
+    ends_at = v_end, reward = v_rw, texts = v_t, out_ids = v_out, updated_at = now()
+    where id;  -- 실제 서버는 화면에서 온 요청의 WHERE 없는 UPDATE를 막아요 (pg_safeupdate)
   return jsonb_build_object('ok', true);
 end $$;
