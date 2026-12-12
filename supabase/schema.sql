@@ -2221,3 +2221,24 @@ begin
     where id;  -- 실제 서버는 화면에서 온 요청의 WHERE 없는 UPDATE를 막아요 (pg_safeupdate)
   return jsonb_build_object('ok', true);
 end $$;
+
+-- ───────────── 28단계 (2026-12-12 호감): 하단 악보 그림 정리 ─────────────
+-- 악보 띠 그림(team_settings media.score.<악보id>.<줄>)은 곡·예배·편집 기록(되살리기) 어디에도 안 남으면 날마다 지워요.
+-- 곡을 지울 때 바로 지우지 않는 건 '되살리기'로 살린 곡도 띠가 나와야 해서예요. 막 만든 그림은 하루 동안 남겨요(저장 전일 수 있어요).
+create or replace function public.clear_orphan_scores() returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  delete from public.team_settings t
+  where t.key like 'media.score.%' and t.updated_at < now() - interval '1 day'
+    and not exists (select 1 from public.songs s where s.church_id = t.church_id
+      and jsonb_path_exists(s.result, 'lax $.**.score.id ? (@ == $id)', jsonb_build_object('id', split_part(t.key, '.', 3))))
+    and not exists (select 1 from public.services v where v.church_id = t.church_id
+      and jsonb_path_exists(v.results, 'lax $.**.score.id ? (@ == $id)', jsonb_build_object('id', split_part(t.key, '.', 3))))
+    and not exists (select 1 from public.edit_log e where e.church_id = t.church_id and e.before is not null
+      and jsonb_path_exists(e.before, 'lax $.**.score.id ? (@ == $id)', jsonb_build_object('id', split_part(t.key, '.', 3))));
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke execute on function public.clear_orphan_scores() from public, anon, authenticated;
+select cron.schedule('hogam-clear-scores', '55 18 * * *', 'select public.clear_orphan_scores()');
