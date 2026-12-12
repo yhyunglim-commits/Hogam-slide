@@ -1,5 +1,5 @@
 // 첫 화면 아래 소개에 쓸 앱 화면 찍기: node 시험/소개찍기.mjs  (1분 안팎 · brand/intro/ 에 2배 선명하게)
-// 화면이 바뀌면 다시 돌려요. 샘플 예배로 송출 · 예배당 화면(긴급 문자 띠) · 폰 리모컨 · 무대 진행표 (2026-12-09 호감)
+// 화면이 바뀌면 다시 돌려요. 샘플 예배(첫 찬양에 예시 하단 악보)로 송출 · 예배당 화면(긴급 문자 띠) · 폰 리모컨 · 무대 진행표 (2026-12-09 호감)
 // 다른 크롬을 쓰려면 CHROME=크롬경로 를 앞에 붙여요
 import http from 'http';import fs from 'fs';import os from 'os';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
 const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),CHROME=process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -32,9 +32,17 @@ try{
   await dpr(S,1280,760,2);await send('Page.reload',{},S);
   await until(`document.readyState==='complete'&&typeof sampleOpen==='function'&&LOOK`);await z(1500);
   await ev(`$('gate').classList.remove('on');me={id:'u1',name:'김목자',church:'test-church',role:'admin'};CHURCHES=[{id:'test-church',my:'김목자',name:'호감교회'}];try{renderChurch();}catch(e){}await sampleOpen();setPage('slides');const st=document.createElement('style');st.textContent='.toast,#toast{visibility:hidden!important}';document.head.append(st);return 1`);await z(2500);
+  // 찬양에 하단 악보: 직접 지은 예시 악보(시험/예시악보.js)를 실제 앱의 자르기로 띠를 만들어 붙여요. 찍을 때만, 앱의 샘플 예배는 그대로 (12-12 호감)
+  const n0=await ev(`return songGroups().filter(g=>g.type==='song').map(g=>g.items.length).join(',')`);
+  await ev(fs.readFileSync(path.join(ROOT,'시험','예시악보.js'),'utf8')+`;const {blob,staves}=await sampleScore('grace');const r=results.find(r=>r&&/아침 햇살 같은 은혜/.test(r.title||''));if(!r)throw new Error('예시 찬양이 없음');
+    const m=await scoreMake([blob],staves);if(!m.ok)throw new Error('악보 띠: '+m.why);r.score=m.score;scoreRebuild(r);await scoreReady();return 1`);await z(800);
+  const n1=await ev(`return songGroups().filter(g=>g.type==='song').map(g=>g.items.length).join(',')`);
+  if(n0!==n1)throw new Error(`악보를 붙이니 찬양 장 수가 바뀜 (${n0} → ${n1})`);
   await ev(`$('dlLive').click();return 1`);await until(`!$('lvStart').disabled`);await ev(`$('lvStart').click();return 1`);await z(2000);
   // 찬양 장으로
   await ev(`LIVE.name='12월 13일 주일예배';const i=LIVE.slides.findIndex(s=>/^찬양/.test(LIVE.groups[s.g].tag||''));liveMove(i+1);liveUI();document.activeElement.blur();$('lvClk').textContent='12:04';return 1`);await z(1500);
+  // 새 크롬 프로필은 앱 저장이 늦어 '오프라인 준비 안 됨'으로 찍힐 수 있어요: 준비될 때까지 기다려요
+  if(!await until(`(await offCheck()).ok`,30000))console.log('오프라인 준비가 안 끝남');await ev(`await offShow();return 1`);await z(400);
   await webp('live.webp',S);
   // 예배당 화면 + 긴급 문자
   const pt=(await pages()).find(t=>t.targetId!==main);const P=await attach(pt.targetId);await dpr(P,1600,900,1.5);await z(400);
@@ -51,5 +59,18 @@ try{
   await webp('phone-remote.webp',B);
   await ev(`stSet(true);stPlanSet(true);rmGot(${JSON.stringify({...p,seq:Date.now()*100+5})});return 1`,B);await z(1500);
   await webp('phone-plan.webp',B);
+  // 첫 화면 '찬양' 그림 (brand/first/song.webp): 예시곡 '아침 햇살' 악보 → 찬양 자막 → 미리보기 3장, 한 장에 악보 두 줄 (12-12 호감)
+  {const t3=(await send('Target.createTarget',{url:'about:blank'})).result.targetId,F=await attach(t3);await dpr(F,1440,840,1.5);
+    await send('Page.navigate',{url:base},F);await until(`document.readyState==='complete'&&typeof convertOne==='function'&&LOOK`,20000,F);await z(1200);
+    await ev(fs.readFileSync(path.join(ROOT,'시험','예시악보.js'),'utf8')+`;$('gate').classList.remove('on');me={id:'u1',name:'김목자',church:'test-church',role:'admin'};document.documentElement.dataset.theme='dark';
+      const st=document.createElement('style');st.textContent='.toast,#toast,#termsBar{visibility:hidden!important}';document.head.append(st);saveToLib=async()=>{};
+      for(const k of ['song','word','info'])if(LOOK[k]){LOOK[k].footer='';LOOK[k].footerOn=false;}LOOK.song.scPer=2;
+      const {blob,staves,url}=await sampleScore('morning');
+      const SEC=[{label:'1절',slides:[['아침 햇살 비추듯','주님 사랑 내게 와'],['나의 작은 노래로','주를 높이 찬양해']]},{label:'후렴',slides:[['오늘도 주와 함께','기쁨으로 걸어가']]}];
+      askJSON=async()=>({title:'아침 햇살',sections:JSON.parse(JSON.stringify(SEC)),staves,notes:[]});
+      songs.length=0;results=[];$('outText').value='';setPage('song');const s=newSong({mode:'score',pages:[{blob,url}],fileName:'아침 햇살.png'});songs.push(s);
+      await convertOne(s,FMT,true);if(!s.result||!s.result.score)throw new Error('악보 띠가 안 붙음: '+JSON.stringify(s.notes));s.status='done';renderSongs();
+      $('convertBtn').disabled=false;$('convertBtn').click();await new Promise(r=>setTimeout(r,2500));await scoreReady();renderShots();document.activeElement?.blur();return 1`,F);await z(2000);
+    const r=await send('Page.captureScreenshot',{format:'webp',quality:86,captureBeyondViewport:false},F);fs.writeFileSync(path.join(ROOT,'brand','first','song.webp'),Buffer.from(r.result.data,'base64'));console.log('찍음 first/song.webp');}
 }catch(e){console.log('멈춤:',e.message);process.exitCode=1;}
 ch.kill();srv.close();await z(500);try{fs.rmSync(tmp,{recursive:true,force:true});}catch(e){}process.exit(process.exitCode||0);
