@@ -44,8 +44,12 @@ try{
       x.font='bold 26px serif';x.fillText('C',150,y0-28);x.fillText('G/B',600,y0-28);
       const syl=[...t],xs=syl.map((_,j)=>170+j*(1100/syl.length));XS.push(xs);
       xs.forEach((cx,j)=>{x.beginPath();x.ellipse(cx,y0+18+(j%4)*6,8,6,-.4,0,7);x.fill();x.fillRect(cx+7,y0-20+(j%4)*6,2,38);});
-      x.font='600 30px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';syl.forEach((ch,j)=>x.fillText(ch,xs[j],y0+48+40));
-      x.fillText('-',xs[1]+60,y0+48+40);x.textAlign='left';
+      x.font='600 30px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';const ly=y0+48+(s===0?70:40);syl.forEach((ch,j)=>x.fillText(ch,xs[j],ly));
+      x.fillText('-',xs[1]+60,ly);
+      // 첫 오선: 덧줄로 오선에 이어진 낮은 음표 무리 (가사로 잘못 잡혀 음표가 잘리고 음절이 어긋났던 것, 12-12 '아무것도 두려워 말라')
+      if(s===0)for(let i=0;i<24;i++){const cx=120+i*50,cy=y0+48+6+(i%4)*7;x.beginPath();x.ellipse(cx,cy,9,6,-.4,0,7);x.fill();x.fillRect(cx-14,y0+48,28,2);x.fillRect(cx+7,y0+48-30,2,cy-y0-18);}
+      // 둘째 오선: 윗변에 살짝 걸친 1번 괄호 (괄호·'1.'이 지워졌던 것, 12-12)
+      if(s===1){x.lineWidth=2;x.beginPath();x.moveTo(1000,y0-48);x.lineTo(1000,y0-62);x.lineTo(1300,y0-62);x.stroke();x.font='bold 18px serif';x.textAlign='left';x.fillText('1.',1006,y0-50);x.textAlign='center';x.font='600 30px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';}x.textAlign='left';
       if(s===2){x.lineWidth=3;x.beginPath();x.moveTo(900,y0-75);x.lineTo(900,y0-47);x.stroke();x.lineWidth=2;}});
     window.SC=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
     window.LAST='';window.ANS={title:'시험 찬양',sections:[{label:'1절',slides:[['주님의 사랑 넘치네','내 맘에 기쁨 가득해']]},{label:'후렴',slides:[['할렐루야 찬양해','영원히 주를 노래해']]},{label:'후렴',slides:[['할렐루야 찬양해','영원히 주를 노래해']]}],staves:ROWS.map(r=>[r]),notes:[]};
@@ -60,6 +64,13 @@ try{
   const xs=await ev(`return XS`);let worst=0;
   if(sc1.cells)sc1.cells.forEach((cs,s)=>cs.forEach((c,j)=>{const want=(xs[s][j]-54)/(1346-54);worst=Math.max(worst,Math.abs(c-want));}));
   is(`음절 자리가 음표 아래 (가장 많이 어긋난 곳 ${(worst*100).toFixed(1)}%)`,worst<.02);
+  // 둘째 띠: 윗변에 걸친 1번 괄호가 지워지지 않음 (괄호 세로선 x=1000 → 띠 안 946 근처)
+  const volta=await ev(`const u=await mediaKv('readonly',s=>s.get('sc:'+S1.result.score.id+'.1')),im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+    const h=Math.round(c.height*.3),d=x.getImageData(930,0,40,h).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]<120)n++;return n`);
+  is(`윗변에 걸친 1번 괄호가 남음 (어두운 점 ${volta})`,volta>30);
+  // 첫 띠: 음표 무리를 가사로 잡으면 띠가 음표 무리에서 끝나 진짜 가사가 빠져요 (높이/너비 옛 코드 0.11 · 가사까지 들어가면 0.14 넘음)
+  const low=await ev(`const S=S1.result.score.st[0];return{ar:S.ar,cy:S.cy,a:S.rows[0].a}`);
+  is(`오선에 이어진 낮은 음표는 가사로 안 잡음 (띠 높이 ${low.ar} · 자른 곳 ${low.cy} · 가사 시작 ${low.a})`,low.ar>.13&&low.a>low.cy&&low.a-low.cy<.05);
   is('띠 그림을 이 컴퓨터에 저장',await ev(`const id=S1.result.score.id;return (await mediaKv('readonly',s=>s.get('sc:'+id+'.0')))?.startsWith('data:image/jpeg')`));
 
   // 2. 찬양 자막에 넣기: 오선 줄 하나 = 한 장 (후렴 반복도 그대로)

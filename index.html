@@ -4900,13 +4900,17 @@ async function scoreCut(blobs,staves){
   const out=[],imgs=[];let prevB=-1,prevP=null;
   for(let i=0;i<n;i++){const s=st[i],{W,H,ink,lum,row,rowL,c}=s.P,rows=(Array.isArray(staves[i])?staves[i]:[staves[i]]).map(scSyl).filter(a=>a.length);
     if(s.P!==prevP){prevB=-1;prevP=s.P;}
-    const lim=s.next?s.next.y0-4.4*s.next.sp:H,bands=[];let a=-1,b=-1;
-    for(let y=Math.round(s.y4+s.sp*1.2);y<lim;y++){if(row[y]>.03){if(a<0)a=y;b=y;}else if(a>=0&&y-b>1){if(b-a>=s.sp*1.2)bands.push({a,b});a=-1;}}
+    const lim=s.next?s.next.y0-4.4*s.next.sp:H,bands=[];let a=-1,b=-1,y1=Math.round(s.y4+s.sp*1.2);
+    // 오선에 덧줄로 이어진 낮은 음표는 가사가 아니에요: 끊김 없이 이어진 잉크는 건너뛰고 찾아요 (12-12 '아무것도 두려워 말라' 첫 줄)
+    {let y=y1;while(y<lim&&y<s.y4+s.sp*4.5&&row[y]>.03)y++;if(y<s.y4+s.sp*4.5)y1=y;}
+    for(let y=y1;y<lim;y++){if(row[y]>.03){if(a<0)a=y;b=y;}else if(a>=0&&y-b>1){if(b-a>=s.sp*1.2)bands.push({a,b});a=-1;}}
     if(a>=0&&b-a>=s.sp*1.2)bands.push({a,b});
     const lb=bands.slice(0,rows.length);
     let yl=Math.round(s.y0);for(const q of [yl-1,yl+1])if(q>=0&&q<H&&rowL[q]>rowL[yl])yl=q;
     let x0=0,x1=W-1;while(x0<W&&lum[yl*W+x0]>=210)x0++;while(x1>0&&lum[yl*W+x1]>=210)x1--;x0=Math.max(0,x0-6);x1=Math.min(W-1,x1+6);const cw=x1-x0;
-    const top=Math.max(prevB+1,Math.round(s.y0-4.6*s.sp)),cut=lb.length?lb[0].a-2:Math.min(H-1,Math.round(s.y4+2.6*s.sp)),bot=Math.min(H-1,(lb.length?lb[lb.length-1].b:cut)+3);prevB=lb.length?lb[lb.length-1].b:cut;
+    // 윗변이 1·2번 괄호나 코드를 가로지르면 오선 1.2칸 안에서 빈 줄까지 올려요 ('1.'·♭이 지워지지 않게. 더 위에서 내려온 건 윗줄 조각이라 지워요, 12-12)
+    let top=Math.max(prevB+1,Math.round(s.y0-4.6*s.sp));{let y=top;const t0=top;while(y>prevB+1&&y>t0-1.2*s.sp&&row[y]>0)y--;if(row[y]===0)top=y;}
+    const cut=lb.length?lb[0].a-2:Math.min(H-1,Math.round(s.y4+2.6*s.sp)),bot=Math.min(H-1,(lb.length?lb[lb.length-1].b:cut)+3);prevB=lb.length?lb[lb.length-1].b:cut;
     const R=rows.map((syl,r)=>{const bd=lb[r],k0=scKey(syl.join(''));if(!bd)return{syl,k0,ok:false};
       const col=new Uint16Array(cw+1);for(let y=bd.a;y<=bd.b;y++){const o=y*W;for(let i=x0;i<=x1;i++)col[i-x0]+=ink[o+i];}
       let runs=[],cur=null;for(let i=0;i<=cw;i++)if(col[i]){if(cur&&i-cur.b<=1)cur.b=i;else{cur={a:i,b:i};runs.push(cur);}}
