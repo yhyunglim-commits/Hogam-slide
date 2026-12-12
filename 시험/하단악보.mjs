@@ -1,6 +1,7 @@
 // 하단 악보 시험: node 시험/하단악보.mjs  (1분 안팎. 크롬만 있으면 돼요, 서버에는 안 붙어요)
 // 악보 사진 → 오선 줄 자르기 · 음절 자리 · 오선 줄 단위로 장 나누기(한 줄/두 줄) · 슬라이드 아래 띠(가사 글꼴) ·
 // 가사가 띠에 안 겹침 · 옮기기·크기 · 음절 고치기 창 · 곡 띠 빼기·되돌리기 · 가사만 넣은 곡은 그대로 (2026-12-12 호감)
+// 12-12 셋째: 곡 안 띠 글씨 한 크기 · 문구와 간격 2.5%
 // 12-12 둘째: 띠 윗변 잘린 흔적 지우기 · 음절 겹침 없음 · 늘 슬라이드 글꼴 · 아래 문구 위로 · 끈 곡은 보통 자리 · 범위 '이 곡 전체'
 // 악보 그림은 시험이 직접 그려요 (실제 악보는 저작권 때문에 저장소에 안 둬요)
 import http from 'http';import fs from 'fs';import os from 'os';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
@@ -90,6 +91,10 @@ try{
     x.fillText=function(t,X,...a){if(R.syl.includes(t)&&parseFloat(this.font.match(/([0-9.]+)px/)[1])<70)seen.push({t,X,w:this.measureText(t).width,f:this.font});return f0(t,X,...a);};drawScreen(cv,g.items[0],g.songIdx||0);
     Object.assign(R,JSON.parse(keep));scIdx=null;let gap=1e9;for(let j=1;j<seen.length;j++)gap=Math.min(gap,seen[j].X-seen[j].w/2-(seen[j-1].X+seen[j-1].w/2));return{n:seen.length,gap,font:seen[0]&&seen[0].f.includes(LOOK.song.font)}`);
   is(`음절이 몰려도 글자끼리 안 닿음 · 자리를 못 믿는 줄도 슬라이드 글꼴 (${JSON.stringify(fit)})`,fit.n===8&&fit.gap>0&&fit.font);
+  // 2-2b. 한 곡의 띠 글씨는 한 크기: 한 줄이 빽빽하면 다른 줄도 그 크기로 (12-12 '후렴 크기로 통일')
+  const uni=await ev(`const g=songGroups().find(g=>g.type==='song'),sz=()=>[0,1].map(i=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;let f=null;const x=cv.getContext('2d'),f0=x.fillText.bind(x);x.fillText=function(t,...a){const z=parseFloat(this.font.match(/([0-9.]+)px/)[1]);if(z<70&&'주님의사랑넘치네내맘에기쁨가득해'.includes(t)&&t.length===1)f=z;return f0(t,...a);};drawScreen(cv,g.items[i],g.songIdx||0);return f;});
+    const a=sz(),R=results[0].score.st[0].rows[0],keep=JSON.stringify(R);R.cells=R.cells.map((c,j)=>.3+j*.015);scIdx=null;const b=sz();Object.assign(R,JSON.parse(keep));scIdx=null;return{a,b}`);
+  is(`한 곡의 띠 글씨는 한 크기 · 빽빽한 줄이 있으면 모두 그 크기로 (${JSON.stringify(uni)})`,uni.a[0]&&Math.abs(uni.a[0]-uni.a[1])<.01&&uni.b[0]<uni.a[0]-1&&Math.abs(uni.b[0]-uni.b[1])<.01);
   // 2-3. 아래 문구가 있으면 띠는 그 위
   const ft=await ev(`LOOK.song.footer='호감교회 주일예배';LOOK.song.footerOn=true;const g=songGroups().find(g=>g.type==='song'),cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const l=drawScreen(cv,g.items[0],g.songIdx||0),r=l.regions.find(q=>q.k==='score');LOOK.song.footer='';return{bot:r&&r.y+r.h,top:l.footer&&l.footer.y-l.footer.st.fs*.6}`);
   is(`아래 문구가 있으면 띠가 문구 위에서 끝남 (띠 끝 ${Math.round(ft.bot)} · 문구 위 ${Math.round(ft.top)})`,ft.bot&&ft.top&&ft.bot<ft.top);

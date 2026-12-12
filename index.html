@@ -3272,6 +3272,8 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 .gl-formdemo i{font-style:normal;border:1.5px solid #E1E4EA;color:#A6ACB6}
 .gl-formdemo b{font-weight:600;border:1.5px dashed #B9C3D3;color:#3A3F48}
 @media (max-width:400px){.gl-formdemo div{grid-template-columns:4.4em minmax(0,1fr);gap:8px}.gl-formdemo i,.gl-formdemo b{font-size:14.5px;padding:12px;white-space:normal;text-overflow:clip}}
+.gl-scslide{display:grid;gap:clamp(14px,2vw,22px);justify-items:center;aspect-ratio:16/9;align-content:center;padding:0 7%;border-radius:14px;background:linear-gradient(135deg,#3B2C6B,#7A63B5)}
+.gl-scslide b{color:#fff;font-size:clamp(17px,2.2vw,26px);font-weight:800;letter-spacing:-.02em}.gl-scslide svg{width:100%;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.3))}
 .gl-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .gl-keys div{display:grid;justify-items:center;gap:10px;text-align:center}
 .gl-keys kbd{display:grid;place-items:center;width:100%;max-width:84px;aspect-ratio:1;border-radius:18px;background:#F1F3F7;box-shadow:inset 0 -4px 0 #D9DEE6,0 1px 0 #C9CFD9;font-family:inherit;font-size:clamp(22px,2.4vw,30px);font-weight:800;line-height:1;color:var(--gl-ink);border:0;padding:0;min-width:0;height:auto}
@@ -3869,6 +3871,10 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
   <section class="gl-small" aria-labelledby="glSmallT">
    <div class="gl-in">
     <h2 class="gl-h" id="glSmallT">매주 쓰는 사람을 위해<br>작은 것까지 챙겼어요</h2>
+    <div class="gl-row gl-rev">
+     <div class="gl-rowtx"><h3>악보도 화면 아래에</h3><p>악보 사진을 넣으면 가사 아래에 그 줄의 악보를 띠로 띄워요. 처음 부르는 곡도 회중이 음을 보며 따라 불러요.</p></div>
+     <div class="gl-demo gl-scdemo" aria-hidden="true"><div class="gl-scslide"><b>주님의 사랑 넘치네</b><svg viewBox="0 0 400 74"><rect width="400" height="74" rx="6" fill="#FAFAF8"/><g stroke="#222" stroke-width="1"><path d="M14 12H386M14 18H386M14 24H386M14 30H386M14 36H386M14 12V36M200 12V36M386 12V36"/></g><g fill="#222"><ellipse cx="44" cy="33" rx="4.4" ry="3.2" transform="rotate(-20 44 33)"/><ellipse cx="82" cy="30" rx="4.4" ry="3.2" transform="rotate(-20 82 30)"/><ellipse cx="120" cy="27" rx="4.4" ry="3.2" transform="rotate(-20 120 27)"/><ellipse cx="160" cy="24" rx="4.4" ry="3.2" transform="rotate(-20 160 24)"/><ellipse cx="228" cy="21" rx="4.4" ry="3.2" transform="rotate(-20 228 21)"/><ellipse cx="270" cy="24" rx="4.4" ry="3.2" transform="rotate(-20 270 24)"/><ellipse cx="312" cy="27" rx="4.4" ry="3.2" transform="rotate(-20 312 27)"/><ellipse cx="354" cy="30" rx="4.4" ry="3.2" transform="rotate(-20 354 30)"/></g><g stroke="#222" stroke-width="1.2"><path d="M48 33V14M86 30V11M124 27V8M164 24V5M232 21V2M274 24V5M316 27V8M358 30V11"/></g><g font-size="15" font-weight="700" text-anchor="middle" fill="#111"><text x="44" y="60">주</text><text x="82" y="60">님</text><text x="120" y="60">의</text><text x="160" y="60">사</text><text x="228" y="60">랑</text><text x="270" y="60">넘</text><text x="312" y="60">치</text><text x="354" y="60">네</text></g></svg></div></div>
+    </div>
     <div class="gl-row gl-rev">
      <div class="gl-rowtx"><h3>성경 구절은 줄여 써도 돼요</h3><p>‘요3:16-18’이라고 쓰고 Enter를 누르면 개역한글 본문이 바로 들어가요. 쉼표로 여러 구절도 한 번에 넣어요.</p></div>
      <div class="gl-demo gl-refdemo" aria-hidden="true"><div class="gl-input"><span class="gl-typed" id="glTyped"></span><i class="gl-caret"></i></div><div class="gl-verse"><b>16</b> 하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니<br><b>17</b> 하나님이 그 아들을 세상에 보내신 것은<br><b>18</b> 저를 믿는 자는 심판을 받지 아니하는 것이요</div></div>
@@ -4988,12 +4994,12 @@ function scoreRowsOf(sc){if(!sc||sc.type!=='song'||sc.blank)return[];const idx=s
   return hits;}
 // 그리기: 자리 계산 → (가사가 띠에 닿으면 위로 비켜요) → 띠 그리기. 크기는 score_w(%), 옮김은 ox_q_score·oy_q_score
 function scoreLay(W,H,sc,lay){const L=LOOK.song;if(hid(L,'score'))return null;const hits=scoreRowsOf(sc);if(!hits.length)return null;
-  const [ox,oy]=QO(L,'score',W,H),size=sw=>{const pad=sw*.022,iw=sw-pad*2,gap=sw*.016,parts=hits.map(e=>{const S=e.res.score.st[e.s],R=S.rows[e.r]||null,ih=iw*S.ar,sh=ih*S.cy,lh=R&&R.a!=null?(R.b-R.a)*ih:0;return{id:e.res.score.id,s:e.s,S,R,ih,sh,lh};});
+  const [ox,oy]=QO(L,'score',W,H),size=sw=>{const pad=sw*.022,iw=sw-pad*2,gap=sw*.016,parts=hits.map(e=>{const S=e.res.score.st[e.s],R=S.rows[e.r]||null,ih=iw*S.ar,sh=ih*S.cy,lh=R&&R.a!=null?(R.b-R.a)*ih:0;return{id:e.res.score.id,res:e.res,s:e.s,S,R,ih,sh,lh};});
     return{sw,pad,iw,gap,parts,h:pad*.9+parts.reduce((a,p)=>a+p.sh+p.lh*1.2,0)+gap*(parts.length-1)};};
   let z=size(W*Math.max(20,Math.min(100,+L.score_w||84))/100);
   // 가사는 제자리에 두고, 기본 자리의 띠가 가사에 닿으면 띠를 줄여요 (35%까지)
   // 아래 문구가 보이면 띠 바닥은 그 문구 위까지 (12-12 호감)
-  const F=lay&&lay.footer&&String(lay.footer.text||'').trim()?lay.footer:null,base=F?Math.min(H*.955,F.y-F.st.fs*.75-H*.015):H*.955;
+  const F=lay&&lay.footer&&String(lay.footer.text||'').trim()?lay.footer:null,base=F?Math.min(H*.955,F.y-F.st.fs*.75-H*.025):H*.955;
   const ts=lay?lay.texts.filter(t=>['lyrics','en'].includes(t.el||t.kind)):[];if(ts.length){const bot=Math.max(...ts.map(t=>t.y0+t.lh*t.lines.length)),room=base-bot-H*.025;if(z.h>room&&room>0)z=size(z.sw*Math.max(.35,room/z.h));}
   const X=(W-z.sw)/2+ox,Y=base-z.h+oy;
   return{...z,X,Y,L,reg:{k:'score',x:X,y:Y,w:z.sw,h:z.h,shape:true}};}
@@ -5002,17 +5008,23 @@ function scorePaint(x,S){const{X,Y,sw,h,pad,iw,gap,parts,L}=S,Hc=x.canvas.height
   let y=Y+pad*.45;
   parts.forEach((p,i)=>{if(i){x.fillStyle='rgba(0,0,0,.09)';x.fillRect(X+pad,y-gap/2,iw,Math.max(1,Hc/1080));}
     const im=scoreImg(p.id,p.s);x.save();x.globalCompositeOperation='multiply';if(im)x.drawImage(im,0,0,im.width,im.height*p.S.cy,X+pad,y,iw,p.sh);y+=p.sh;
-    const R=p.R;if(p.lh){if(!R.orig&&R.cells&&R.cells.length===R.syl.length){x.globalCompositeOperation='source-over';x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';const q=scSylFit(x,R,iw,p.lh*.95,L);x.font=q.font;R.syl.forEach((t,j)=>x.fillText(t,X+pad+q.xs[j],y+p.lh*.6));}
+    const R=p.R;if(p.lh){if(!R.orig&&R.cells&&R.cells.length===R.syl.length){x.globalCompositeOperation='source-over';x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';const z=p.res&&scSongFs(x,p.res,L),q=z?scSylFit(x,R,iw,z*iw,L,true):scSylFit(x,R,iw,p.lh*.95,L);x.font=q.font;R.syl.forEach((t,j)=>x.fillText(t,X+pad+q.xs[j],y+p.lh*.6));}
       else if(im)x.drawImage(im,0,im.height*R.a,im.width,im.height*(R.b-R.a),X+pad,y+p.lh*.1,iw,p.lh);}
     x.restore();y+=p.lh*1.2+gap;});}
 // 띠 위 음절 자리: 이웃 음절이 닿으면 글자를 70%까지 줄이고, 그래도 닿으면 옆으로 벌려요 (12-12 '를지켜' 겹침)
-function scSylFit(x,R,iw,fs0,L){const f=z=>`${lookW(L)} ${z}px "${L.font}", "Noto Sans KR", sans-serif`,n=R.syl.length,c=R.cells.map(v=>v*iw);let fs=fs0,w=[];
+function scSylFit(x,R,iw,fs0,L,fixed){const f=z=>`${lookW(L)} ${z}px "${L.font}", "Noto Sans KR", sans-serif`,n=R.syl.length,c=R.cells.map(v=>v*iw);let fs=fs0,w=[];
   const need=()=>{x.font=f(fs);w=R.syl.map(t=>x.measureText(t).width);let k=1;for(let j=0;j<n-1;j++){const room=c[j+1]-c[j],want=(w[j]+w[j+1])/2+fs*.12;if(want>room)k=Math.min(k,room/want);}return k;};
-  const k=need();if(k<1){fs=Math.max(fs0*.7,fs0*k);need();}
+  const k=need();if(k<1&&!fixed){fs=Math.max(fs0*.7,fs0*k);need();}
   const xs=c.slice();for(let j=1;j<n;j++){const m=xs[j-1]+(w[j-1]+w[j])/2+fs*.12;if(xs[j]<m)xs[j]=m;}
   if(n&&xs[n-1]+w[n-1]/2>iw){xs[n-1]=iw-w[n-1]/2;for(let j=n-2;j>=0;j--){const m=xs[j+1]-(w[j]+w[j+1])/2-fs*.12;if(xs[j]>m)xs[j]=m;}}
   if(n&&xs[0]-w[0]/2<0){const d=w[0]/2-xs[0];for(let j=0;j<n;j++)xs[j]+=d;}
-  return{font:f(fs),xs};}
+  return{font:f(fs),xs,fs};}
+// 한 곡의 띠 글씨는 한 크기로: 곡의 모든 줄을 재어 가장 작게 들어가야 하는 줄의 크기(띠 너비 대비)로 맞춰요 (12-12 호감 '후렴 크기로 통일')
+const SCZ=new Map();
+function scSongFs(x,res,L){const sc=res.score,key=[sc.id,L.font,lookW(L),sc.st.map(S=>S.rows.map(R=>(R.orig?'o':'')+R.syl.join('|')+R.cells.join(',')).join(';')).join('/')].join('#');
+  if(SCZ.has(key))return SCZ.get(key);const iw=1000;let m=Infinity;x.save();
+  for(const S of sc.st)for(const R of S.rows){if(R.orig||R.a==null||!R.cells||R.cells.length!==R.syl.length)continue;m=Math.min(m,scSylFit(x,R,iw,(R.b-R.a)*iw*S.ar*.95,L).fs/iw);}
+  x.restore();const v=isFinite(m)?m:null;if(SCZ.size>50)SCZ.clear();SCZ.set(key,v);return v;}
 // 한 줄/두 줄을 바꾸거나 곡의 띠를 빼면 그 곡들의 찬양 자막 글을 다시 만들어요 (다른 곡에서 직접 고친 글은 그대로)
 function scoreRebuild(only){scoreLink();if(only)only=scoreRes(only);const f=new Set(only?[only]:results.filter(r=>r&&r.score));scIdx=null;if(!f.size||!$('outText').value.trim()||only&&!results.includes(only)){scoreRedraw();return;}setOutput(mergeOutput(results,f));dirty=true;store.set('dirty',true);store.set('results',results);scheduleSave();}
 // 새로고침하면 찬양 칸의 곡(songs)과 슬라이드의 곡(results)이 다른 사본이 돼요: 악보 정보는 한 객체를 같이 쓰게 묶어요 (12-12 토글이 안 먹던 것)
