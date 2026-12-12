@@ -2068,6 +2068,7 @@ body:not([data-page]) .page:not(#pgSong){display:none}
 .ovnote span{flex:1;min-width:0}
 .ovnote .btn{flex:none;height:26px;padding:0 10px;font-size:12px;background:#fff;color:#6B3F00;border:1px solid #F0C27A}
 :root[data-theme=dark] .ovnote{background:#3a2a10;color:#FFD999}
+.tp-scnote.scbad{color:#9a5b00;font-weight:600}:root[data-theme=dark] .tp-scnote.scbad{color:#FFD999}
 :root[data-theme=dark] .ovnote .btn{background:#2a1e0b;color:#FFD999;border-color:#7a5520}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ovnote{background:#3a2a10;color:#FFD999}:root:not([data-theme=light]) .ovnote .btn{background:#2a1e0b;color:#FFD999;border-color:#7a5520}}
 /* 좁은 화면 */
@@ -4955,6 +4956,19 @@ function scClean(im){try{const W=im.width,H=im.height,c=document.createElement('
   if(y0>4)scEdge(x,W,H,y0-3);if(y0>=0)c._y0=y0/H;return c;}catch(e){return im;}}
 async function scoreReady(){const ps=[];for(const r of results)if(scoreOn(r))r.score.st.forEach((_,i)=>{scoreImg(r.score.id,i);const n=SCI[r.score.id+'.'+i];if(n&&n.p)ps.push(n.p);});
   await Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,8000))]);}
+// 가사 글자 ↔ 악보 줄: 똑같은 곳이 없으면 비슷한 곳(글자 25%까지 다름)을 찾아요. 가사를 고쳐도 악보 줄과 안 끊겨요 (12-12 호감)
+function scLev(a,b){let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q;}return p[b.length];}
+const SCSEG=new Map();
+function scSeg(K,keys){const ck=K+'\u0001'+keys.join('\u0002');if(SCSEG.has(ck))return SCSEG.get(ck);const out=[];let p=0;
+  while(p<K.length){let best=null;for(const k of keys)if(K.startsWith(k,p)&&(!best||k.length>best.L))best={k,L:k.length,r:0};
+    if(!best)for(const k of keys){const n=k.length,m=n>=8?Math.floor(n*.25):n>=4?1:0;if(!m)continue;
+      for(let L=Math.max(2,n-m);L<=n+m&&p+L<=K.length;L++){const d=scLev(k,K.substr(p,L)),r=d/n;if(d<=m&&(!best||r<best.r-1e-9||Math.abs(r-best.r)<1e-9&&n>best.k.length))best={k,L,r};}}
+    if(best){out.push({a:p,b:p+best.L,k:best.k});p+=best.L;}else{out.push({a:p,b:p+1,k:null});p++;}}
+  if(SCSEG.size>400)SCSEG.clear();SCSEG.set(ck,out);return out;}
+// 띠에 쓸 음절: 고친 가사가 음절 수가 같으면 고친 글자로, 다르면 악보 글자 그대로 두고 '음절 확인'으로 알려요
+function scSylFor(R,txt){if(!R||!R.syl)return null;if(txt==null||scKey(R.syl.join(''))===txt)return{syl:R.syl,ok:true};
+  if(R.syl.some(t=>/[a-z]/i.test(t)||[...t].length!==1))return{syl:R.syl,ok:false};const c=[...txt];return c.length===R.syl.length?{syl:c,ok:true}:{syl:R.syl,ok:false,txt};}
+const scBad=sc=>scoreRowsOf(sc).some(e=>{const F=scSylFor(e.res.score.st[e.s].rows[e.r],e.txt);return F&&!F.ok;});
 // 곡 → 장: 악보 띠가 있는 곡은 오선 줄 단위로 나눠요 (한 장에 1줄 또는 2줄, 찬양 모양의 scPer)
 const scPer=()=>+LOOK.song.scPer===2?2:1;
 function scoreKeys(r){const ks=[];r.score.st.forEach(S=>S.rows.forEach(R=>{for(const k of [R.k0,scKey((R.syl||[]).join(''))])if(k&&k.length>=2&&!ks.includes(k))ks.push(k);}));return ks;}
@@ -4964,9 +4978,8 @@ function scorePack(song,f,off){const keys=scoreKeys(song),per=scPer(),out=[];
   for(const sec of song.sections||[]){const lines=sec.slides.flat().map(String),K=lines.map(scKey).join(''),pos=[];
     lines.forEach((l,li)=>[...l].forEach((ch,ci)=>{for(const _ of scKey(ch))pos.push([li,ci]);}));
     // 악보 줄과 맞는 곳에서 자르고, 안 맞는 글자는 앞 조각에 붙여요
-    const cs=[];let p=0,hit=0;
-    while(p<K.length){let n=0;for(const k of keys)if(k.length>n&&K.startsWith(k,p))n=k.length;
-      if(n){cs.push([p,p+n]);p+=n;hit++;}else{if(cs.length)cs[cs.length-1][1]++;else cs.push([p,p+1]);p++;}}
+    const cs=[];let hit=0;
+    for(const g of scSeg(K,keys)){if(g.k){cs.push([g.a,g.b]);hit++;}else if(cs.length)cs[cs.length-1][1]=g.b;else cs.push([g.a,g.b]);}
     if(!hit){out.push(...packSong({...song,sections:[sec]},f));continue;}
     const text=([a,b])=>{const A=pos[a],B=pos[b-1],ls=[];for(let li=A[0];li<=B[0];li++){const s=lines[li];let e=li===B[0]?B[1]+1:s.length;while(e<s.length&&!scKey(s[e]))e++;const t=s.slice(li===A[0]?A[1]:0,e).trim();if(t)ls.push(t);}return ls;};
     const chunks=cs.map(text).filter(x=>x.length);
@@ -4991,16 +5004,18 @@ function scoreIndex(){if(scIdx&&scIdxOf===results)return scIdx;scIdxOf=results;s
   for(const r of results)if(scoreOn(r))r.score.st.forEach((S,s)=>S.rows.forEach((R,ri)=>{const ks=[R.k0,scKey((R.syl||[]).join(''))].filter(k=>k&&k.length>=2);if(ks.length)scIdx.push({res:r,s,r:ri,keys:[...new Set(ks)]});}));return scIdx;}
 function scoreRowsOf(sc){if(!sc||sc.type!=='song'||sc.blank)return[];const idx=scoreIndex();if(!idx.length)return[];
   const K=scKey((sc.lines||[]).join(''));if(K.length<2)return[];
-  const t=scKey(String(sc.songKey||sc.title||'').replace(/^\d+\.\s*/,'')),own=idx.filter(e=>scKey(e.res.title)===t),pool=own.length?own:idx,hits=[];let p=0;
-  while(p<K.length&&hits.length<2){let best=null;for(const e of pool)for(const k of e.keys)if(K.startsWith(k,p)&&(!best||k.length>best.n))best={e,n:k.length};
-    if(best){if(!hits.some(h=>h.res===best.e.res&&h.s===best.e.s))hits.push(best.e);p+=best.n;}else p++;}
-  if(!hits.length&&K.length>=3){const e=pool.find(e=>e.keys.some(k=>k.includes(K)));if(e)hits.push(e);}
+  const t=scKey(String(sc.songKey||sc.title||'').replace(/^\d+\.\s*/,'')),own=idx.filter(e=>scKey(e.res.title)===t),pool=own.length?own:idx,hits=[],km=new Map();
+  for(const e of pool)for(const k of e.keys)if(!km.has(k))km.set(k,e);
+  // 장의 글자를 악보 줄에 맞대요(비슷한 곳 포함). 맞은 글자(txt)로 띠 음절을 고친 가사에 맞춰요. 악보에 없는 글자는 앞 줄에 붙여 '음절 확인'이 돼요
+  let last=null;for(const g of scSeg(K,[...km.keys()])){if(!g.k){if(last)last.txt+=K.slice(g.a,g.b);continue;}const e=km.get(g.k);
+    if(hits.some(h=>h.res===e.res&&h.s===e.s)){last=null;continue;}if(hits.length>=2)break;last={...e,txt:K.slice(g.a,g.b)};hits.push(last);}
+  if(!hits.length&&K.length>=3){const e=pool.find(e=>e.keys.some(k=>k.includes(K)));if(e)hits.push({...e,txt:null});}
   return hits;}
 // 그리기: 자리 계산 → (가사가 띠에 닿으면 위로 비켜요) → 띠 그리기. 크기는 score_w(%), 옮김은 ox_q_score·oy_q_score
 function scoreLay(W,H,sc,lay){const L=LOOK.song;if(hid(L,'score'))return null;const hits=scoreRowsOf(sc);if(!hits.length)return null;
   // 한 곡의 띠는 장마다 같은 크기, 오선도 같은 높이: 곡에서 오선 위가 가장 높은 줄 + 오선 아래가 가장 깊은 줄로 칸을 정해요 (12-12 호감)
   const box=scoreBox([...new Set(hits.map(e=>e.res))]),n=Math.max(hits.length,scPer());
-  const [ox,oy]=QO(L,'score',W,H),size=sw=>{const pad=sw*.022,iw=sw-pad*2,gap=sw*.016,slot=(box.A+box.B)*iw,parts=hits.map(e=>{const S=e.res.score.st[e.s],R=S.rows[e.r]||null,ih=iw*S.ar,sh=ih*S.cy,lh=R&&R.a!=null?(R.b-R.a)*ih:0;return{id:e.res.score.id,res:e.res,s:e.s,S,R,ih,sh,lh,off:box.A*iw-ih*scoreY0(e.res,e.s)};});
+  const [ox,oy]=QO(L,'score',W,H),size=sw=>{const pad=sw*.022,iw=sw-pad*2,gap=sw*.016,slot=(box.A+box.B)*iw,parts=hits.map(e=>{const S=e.res.score.st[e.s],R0=S.rows[e.r]||null,F=scSylFor(R0,e.txt),R=F&&F.syl!==R0.syl?{...R0,syl:F.syl}:R0,ih=iw*S.ar,sh=ih*S.cy,lh=R&&R.a!=null?(R.b-R.a)*ih:0;return{id:e.res.score.id,res:e.res,s:e.s,S,R,ih,sh,lh,off:box.A*iw-ih*scoreY0(e.res,e.s)};});
     return{sw,pad,iw,gap,parts,slot,lead:(n-parts.length)*(slot+gap)/2,h:pad*.9+n*slot+gap*(n-1)};};
   let z=size(W*Math.max(20,Math.min(100,+L.score_w||84))/100);
   // 가사는 제자리에 두고, 기본 자리의 띠가 가사에 닿으면 띠를 줄여요 (35%까지)
@@ -5045,6 +5060,7 @@ function scChanged(){scoreLink();scIdx=null;store.set('results',results);schedul
 function scorePane(sc){const d=document.createElement('div');d.className='rg tp-score';d.dataset.k='score';const per=scPer(),hit=scoreRowsOf(sc)[0];
   d.innerHTML=`<div class="rgh"><i class="ph ph-music-notes" aria-hidden="true"></i><span>하단 악보</span></div>
     <div class="tp-scrow"><span>한 장에 악보</span><div class="seg2" role="tablist" aria-label="한 장에 악보 줄 수"><button type="button" role="tab" data-per="1" aria-selected="${per===1}">한 줄</button><button type="button" role="tab" data-per="2" aria-selected="${per===2}">두 줄</button></div></div>
+    ${scBad(sc)?'<p class="tp-scnote scbad" role="status">가사를 고쳐서 이 장의 띠 음절 수가 달라졌어요. ‘음절 고치기’에서 ‘고친 가사로 채우기’를 눌러 주세요.</p>':''}
     <div class="tp-scrow"><button type="button" class="btn sm" data-a="syl"><i class="ph ph-pencil-simple" aria-hidden="true"></i> 음절 고치기</button><button type="button" class="btn sm ghost" data-a="off">이 곡은 악보 띠 빼기</button></div>
     <p class="tp-scnote">띠를 끌면 옮기고, 모서리를 끌면 크기가 바뀌어요. 두 번 누르면 음절을 고쳐요. 자리와 크기는 위에서 고른 범위(이 장만 · 이 곡 전체 · 모든 찬양)에 적용돼요. ‘한 장에 악보’는 모든 찬양에 같이 적용돼요.</p>
     <p class="tp-scnote">${SC_COPY}</p>`;
@@ -5056,7 +5072,11 @@ function scorePane(sc){const d=document.createElement('div');d.className='rg tp-
 function scoreEdit(sc){const hits=scoreRowsOf(sc);if(!hits.length){toast('이 장에는 악보 띠가 없어요');return;}
   const box=$('scDlgList'),L=LOOK.song;box.innerHTML='';
   hits.forEach(e=>{const S=e.res.score.st[e.s],R=S.rows[e.r],im=scoreImg(e.res.score.id,e.s),w=document.createElement('div');w.className='scst';
-    w.innerHTML='<canvas></canvas><div class="scrow2"></div><div class="scband"><canvas></canvas></div><label class="scorig"><input type="checkbox"> 원래대로</label>';box.appendChild(w);
+    const F=scSylFor(R,e.txt);
+    w.innerHTML='<canvas></canvas><div class="scrow2"></div><div class="scband"><canvas></canvas></div><label class="scorig"><input type="checkbox"> 원래대로</label>'+(F&&!F.ok&&F.txt?'<p class="tp-scnote scbad">가사와 음절 수가 달라요 (띠 '+R.syl.length+' · 가사 '+[...F.txt].length+') <button type="button" class="btn sm" data-fill>고친 가사로 채우기</button></p>':'');box.appendChild(w);
+    // 고친 가사 글자를 띠 음절로: 자리는 지금 음절 자리를 고르게 늘이거나 줄여요. 그다음 끌어서 맞춰요
+    const fb=w.querySelector('[data-fill]');if(fb)fb.onclick=()=>{const c=[...F.txt],o=R.cells&&R.cells.length?R.cells:[.5],m=o.length,n=c.length;
+      R.cells=c.map((_,j)=>{const t=n===1?(m-1)/2:j*(m-1)/(n-1),i=Math.floor(t),f=t-i;return +((o[i]*(1-f)+(o[Math.min(m-1,i+1)]*f))).toFixed(4);});R.syl=c;R.ok=true;fb.parentElement.remove();paint();scChanged();renderShots();buildLookUI();};
     const[cv,cb]=w.querySelectorAll('canvas'),row=w.querySelector('.scrow2'),ck=w.querySelector('input');
     if(!R||R.a==null){row.outerHTML='<p class="tp-scnote">이 줄은 악보에서 가사 자리를 찾지 못했어요.</p>';w.querySelector('.scorig').remove();}
     if(R&&(!R.cells||R.cells.length!==R.syl.length))R.cells=R.syl.map((_,j)=>+((j+.5)/R.syl.length).toFixed(4));
@@ -6931,6 +6951,10 @@ function shotGroupEl(g,groups,n0,{cw=480}={}){
       nt.querySelector('button').onclick=e=>{e.stopPropagation();OV_ACK[key]=val;store.set('ovAck',OV_ACK);renderShots();};wrap.appendChild(nt);};
     if(bt.dataset.over)note(bt.dataset.over,'over:'+s.ovKey,bt.dataset.over);
     const sig=ovSig(s.ovKey);if(sig&&OV_ACK[s.ovKey]!==sig)note('이 슬라이드만 따로 바꾼 설정이 있어요',s.ovKey,sig);
+    // 가사를 고쳐 띠 음절 수가 달라진 장: 음절 고치기로 바로 (12-12 호감)
+    if(s.type==='song'&&scBad(s)){const nt=document.createElement('div');nt.className='ovnote scbad';nt.setAttribute('role','status');
+      nt.innerHTML='<i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>가사를 고쳐서 띠 음절 수가 달라졌어요</span><button type="button" class="btn sm">음절 고치기</button>';
+      nt.querySelector('button').onclick=e=>{e.stopPropagation();scoreEdit(s);};wrap.appendChild(nt);}
     grid.appendChild(wrap);});
   if(g.type==='song'){const add=document.createElement('button');add.type='button';add.className='shotadd';add.title='이 곡 끝에 글자 없는 빈 화면 넣기';add.innerHTML='<i class="ph ph-plus" aria-hidden="true"></i><span>빈 화면</span>';add.onclick=()=>insertBlank(g);grid.appendChild(add);}
   gw.appendChild(grid);return gw;

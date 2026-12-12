@@ -110,6 +110,19 @@ try{
   const uni=await ev(`const g=songGroups().find(g=>g.type==='song'),sz=()=>[0,1].map(i=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;let f=null;const x=cv.getContext('2d'),f0=x.fillText.bind(x);x.fillText=function(t,...a){const z=parseFloat(this.font.match(/([0-9.]+)px/)[1]);if(z<70&&'주님의사랑넘치네내맘에기쁨가득해'.includes(t)&&t.length===1)f=z;return f0(t,...a);};drawScreen(cv,g.items[i],g.songIdx||0);return f;});
     const a=sz(),R=results[0].score.st[0].rows[0],keep=JSON.stringify(R);R.cells=R.cells.map((c,j)=>.3+j*.015);scIdx=null;const b=sz();Object.assign(R,JSON.parse(keep));scIdx=null;return{a,b}`);
   is(`한 곡의 띠 글씨는 한 크기 · 빽빽한 줄이 있으면 모두 그 크기로 (${JSON.stringify(uni)})`,uni.a[0]&&Math.abs(uni.a[0]-uni.a[1])<.01&&uni.b[0]<uni.a[0]-1&&Math.abs(uni.b[0]-uni.b[1])<.01);
+  // 2-2c. 가사를 고쳐도 악보 줄과 안 끊김 (12-12 호감 '가사를 수정하면 악보와 안 맞아'): 글자를 바꾸면 띠 음절도 바뀜 · 음절을 넣으면 '음절 확인' · 고친 가사로 채우기
+  const ed=await ev(`const g=songGroups().find(g=>g.type==='song'),s0=g.items[0],mk=l=>({...s0,lines:l}),cv=document.createElement('canvas');cv.width=1920;cv.height=1080;
+    const said=sc=>{const seen=[];const x=cv.getContext('2d'),f0=x.fillText.bind(x);x.fillText=function(t,...a){if(parseFloat(this.font.match(/([0-9.]+)px/)[1])<70)seen.push(t);return f0(t,...a);};drawScreen(cv,sc,g.songIdx||0);x.fillText=f0;return seen.join('');};
+    const sub=mk(['주님의 사람','넘치네']),ins=mk(['주님의 크신 사랑','넘치네']);
+    const sec=JSON.stringify(results[0].sections);results[0].sections[0].slides[0][0]=results[0].sections[0].slides[0][0].replace('사랑','사람');const pk=scorePack(results[0],FMT).map(x=>x.lines.join('/'));results[0].sections=JSON.parse(sec);
+    return{subHit:scoreRowsOf(sub).map(e=>e.s),subTxt:said(sub),subBad:scBad(sub),insHit:scoreRowsOf(ins).map(e=>e.s),insBad:scBad(ins),pk}`);
+  is(`한 글자 고치면 같은 악보 줄 · 띠 음절도 고친 글자 (${JSON.stringify([ed.subHit,ed.subTxt,ed.subBad])})`,JSON.stringify(ed.subHit)==='[0]'&&ed.subTxt.includes('주님의사람넘치네')&&!ed.subBad);
+  is(`음절을 넣으면 같은 악보 줄 · '음절 확인' (${JSON.stringify([ed.insHit,ed.insBad])})`,JSON.stringify(ed.insHit)==='[0]'&&ed.insBad);
+  is(`고친 가사로 장을 다시 나눠도 장 수·나눔 그대로 (${ed.pk.length}장: ${ed.pk[0]})`,ed.pk.length===6&&ed.pk[0]==='주님의 사람/넘치네');
+  const fill=await ev(`const g=songGroups().find(g=>g.type==='song'),ins={...g.items[0],lines:['주님의 크신 사랑','넘치네']},R=results[0].score.st[0].rows[0],keep=JSON.stringify(R);
+    scoreEdit(ins);await W(300);const b=document.querySelector('#scDlgList [data-fill]');if(!b){$('scDlg').close();return{b:false};}b.click();await W(200);const out={b:true,syl:R.syl.join(''),n:R.cells.length,asc:R.cells.every((c,j)=>!j||c>R.cells[j-1]),bad:scBad(ins)};
+    $('scDlg').close();Object.assign(R,JSON.parse(keep));scChanged();return out`);
+  is(`'고친 가사로 채우기'로 띠 음절이 고친 가사가 되고 경고가 사라짐 (${JSON.stringify(fill)})`,fill.b&&fill.syl==='주님의크신사랑넘치네'&&fill.n===10&&fill.asc&&!fill.bad);
   // 2-3. 아래 문구가 있으면 띠는 그 위
   const ft=await ev(`LOOK.song.footer='호감교회 주일예배';LOOK.song.footerOn=true;const g=songGroups().find(g=>g.type==='song'),cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const l=drawScreen(cv,g.items[0],g.songIdx||0),r=l.regions.find(q=>q.k==='score');LOOK.song.footer='';return{bot:r&&r.y+r.h,top:l.footer&&l.footer.y-l.footer.st.fs*.6}`);
   is(`아래 문구가 있으면 띠가 문구 위에서 끝남 (띠 끝 ${Math.round(ft.bot)} · 문구 위 ${Math.round(ft.top)})`,ft.bot&&ft.top&&ft.bot<ft.top);
