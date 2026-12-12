@@ -83,6 +83,10 @@ try{
   await ev(`await scoreReady();return 1`);
   const a0=await lay(0),a3=await lay(3);
   is('1장에 띠가 1째 오선, 4장(반복 후렴)에 4째 오선',JSON.stringify(a0.hit)==='[0]'&&JSON.stringify(a3.hit)==='[3]',JSON.stringify([a0.hit,a3.hit]));
+  // 한 곡 안에서는 장마다 박스 크기·오선 높이가 같음 (첫 오선은 낮은 음표가 있어 혼자 깊어요, 12-12 호감)
+  const same=await ev(`const g=songGroups().find(g=>g.type==='song');return g.items.map(s=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const l=drawScreen(cv,s,g.songIdx||0),r=l.regions.find(q=>q.k==='score');if(!r)return null;
+    const x0=Math.round(r.x+r.w*.1),w=Math.round(r.w*.8),d=cv.getContext('2d').getImageData(x0,Math.round(r.y),w,Math.round(r.h)).data;let line=-1;for(let y=0;y<Math.round(r.h)&&line<0;y++){let m=0;for(let i=0;i<w;i++)if(d[(y*w+i)*4]<200)m++;if(m/w>.6)line=y;}return[Math.round(r.y),Math.round(r.h),line];})`);
+  is(`한 곡 안 장마다 박스 크기·자리 같음 · 오선 높이 같음 (${JSON.stringify(same)})`,same.every(v=>v&&v[0]===same[0][0]&&v[1]===same[0][1]&&v[2]>0&&Math.abs(v[2]-same[0][2])<=1));
   is('띠가 그려짐 (흰 바탕 + 음표·가사 글자)',a0.r&&a0.white/a0.n>.5&&a0.dark>800,JSON.stringify({w:a0.white/a0.n,d:a0.dark}));
   is('큰 가사가 띠에 안 겹침',a0.lb<a0.r.y,`가사 끝 ${a0.lb} · 띠 ${a0.r&&a0.r.y}`);
   is(`띠가 있는 곡은 큰 가사가 화면 정중앙 (가운데 ${Math.round(a0.cy)} / 540)`,Math.abs(a0.cy-540)<2);

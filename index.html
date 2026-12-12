@@ -4925,7 +4925,7 @@ async function scoreCut(blobs,staves){
     // 그림: 흰 바탕 JPEG, 너비 1400 안쪽 (교회 저장 공간을 아껴요)
     const t=document.createElement('canvas');t.width=cw;t.height=Math.max(1,bot-top);const tx=t.getContext('2d',{willReadFrequently:true});tx.fillStyle='#fff';tx.fillRect(0,0,t.width,t.height);tx.drawImage(c,x0,top,cw,bot-top,0,0,cw,bot-top);scEdge(tx,cw,bot-top,Math.round(s.y0-top-s.sp*.5));
     const z=Math.min(1,1400/cw),o=document.createElement('canvas');o.width=Math.round(cw*z);o.height=Math.max(1,Math.round((bot-top)*z));const ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,o.width,o.height);ox.drawImage(t,0,0,cw,bot-top,0,0,o.width,o.height);
-    imgs.push(o.toDataURL('image/jpeg',.82));out.push({ar:+((bot-top)/cw).toFixed(4),cy:+((cut-top)/(bot-top)).toFixed(4),rows:R});}
+    imgs.push(o.toDataURL('image/jpeg',.82));out.push({ar:+((bot-top)/cw).toFixed(4),cy:+((cut-top)/(bot-top)).toFixed(4),y0:+((s.y0-top)/(bot-top)).toFixed(4),rows:R});}
   return{ok:true,st:out,imgs};
 }
 // 잘린 윗변에 닿은 잉크 덩어리(윗줄 가사·붙임줄 조각)를 지워요. 오선(lim) 가까이 내려오는 덩어리는 이 줄 음표라 둬요 (12-12 호감 '잘린 흔적')
@@ -4952,7 +4952,7 @@ function scoreImg(id,i){const k=id+'.'+i,o=SCI[k];if(o)return o.img;if(!SCID.tes
 // 불러온 띠 그림도 윗변 조각을 지워요: 전에 만든 띠도 AI로 다시 읽지 않고 깨끗해져요 (첫 오선 줄 위까지만)
 function scClean(im){try{const W=im.width,H=im.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
   const d=x.getImageData(0,0,W,H).data;let y0=-1;for(let y=0;y<H&&y0<0;y++){let m=0;for(let i=0;i<W;i++){const o=(y*W+i)*4;if(d[o]*.3+d[o+1]*.59+d[o+2]*.11<210)m++;}if(m/W>.35)y0=y;}
-  if(y0>4)scEdge(x,W,H,y0-3);return c;}catch(e){return im;}}
+  if(y0>4)scEdge(x,W,H,y0-3);if(y0>=0)c._y0=y0/H;return c;}catch(e){return im;}}
 async function scoreReady(){const ps=[];for(const r of results)if(scoreOn(r))r.score.st.forEach((_,i)=>{scoreImg(r.score.id,i);const n=SCI[r.score.id+'.'+i];if(n&&n.p)ps.push(n.p);});
   await Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,8000))]);}
 // 곡 → 장: 악보 띠가 있는 곡은 오선 줄 단위로 나눠요 (한 장에 1줄 또는 2줄, 찬양 모양의 scPer)
@@ -4998,8 +4998,10 @@ function scoreRowsOf(sc){if(!sc||sc.type!=='song'||sc.blank)return[];const idx=s
   return hits;}
 // 그리기: 자리 계산 → (가사가 띠에 닿으면 위로 비켜요) → 띠 그리기. 크기는 score_w(%), 옮김은 ox_q_score·oy_q_score
 function scoreLay(W,H,sc,lay){const L=LOOK.song;if(hid(L,'score'))return null;const hits=scoreRowsOf(sc);if(!hits.length)return null;
-  const [ox,oy]=QO(L,'score',W,H),size=sw=>{const pad=sw*.022,iw=sw-pad*2,gap=sw*.016,parts=hits.map(e=>{const S=e.res.score.st[e.s],R=S.rows[e.r]||null,ih=iw*S.ar,sh=ih*S.cy,lh=R&&R.a!=null?(R.b-R.a)*ih:0;return{id:e.res.score.id,res:e.res,s:e.s,S,R,ih,sh,lh};});
-    return{sw,pad,iw,gap,parts,h:pad*.9+parts.reduce((a,p)=>a+p.sh+p.lh*1.2,0)+gap*(parts.length-1)};};
+  // 한 곡의 띠는 장마다 같은 크기, 오선도 같은 높이: 곡에서 오선 위가 가장 높은 줄 + 오선 아래가 가장 깊은 줄로 칸을 정해요 (12-12 호감)
+  const box=scoreBox([...new Set(hits.map(e=>e.res))]),n=Math.max(hits.length,scPer());
+  const [ox,oy]=QO(L,'score',W,H),size=sw=>{const pad=sw*.022,iw=sw-pad*2,gap=sw*.016,slot=(box.A+box.B)*iw,parts=hits.map(e=>{const S=e.res.score.st[e.s],R=S.rows[e.r]||null,ih=iw*S.ar,sh=ih*S.cy,lh=R&&R.a!=null?(R.b-R.a)*ih:0;return{id:e.res.score.id,res:e.res,s:e.s,S,R,ih,sh,lh,off:box.A*iw-ih*scoreY0(e.res,e.s)};});
+    return{sw,pad,iw,gap,parts,slot,lead:(n-parts.length)*(slot+gap)/2,h:pad*.9+n*slot+gap*(n-1)};};
   let z=size(W*Math.max(20,Math.min(100,+L.score_w||84))/100);
   // 가사는 제자리에 두고, 기본 자리의 띠가 가사에 닿으면 띠를 줄여요 (35%까지)
   // 아래 문구가 보이면 띠 바닥은 그 문구 위까지 (12-12 호감)
@@ -5007,14 +5009,18 @@ function scoreLay(W,H,sc,lay){const L=LOOK.song;if(hid(L,'score'))return null;co
   const ts=lay?lay.texts.filter(t=>['lyrics','en'].includes(t.el||t.kind)):[];if(ts.length){const bot=Math.max(...ts.map(t=>t.y0+t.lh*t.lines.length)),room=base-bot-H*.025;if(z.h>room&&room>0)z=size(z.sw*Math.max(.35,room/z.h));}
   const X=(W-z.sw)/2+ox,Y=base-z.h+oy;
   return{...z,X,Y,L,reg:{k:'score',x:X,y:Y,w:z.sw,h:z.h,shape:true}};}
+// 오선 첫 줄이 띠 그림 높이의 어디쯤인지: 새 띠는 저장된 값, 예전 띠는 불러올 때 찾은 값, 아직 모르면 오선 칸 가운데쯤으로 어림해요
+function scoreY0(res,s){const S=res.score.st[s];if(S.y0!=null)return S.y0;const n=SCI[res.score.id+'.'+s],im=n&&n.img;return im&&im._y0!=null?im._y0:S.cy*.45;}
+// 곡의 띠 칸 크기 (띠 너비 대비): A=오선 첫 줄 위 가장 높은 것, B=그 아래 악보+가사 가장 깊은 것
+function scoreBox(rs){let A=0,B=0;for(const r of rs)r.score.st.forEach((S,s)=>{const y=scoreY0(r,s),lh=Math.max(0,...S.rows.map(R=>R&&R.a!=null?(R.b-R.a):0));A=Math.max(A,S.ar*y);B=Math.max(B,S.ar*(S.cy-y)+S.ar*lh*1.2);});return{A,B};}
 function scorePaint(x,S){const{X,Y,sw,h,pad,iw,gap,parts,L}=S,Hc=x.canvas.height;
   x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=Hc*.02;x.shadowOffsetY=Hc*.006;x.fillStyle='rgba(250,250,248,.96)';x.beginPath();if(x.roundRect)x.roundRect(X,Y,sw,h,sw*.012);else x.rect(X,Y,sw,h);x.fill();x.restore();
-  let y=Y+pad*.45;
-  parts.forEach((p,i)=>{if(i){x.fillStyle='rgba(0,0,0,.09)';x.fillRect(X+pad,y-gap/2,iw,Math.max(1,Hc/1080));}
+  let y0=Y+pad*.45+S.lead;
+  parts.forEach((p,i)=>{if(i){x.fillStyle='rgba(0,0,0,.09)';x.fillRect(X+pad,y0-gap/2,iw,Math.max(1,Hc/1080));}let y=y0+p.off;y0+=S.slot+gap;
     const im=scoreImg(p.id,p.s);x.save();x.globalCompositeOperation='multiply';if(im)x.drawImage(im,0,0,im.width,im.height*p.S.cy,X+pad,y,iw,p.sh);y+=p.sh;
     const R=p.R;if(p.lh){if(!R.orig&&R.cells&&R.cells.length===R.syl.length){x.globalCompositeOperation='source-over';x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';const z=p.res&&scSongFs(x,p.res,L),q=z?scSylFit(x,R,iw,z*iw,L,true):scSylFit(x,R,iw,p.lh*.95,L);x.font=q.font;R.syl.forEach((t,j)=>x.fillText(t,X+pad+q.xs[j],y+p.lh*.6));}
       else if(im)x.drawImage(im,0,im.height*R.a,im.width,im.height*(R.b-R.a),X+pad,y+p.lh*.1,iw,p.lh);}
-    x.restore();y+=p.lh*1.2+gap;});}
+    x.restore();});}
 // 띠 위 음절 자리: 이웃 음절이 닿으면 글자를 70%까지 줄이고, 그래도 닿으면 옆으로 벌려요 (12-12 '를지켜' 겹침)
 function scSylFit(x,R,iw,fs0,L,fixed){const f=z=>`${lookW(L)} ${z}px "${L.font}", "Noto Sans KR", sans-serif`,n=R.syl.length,c=R.cells.map(v=>v*iw);let fs=fs0,w=[];
   const need=()=>{x.font=f(fs);w=R.syl.map(t=>x.measureText(t).width);let k=1;for(let j=0;j<n-1;j++){const room=c[j+1]-c[j],want=(w[j]+w[j+1])/2+fs*.12;if(want>room)k=Math.min(k,room/want);}return k;};
