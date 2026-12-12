@@ -1,6 +1,7 @@
 // 하단 악보 시험: node 시험/하단악보.mjs  (1분 안팎. 크롬만 있으면 돼요, 서버에는 안 붙어요)
 // 악보 사진 → 오선 줄 자르기 · 음절 자리 · 오선 줄 단위로 장 나누기(한 줄/두 줄) · 슬라이드 아래 띠(가사 글꼴) ·
 // 가사가 띠에 안 겹침 · 옮기기·크기 · 음절 고치기 창 · 곡 띠 빼기·되돌리기 · 가사만 넣은 곡은 그대로 (2026-12-12 호감)
+// 12-12 둘째: 띠 윗변 잘린 흔적 지우기 · 음절 겹침 없음 · 늘 슬라이드 글꼴 · 아래 문구 위로 · 끈 곡은 보통 자리 · 범위 '이 곡 전체'
 // 악보 그림은 시험이 직접 그려요 (실제 악보는 저작권 때문에 저장소에 안 둬요)
 import http from 'http';import fs from 'fs';import os from 'os';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
 const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),CHROME=process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -43,7 +44,8 @@ try{
       const syl=[...t],xs=syl.map((_,j)=>170+j*(1100/syl.length));XS.push(xs);
       xs.forEach((cx,j)=>{x.beginPath();x.ellipse(cx,y0+18+(j%4)*6,8,6,-.4,0,7);x.fill();x.fillRect(cx+7,y0-20+(j%4)*6,2,38);});
       x.font='600 30px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';syl.forEach((ch,j)=>x.fillText(ch,xs[j],y0+48+40));
-      x.fillText('-',xs[1]+60,y0+48+40);x.textAlign='left';});
+      x.fillText('-',xs[1]+60,y0+48+40);x.textAlign='left';
+      if(s===2){x.lineWidth=3;x.beginPath();x.moveTo(900,y0-75);x.lineTo(900,y0-47);x.stroke();x.lineWidth=2;}});
     window.SC=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
     window.LAST='';window.ANS={title:'시험 찬양',sections:[{label:'1절',slides:[['주님의 사랑 넘치네','내 맘에 기쁨 가득해']]},{label:'후렴',slides:[['할렐루야 찬양해','영원히 주를 노래해']]},{label:'후렴',slides:[['할렐루야 찬양해','영원히 주를 노래해']]}],staves:ROWS.map(r=>[r]),notes:[]};
     askJSON=async p=>{LAST=p;return JSON.parse(JSON.stringify(ANS));};
@@ -73,6 +75,24 @@ try{
   is('큰 가사가 띠에 안 겹침',a0.lb<a0.r.y,`가사 끝 ${a0.lb} · 띠 ${a0.r&&a0.r.y}`);
   is(`띠가 있는 곡은 큰 가사가 화면 정중앙 (가운데 ${Math.round(a0.cy)} / 540)`,Math.abs(a0.cy-540)<2);
   is('띠 가사는 슬라이드 가사 글꼴로 씀',await ev(`const g=songGroups().find(g=>g.type==='song'),s=g.items[0],cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const seen=[];const x=cv.getContext('2d'),f0=x.fillText.bind(x);x.fillText=function(t,...a){seen.push([t,this.font]);return f0(t,...a);};drawScreen(cv,s,g.songIdx||0);const m=seen.find(q=>q[0]==='주');return !!m&&m[1].includes(LOOK.song.font)`));
+
+  // 2-1. 잘린 흔적: 셋째 띠 윗변에 걸친 조각은 지우고, 코드 이름(C)은 남음
+  const edge=await ev(`const u=await mediaKv('readonly',s=>s.get('sc:'+results[0].score.id+'.2')),im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+    const d=x.getImageData(0,0,c.width,Math.round(c.height*.45)).data,W=c.width;let frag=0,chord=0;for(let y=0;y<Math.round(c.height*.45);y++)for(let i=0;i<W;i++){const v=d[(y*W+i)*4];if(v<120){if(Math.abs(i-846)<8&&y<20)frag++;if(Math.abs(i-96)<20)chord++;}}return{frag,chord}`);
+  is(`띠 윗변에 걸린 윗줄 조각은 지움 · 코드 이름은 남음 (${JSON.stringify(edge)})`,edge.frag===0&&edge.chord>20);
+  // 전에 만든 띠 그림(조각이 남은 것)도 불러올 때 지움
+  const old=await ev(`const c=document.createElement('canvas');c.width=600;c.height=160;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,160);x.fillStyle='#111';x.fillRect(300,0,3,14);x.font='bold 24px serif';x.fillText('C',80,40);for(let l=0;l<5;l++)x.fillRect(10,60+l*10,580,2);
+    const im=new Image();im.src=c.toDataURL('image/png');await im.decode();const o=scClean(im),d=o.getContext('2d').getImageData(0,0,600,50).data;let frag=0,chord=0;for(let y=0;y<50;y++)for(let i=0;i<600;i++){if(d[(y*600+i)*4]<120){if(i>=298&&i<=305)frag++;if(i>=75&&i<=105)chord++;}}return{frag,chord}`);
+  is(`전에 만든 띠도 불러올 때 윗변 조각을 지움 (${JSON.stringify(old)})`,old.frag===0&&old.chord>20);
+  // 2-2. 음절이 몰려도 안 겹침 · 자리를 못 믿는 줄(ok:false)도 슬라이드 글꼴
+  const fit=await ev(`const R=results[0].score.st[0].rows[0],keep=JSON.stringify(R);R.cells=R.cells.map((c,j)=>.3+j*.02);R.ok=false;scIdx=null;
+    const g=songGroups().find(g=>g.type==='song'),cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const seen=[];const x=cv.getContext('2d'),f0=x.fillText.bind(x);
+    x.fillText=function(t,X,...a){if(R.syl.includes(t)&&parseFloat(this.font.match(/([0-9.]+)px/)[1])<70)seen.push({t,X,w:this.measureText(t).width,f:this.font});return f0(t,X,...a);};drawScreen(cv,g.items[0],g.songIdx||0);
+    Object.assign(R,JSON.parse(keep));scIdx=null;let gap=1e9;for(let j=1;j<seen.length;j++)gap=Math.min(gap,seen[j].X-seen[j].w/2-(seen[j-1].X+seen[j-1].w/2));return{n:seen.length,gap,font:seen[0]&&seen[0].f.includes(LOOK.song.font)}`);
+  is(`음절이 몰려도 글자끼리 안 닿음 · 자리를 못 믿는 줄도 슬라이드 글꼴 (${JSON.stringify(fit)})`,fit.n===8&&fit.gap>0&&fit.font);
+  // 2-3. 아래 문구가 있으면 띠는 그 위
+  const ft=await ev(`LOOK.song.footer='호감교회 주일예배';LOOK.song.footerOn=true;const g=songGroups().find(g=>g.type==='song'),cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const l=drawScreen(cv,g.items[0],g.songIdx||0),r=l.regions.find(q=>q.k==='score');LOOK.song.footer='';return{bot:r&&r.y+r.h,top:l.footer&&l.footer.y-l.footer.st.fs*.6}`);
+  is(`아래 문구가 있으면 띠가 문구 위에서 끝남 (띠 끝 ${Math.round(ft.bot)} · 문구 위 ${Math.round(ft.top)})`,ft.bot&&ft.top&&ft.bot<ft.top);
 
   // 3. 두 줄: 장 수 절반 · 큰 가사 크기 그대로 · 안 겹침
   await ev(`const g=songGroups().find(g=>g.type==='song'),d=scorePane(g.items[0]);document.body.appendChild(d);d.querySelector('[data-per="2"]').click();d.remove();await W(400);return 1`);
@@ -137,7 +157,8 @@ try{
   is('곡 카드에 하단 악보 토글 (켜짐)',await ev(`const i=document.querySelector('#setlist [data-sc]');return !!i&&i.checked&&!!i.closest('.scsw')`));
   await ev(`const i=document.querySelector('#setlist [data-sc]');i.click();await W(300);return 1`);
   await ev(`setPage('slides');await W(200);return 1`);const off0=await lay(0);await ev(`setPage('song');await W(200);return 1`);
-  is(`띠를 꺼도 제목·가사가 아래로 안 밀림 (가사 ${a0.ly}→${off0.ly} · 제목 ${a0.ty}→${off0.ty})`,!off0.r&&Math.abs(off0.ly-a0.ly)<.5&&Math.abs(off0.ty-a0.ty)<.5);
+  const want=540+1080*((await ev(`return +LOOK.song.posY||50`))/100-.5);
+  is(`띠를 끈 곡은 다른 찬양과 같은 자리 (가사 가운데 ${Math.round(off0.cy)} · 보통 ${Math.round(want)})`,!off0.r&&Math.abs(off0.cy-want)<2);
   is('토글을 끄면 이 곡 띠가 빠짐',await ev(`const g=songGroups().find(g=>g.type==='song');return results[0].score.off===1&&g.items.length===3&&!g.items.some(s=>scoreRowsOf(s).length)`));
   await ev(`document.querySelector('#setlist [data-sc]').click();await W(300);return 1`);
   is('다시 켜면 돌아옴',await ev(`const g=songGroups().find(g=>g.type==='song');return !results[0].score.off&&g.items.length===6&&!!scoreRowsOf(g.items[0]).length`));
@@ -152,6 +173,25 @@ try{
   is('새로고침 뒤에도 토글을 끄면 3장으로 다시 나눔',await ev(`const g=songGroups().find(g=>g.type==='song');return g.items.length===3&&!g.items.some(s=>scoreRowsOf(s).length)&&songs[0].result.score===results[0].score`),await ev(`return songGroups().find(g=>g.type==='song').items.length`));
   await ev(`document.querySelector('#setlist [data-sc]').click();await W(300);return 1`);
   is('새로고침 뒤에도 다시 켜면 6장',await ev(`const g=songGroups().find(g=>g.type==='song');return g.items.length===6&&!!scoreRowsOf(g.items[0]).length`));
+
+  // 6-3. 바꿀 범위 '이 곡 전체': 이 곡 모든 장만 · 장이 다시 나뉘어도 따라감 · '모든 찬양'으로 바꾸면 곡 설정은 지워짐
+  await ev(`setPage('slides');await W(300);return 1`);
+  const ly=async(i,fake)=>ev(`const g=songGroups().find(g=>g.type==='song');let s=g.items[${i}];if(${!!fake})s={...s,ovKey:'s:다른 곡:0',title:'다른 곡',songKey:'다른 곡'};const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const l=drawScreen(cv,s,g.songIdx||0),t=l.texts.find(t=>t.kind==='lyrics');return t?t.y0:null`);
+  const p0=[await ly(0),await ly(3),await ly(0,1)];
+  const labs=await ev(`const g=songGroups().find(g=>g.type==='song');lookTab='song';lookSlideKey=g.items[0].ovKey;lookScope='song';buildLookUI();return [...document.querySelectorAll('.lkscope [data-sc]')].map(b=>b.textContent+(b.getAttribute('aria-checked')==='true'?'*':''))`);
+  is(`범위 단추: 이 장만 · 이 곡 전체 · 모든 찬양 (${labs.join(' / ')})`,labs.join('/')==='이 장만/이 곡 전체*/모든 찬양');
+  await ev(`const g=songGroups().find(g=>g.type==='song');edPut(g.items[0],'oy_q_lyrics',-5);return 1`);
+  const p1=[await ly(0),await ly(3),await ly(0,1)];
+  is(`이 곡 전체: 이 곡 1장·4장 가사가 같이 올라가고 다른 곡은 그대로 (${p0.map(Math.round)} → ${p1.map(Math.round)})`,Math.abs(p1[0]-p0[0]+54)<1&&Math.abs(p1[1]-p0[1]+54)<1&&Math.abs(p1[2]-p0[2])<.5&&await ev(`return !LOOK.song.oy_q_lyrics`));
+  await ev(`LOOK.song.scPer=2;scoreRebuild();await W(300);LOOK.song.scPer=1;scoreRebuild();await W(300);return 1`);
+  const p2=await ly(5);
+  is(`장을 다시 나눠도 이 곡 설정은 그대로 (6장 가사 ${Math.round(p2)})`,Math.abs(p2-p1[0])<1&&await ev(`return Object.keys(SLIDE_OV).some(k=>k.endsWith(':*')&&SLIDE_OV[k].oy_q_lyrics===-5)`));
+  await ev(`const g=songGroups().find(g=>g.type==='song');lookSlideKey=g.items[0].ovKey;lookScope='slide';edPut(g.items[0],'oy_q_lyrics',-10);return 1`);
+  const p3=[await ly(0),await ly(3)];
+  is(`이 장만: 이 곡 전체 위에 이 장만 더 바뀜 (${p3.map(Math.round)})`,Math.abs(p3[0]-p0[0]+108)<1&&Math.abs(p3[1]-p1[1])<.5);
+  await ev(`const g=songGroups().find(g=>g.type==='song');lookScope='all';edPut(g.items[0],'size',LOOK.song.size);lookScope='song';edPut(g.items[0],'size',6);lookScope='all';edPut(g.items[0],'size',5);return 1`);
+  is(`모든 찬양으로 바꾸면 이 곡만 따로 둔 같은 설정은 지워짐`,await ev(`return LOOK.song.size===5&&!Object.keys(SLIDE_OV).some(k=>SLIDE_OV[k].size!==undefined)`));
+  await ev(`for(const k of Object.keys(SLIDE_OV))if(k.startsWith('s:'))delete SLIDE_OV[k];lookSlideKey=null;lookScope='all';return 1`);
   await ev(`setPage('slides');await W(300);return 1`);
   // 7. 줄 수가 안 맞으면 띠 없이 가사만 + 메모 · 가사 붙여 넣기는 staves 없음
   await ev(`ANS.staves=ANS.staves.slice(0,3);window.S2=newSong({mode:'score',pages:[{blob:SC,url:URL.createObjectURL(SC)}]});await convertOne(S2,FMT,true);ANS.staves=ROWS.map(r=>[r]);return 1`);

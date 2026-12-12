@@ -305,7 +305,7 @@ try{
      const sc2=await open('nt9');await pick('ihead');const h0=+$('tpLh').value;await setN('tpLh',1.25);const hS=Math.abs(T('ihead').lh/T('ihead').size-1.5)<.02;
      SLIDE_OV[sc2.ovKey]={...(SLIDE_OV[sc2.ovKey]||{}),runs:JSON.stringify([{k:'ihead',t:'대표회장님',n:0,s:{size:4.5833,weight:800}}])};lookScope='slide';lookSlideKey=sc2.ovKey;await pick('ihead');await setN('tpSize',60);
      const rs2=runParse((SLIDE_OV[sc2.ovKey]||{}).runs),stripped=rs2.length===1&&!('size' in rs2[0].s)&&rs2[0].s.weight===800;
-     lookRun={k:'ihead',ov:sc2.ovKey,t:'대표회장님',n:0};buildLookUI();await W(250);const dim=[...document.querySelectorAll('#lookCtl .lkscope [data-sc]')].every(b=>b.disabled)&&document.querySelector('#lookCtl .lkscope').textContent.includes('이 슬라이드에만');
+     lookRun={k:'ihead',ov:sc2.ovKey,t:'대표회장님',n:0};buildLookUI();await W(250);const dim=[...document.querySelectorAll('#lookCtl .lkscope [data-sc]')].every(b=>b.disabled)&&document.querySelector('#lookCtl .lkscope').textContent.includes('이 장에만');
      lookRun=null;closeSlide();INFO=INFO.filter(o=>o.id!=='sm9'&&o.id!=='nt9');renderInfoList();if(window.rs)await rs();
      return JSON.stringify({al0,alOn,alR,lh0,lhS,h0,hS,stripped,dim})`);
    const R=JSON.parse(r),ok=R.al0==='center'&&R.alOn&&R.alR&&Math.abs(R.lh0-1)<.01&&R.lhS&&Math.abs(R.h0-1)<.01&&R.hS&&R.stripped&&R.dim;if(!ok)console.log('  ',r);
