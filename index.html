@@ -5052,15 +5052,15 @@ function scoreRowsOf(sc){if(!sc||sc.type!=='song'||sc.blank)return[];const K=scK
 // 띠 한 줄 = 조각들을 옆으로 이어 붙인 것. 조각이 둘이면 너비에 맞게 함께 줄어요(띠가 길어져도 파트는 정확하게, 12-12 호감)
 function scoreLay(W,H,sc,lay){const L=LOOK.song;if(hid(L,'score'))return null;const hits=scoreRowsOf(sc);if(!hits.length)return null;
   // 한 곡의 띠는 장마다 같은 크기, 오선도 같은 높이: 곡 계획의 모든 줄에서 오선 위가 가장 높은 것 + 오선 아래가 가장 깊은 것으로 칸을 정해요 (12-12 호감)
-  const res=hits[0].res,box=scoreBox(res),lines=[];hits.forEach(e=>(lines[e.line]=lines[e.line]||[]).push(e));const ls=lines.filter(Boolean).map(l=>scLine(res,l)),n=Math.max(box.n,ls.length);
-  const [ox,oy]=QO(L,'score',W,H),size=sw=>{const pad=sw*.022,iw=sw-pad*2,gap=sw*.016,slot=(box.A+box.B)*iw;
-    return{sw,pad,iw,gap,slot,box,ls,res,lead:(n-ls.length)*(slot+gap)/2,h:pad*.9+n*slot+gap*(n-1)};};
-  let z=size(W*Math.max(20,Math.min(100,+L.score_w||84))/100);
+  const u0=W*Math.max(20,Math.min(100,+L.score_w||84))/100,res=hits[0].res,box=scoreBox(res,(W*.96-u0*.044)/(u0*.956)),lines=[];hits.forEach(e=>(lines[e.line]=lines[e.line]||[]).push(e));const ls=lines.filter(Boolean).map(l=>scLine(res,l,box.w)),n=Math.max(box.n,ls.length);
+  const [ox,oy]=QO(L,'score',W,H),size=u=>{const pad=u*.022,iw=u-pad*2,gap=u*.016,slot=(box.A+box.B)*iw,IW=iw*box.w;
+    return{sw:IW+pad*2,u,pad,iw,IW,gap,slot,box,ls,res,lead:(n-ls.length)*(slot+gap)/2,h:pad*.9+n*slot+gap*(n-1)};};
+  let z=size(u0);
   // 가사는 제자리에 두고, 기본 자리의 띠가 가사에 닿으면 띠를 줄여요 (35%까지)
   // 아래 문구가 보이면 띠 바닥은 그 문구 위까지 (12-12 호감)
   const F=lay&&lay.footer&&String(lay.footer.text||'').trim()?lay.footer:null,base=F?Math.min(H*.955,F.y-F.st.fs*.75-H*.025):H*.955;
-  const ts=lay?lay.texts.filter(t=>['lyrics','en'].includes(t.el||t.kind)):[];if(ts.length){const bot=Math.max(...ts.map(t=>t.y0+t.lh*t.lines.length)),room=base-bot-H*.025;if(z.h>room&&room>0)z=size(z.sw*Math.max(.35,room/z.h));}
-  const X=(W-z.sw)/2+ox,Y=base-z.h+oy;
+  const ts=lay?lay.texts.filter(t=>['lyrics','en'].includes(t.el||t.kind)):[];if(ts.length){const bot=Math.max(...ts.map(t=>t.y0+t.lh*t.lines.length)),room=base-bot-H*.025;if(z.h>room&&room>0)z=size(z.u*Math.max(.35,room/z.h));}
+  const X=Math.max(0,Math.min(W-z.sw,(W-z.sw)/2+ox)),Y=base-z.h+oy; // 넓어진 띠도 화면 밖으로 안 나가게 (12-14)
   return{...z,X,Y,L,reg:{k:'score',x:X,y:Y,w:z.sw,h:z.h,shape:true}};}
 // 오선 첫 줄이 띠 그림 높이의 어디쯤인지: 새 띠는 저장된 값, 예전 띠는 불러올 때 찾은 값, 아직 모르면 오선 칸 가운데쯤으로 어림해요
 function scoreY0(res,s){const S=res.score.st[s];if(S.y0!=null)return S.y0;const n=SCI[res.score.id+'.'+s],im=n&&n.img;return im&&im._y0!=null?im._y0:S.cy*.45;}
@@ -5069,17 +5069,19 @@ function scCut(res,s,R,j){const c=R&&R.cells||[],a=c[j-1],b=c[j];if(a==null||b==
   return bs.length?bs.reduce((x,y)=>Math.abs(y-m)<Math.abs(x-m)?y:x):m;}
 // 띠 한 줄의 크기 (띠 너비 대비): k 줄임, A 오선 첫 줄 위, Bi 오선 첫 줄~그림 끝, Lh 가사 칸, W 줄 너비
 const SC_PG=.014;
-function scLine(res,line){const ps=line.map(p=>{const S=res.score.st[p.s],R=S.rows[p.r]||null,n=R&&R.syl?R.syl.length:0,x0=p.j0<=0?0:scCut(res,p.s,R,p.j0),x1=p.j1>=n?1:scCut(res,p.s,R,p.j1);return{...p,S,R,x0,x1:Math.max(x1,x0+.02),y0:scoreY0(res,p.s)};});
-  const U=ps.reduce((a,p)=>a+p.x1-p.x0,0),k=Math.min(1,(1-SC_PG*(ps.length-1))/U);let A=0,Bi=0,Lh=0;
+function scLine(res,line,w=1){const ps=line.map(p=>{const S=res.score.st[p.s],R=S.rows[p.r]||null,n=R&&R.syl?R.syl.length:0,x0=p.j0<=0?0:scCut(res,p.s,R,p.j0),x1=p.j1>=n?1:scCut(res,p.s,R,p.j1);return{...p,S,R,x0,x1:Math.max(x1,x0+.02),y0:scoreY0(res,p.s)};});
+  const U=ps.reduce((a,p)=>a+p.x1-p.x0,0),k=Math.min(1,(w-SC_PG*(ps.length-1))/U);let A=0,Bi=0,Lh=0;
   for(const p of ps){A=Math.max(A,k*p.S.ar*p.y0);Bi=Math.max(Bi,k*p.S.ar*(p.S.cy-p.y0));if(p.R&&p.R.a!=null)Lh=Math.max(Lh,k*p.S.ar*(p.R.b-p.R.a));}
   return{ps,k,A,Bi,Lh,W:k*U+SC_PG*(ps.length-1)};}
 // 곡의 띠 칸 크기 (띠 너비 대비): 곡 계획의 모든 장·줄에서. n = 한 장의 띠 줄 수
-function scoreBox(res){let A=0,B=0,n=1;for(const sl of scorePlan(res).flat){n=Math.max(n,sl.strip.length);for(const line of sl.strip){const m=scLine(res,line);A=Math.max(A,m.A);B=Math.max(B,m.Bi+m.Lh*1.2);}}return{A,B,n};}
-function scorePaint(x,S){const{X,Y,sw,h,pad,iw,gap,slot,box,ls,res,L}=S,Hc=x.canvas.height;
+// 조각을 옆으로 이은 줄이 있으면 곡 전체 띠를 cap(오선 한 줄 너비의 배수)까지 넓혀요. 넓혀도 모자라면 그 줄만 줄여요 (12-14 호감 '옆으로 길어져도 돼')
+function scoreBox(res,cap=1){const fl=scorePlan(res).flat;let need=1;for(const sl of fl)for(const line of sl.strip)need=Math.max(need,scLine(res,line,1e9).W);
+  const w=Math.max(1,Math.min(cap,need));let A=0,B=0,n=1;for(const sl of fl){n=Math.max(n,sl.strip.length);for(const line of sl.strip){const m=scLine(res,line,w);A=Math.max(A,m.A);B=Math.max(B,m.Bi+m.Lh*1.2);}}return{A,B,n,w};}
+function scorePaint(x,S){const{X,Y,sw,h,pad,iw,IW,gap,slot,box,ls,res,L}=S,Hc=x.canvas.height;
   x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=Hc*.02;x.shadowOffsetY=Hc*.006;x.fillStyle='rgba(250,250,248,.96)';x.beginPath();if(x.roundRect)x.roundRect(X,Y,sw,h,sw*.012);else x.rect(X,Y,sw,h);x.fill();x.restore();
   const z=scSongFs(x,res,L);let y0=Y+pad*.45+S.lead;
-  ls.forEach((m,i)=>{if(i){x.fillStyle='rgba(0,0,0,.09)';x.fillRect(X+pad,y0-gap/2,iw,Math.max(1,Hc/1080));}const top=y0+box.A*iw;y0+=slot+gap;
-    const lw=m.W*iw,lx=X+pad+(iw-lw)/2,ly=top+m.Bi*iw,syl=[],cells=[];let px=lx;
+  ls.forEach((m,i)=>{if(i){x.fillStyle='rgba(0,0,0,.09)';x.fillRect(X+pad,y0-gap/2,IW,Math.max(1,Hc/1080));}const top=y0+box.A*iw;y0+=slot+gap;
+    const lw=m.W*iw,lx=X+pad+(IW-lw)/2,ly=top+m.Bi*iw,syl=[],cells=[];let px=lx;
     x.save();x.globalCompositeOperation='multiply';
     m.ps.forEach((p,pi)=>{const im=scoreImg(res.score.id,p.s),pw=m.k*(p.x1-p.x0)*iw,sc2=m.k*p.S.ar*iw;
       if(pi){x.fillStyle='rgba(0,0,0,.18)';x.fillRect(px-SC_PG*iw/2,top-sc2*.1,Math.max(1,Hc/1080),sc2*(p.S.cy-p.y0)*.9);}
@@ -5455,10 +5457,22 @@ function readEditedSongs(){
       else if(!sections.length||(!labRe&&sections[sections.length-1].label!==guess))sections.push({label:guess,slides:[]});
       sections[sections.length-1].slides.push(lines);
     });
-    if(sections.length)out.push({r,sections,chunk:g[0].chunk});
+    if(sections.length)out.push({r,sections,chunk:g[0].chunk,g});
   });
   return out;
 }
+// 예배를 열 때: 악보 띠 곡 중 글자는 곡 데이터와 같고 장 나눔만 다른(옛 코드로 나눈) 곡은 지금 곡 계획으로 다시 나눠요.
+// 저장된 예배 글은 다시 나누지 않아서 고친 나눔이 옛 예배에 안 먹던 것 (12-14 호감 '예수 열방의 소망'). 글자를 고친 곡·송출 중엔 안 건드려요
+function scoreResplit(){if(LIVE||VIEW||!$('outText').value.trim()||!results.some(scoreOn))return 0;scoreLink();
+  const f=FMT,em=f.endMark||'',bare=a=>a.join('').split(em||'\u0000').join('').replace(/\s+/g,''),fix=new Set();
+  for(const {r,g} of readEditedSongs()){if(!scoreOn(r))continue;
+    const old=g.map(sc=>sc.lines.map(l=>l.trim()).filter(Boolean)).filter(a=>a.length),now=packOf(r,ffmt(r,f)).map(x=>x.lines);
+    if(bare(old.flat())!==bare(now.flat()))continue;
+    if(JSON.stringify(old.map(a=>bare(a)))!==JSON.stringify(now.map(a=>bare(a))))fix.add(r);}
+  if(!fix.size)return 0;const t0=$('outText').value,d0=dirty;
+  setOutput(mergeOutput(results,fix));dirty=true;store.set('dirty',true);saveSession();
+  toastUndo(`악보에 맞게 ${fix.size}곡의 장을 다시 나눴어요`,()=>{setOutput(t0);dirty=d0;store.set('dirty',d0);saveSession();},'되돌리기',7000);
+  return fix.size;}
 function syncEdits(){
   const f=FMT;let changed=false;
   for(const {r,sections} of readEditedSongs()){
@@ -9625,6 +9639,7 @@ function loadSession(id){
   issues=[];checked=false;exported=false;libPend=[];libSkipKey={};$('libBanner').classList.add('hidden');
   renderSongs();renderIssues();refreshOutMeta();renderHist();
   $('savedAt').textContent=$('savedAt').title=`저장됨 · ${fmtTime(c.updated)}`;fitTitle();closeRail();scrollTo(0,0);trackMe();showClash();
+  scoreResplit();
 }
 function newSessClick(){saveSession();const c=newSessionObj();SESS.unshift(c);loadSession(c.id);toast('새 예배 자막을 시작했어요');}
 $('docTitle').addEventListener('input',scheduleSave);

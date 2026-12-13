@@ -1,6 +1,7 @@
 // 하단 악보 시험: node 시험/하단악보.mjs  (1분 안팎. 크롬만 있으면 돼요, 서버에는 안 붙어요)
 // 악보 사진 → 오선 줄 자르기 · 음절 자리 · 오선 줄 단위로 장 나누기(한 줄/두 줄) · 슬라이드 아래 띠(가사 글꼴) ·
 // 가사가 띠에 안 겹침 · 옮기기·크기 · 음절 고치기 창 · 곡 띠 빼기·되돌리기 · 가사만 넣은 곡은 그대로 (2026-12-12 호감)
+// 12-14: 옛 나눔으로 저장된 예배를 열면 다시 나눔 · 이은 줄이 있으면 띠 상자를 옆으로 넓힘
 // 12-12 셋째: 곡 안 띠 글씨 한 크기 · 문구와 간격 2.5%
 // 12-12 둘째: 띠 윗변 잘린 흔적 지우기 · 음절 겹침 없음 · 늘 슬라이드 글꼴 · 아래 문구 위로 · 끈 곡은 보통 자리 · 범위 '이 곡 전체'
 // 악보 그림은 시험이 직접 그려요 (실제 악보는 저작권 때문에 저장소에 안 둬요)
@@ -286,6 +287,44 @@ try{
   is(`후렴 한 글자 고치기: 같은 조각 · 경고 없음 · 띠 글자 고침 (${JSON.stringify(ed9)})`,ed9.p==='1:15-19,2:0-17'&&!ed9.bad&&ed9.said.replace(/파트 ?시험 ?찬양$/,'').replace(/\s/g,'')==='할렐루야영원토록주를높이네주의사랑노래하리');
   is(`후렴에 음절 넣기: 장 그대로 · 경고 → 고친 가사로 채우면 경고 사라짐`,ed9.l2.startsWith('할렐루야/영원히 영원토록')&&ed9.bad2&&ed9.fills===1&&!ed9.bad3,JSON.stringify(ed9));
   is('파트 시험 뒤 콘솔 오류 없음',!errs.length,errs.join(' | '));
+  // 넓어진 띠는 옮겨 둔 자리여도 화면 밖으로 안 나감 (12-14: 앞에서 왼쪽으로 옮겨 둔 띠가 넓어지며 잘렸던 것)
+  const in9=await ev(`const g=songGroups().find(g=>g.type==='song'&&/파트 시험/.test(g.title)),o=LOOK.song.ox_q_score;LOOK.song.ox_q_score=-400;const r=g.items.map(s=>{const z=scoreLay(1920,1080,s,null);return[Math.round(z.X),Math.round(z.X+z.sw)];});LOOK.song.ox_q_score=o;return r`);
+  is(`넓어진 띠를 왼쪽 끝으로 옮겨도 화면 안 (${JSON.stringify(in9[0])})`,in9.every(([a,b])=>a>=0&&b<=1920));
+  // 10. 옛 코드로 나눠 저장된 예배를 열면 지금 곡 계획으로 다시 나눔 (12-14 호감 '예수 열방의 소망': 고친 나눔이 이미 만든 예배엔 안 먹어서 같은 화면이 반복됐던 것)
+  //     곡 데이터·옛 장 나눔은 실제 예배 그대로 (오선 4째 줄 = 1절 끝 '생명의 주' + 후렴 첫머리 '주님만이 소망이요'). 띠 그림은 없어도 장 나눔·음절은 시험돼요
+  const R10={"title": "예수 열방의 소망", "sections": [{"label": "1절", "slides": [["예수 열방의 소망", "예수 우리의 위로자"], ["주는 온 땅의", "영원한 소망"], ["예수 열방의 소망", "예수 우리의 위로자"], ["주는 온 땅의", "영원한 소망"], ["우리 위해 죽으시고", "다시 사신 생명의 주"]]}, {"label": "후렴", "slides": [["주님만이 소망이요", "변함없는 반석이라", "주님만이 온 세상을 비추시네"], ["또 죽음에서 부활하신", "우리 구주 평강의 왕"], ["주를 믿는 모든 자의 소망 되신", "주를 믿네"]]}], "score": {"id": "smxk5qw32u6to", "st": [{"ar": 0.1479, "cy": 0.8, "y0": 0.2881, "rows": [{"a": 0.8095, "b": 0.9857, "k0": "예수열방의소망예수우리의위로자", "ok": true, "syl": ["예", "수", "열", "방", "의", "소", "망", "예", "수", "우", "리", "의", "위", "로", "자"], "cells": [0.1673, 0.2056, 0.2958, 0.3285, 0.3613, 0.3989, 0.4634, 0.5933, 0.6313, 0.7236, 0.7581, 0.7926, 0.831, 0.9014, 0.9655]}]}, {"ar": 0.1437, "cy": 0.7941, "y0": 0.3211, "rows": [{"a": 0.8039, "b": 0.9853, "k0": "주는온땅의영원한소망", "ok": true, "syl": ["주", "는", "온", "땅", "의", "영", "원", "한", "소", "망"], "cells": [0.1919, 0.2394, 0.3437, 0.3835, 0.4676, 0.5049, 0.606, 0.6423, 0.7356, 0.7764]}]}, {"ar": 0.1366, "cy": 0.7887, "y0": 0.3634, "rows": [{"a": 0.799, "b": 0.9845, "k0": "우리위해죽으시고다시사신", "ok": true, "syl": ["우", "리", "위", "해", "죽", "으", "시", "고", "다", "시", "사", "신"], "cells": [0.2176, 0.256, 0.357, 0.3926, 0.4845, 0.5254, 0.6236, 0.6585, 0.7493, 0.7873, 0.8838, 0.9158]}]}, {"ar": 0.1275, "cy": 0.7735, "y0": 0.3315, "rows": [{"a": 0.7845, "b": 0.9834, "k0": "생명의주주님만이소망이요", "ok": true, "syl": ["생", "명", "의", "주", "주", "님", "만", "이", "소", "망", "이", "요"], "cells": [0.0831, 0.125, 0.2243, 0.2616, 0.4835, 0.519, 0.5539, 0.5923, 0.7518, 0.7877, 0.8239, 0.8648]}]}, {"ar": 0.1289, "cy": 0.7705, "y0": 0.3279, "rows": [{"a": 0.7814, "b": 0.9836, "k0": "변함없는반석이라주님만이온세상을", "ok": true, "syl": ["변", "함", "없", "는", "반", "석", "이", "라", "주", "님", "만", "이", "온", "세", "상", "을"], "cells": [0.0827, 0.1218, 0.1606, 0.2042, 0.3556, 0.3887, 0.4215, 0.4599, 0.6077, 0.6408, 0.6739, 0.7099, 0.862, 0.8961, 0.9306, 0.9701]}]}, {"ar": 0.1275, "cy": 0.768, "y0": 0.3343, "rows": [{"a": 0.779, "b": 0.9834, "k0": "비추시네또죽음에서부활하신", "ok": true, "syl": ["비", "추", "시", "네", "또", "죽", "음", "에", "서", "부", "활", "하", "신"], "cells": [0.1327, 0.169, 0.2447, 0.2792, 0.5567, 0.5923, 0.6282, 0.6641, 0.7035, 0.8602, 0.8951, 0.9299, 0.9694]}]}, {"ar": 0.1289, "cy": 0.7705, "y0": 0.3279, "rows": [{"a": 0.7814, "b": 0.9836, "k0": "우리구주평강의왕주를믿는모든자의", "ok": true, "syl": ["우", "리", "구", "주", "평", "강", "의", "왕", "주", "를", "믿", "는", "모", "든", "자", "의"], "cells": [0.1785, 0.2081, 0.238, 0.2729, 0.4099, 0.4391, 0.469, 0.5042, 0.643, 0.6725, 0.7025, 0.7373, 0.8764, 0.907, 0.9377, 0.9718]}]}, {"ar": 0.1275, "cy": 0.7735, "y0": 0.3343, "rows": [{"a": 0.7845, "b": 0.9834, "k0": "소망되신주를믿네", "ok": true, "syl": ["소", "망", "되", "신", "주", "를", "믿", "네"], "cells": [0.143, 0.1852, 0.2926, 0.3342, 0.6102, 0.6507, 0.7525, 0.7877]}]}]}},OLD10=[["예수 열방의 소망", "예수 우리의 위로자"], ["주는 온 땅의", "영원한 소망"], ["예수 열방의 소망", "예수 우리의 위로자"], ["주는 온 땅의", "영원한 소망"], ["우리 위해 죽으시고", "다시 사신 생명의 주"], ["주님만이"], ["소망이요 변함없는 반석이라", "주님만이 온 세상을"], ["비추시네", "또 죽음에서 부활하신"], ["우리 구주 평강의 왕", "주를 믿는 모든 자의"], ["소망 되신", "주를 믿네"]];
+  const mk10=`const R=${JSON.stringify(R10)},OLD=${JSON.stringify(OLD10)},f=FMT,tt=f.titleMode==='none'?'':f.titleMode==='custom'?f.customTitle:((f.numberSongs?'1. ':'')+R.title);
+    const txt=sl=>sl.map((ls,i)=>{const p=[];if(tt&&(f.titleWhere==='every'||i===0))p.push(tt);const q=[...ls];if(f.endMark){if(f.endPos==='inline')q[q.length-1]+=f.endMark;else q.push(f.endMark);}p.push(...q);return p.join('\\n');}).join('\\n'+'\\n'.repeat(f.slideGap));
+    const open=t=>{saveSession();const c=newSessionObj();c.text=t;c.results=[JSON.parse(JSON.stringify(R))];c.dirty=true;SESS.unshift(c);loadSession(c.id);return c;};`;
+  const g10=`songGroups().find(g=>g.type==='song'&&/열방의 소망/.test(g.title))`;
+  const re10=await ev(`${mk10}LIVE=null;const c=open(txt(OLD));await W(300);const g=${g10};
+    return{toast:$('toast').textContent,sl:g.items.map(s=>s.lines.join('/')),p:g.items.map(s=>scoreRowsOf(s).map(e=>e.s+':'+e.j0+'-'+e.j1+'@'+e.line).join(',')),bad:g.items.map(s=>scBad(s)),saved:SESS.find(x=>x.id===c.id).text.includes('주님만이 온 세상을')}`);
+  const i10=re10.sl.indexOf('우리 위해 죽으시고 다시 사신/생명의 주');
+  is(`옛 나눔으로 저장된 예배를 열면 다시 나눔 · 알림 (${re10.toast} · ${re10.sl.join(' | ')})`,/1곡의 장을 다시 나눴어요/.test(re10.toast)&&i10>=0&&re10.sl[i10+1]==='주님만이/소망이요'&&re10.sl[i10+2]==='변함없는 반석이라/주님만이 온 세상을'&&!re10.sl.includes('주님만이'));
+  is(`다시 나눈 장마다 띠가 있고 1절 끝 장은 4째 오선 앞조각을 옆으로 (${re10.p.join(' | ')})`,re10.p.every(Boolean)&&re10.p[i10]==='2:0-12@0,3:0-4@0'&&re10.p[i10+1]==='3:4-12@0');
+  is('다시 나눈 장 모두 음절 경고 없음',re10.bad.every(b=>!b),JSON.stringify(re10.bad));
+  // 띠 아래 작은 가사 = 그 장 큰 가사
+  const said10=await ev(`const g=${g10};return g.items.map(s=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const seen=[];const x=cv.getContext('2d'),f0=x.fillText.bind(x);
+    x.fillText=function(t,...a){if(parseFloat(this.font.match(/([0-9.]+)px/)[1])<60&&t.length===1)seen.push(t);return f0(t,...a);};drawScreen(cv,s,g.songIdx||0);return [seen.join('').replace(/예수 ?열방의 ?소망$/,''),scKey(s.lines.join(''))];})`);
+  is(`띠 아래 가사가 장마다 큰 가사와 같음 (${said10.map(x=>x[0]).join(' | ')})`,said10.every(([a,b])=>a.replace(/\s/g,'')===b),JSON.stringify(said10));
+  // 옆으로 이은 줄이 있으면 띠 상자가 넓어져 오선이 덜 줄어요 (12-14 호감 '옆으로 길어져도 돼'), 한 곡 안 상자 크기는 같음
+  const w10=await ev(`const g=${g10},R=g.items.map(s=>scoreRowsOf(s)[0].res)[0],L=g.items.map(s=>{const z=scoreLay(1920,1080,s,null);return z&&[Math.round(z.sw),Math.round(z.h),+z.ls[0].k.toFixed(3)];});
+    const one=scLine(R,scorePlan(R).flat.find(x=>x.K===scKey('우리 위해 죽으시고 다시 사신생명의 주')).strip[0],1).k;return{L,one,u:Math.round(1920*(+LOOK.song.score_w||84)/100)}`);
+  const j10=w10.L[i10];
+  is(`이은 줄이 있는 곡은 띠 상자가 넓고(곡 안 같은 크기) 오선이 덜 줄어듦 (${JSON.stringify(w10)})`,w10.L.every(v=>v&&v[0]===w10.L[0][0]&&v[1]===w10.L[0][1])&&w10.L[0][0]>w10.u+20&&w10.L[0][0]<=1920*.97&&j10[2]>w10.one+.05&&w10.L[0][2]===1);
+  // 되돌리기 → 옛 글 그대로
+  const un10=await ev(`$('toast').querySelector('.tundo').click();await W(100);return $('outText').value.includes('주님만이//')||$('outText').value.includes('\\n주님만이\\n')`);
+  is('알림의 되돌리기를 누르면 옛 나눔 그대로',un10);
+  // 글자를 고친 곡은 안 건드림 (한 글자라도 곡 데이터와 다르면)
+  const ed10=await ev(`${mk10}const o=JSON.parse(JSON.stringify(OLD));o[5]=['주님만이여'];const t=txt(o);open(t);await W(300);return $('outText').value===t`);
+  is('글자를 고친 예배는 다시 나누지 않음',ed10);
+  // 이미 지금 방식으로 나뉜 예배는 그대로 (열 때마다 알림이 뜨지 않음)
+  const same10=await ev(`${mk10}const c=open(txt(OLD));await W(200);const t=$('outText').value;$('toast').textContent='';loadSession(c.id);await W(200);return $('outText').value===t&&!/다시 나눴어요/.test($('toast').textContent)`);
+  is('지금 방식으로 나뉜 예배를 다시 열면 그대로',same10);
+  // 송출 중엔 안 건드림
+  const live10=await ev(`${mk10}LIVE={slides:[],i:0};const t=txt(OLD);open(t);await W(200);const ok=$('outText').value===t;LIVE=null;return ok`);
+  is('송출 중에는 다시 나누지 않음',live10);
+  is('다시 나누기 시험 뒤 콘솔 오류 없음',!errs.length,errs.join(' | '));
   // 8. 송출 준비·내려받기 그림에도 띠 (그리기 함수 하나)
   is('송출 전 준비가 띠 그림까지 기다림',await ev(`return drawReady.toString().includes('scoreReady')`));
   is('콘솔 오류 없음',!errs.length,errs.join(' | '));
