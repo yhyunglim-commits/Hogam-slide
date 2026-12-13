@@ -1,0 +1,67 @@
+import http from 'http';import fs from 'fs';import os from 'os';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
+const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),CHROME=process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const SHOT=process.env.SHOT,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hogam-score-')),z=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));
+  if(q.url.startsWith('/config.js'))return r.end('window.HOGAM_CONFIG={SUPABASE_URL:"https://example.invalid",SUPABASE_ANON_KEY:"x"};');
+  if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.statusCode=404;return r.end();}
+  r.setHeader('content-type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.json':'application/json'})[path.extname(f)]||'application/octet-stream');r.end(fs.readFileSync(f));});
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${srv.address().port}/index.html`;
+const ch=spawn(CHROME,[...(process.env.HEAD?[]:['--headless=new']),'--remote-debugging-port=0',`--user-data-dir=${tmp}`,'--no-first-run','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--window-size=1440,900','about:blank'],{stdio:['ignore','ignore','pipe']});
+const url=await new Promise(r=>{let b='';ch.stderr.on('data',d=>{b+=d;const m=b.match(/ws:\/\/\S+/);if(m)r(m[0]);});});
+const ws=new WebSocket(url);await new Promise(r=>ws.onopen=r);let n=0,wait={},errs=[];
+ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id){wait[d.id]?.(d);delete wait[d.id];}
+  if(d.method==='Runtime.exceptionThrown'){const t=d.params.exceptionDetails;errs.push(t.exception?.description||t.text);}
+  if(d.method==='Runtime.consoleAPICalled'&&d.params.type==='error')errs.push(d.params.args.map(a=>a.value??a.description).join(' '));
+  if(d.method==='Page.javascriptDialogOpening')send('Page.handleJavaScriptDialog',{accept:true},d.sessionId);};
+const send=(method,params={},sessionId)=>new Promise((r,j)=>{const id=++n,t=setTimeout(()=>{delete wait[id];j(new Error('60초 동안 답 없음: '+method));},60000);wait[id]=d=>{clearTimeout(t);r(d);};ws.send(JSON.stringify({id,method,params,sessionId}));});
+const pages=async()=>(await send('Target.getTargets')).result.targetInfos.filter(t=>t.type==='page');
+const S=(await send('Target.attachToTarget',{targetId:(await pages())[0].targetId,flatten:true})).result.sessionId;
+for(const m of ['Runtime.enable','Page.enable'])await send(m,{},S);await send('Emulation.setFocusEmulationEnabled',{enabled:true},S);
+const ev=async e=>{const r=await send('Runtime.evaluate',{expression:`(async()=>{${e}})()`,awaitPromise:true,returnByValue:true,userGesture:true},S);if(r.result?.exceptionDetails)throw new Error(r.result.exceptionDetails.exception?.description||'eval');return r.result?.result?.value;};
+const until=async(e,ms=40000)=>{const t=Date.now();while(Date.now()-t<ms){if(await ev(`return !!(${e})`).catch(()=>0))return true;await z(150);}return false;};
+const mouse=(type,x,y,c=1)=>send('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:c},S);
+const drag=async(x,y,dx,dy)=>{await mouse('mousePressed',x,y);for(let i=1;i<=8;i++){await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:x+dx*i/8,y:y+dy*i/8,button:'left',buttons:1},S);await z(25);}await mouse('mouseReleased',x+dx,y+dy);await z(200);};
+const click=async(x,y)=>{await mouse('mousePressed',x,y);await mouse('mouseReleased',x,y);await z(150);};
+
+let ok=0,bad=0;const is=(name,v,why='')=>{v?ok++:bad++;console.log(v?'통과':'실패',name,!v&&why?'— '+why:'');};
+// 실제 악보 시험: node 시험/실제악보.mjs  (시안/실제악보/*.json + 그림이 있을 때만. 실제 악보·가사는 저작권 때문에 저장소에 안 둬요)
+// 곡마다: 악보 그림 → 띠 자르기 → 음표 머리 찾기 → 장마다 띠 음절이 음표 머리 바로 아래인지 · 기대값(want)과 같은지. OUT=폴더 주면 장 그림 저장
+const CASES=path.join(ROOT,'시안','실제악보'),OUT=process.env.OUT;
+const list=fs.existsSync(CASES)?fs.readdirSync(CASES).filter(f=>f.endsWith('.json')):[];
+if(!list.length){console.log('시안/실제악보 에 곡이 없어 건너뛰어요');process.exit(0);}
+try{
+  await send('Page.navigate',{url:base},S);await z(2500);await ev(`sessionStorage.setItem('cj_church','test-church')`);
+  await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof convertOne==='function'&&LOOK`);await z(1500);
+  await ev(`$('gate').classList.remove('on');saveToLib=async()=>{};window.W=ms=>new Promise(r=>setTimeout(r,ms));LOOK.song.scPer=1;songs.length=0;$('outText').value='';results=[];return 1`);
+  for(const f of list){const C=JSON.parse(fs.readFileSync(path.join(CASES,f),'utf8'));
+    const r=await ev(`const C=${JSON.stringify(C)};const blob=await (await fetch('/시안/실제악보/'+encodeURIComponent(C.img))).blob();
+      window.ANS={title:C.title,sections:C.sections,staves:C.staves,notes:[]};askJSON=async()=>JSON.parse(JSON.stringify(ANS));
+      const s=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});songs.push(s);await convertOne(s,FMT,true);if(!s.result||!s.result.score)return {err:JSON.stringify(s.notes||s.msg)};
+      s.status='done';renderSongs();orderChanged(true);setPage('slides');await W(500);await scoreReady();await W(300);
+      const res=s.result,g=songGroups().find(g=>g.type==='song'&&g.title.includes(C.title));
+      const st=res.score.st.map((S0,i)=>{const im=scoreImg(res.score.id,i),R=S0.rows[0];return{heads:(im&&im._heads||[]).length,ties:(im&&im._heads||[]).filter(h=>h.tie).length,syl:R.syl.length,cells:((typeof scCells==="function"?scCells(res,i,R):R.cells)||[]).map(v=>+v.toFixed(3)),text:(R.cells||[]).map(v=>+v.toFixed(3)),hx:(im&&im._heads||[]).map(h=>h.x)};});
+      const shots=g.items.map(it=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;drawScreen(cv,it,g.songIdx||0);return cv.toDataURL('image/png');});
+      const slides=g.items.map(it=>({l:it.lines.join('/'),bad:scBad(it)}));
+      songs.length=0;results=[];$('outText').value='';return {st,shots,slides}`);
+    if(r.err){is(C.title+': 띠 만들기',false,r.err);continue;}
+    // 예배에 저장된 망가진 줄(다음 줄 첫머리가 붙은 것): 보관함이 있을 때·없을 때 모두 되살아나고 음표 머리 아래
+    if(C.broken)for(const withLib of [true,false]){const q=await ev(`const C=${JSON.stringify(C)};const blob=await (await fetch('/시안/실제악보/'+encodeURIComponent(C.img))).blob();
+      window.ANS={title:C.title,sections:C.sections,staves:C.staves,notes:[]};const s=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});await convertOne(s,FMT,true);
+      const good=JSON.parse(JSON.stringify(s.result));if(${withLib})LIB[C.title]={result:good};else delete LIB[C.title];
+      const bad=JSON.parse(JSON.stringify(s.result));for(const b of C.broken){const R=bad.score.st[b.s].rows[b.r];R.syl=[...b.syl];R.cells=b.cells;}
+      results=[bad];songs=[newSong({mode:'lib',title:C.title,result:bad,status:'done'})];setOutput(songText(bad,FMT,0));saveSession();loadSession(curSess);await W(200);setPage('slides');await W(400);await scoreReady();await W(300);
+      const res=results[0],st=C.broken.map(b=>{const R=res.score.st[b.s].rows[b.r],im=scoreImg(res.score.id,b.s);return{syl:R.syl.join(''),k0:R.k0,cells:scCells(res,b.s,R),want:scCells(good,b.s,good.score.st[b.s].rows[b.r]),hx:(im&&im._heads||[]).map(h=>h.x)};});
+      const g=songGroups().find(g=>g.type==='song');delete LIB[C.title];return{st,bad:g.items.map(it=>scBad(it)),sl:g.items.map(it=>it.lines.join('/'))}`);
+      const okSyl=q.st.every(x=>x.syl===x.k0&&x.cells.length===x.want.length&&x.cells.every((c,j)=>Math.abs(c-x.want[j])<.006)),far=q.st.flatMap(x=>{const gs=x.hx.slice(1).map((v,j)=>v-x.hx[j]).sort((a,b)=>a-b),gm=gs[gs.length>>1];return x.cells.filter(c=>Math.min(...x.hx.map(h=>Math.abs(h-c)))>gm*.25);});
+      is(`${C.title}: 망가진 줄 되살림 (보관함 ${withLib?'있음':'없음'}) · 음표 머리 아래 · 경고 없음 (${q.sl.join(' | ')})`,okSyl&&!far.length&&q.bad.every(b=>!b),JSON.stringify(q.st.map(x=>[x.syl,x.cells]))+' '+JSON.stringify(q.bad));}
+    if(OUT)r.shots.forEach((u,i)=>fs.writeFileSync(path.join(OUT,f.replace('.json','')+'-'+String(i+1).padStart(2,'0')+'.png'),Buffer.from(u.split(',')[1],'base64')));
+    r.st.forEach((s,i)=>console.log(`  ${C.title} 오선 ${i+1}: 머리 ${s.heads} · 붙임 ${s.ties} · 음절 ${s.syl}`));
+    // 음절마다 가장 가까운 음표 머리까지 거리가 머리 간격의 1/4 안
+    const far=r.st.flatMap((s,i)=>{if(!s.hx.length)return[`${i+1}: 머리 없음`];const gs=s.hx.slice(1).map((v,j)=>v-s.hx[j]).sort((a,b)=>a-b),gm=gs[gs.length>>1];return s.cells.map((c,j)=>[j,Math.min(...s.hx.map(h=>Math.abs(h-c)))]).filter(([,d])=>d>gm*.25).map(([j])=>`${i+1}-${j}`);});
+    is(`${C.title}: 음절이 모두 음표 머리 아래 (${far.join(' ')})`,!far.length);
+    if(C.want)is(`${C.title}: 음절 자리가 사람이 확인한 자리와 같음`,C.want.every((w,i)=>w.length===r.st[i].cells.length&&w.every((v,j)=>Math.abs(v-r.st[i].cells[j])<.006)),JSON.stringify(r.st.map(s=>s.cells)));
+    else console.log('  기대값 없음 — 확인 뒤 want에 넣을 자리:',JSON.stringify(r.st.map(s=>s.cells)));
+    is(`${C.title}: 음절 경고 없음`,r.slides.every(x=>!x.bad),JSON.stringify(r.slides));}
+  is('콘솔 오류 없음',!errs.length,errs.join(' | '));
+}catch(e){bad++;console.log('실패 (멈춤)',e.message);}
+finally{console.log(`\n통과 ${ok} · 실패 ${bad}`);ws.close();ch.kill();srv.close();await z(500);try{fs.rmSync(tmp,{recursive:true,force:true});}catch(e){}process.exit(bad?1:0);}

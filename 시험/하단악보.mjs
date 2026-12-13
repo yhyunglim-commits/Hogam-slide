@@ -1,6 +1,7 @@
 // 하단 악보 시험: node 시험/하단악보.mjs  (1분 안팎. 크롬만 있으면 돼요, 서버에는 안 붙어요)
 // 악보 사진 → 오선 줄 자르기 · 음절 자리 · 오선 줄 단위로 장 나누기(한 줄/두 줄) · 슬라이드 아래 띠(가사 글꼴) ·
 // 가사가 띠에 안 겹침 · 옮기기·크기 · 음절 고치기 창 · 곡 띠 빼기·되돌리기 · 가사만 넣은 곡은 그대로 (2026-12-12 호감)
+// 12-14 둘째: 음표 머리에 맞춰 음절 · 망가진 줄 되살리기
 // 12-14: 옛 나눔으로 저장된 예배를 열면 다시 나눔 · 이은 줄이 있으면 띠 상자를 옆으로 넓힘
 // 12-12 셋째: 곡 안 띠 글씨 한 크기 · 문구와 간격 2.5%
 // 12-12 둘째: 띠 윗변 잘린 흔적 지우기 · 음절 겹침 없음 · 늘 슬라이드 글꼴 · 아래 문구 위로 · 끈 곡은 보통 자리 · 범위 '이 곡 전체'
@@ -325,6 +326,24 @@ try{
   const live10=await ev(`${mk10}LIVE={slides:[],i:0};const t=txt(OLD);open(t);await W(200);const ok=$('outText').value===t;LIVE=null;return ok`);
   is('송출 중에는 다시 나누지 않음',live10);
   is('다시 나누기 시험 뒤 콘솔 오류 없음',!errs.length,errs.join(' | '));
+  // 11. 음표 머리에 맞춰 음절 그리기 (12-14 호감 '예수 열방의 소망': 가사를 한 줄에 고르게 펴 적은 악보는 글자 자리가 음표와 어긋나요)
+  //     머리 8개(4째→5째 붙임줄, 6째는 속 빈 2분음표) · 가사 7음절은 음표와 상관없이 고르게 · 결과 = 붙임줄 뒤 음을 뺀 머리 7개 자리
+  const hd11=await ev(`const c=document.createElement('canvas');c.width=1400;c.height=320;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1400,320);x.strokeStyle=x.fillStyle='#111';x.lineWidth=2;
+    for(let l=0;l<5;l++){x.beginPath();x.moveTo(20,100+l*14);x.lineTo(1380,100+l*14);x.stroke();}
+    const P=[2,3,4,5,5,3,2,4],xs=P.map((_,j)=>200+j*140);xs.forEach((cx,j)=>{const cy=156-P[j]*7;x.beginPath();x.ellipse(cx,cy,10,7.5,-.4,0,7);if(j===5){x.lineWidth=3.5;x.stroke();x.lineWidth=2;}else x.fill();x.fillRect(cx+7,cy-42,2,42);});
+    x.lineWidth=2.5;x.beginPath();x.moveTo(xs[3]+4,156-5*7+11);x.quadraticCurveTo((xs[3]+xs[4])/2,156-5*7+24,xs[4]-4,156-5*7+11);x.stroke();
+    x.font='600 26px sans-serif';x.textAlign='center';const T=[...'주님사랑해요오'],tx=T.map((_,j)=>230+j*170);T.forEach((t,j)=>x.fillText(t,tx[j],250));
+    const id='hd11';SCI[id+'.0']={img:scClean(c)};const res={title:'머리 시험',score:{id,st:[{ar:320/1400,cy:.7,y0:.3,rows:[{syl:T,k0:T.join(''),cells:tx.map(v=>v/1400),a:.72,b:.85,ok:true}]}]}};
+    const h=SCI[id+'.0'].img._heads||[];return{h:h.map(o=>[Math.round(o.x*1400),o.tie]),got:scCells(res,0,res.score.st[0].rows[0]).map(v=>Math.round(v*1400)),want:[0,1,2,3,5,6,7].map(j=>xs[j]),
+      hand:(()=>{const R={...res.score.st[0].rows[0],hand:1};return scCells(res,0,R).map(v=>Math.round(v*1400));})()}`);
+  is(`음표 머리 8개 · 붙임줄 1개를 찾음 (${JSON.stringify(hd11.h)})`,hd11.h.length===8&&hd11.h.filter(o=>o[1]).length===1&&hd11.h[4][1]);
+  is(`음절은 글자 자리가 아니라 노래하는 음표 머리 아래 (${hd11.got} · 기대 ${hd11.want})`,hd11.got.every((v,j)=>Math.abs(v-hd11.want[j])<=4));
+  is('손으로 옮긴 줄(hand)은 손 자리 그대로',hd11.hand.every((v,j)=>Math.abs(v-(230+j*170))<=1));
+  // 망가진 띠 음절 되살리기: 다음 줄 첫머리가 붙어 버린 줄(옛 '고친 가사로 채우기') → 처음 읽은 줄로, 직접 고친 글자는 그대로
+  const rp11=await ev(`const row=(t,k)=>({syl:[...t],k0:k||t,cells:[...t].map((_,j)=>(j+.5)/t.length),a:.8,b:.95,ok:true});const keep=results;
+    const r={title:'되살리기 시험',score:{id:'rp11',st:[{ar:.15,cy:.8,rows:[row('우리위해사신생명의','우리위해사신')]},{ar:.15,cy:.8,rows:[row('생명의주')]},{ar:.15,cy:.8,rows:[row('주님만이소망','주님은소망')]}]},sections:[]};
+    results=[r];const n=scoreRepair();const o={n,a:r.score.st[0].rows[0].syl.join(''),c:r.score.st[0].rows[0].cells.length,b:r.score.st[2].rows[0].syl.join('')};results=keep;return o`);
+  is(`다음 줄 첫머리가 붙은 줄만 되살림 (${JSON.stringify(rp11)})`,rp11.n===1&&rp11.a==='우리위해사신'&&rp11.c===6&&rp11.b==='주님만이소망');
   // 8. 송출 준비·내려받기 그림에도 띠 (그리기 함수 하나)
   is('송출 전 준비가 띠 그림까지 기다림',await ev(`return drawReady.toString().includes('scoreReady')`));
   is('콘솔 오류 없음',!errs.length,errs.join(' | '));
