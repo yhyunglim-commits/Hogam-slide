@@ -232,6 +232,60 @@ try{
   await ev(`window.S3=newSong({mode:'text',text:'주님의 사랑 넘치네\\n내 맘에 기쁨 가득해'});await convertOne(S3,FMT,true);return 1`);
   is('가사 붙여 넣기에는 staves를 안 물음 · 띠 없음',await ev(`return !LAST.includes('"staves"')&&!S3.result.score`));
 
+  // 9. 악보 줄이 파트에 걸침 (12-12 호감 '파트 구분이 정확하게, 악보가 좀 길어지더라도' — '주님만이' 혼자 한 장 · 다음 줄을 억지로 끌어오던 것)
+  //    오선 2째 줄 = 1절 끝 '나의 구주 예수님' + 후렴 첫머리 '할렐루야'(짧은 조각), 그 사이 마디줄. 2절은 같은 가락(가사 2째 줄), 후렴 반복
+  await ev(`LOOK.song.scPer=1;window.XR=[['아침마다새노래로주님앞에나아가네','저녁마다감사함으로주님앞에엎드리네'],['온맘다해찬양하리나의구주예수님할렐루야','두손들어경배하리나의왕되신주'],['영원토록주를높이리주의사랑노래하리'],['기쁨으로주를따르리']];window.BAR=15;
+    const c=document.createElement('canvas');c.width=1400;c.height=1150;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1400,1150);x.fillStyle=x.strokeStyle='#111';window.XP=[];
+    XR.forEach((rows,s)=>{const y0=130+s*260,n=Math.max(...rows.map(r=>r.length)),xs=[...Array(n)].map((_,j)=>130+j*(1180/n)+(s===1&&j>=BAR?14:0));XP.push(xs);x.lineWidth=2;
+      for(let l=0;l<5;l++){x.beginPath();x.moveTo(60,y0+l*12);x.lineTo(1340,y0+l*12);x.stroke();}
+      x.font='bold 26px serif';x.fillText('C',140,y0-28);x.fillText('G',700,y0-28);
+      if(s===1){const bx=(xs[BAR-1]+xs[BAR])/2;x.beginPath();x.moveTo(bx,y0);x.lineTo(bx,y0+48);x.stroke();window.BX=(bx-54)/(1346-54);}
+      xs.forEach((cx,j)=>{x.beginPath();x.ellipse(cx,y0+18+(j%4)*6,7,5,-.4,0,7);x.fill();x.fillRect(cx+6,y0-20+(j%4)*6,2,38);});
+      x.font='600 26px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';rows.forEach((r,ri)=>[...r].forEach((ch,j)=>x.fillText(ch,xs[j],y0+48+40+ri*36)));x.textAlign='left';});
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    ANS={title:'파트 시험 찬양',sections:[{label:'1절',slides:[['아침마다 새 노래로','주님 앞에 나아가네'],['온 맘 다해 찬양하리','나의 구주 예수님']]},{label:'후렴',slides:[['할렐루야 영원토록 주를 높이리','주의 사랑 노래하리'],['기쁨으로 주를 따르리']]},
+      {label:'2절',slides:[['저녁마다 감사함으로','주님 앞에 엎드리네'],['두 손 들어 경배하리','나의 왕 되신 주']]},{label:'후렴',slides:[['할렐루야 영원토록 주를 높이리','주의 사랑 노래하리'],['기쁨으로 주를 따르리']]}],staves:XR};
+    window.S9=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});songs.push(S9);await convertOne(S9,FMT,true);if(!S9.result.score)return JSON.stringify(S9.notes);
+    S9.status='done';renderSongs();orderChanged(true);setPage('slides');await W(600);await scoreReady();await W(300);return 1`);
+  const G9=`songGroups().find(g=>g.type==='song'&&/파트 시험/.test(g.title))`;
+  const pk9=await ev(`const g=${G9};return g.items.map(s=>({l:s.lines.join('/'),p:scoreRowsOf(s).map(e=>e.s+':'+e.j0+'-'+e.j1+'@'+e.line),bad:scBad(s)}))`);
+  const want9=[['아침마다 새 노래로/주님 앞에 나아가네','0:0-16@0'],['온 맘 다해 찬양하리/나의 구주 예수님','1:0-15@0'],['할렐루야/영원토록 주를 높이리 주의 사랑 노래하리','1:15-19@0,2:0-17@0'],['기쁨으로/주를 따르리','3:0-9@0'],
+    ['저녁마다 감사함으로/주님 앞에 엎드리네','0:0-17@0'],['두 손 들어 경배하리/나의 왕 되신 주','1:0-14@0'],['할렐루야/영원토록 주를 높이리 주의 사랑 노래하리','1:15-19@0,2:0-17@0'],['기쁨으로/주를 따르리','3:0-9@0']];
+  is(`파트에 걸친 줄: 장마다 파트 안 가사 · 맞는 조각 (${pk9.map(x=>x.l+' ['+x.p+']').join(' | ')})`,pk9.length===8&&want9.every(([l,p],i)=>pk9[i].l===l&&pk9[i].p.join(',')===p));
+  is('파트에 걸친 줄: 어느 장도 음절 경고 없음',pk9.every(x=>!x.bad),JSON.stringify(pk9.map(x=>x.bad)));
+  // 띠 아래 작은 가사 = 그 장 큰 가사 (글자 하나하나 같은 순서)
+  const said9=await ev(`const g=${G9};return g.items.map(s=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const seen=[];const x=cv.getContext('2d'),f0=x.fillText.bind(x);
+    x.fillText=function(t,...a){if(parseFloat(this.font.match(/([0-9.]+)px/)[1])<60&&t.length===1)seen.push(t);return f0(t,...a);};drawScreen(cv,s,g.songIdx||0);return [seen.join(''),scKey(s.lines.join(''))];})`);
+  // (작은 글씨로 그린 글자 = 띠 가사 + 뒤에 곡 제목. 앞부분이 큰 가사와 같아야 해요)
+  is(`띠 아래 가사가 장마다 큰 가사와 같음 (${said9.map(x=>x[0]).join(' | ')})`,said9.every(([a,b])=>a.replace(/파트 ?시험 ?찬양$/,'').replace(/\s/g,'')===b),JSON.stringify(said9));
+  // 자른 자리: 1절 끝 조각은 마디줄에서 끝나고, 후렴 조각은 마디줄에서 시작
+  const cut9=await ev(`const g=${G9},R=S9.result.score.st[1].rows[0];return{bar:BX,cut:scCut(S9.result,1,R,15),bars:(scoreImg(S9.result.score.id,1)||{})._bars}`);
+  is(`파트 경계는 마디줄에서 자름 (마디줄 ${cut9.bar.toFixed(3)} · 자른 곳 ${cut9.cut.toFixed(3)} · 찾은 마디줄 ${JSON.stringify(cut9.bars)})`,Math.abs(cut9.cut-cut9.bar)<.006);
+  // 박스·오선: 조각 둘을 이어 붙인 장도 박스 크기·자리 같고 오선 첫 줄 높이 같음
+  const box9=await ev(`const g=${G9};return g.items.map(s=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const l=drawScreen(cv,s,g.songIdx||0),r=l.regions.find(q=>q.k==='score');if(!r)return null;
+    const S=scoreLay(1920,1080,s,null);return[Math.round(r.y),Math.round(r.h),Math.round(S.Y+S.pad*.45+S.lead+S.box.A*S.iw)];})`);
+  is(`조각을 이어 붙인 장도 박스 크기·자리 · 오선 높이 같음 (${JSON.stringify(box9)})`,box9.every(v=>v&&v[0]===box9[0][0]&&v[1]===box9[0][1]&&v[2]===box9[0][2]));
+  // 후렴 첫 장은 두 조각을 옆으로 이어 붙여 한 줄 (그림 두 번 그림: 오선 2째 줄 뒷부분 + 3째 줄)
+  const draw9=await ev(`const g=${G9},s=g.items[2],cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const x=cv.getContext('2d'),d0=x.drawImage.bind(x),seen=[];x.drawImage=function(im,...a){if(a.length===8)seen.push([Math.round(a[0]/im.width*1000),Math.round(a[2]/im.width*1000),Math.round(a[4])]);return d0(im,...a);};drawScreen(cv,s,g.songIdx||0);return seen`);
+  is(`후렴 첫 장 띠: 2째 줄 뒷조각 + 3째 줄을 옆으로 (${JSON.stringify(draw9)})`,draw9.length===2&&draw9[0][0]>500&&draw9[1][0]===0&&draw9[1][1]===1000&&draw9[1][2]>draw9[0][2]);
+  // 한 장에 두 줄: 파트를 넘지 않고, 후렴 장은 띠 두 줄 (첫 줄은 조각 둘)
+  await ev(`LOOK.song.scPer=2;scoreRebuild();await W(400);return 1`);
+  const two9=await ev(`const g=${G9};return g.items.map(s=>({l:s.lines.join('/'),p:scoreRowsOf(s).map(e=>e.s+':'+e.j0+'-'+e.j1+'@'+e.line).join(',')}))`);
+  is(`한 장에 두 줄: 파트 안에서만 묶음 (${two9.map(x=>x.l+' ['+x.p+']').join(' | ')})`,two9.length===4&&two9[0].l==='아침마다 새 노래로 주님 앞에 나아가네/온 맘 다해 찬양하리 나의 구주 예수님'&&two9[1].l==='할렐루야 영원토록 주를 높이리 주의 사랑 노래하리/기쁨으로 주를 따르리'&&two9[1].p==='1:15-19@0,2:0-17@0,3:0-9@1');
+  await ev(`LOOK.song.scPer=1;scoreRebuild();await W(400);return 1`);
+  // 띠를 끈 곡: 조각마다 한 줄, 파트를 넘지 않음
+  const off9=await ev(`const r=S9.result;r.score.off=1;const o=scorePack(r,FMT,true).map(x=>x.label+':'+x.lines.join('/'));delete r.score.off;return o`);
+  is(`띠를 끈 곡도 파트를 넘지 않음 (${off9.join(' | ')})`,off9.every(t=>!/^1절.*할렐루야/.test(t)&&!/^후렴.*예수님/.test(t))&&off9.some(t=>t.startsWith('후렴:할렐루야')));
+  // 가사 고치기: 후렴 첫 장 한 글자(높이리→높이네) → 같은 조각 · 띠 글자도 바뀜 / 음절 넣기 → 경고 → 고친 가사로 채우기
+  const ed9=await ev(`const r=S9.result,keep=JSON.stringify(r.sections),Rk=JSON.stringify(r.score.st[2].rows[0]);r.sections[1].slides[0][0]='할렐루야 영원토록 주를 높이네';r.sections[3].slides[0][0]='할렐루야 영원토록 주를 높이네';scoreRebuild(r);await W(300);
+    const g=${G9},s=g.items[2],a={l:s.lines.join('/'),p:scoreRowsOf(s).map(e=>e.s+':'+e.j0+'-'+e.j1).join(','),bad:scBad(s)};
+    const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const seen=[];const x=cv.getContext('2d'),f0=x.fillText.bind(x);x.fillText=function(t,...q){if(parseFloat(this.font.match(/([0-9.]+)px/)[1])<60&&t.length===1)seen.push(t);return f0(t,...q);};drawScreen(cv,s,g.songIdx||0);a.said=seen.join('');
+    r.sections[1].slides[0][0]='할렐루야 영원히 영원토록 주를 높이네';scoreRebuild(r);await W(300);const g2=${G9},s2=g2.items[2];a.l2=s2.lines.join('/');a.bad2=scBad(s2);
+    scoreEdit(s2);await W(300);const b=[...document.querySelectorAll('#scDlgList [data-fill]')];a.fills=b.length;if(b[0])b[0].click();await W(200);$('scDlg').close();const g3=${G9};a.bad3=scBad(g3.items[2]);
+    r.sections=JSON.parse(keep);Object.assign(r.score.st[2].rows[0],JSON.parse(Rk));scChanged();scoreRebuild(r);await W(300);return a`);
+  is(`후렴 한 글자 고치기: 같은 조각 · 경고 없음 · 띠 글자 고침 (${JSON.stringify(ed9)})`,ed9.p==='1:15-19,2:0-17'&&!ed9.bad&&ed9.said.replace(/파트 ?시험 ?찬양$/,'').replace(/\s/g,'')==='할렐루야영원토록주를높이네주의사랑노래하리');
+  is(`후렴에 음절 넣기: 장 그대로 · 경고 → 고친 가사로 채우면 경고 사라짐`,ed9.l2.startsWith('할렐루야/영원히 영원토록')&&ed9.bad2&&ed9.fills===1&&!ed9.bad3,JSON.stringify(ed9));
+  is('파트 시험 뒤 콘솔 오류 없음',!errs.length,errs.join(' | '));
   // 8. 송출 준비·내려받기 그림에도 띠 (그리기 함수 하나)
   is('송출 전 준비가 띠 그림까지 기다림',await ev(`return drawReady.toString().includes('scoreReady')`));
   is('콘솔 오류 없음',!errs.length,errs.join(' | '));
