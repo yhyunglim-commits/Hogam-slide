@@ -272,7 +272,7 @@ label.fl{display:block;}
 .gut button.on{background:#e0a000;box-shadow:0 0 0 2px #fff,0 0 0 3px #e0a000}
 .fixbar{z-index:4;background:var(--surface);border:1px solid var(--warn-line);border-left:3px solid var(--warn);padding:10px 12px;margin-bottom:10px;box-shadow:0 6px 18px rgba(16,24,40,.08)}
 .fixbar .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.fixbar .fxx{position:absolute;top:6px;right:6px;width:30px;height:30px;padding:0}.fixbar:has(.fxx) .top{padding-right:32px;flex-wrap:nowrap}.fixbar:has(.fxx) .top .hint{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fixbar:has(.fxx) .top>*{flex-shrink:0}.fixbar:has(.fxx) .top>.hint{flex-shrink:1}
+.fixbar .fxx{position:absolute;top:6px;right:6px;width:30px;height:30px;padding:0}.fixbar:has(.fxx) .top{padding-right:32px;flex-wrap:nowrap}.fixbar:has(.fxx) .top .hint{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fixbar:has(.fxx) .top>*{flex-shrink:0}.fixbar:has(.fxx) .top>.hint{flex-shrink:1}.fixbar:has(.fxx) .top>.fxw{flex-shrink:1;min-width:0} /* 좁은 칸에선 줄을 바꿔요, 닫기(×)와 안 겹치게 (12-15 호감) */
 .fixbar .cnt{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
 .fixbar .ty{font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;background:var(--warn-soft);color:var(--warn)}
 .fixbar .ty.lint{background:var(--sunken);color:var(--text2)}
@@ -5845,7 +5845,7 @@ function renderFixbar(scroll){
   if(fxHide){bar.className='fixbar hidden';hotIssue=-1;paintHL();return;}
   const fxX='<button class="btn sm ghost ibtn fxx" id="fxX" aria-label="닫기 (검사는 계속돼요)" title="닫기 · 검사는 계속돼요"><i class="ph ph-x" aria-hidden="true"></i></button>';
   const onX=()=>$('fxX')?.addEventListener('click',()=>{fxHide=true;renderFixbar(false);if(checkMsg==='working')toast('검사는 계속하고 있어요. 끝나면 알려 드릴게요',3000);});
-  if(checkMsg==='working'){bar.className='fixbar';bar.innerHTML='<div class="top"><span class="spin" style="color:var(--wine)"></span><span>한 줄씩 읽고, 찾은 곳을 한 번 더 확인하고 있어요…</span><span style="flex:1"></span>'+fxX+'</div>';onX();hotIssue=-1;paintHL();return;}
+  if(checkMsg==='working'){bar.className='fixbar';bar.innerHTML='<div class="top"><span class="spin" style="color:var(--wine)"></span><span class="fxw">한 줄씩 읽고, 찾은 곳을 한 번 더 확인하고 있어요…</span><span style="flex:1"></span>'+fxX+'</div>';onX();hotIssue=-1;paintHL();return;}
   if(!issues.length&&!checkMsg){bar.className='fixbar hidden';hotIssue=-1;paintHL();return;}
   const open=openIssues();
   if(!open.length){

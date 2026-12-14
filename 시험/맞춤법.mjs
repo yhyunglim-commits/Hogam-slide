@@ -34,6 +34,8 @@ try{
     const ta=$('outText');ta.value='만복의 근원 하나님이\\n온 백성 찬송 드리고';ta.dispatchEvent(new Event('input',{bubbles:true}));setPage('song');await new Promise(r=>setTimeout(r,300));$('checkBtn').click();await new Promise(r=>setTimeout(r,300))`);
   is('검사 중 창에 X 단추',await ev(`return ${vis('fixbar')}&&${vis('fxX')}&&$('fixbar').textContent.includes('확인하고 있어요')`));
   await shot('1-working.png');
+  if(process.env.SHOT){await ev(`$('fixbar').style.width='330px';return 1`);await shot('1b-working-narrow.png');await ev(`$('fixbar').style.width='';return 1`);}
+  is('검사 중 글: 좁은 칸에서도 줄을 바꿔 X와 안 겹치고 상자 안 (12-15)',await ev(`const b=$('fixbar');b.style.width='330px';const t=[...b.querySelectorAll('.top>span')].find(e=>e.textContent.includes('확인하고 있어요')),r=document.createRange();r.selectNodeContents(t);const q=[...r.getClientRects()],x=$('fxX').getBoundingClientRect(),B=b.getBoundingClientRect();const ok=q.length>1&&q.every(c=>c.right<=x.left+1&&c.right<=B.right);b.style.width='';return ok`));
   await ev(`$('fxX').click();await new Promise(r=>setTimeout(r,200))`);
   is('X를 누르면 창만 닫히고 검사는 계속 (단추는 도는 중)',await ev(`return !${vis('fixbar')}&&$('checkBtn').disabled&&checkMsg==='working'&&$('toast').textContent.includes('계속')`));
   await ev(`GO();await new Promise(r=>setTimeout(r,400))`);
