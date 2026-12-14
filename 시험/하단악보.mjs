@@ -367,6 +367,14 @@ try{
     results=[r];const n=scoreRepair();const o={n,a:r.score.st[0].rows[0].syl.join(''),c:r.score.st[0].rows[0].cells.length,b:r.score.st[2].rows[0].syl.join('')};results=keep;return o`);
   is(`다음 줄 첫머리가 붙은 줄만 되살림 (${JSON.stringify(rp11)})`,rp11.n===1&&rp11.a==='우리위해사신'&&rp11.c===6&&rp11.b==='주님만이소망');
   // 8. 송출 준비·내려받기 그림에도 띠 (그리기 함수 하나)
+  // 곡 카드 안내(보관함에 가사가 이미 있어요)가 그림 옆 좁은 칸에서 넘치던 것 (12-15 호감): 카드 너비로 그림 아래, 단추도 상자 안
+  for(const th of [0,1]){const r=await ev(`setPage('song');await W(300);const s=songs[0];if(${th}&&s.mode==='lib'){const c=document.createElement('canvas');c.width=300;c.height=400;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,300,400);s.thumb0=s.thumb;s.thumb=c.toDataURL();}window.LIB0=LIB[s.title];LIB[s.title]=LIB[s.title]||{title:s.title,sections:[]};s.libClash=s.title;s.notes=['파트 표시가 없어 한 절로 묶음'];s.status='done';renderSongs();await W(200);
+     const li=document.querySelector('#setlist li.song'),n=li.querySelector('.notes.clash'),q=e=>e.getBoundingClientRect(),L=q(li),N=q(n),cv=q(li.querySelector('.cover')),ok=[];
+     ok.push(N.width>L.width*.8,N.top>=cv.bottom-1,[...n.querySelectorAll('button')].every(b=>{const B=q(b);return B.left>=N.left-1&&B.right<=N.right+1&&B.bottom<=N.bottom+1;}),[...li.querySelectorAll('.notes')].every(e=>q(e).right<=L.right+1));
+     return JSON.stringify(ok)`);
+   if(SHOT)await shot('곡카드-안내'+th+'.png');
+   await ev(`const s=songs[0];if('thumb0' in s){s.thumb=s.thumb0;delete s.thumb0;}if(LIB0===undefined)delete LIB[s.title];delete s.libClash;s.notes=[];renderSongs();return 1`);
+   is(`곡 카드 안내${th?' (그림 있는 카드)':''}: 카드 너비로 그림 아래 · 단추가 상자 안 (${r})`,r==='[true,true,true,true]');}
   is('송출 전 준비가 띠 그림까지 기다림',await ev(`return drawReady.toString().includes('scoreReady')`));
   is('콘솔 오류 없음',!errs.length,errs.join(' | '));
 }catch(e){bad++;console.log('실패 (멈춤)',e.message);}

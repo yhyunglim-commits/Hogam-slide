@@ -218,7 +218,7 @@ label.fl{display:block;}
 .banner.clash{font-weight:500;}
 .banner.clash .row{display:flex;flex-wrap:wrap;gap:6px}
 .notes.clash p{margin:2px 0 8px}
-.notes.clash .row{display:flex;flex-wrap:wrap;gap:6px}
+.notes.clash .row{display:flex;flex-wrap:wrap;gap:6px}.song>.notes{grid-column:1/-1;margin-top:0}.notes .btn{max-width:100%;white-space:normal;height:auto;min-height:28px} /* 곡 카드 안내는 그림 아래 카드 너비로 (12-15 호감: 좁은 칸에서 넘침) */
 
 /* ---------- word ---------- */
 .wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
@@ -4811,9 +4811,9 @@ function renderSongs(){
         <label class="addpg"><input type="file" accept="image/*,application/pdf" multiple hidden data-add>+ 다음 쪽</label></div>`
       :s.mode==='text'?`<textarea rows="4" placeholder="가사를 붙여 넣으세요. 줄바꿈은 대충이어도 괜찮아요.">${esc(s.text)}</textarea>`:''}
       ${s.msg?`<div class="msg">${esc(s.msg)}</div>`:''}
+      </div>
       ${s.libClash&&s.result&&LIB[s.libClash]?`<div class="notes clash"><b>팀 찬양 보관함에 ‘${esc(s.libClash)}’ 가사가 이미 있어요</b><p>새로 읽은 가사는 이번 예배에만 쓰고, 보관함은 그대로 뒀어요.</p><span class="row"><button class="btn sm" data-a="useLib">보관함 가사 쓰기</button><button class="btn sm ghost" data-a="overLib">보관함을 새 가사로 바꾸기</button></span></div>`:''}
       ${s.status==='done'&&s.notes&&s.notes.length?`<div class="notes"><b>확인해 주세요</b><ol>${s.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></div>`:''}
-      </div>
       <div class="acts">
         ${s.mode!=='lib'&&(s.status==='err'||s.status==='done')?`<button class="btn sm ${s.status==='err'?'pri':'ghost'}" data-a="retry">${s.status==='err'?'다시 시도':'다시 읽기'}</button>`:''}
         ${i>0&&s.mode==='score'&&songs[i-1].mode==='score'?'<button class="btn sm ghost" data-a="merge" title="이 악보를 앞 곡의 다음 쪽으로 붙여요">앞 곡에 합치기</button>':''}
