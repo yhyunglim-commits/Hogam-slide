@@ -5675,8 +5675,9 @@ function setRole(c,v){const k=roleK(c);if(!k)return;v=String(v||'').trim().slice
 function roleMenu(a,c){document.querySelector('.rolemenu')?.remove();const cur=SROLE[roleK(c)]||'',m=document.createElement('div');m.className='rolemenu';m.setAttribute('role','menu');
   m.innerHTML=ROLES.map(r=>`<button type="button" role="menuitemradio" aria-checked="${(cur||'찬양')===r}" data-v="${r}">${r==='찬양'?'찬양 (번호만)':r}</button>`).join('')+`<label class="rmown"><input type="text" maxlength="12" placeholder="직접 쓰기 (예: 경배찬양)" value="${ROLES.includes(cur)?'':esc(cur)}" aria-label="구분 직접 쓰기"></label>`;
   document.body.appendChild(m);const r=a.getBoundingClientRect();m.style.left=Math.min(innerWidth-m.offsetWidth-8,r.left)+'px';m.style.top=(r.bottom+6)+'px';
-  const close=()=>{m.remove();removeEventListener('pointerdown',out,true);removeEventListener('keydown',esc_,true);},out=e=>{if(!m.contains(e.target))close();},esc_=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();a.focus();}};
-  setTimeout(()=>{addEventListener('pointerdown',out,true);addEventListener('keydown',esc_,true);},0);
+  const close=()=>{m.remove();removeEventListener('pointerdown',out,true);removeEventListener('scroll',out,true);removeEventListener('keydown',esc_,true);},out=e=>{if(!(e.target instanceof Node&&m.contains(e.target)))close();}, // 스크롤해도 닫아요 (12-14, 도형 창과 같은 까닭)
+    esc_=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();a.focus();}};
+  setTimeout(()=>{addEventListener('pointerdown',out,true);addEventListener('scroll',out,true);addEventListener('keydown',esc_,true);},0);
   m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{close();setRole(c,b.dataset.v);});
   const inp=m.querySelector('input');inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=inp.value;close();setRole(c,v);}};
   (m.querySelector('[aria-checked=true]')||m.querySelector('button')).focus();}
@@ -6246,8 +6247,9 @@ function objNew(sc,t,kind){const z=Math.max(0,...objsOf(sc).map(q=>q.z||0))+1,sq
 function shapePop(btn,pick){document.querySelector('.tp-pop')?.remove();const p=document.createElement('div');p.className='tp-pop';p.setAttribute('role','menu');p.setAttribute('aria-label','도형 고르기');
   p.innerHTML=SHAPES.map(([k,n,d])=>`<button type="button" role="menuitem" data-k="${k}" data-tip="${n}" aria-label="${n}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}" fill="${k==='line'?'none':'currentColor'}" stroke="currentColor" stroke-width="${k==='line'?2:0}" stroke-linecap="round"/></svg></button>`).join('');
   document.body.appendChild(p);const r=btn.getBoundingClientRect(),b=p.getBoundingClientRect();p.style.left=Math.max(8,Math.min(innerWidth-b.width-8,r.left+r.width/2-b.width/2))+'px';p.style.top=(r.top-b.height-8>8?r.top-b.height-8:r.bottom+8)+'px';
-  const off=e=>{if(!p.contains(e.target)&&e.target!==btn){p.remove();removeEventListener('pointerdown',off,true);}};setTimeout(()=>addEventListener('pointerdown',off,true),0);
-  p.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{p.remove();removeEventListener('pointerdown',off,true);pick(b.dataset.k);});p.querySelector('button').focus();
+  // 스크롤해도 닫아요: 화면에 고정된 창이라 단추가 스크롤로 사라져도 남아 머리줄 위에 떠 있던 것 (12-14)
+  const off=e=>{if(!(e.target instanceof Node&&p.contains(e.target))&&e.target!==btn){p.remove();removeEventListener('pointerdown',off,true);removeEventListener('scroll',off,true);}};setTimeout(()=>{addEventListener('pointerdown',off,true);addEventListener('scroll',off,true);},0);
+  p.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{p.remove();removeEventListener('pointerdown',off,true);removeEventListener('scroll',off,true);pick(b.dataset.k);});p.querySelector('button').focus();
   p.onkeydown=e=>{if(e.key==='Escape'){p.remove();btn.focus();}};}
 // '삽입' 묶음 (다른 묶음처럼 제목을 붙여요)
 function insSec(row){const s=document.createElement('div');s.className='rg tp-ins';s.dataset.k='ins';s.innerHTML='<div class="rgh"><i class="ph ph-plus-square" aria-hidden="true"></i><span>삽입</span></div>';s.appendChild(row);return s;}
@@ -8875,6 +8877,21 @@ function editTextOf(k,sc){if(k.startsWith('o:')){const o=objsOf(sc).find(q=>'o:'
 return(sc.lines||[]).join('\n');}
 // 크게 보기: 누른 글자 위에 같은 글꼴·크기·색의 입력칸을 겹쳐서, 그 자리에서 고쳐요 (고치는 동안 캔버스에선 그 글자만 빼고 그려요)
 let sbEditK=null;
+// 고치는 칸은 화면에 떠서 슬라이드를 따라가요. 스크롤로 그 슬라이드가 머리줄·탭 띠·아래 막대·목록 밖에 가려지면 칸도 그만큼만 보여요 (12-14 호감: '미리보기' 머리줄 위로 칸이 올라옴)
+// 가리는 것 = 슬라이드를 품은 스크롤 상자의 바깥 + 화면에 붙은 막대(sticky·fixed). 눌림이 통과되는 투명 막대도 잡도록 자리로 재요. 이름 목록이 없어 새 막대가 생겨도 따로 챙길 게 없어요
+let FCL=null;
+function pinnedEls(){if(FCL&&performance.now()-FCL.t<16)return FCL.l; // 스크롤하며 막대로 바뀌는 것(찬양 칩 띠)이 있어 한 화면 그리는 동안만 써요. 2800개쯤 훑는 데 5ms
+  const l=[];for(const e of document.body.querySelectorAll('*')){const p=getComputedStyle(e).position;if(p==='sticky'||p==='fixed')l.push(e);}FCL={l,t:performance.now()};return l;}
+function floatClip(el,cv){const r=cv.getBoundingClientRect();let top=Math.max(0,r.top),bot=Math.min(innerHeight,r.bottom);
+  for(let p=cv.parentElement;p&&p!==document.body;p=p.parentElement){const cs=getComputedStyle(p);if(cs.overflowY!=='visible'){const q=p.getBoundingClientRect();top=Math.max(top,q.top);bot=Math.min(bot,q.bottom);}}
+  for(const e of pinnedEls()){if(e.contains(cv)||e.contains(el)||el.contains(e)||e.closest('.edfr,#toast'))continue;const q=e.getBoundingClientRect();
+    if(q.width<1||q.height<1||q.right<=r.left||q.left>=r.right||q.bottom<=top||q.top>=bot||q.top<=0&&q.bottom>=innerHeight)continue; // 화면 전체를 덮는 투명 층은 막대가 아니에요
+    const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity===0)continue;
+    if(q.top<=top+1)top=Math.max(top,q.bottom);else if(q.bottom>=bot-1)bot=Math.min(bot,q.top);}
+  if(bot<=top){el.style.clipPath='inset(0 0 100% 0)';return;}
+  const cT=top>r.top+.5,cB=bot<r.bottom-.5;if(!cT&&!cB){el.style.clipPath='';return;}
+  const q=el.getBoundingClientRect(),T=cT?(top-q.top)+'px':'-40px',B=cB?(bot-q.top)+'px':'calc(100% + 40px)';
+  el.style.clipPath=`polygon(-40px ${T},calc(100% + 40px) ${T},calc(100% + 40px) ${B},-40px ${B})`;}
 let inC=null;
 function startInline(k){const big=$('slidebox').classList.contains('on'),o=big?edOf(bigCv):edCtx();if(!o||!o.lay||!edEditable(o.cv,k))return;const sc=o.sc,cv=o.cv;ED={big,k:shotKey(sc),keys:[k]};let lay=o.lay;
   const b=cv.getBoundingClientRect(),z=b.width/cv.width,W=cv.width,ta=$('sbInl');
@@ -8887,7 +8904,7 @@ function startInline(k){const big=$('slidebox').classList.contains('on'),o=big?e
   else{const Lq={...LOOK.quote,...(SLIDE_OV[sc.ovKey]||{})},cs=W*(Lq.capSize||2.5)/100;const b2=Lq.quoteStyle==='box2';st=k==='cap'?{x:r.x,y:r.y,w:b2?W*.79:W*.87,font:`${lookW(Lq)} ${cs*z}px "${Lq.font}", "Noto Sans KR", serif`,lh:cs*(Lq.capLineH||1.6)*z,sp:cs*(Lq.spacing||0)/100*z,color:b2?inkOn(Lq.capMain):Lq.capColor||'#fff',al:'left'}
     :{x:r.x,y:r.y,w:Math.max(r.w,W*.3),font:`${r.st.w} ${r.st.fs*z}px "${r.st.family}", "Noto Sans KR", sans-serif`,lh:r.h*z,sp:r.st.sp*z,color:r.st.color,al:k==='capright'?'right':'left'};if(k==='capright')st.x=r.x+r.w-st.w;}
   if(t&&richOK(sc,k,t)){const c0=String(st.color).replace('#','');richStart({k,sc,cv,z,st,t,one,dark:c0.length>=6&&parseInt(c0.slice(0,2),16)*.3+parseInt(c0.slice(2,4),16)*.59+parseInt(c0.slice(4,6),16)*.11<128});return;} // 꾸민 모양 그대로 칸
-  ta._at=()=>{const c=inC&&inC.big?bigCv:edCv();if(!c)return;const q=c.getBoundingClientRect();ta.style.left=q.left+st.x*z+'px';ta.style.top=q.top+st.y*z+'px';};ta._at();Object.assign(ta.style,{width:(st.w*z)+'px',font:st.font,lineHeight:st.lh+'px',letterSpacing:st.sp+'px',color:st.color,textAlign:st.al,textShadow:st.sh?'0 2px 6px rgba(0,0,0,.35)':'none'});
+  ta._at=()=>{const c=inC&&inC.big?bigCv:edCv();if(!c)return;const q=c.getBoundingClientRect();ta.style.left=q.left+st.x*z+'px';ta.style.top=q.top+st.y*z+'px';floatClip(ta,c);};ta._at();Object.assign(ta.style,{width:(st.w*z)+'px',font:st.font,lineHeight:st.lh+'px',letterSpacing:st.sp+'px',color:st.color,textAlign:st.al,textShadow:st.sh?'0 2px 6px rgba(0,0,0,.35)':'none'});
   const c=String(st.color).replace('#','');ta.classList.toggle('dark',c.length>=6&&parseInt(c.slice(0,2),16)*.3+parseInt(c.slice(2,4),16)*.59+parseInt(c.slice(4,6),16)*.11<128);
   // 화면에 그려진 줄 그대로 넣어요 (누르기만 해도 줄이 달라지지 않게)
   const wrapK=k==='body'||k==='lyrics',fitL=l=>l.trim()?wrapTo([l],`${t.weight} ${t.size}px ${t.css}`,t.sp,t.boxW,k==='body'?wLim(sc.ref||'',sc.ed==='quote'?'q':'w'):0,true):[l];
@@ -8912,7 +8929,8 @@ function sbLiveWrite(v){const S=sbLive;if(!S)return;const word=S.sc.type!=='song
   src.forEach((x,i)=>{if(x)nl.push(x);else if(word&&nl.length&&nl[nl.length-1]&&FMT.songGap>1){const nx=src.slice(i).find(Boolean);if(nx&&!(LL.verseGap&&/^\d{1,3} /.test(nx)))nl.push('');}});
   if(!nl.length)return;S.shown=v;if(S.em)nl[nl.length-1]+=FMT.endMark;sbLivePut(nl);}
 function sbRefresh(){const key=((sbList[sbI]||{}).s||{}).ovKey;sbList=songGroups().flatMap(g=>g.items.map(s=>({s,si:g.songIdx||0})));const j=sbList.findIndex(x=>x.s.ovKey===key);if(j>=0)sbI=j;sbI=Math.max(0,Math.min(sbI,sbList.length-1));drawSlide();if($('slidebox').classList.contains('on')&&lookSlideKey&&sbList[sbI]&&sbList[sbI].s.ovKey!==lookSlideKey)syncLookToSlide();}
-['scroll','resize'].forEach(ev=>addEventListener(ev,()=>{const ta=$('sbInl');if(!ta.hidden&&ta._at)ta._at();if(RICH)RICH.at();},true));
+{let t=0;const at=()=>{const ta=$('sbInl');if(!ta.hidden&&ta._at)ta._at();if(RICH)RICH.at();}; // 스크롤이 멈춘 뒤 한 번 더: 스크롤에 맞춰 막대로 바뀌는 띠는 그다음에 자리를 잡아요
+  ['scroll','resize'].forEach(ev=>addEventListener(ev,()=>{at();clearTimeout(t);t=setTimeout(at,120);},true));}
 function endInline(save){if(RICH){richEnd(save);return;}const ta=$('sbInl');if(ta.hidden)return;ta.hidden=true;const k=sbEditK,C=inC;sbEditK=null;clearTimeout(sbLiveT);clearTimeout(sbFitT);
   if(sbLive){if(save){if(ta.value!==sbLive.shown)sbLiveWrite(ta.value);}else if(sbLive.block!==sbLive.first)sbLivePut(sbLive.first);if(save)noteText({ta:sbLive.ta.id,at:sbLive.at,b:sbLive.first,a:sbLive.block});sbLive=null;inAfter(C);return;}
   if(save&&ta.value!==ta.dataset.orig)saveTextEdit(k,ta.value);else inAfter(C,true);}
@@ -9041,7 +9059,7 @@ function richStart(o){const{k,sc,cv,z,st,t,one,dark}=o,b=rbox(),ov=SLIDE_OV[sc.o
   RICH={k,sc,cv,z,t,W:cv.width,one,lh:t.lh*z,st,text0:text,m0:JSON.stringify(m),hist:[],fut:[],sel:null,fitL,ime:false};
   Object.assign(b.style,{whiteSpace:one?'pre':'pre-wrap',width:st.w*z+2+'px',textAlign:st.al==='justify'?'left':st.al,lineHeight:RICH.lh+'px',textShadow:'none'});b.classList.toggle('dark',!!dark);
   sbLive=SBLIVE.includes(k)&&sc.type!=='info'?sbLiveStart(sc):null;if(sbLive)sbLive.shown=text; // 찬양 가사·말씀 본문: 쓰는 동안 왼쪽 글 칸에 바로 (원래 칸과 같은 길, 2026-11-29)
-  richRender(m);b.hidden=false;RICH.at=()=>{const c=inC&&inC.big?bigCv:edCv();if(!c)return;const q=c.getBoundingClientRect();b.style.left=q.left+st.x*z+'px';b.style.top=q.top+st.y*z+'px';};RICH.at();
+  richRender(m);b.hidden=false;RICH.at=()=>{const c=inC&&inC.big?bigCv:edCv();if(!c)return;const q=c.getBoundingClientRect();b.style.left=q.left+st.x*z+'px';b.style.top=q.top+st.y*z+'px';floatClip(b,c);};RICH.at();
   b.focus();richSetSel([m.length,m.length]);RICH.hist.push(RICH.m0);}
 // 끝내기: save면 글과 꾸민 기록을 저장. ui=false면 오른쪽 도구를 다시 그리지 않아요(누르던 단추가 사라지지 않게)
 function richEnd(save,ui=true){const R=RICH;if(!R)return;clearTimeout(sbFitT);let m=null;try{m=richRead();}catch(e){}RICH=null;const b=rbox();b.hidden=true;b.textContent='';sbEditK=null;const C=inC,k=R.k;if(lookRun&&lookRun.rich)lookRun=null;
