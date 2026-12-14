@@ -182,6 +182,7 @@ try{
    await dbl([R.x+R.w/2,y]);await z(300);await drag([R.x+3,y],[R.x+R.w*.33,y]);await z(200);
    const sel=await ev(`if(RICH)return RICH.sel?richRead().slice(RICH.sel[0],RICH.sel[1]).map(x=>x.c).join(''):'';const t=$('sbInl');return t.hidden?'':t.value.slice(t.selectionStart,t.selectionEnd)`);
    const B=JSON.parse(await ev(`const b=document.querySelector('#lookCtl .tp-run')&&document.querySelector('#lookCtl .tp-sty button');if(!b)return 'null';const r=b.getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+r.height/2])`));if(B)await click(B);await z(400);const still=await ev(`return !!RICH&&!$('sbRich').hidden&&!!RICH.sel`);await ev(`endInline(true);await W(300);return 1`);
+   if(!(B&&still&&sel==='부회장'))console.log('  ',JSON.stringify({B,still,sel,cp:await ev(`return $('sbRich').style.clipPath+'|'+$('sbInl').style.clipPath`)}));
    is('고치기 칸에서 고른 글자만 B: 칸이 열린 채 그 글자에만 먹고 항목 전체는 그대로',!!B&&still&&sel==='부회장'&&await ev(`const sc=edOf(bigCv).sc,r=runParse((SLIDE_OV[sc.ovKey]||{}).runs).find(q=>q.k==='inotice'&&q.t==='부회장');const ok=!!r&&r.s.weight>=600&&JSON.stringify([LOOK.info.weight2,SLIDE_OV[sc.ovKey]?.weight2])===W0;INFO.find(o=>o.id==='a2').body='대표기도\\n홍길동 장로';closeSlide();return ok`));}
   // 꾸민 모양 그대로 고치기 칸 (파워포인트처럼 1단계 · 순서 슬라이드, 2026-11-28): 열어도 화면과 같은 크기·줄 · 고치는 중에 꾸며도 칸이 안 닫힘
   {const set=`await prep0('info:a2');INFO.find(o=>o.id==='a2').body='특별기도1 나라와 민족을 위하여\\n부회장 석은옥 목사';const sc=edOf(bigCv).sc;SLIDE_OV[sc.ovKey]={runs:JSON.stringify([{k:'ihead',t:'나라와 민족을 위하여',n:0,s:{size:4.2}},{k:'inotice',t:'석은옥 목사',n:0,s:{weight:800}}])};drawSlide();await W(400);return 1`;
@@ -418,6 +419,35 @@ try{
      LOOK.info.k_ad_lay='photo';renderInfoEd();R.머리글=!!B.querySelector('[data-f=band]');LOOK.info.style='cap';renderInfoEd();R.자막=!B.querySelector('[data-f=band]');LOOK.info.style='full';LOOK.info.k_ad_lay='box';
      INFO=INFO.filter(x=>x.id!=='ad7'&&x.id!=='ad6');infoSel=0;renderInfoAll();setPage('slides');if(window.rs)await rs();return JSON.stringify(R)`);
    const o=JSON.parse(r),ok=Object.values(o).every(v=>v===true);if(!ok)console.log('  ',r);is('광고 입력칸: 항목마다 한 칸 · 첫 줄 굵게 · ↑ ↓ × · 더하기 · 작은 머리글은 글+사진에서만',ok);}
+  // 광고 붙여 넣기 (12-15 호감 2번): 번호 달린 소식을 한 번에 붙여 넣으면 번호마다 한 항목(한 장) · 번호는 떼고 항목 머리 '없음'이면 1. 로 · 되돌리기
+  {const r=await ev(`const R={},J=x=>JSON.stringify(x),sp=t=>{const v=adSplit(t);return v&&J(v);};
+     R.점=sp('[교회 소식]\\n1. 추수감사 바자회\\n예배 후 교육관\\n2) 성경 통독반\\n(3) 새가족 환영\\n')===J({items:['추수감사 바자회\\n예배 후 교육관','성경 통독반','새가족 환영'],mark:'num'});
+     R.동그라미=sp('①첫 소식\\n② 둘째\\n③셋째')===J({items:['첫 소식','둘째','셋째'],mark:'circ'});
+     R.줄표=sp('1- 하나\\n2 - 둘')===J({items:['하나','둘'],mark:'num'});
+     R.빈줄=sp('가 소식\\n내용\\n\\n나 소식\\n  \\n다 소식')===J({items:['가 소식\\n내용','나 소식','다 소식'],mark:''});
+     R.안나눔=adSplit('한 줄 글')===null&&adSplit('12. 15(주일) 예배\\n시간 10:30')===null&&adSplit('1.5배 빠르게\\n2.0 판')===null&&adSplit('1. 하나뿐\\n그다음 줄')===null;
+     R.안빈줄=sp('1. 바자회\\n\\n시간: 오후\\n2. 통독')===J({items:['바자회\\n\\n시간: 오후','통독'],mark:'num'});
+     R.긴머리말=adSplit('이번 주 소식을 알려 드립니다. 꼭 읽어 주세요 여러분 감사합니다\\n1. 하나\\n2. 둘').items.length===3;
+     const mk0=LOOK.info.k_ad_mark;LOOK.info.k_ad_mark='';
+     INFO.push({id:'ad9',k:'ad',title:'교회 소식',body:'',fbOn:1});setPage('info');infoSel=INFO.findIndex(x=>x.id==='ad9');renderInfoAll();await W(200);
+     const B=$('infoEd'),o=INFO[infoSel],n=()=>B.querySelectorAll('[data-ab]').length,S=()=>slideItems().filter(s=>s.iid==='ad9').length,
+       paste=(el,t)=>{const dt=new DataTransfer();dt.setData('text/plain',t);const e=new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true});el.focus();el.dispatchEvent(e);return e.defaultPrevented;};
+     R.안내=/번호 달린 소식을 한 번에 붙여 넣으면/.test(B.textContent);
+     const txt=['교회 소식','1. 추수감사 바자회','예배 후 교육관','2. 성경 통독반','3. 새가족 환영','4. 찬양대 모집','5. 주차 안내','6. 구역 예배','7. 다음 주 성찬'].join('\\n');
+     R.막음=paste(B.querySelector('[data-ab="0"]'),txt);await W(250);
+     R.일곱=n()===7&&infoParas(o.body).length===7&&B.querySelector('[data-ab="0"]').value==='추수감사 바자회\\n예배 후 교육관'&&B.querySelector('[data-ab="6"]').value==='다음 주 성찬'&&J(o.fb)===J([1,1,1,1,1,1,1]);
+     R.장=S()===7;R.머리=LOOK.info.k_ad_mark==='num'&&B.querySelector('[data-amk="num"]').getAttribute('aria-checked')==='true';
+     R.알림=/7개 항목으로 나눴어요/.test($('toast').textContent);
+     $('toast').querySelector('.tundo').click();await W(250);R.되돌림=o.body===''&&LOOK.info.k_ad_mark===''&&n()===1;
+     o.body='첫 소식';renderInfoEd();await W(100);LOOK.info.k_ad_mark='dot';
+     const t0=B.querySelector('[data-ab="0"]');t0.setSelectionRange(3,3);paste(t0,'1) 둘\\n2) 셋');await W(250);
+     R.뒤에=J(infoParas(o.body))===J(['첫 소식','둘','셋'])&&LOOK.info.k_ad_mark==='dot';
+     R.그냥=paste(B.querySelector('[data-ab="1"]'),'한 줄만')===false;
+     LOOK.info.k_ad_mark=mk0;INFO=INFO.filter(x=>x.id!=='ad9');infoSel=0;renderInfoAll();setPage('slides');if(window.rs)await rs();return J(R)`);
+   const o=JSON.parse(r),ok=Object.values(o).every(v=>v===true)&&Object.keys(o).length===16;if(!ok)console.log('  ',r);is('광고 붙여 넣기: 번호 1. 1) (1) ① 1- · 빈 줄 · 번호마다 한 항목 · 머리 없음이면 1. · 되돌리기 · 글 있는 칸이면 뒤에',ok);}
+  if(SHOT){await ev(`INFO.push({id:'adS',k:'ad',title:'교회 소식',body:'',fbOn:1});setPage('info');infoSel=INFO.findIndex(x=>x.id==='adS');renderInfoAll();await W(300);const el=$('infoEd').querySelector('[data-ab="0"]'),dt=new DataTransfer();
+      dt.setData('text/plain',['[교회 소식]','1. 추수감사 바자회','예배 후 교육관에서 열려요','2. 성경 통독반 모집','3. 새가족 환영회','4. 찬양대 모집','5. 주차 안내'].join('\\n'));el.focus();el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}));await W(500);return 1`);
+    await shot('광고-붙여넣기.png',S);await ev(`INFO=INFO.filter(x=>x.id!=='adS');LOOK.info.k_ad_mark='';infoSel=0;renderInfoAll();setPage('slides');await W(200);return 1`);}
   // 광고 항목 칸 (2026-12-04 호감): 칸 안 빈 줄 · 글자를 고르면 그 장의 '고른 글자만' · 칸을 누르면 미리보기가 그 장으로 · 고백문 둘째 문단도
   {const r=await ev(`const long=Array.from({length:14},(_,i)=>'넘어가는 줄 '+(i+1)+'번째 글입니다').join('\\n');
      INFO.push({id:'ad8',k:'ad',title:'교회 소식',body:'첫 소식\\n내용\\n\\n둘째',fb:[1,1],fbOn:1},{id:'tx8',k:'text',title:'고백문',body:'가나다 하나\\n\\n라마바 둘'});setPage('info');infoSel=INFO.findIndex(x=>x.id==='ad8');renderInfoAll();await W(300);

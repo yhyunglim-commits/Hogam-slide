@@ -72,8 +72,8 @@ try{
   is('열면 AI가 말을 거는 듯: 처음엔 입력 중 점만 · 말풍선·단추는 아직',g0.wait&&g0.dots&&g0.b1);
   const g1=JSON.parse(await ev(`await W(500);const p=$('hpB1');return JSON.stringify({typing:p.classList.contains('typing')&&!p.hidden,part:p.textContent.length>0&&p.textContent.length<40,n:p.textContent.length,h:p.hidden})`));
   if(!(g1.typing&&g1.part))console.log('  ',JSON.stringify(g1));is('첫 말풍선이 한 글자씩 써짐',g1.typing&&g1.part);
-  const g2=JSON.parse(await ev(`await W(2600);const m=$('hpComp');return JSON.stringify({wait:m.classList.contains('wait'),dots:$('hpDots').hidden,t1:$('hpB1').textContent,t2:$('hpB2').textContent,sug:[...$('hpSug').children].map(b=>b.textContent),zone:$('hpZone').querySelector('b').textContent,op:getComputedStyle($('hpZone')).opacity})`));
-  is('3초 안에 다 나타남: 말풍선 둘 · 제안 단추 넷 · 끌어다 놓는 칸',!g2.wait&&g2.dots&&g2.t1==='안녕하세요! 이번 주 주보나 악보를 주시면 예배 슬라이드를 만들어 드릴게요.'&&g2.t2.startsWith('사진 한 장이면')&&g2.sug.join('|')==='주보 사진 넣기|악보 사진 넣기|찬양 PPT 넣기|콘티 붙여 넣기'&&g2.zone==='여기에 파일을 끌어다 놓아도 돼요'&&g2.op==='1');
+  const g2=JSON.parse(await ev(`await W(2600);const m=$('hpComp');return JSON.stringify({wait:m.classList.contains('wait'),dots:$('hpDots').hidden,t1:$('hpB1').textContent,t2:$('hpB2').textContent,sug:[...$('hpSug').children].map(b=>b.textContent),zone:$('hpZone').textContent.replace(/\s+/g,' ').trim(),op:getComputedStyle($('hpZone')).opacity})`));
+  is('3초 안에 다 나타남: 말풍선 둘 · 점선 넣는 칸 · 아래 글 링크 (콘티 글 · 폰)',!g2.wait&&g2.dots&&g2.t1==='안녕하세요! 이번 주 주보나 악보를 주시면 예배 슬라이드를 만들어 드릴게요.'&&g2.t2.startsWith('사진 한 장이면')&&g2.sug.join('|')==='콘티 글 붙여 넣기|예시 악보로 해 보기|폰으로 찍어 보내기'&&g2.zone==='주보·악보 사진을 여기에 끌어다 놓으세요눌러서 사진 고르기또는 파일 고르기사진·PDF·찬양 PPT · 여러 개를 한 번에 넣어도 돼요'&&g2.op==='1');
   is('써지는 중에 누르면 바로 다 보임',await ev(`closeConti();await W(100);openStart();await W(900);$('hpComp').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await W(50);return !$('hpComp').classList.contains('wait')&&$('hpB2').textContent.startsWith('사진 한 장이면')&&!$('hpB2').hidden&&$('hpDots').hidden`));
   is('움직임 줄이기를 켠 컴퓨터는 처음부터 다 보임',await (async()=>{await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]},S);const r=await ev(`closeConti();await W(100);openStart();await W(80);return !$('hpComp').classList.contains('wait')&&!$('hpB1').hidden&&$('hpB1').textContent.length>30`);await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]},S);return r;})());
   is('넣는 칸이 보이고 옛 세 갈래 카드는 숨음 · 아래 줄 "글 붙여 넣기"는 제안 단추로 옮겨 빠짐',await ev(`$('hpGreet')||hpGreet.fin&&hpGreet.fin();return !$('hpDrop').hidden&&$('hpZone').offsetHeight>30&&$('contiDrop0').offsetHeight===0&&!/글 붙여 넣기/.test($('hpDrop').querySelector('.hpfoot').textContent)`));
@@ -189,8 +189,26 @@ try{
   is('폰 화면은 사진 찍기만 보임',await ev(`return $('sdbox').offsetHeight>0&&$('contibox').offsetHeight===0&&!!$('sdCam').closest('label').offsetHeight`));
   if(SHOT){await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true},S);await z(300);await shot('헬퍼-6-폰.png',S);await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false},S);}
   await ev(`sdCh=null;sdClose();return 1`);
-  is('제안 단추: 악보 사진 넣기로 고르면 주보처럼 생긴 그림도 악보로 들어감 · 고른 뒤 파일 종류 원래대로',await ev(`HP.items=[];hpTray();const p=$('hpPick');const b=$('hpSug').querySelector('[data-hk=score]');const keep=p.click;p.click=()=>{};b.click();p.click=keep;const acc=p.accept;
-     const dt=new DataTransfer();dt.items.add(FL(JUBO,'주보같은.jpg'));p.files=dt.files;p.onchange();await W(1500);const k=HP.items[0]&&HP.items[0].kind;HP.items=[];hpTray();return acc==='image/*,application/pdf,.pdf'&&k==='score'&&p.accept.includes('.pptx')&&!p.dataset.kind`));
+  if(SHOT){await ev(`HP.items=[];hpTray();$('hpComp').scrollIntoView({block:'center'});await W(200);return 1`);await shot('헬퍼-0-빈칸.png',S);
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true},S);await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5},S);await send('Emulation.setEmulatedMedia',{features:[{name:'hover',value:'none'},{name:'pointer',value:'coarse'}]},S);await ev(`await W(300);$('hpZone').scrollIntoView({block:'center'});await W(200);return 1`);await shot('헬퍼-0-폰칸.png',S);
+    await send('Emulation.setTouchEmulationEnabled',{enabled:false},S);await send('Emulation.setEmulatedMedia',{features:[]},S);await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false},S);await z(300);
+    await ev(`$('hpComp').dispatchEvent(new DragEvent('dragenter',{bubbles:true,cancelable:true,dataTransfer:new DataTransfer()}));await W(300);return 1`);await shot('헬퍼-0-끌기.png',S);
+    await ev(`$('hpComp').classList.remove('over');await hpAdd([FL(JUBO,'이번주 주보.jpg'),FL(STAFF,'주 은혜임을.jpg')]);await W(1500);$('hpComp').scrollIntoView({block:'center'});await W(200);return 1`);await shot('헬퍼-0-카드.png',S);await ev(`HP.items=[];hpTray();return 1`);}
+  // 넣는 칸 (12-15 호감 1번): 점선 큰 칸 하나 · 끌어오면 칸 전체가 파랗게 · 넣은 것은 칸 안 카드 · 옛 제안 단추(주보·악보·PPT) 없음 · 폰은 '눌러서 사진 고르기'
+  {const r=await ev(`HP.items=[];hpTray();await W(50);const Z=document.querySelector('.hpzone'),R={},cs=getComputedStyle(Z),vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none';
+     R.점선=cs.borderTopStyle==='dashed'&&$('hpZone').offsetHeight>=120&&Z.contains($('hpTray'));
+     R.옛단추없음=!document.querySelector('[data-hk]')&&!$('hpDrop').querySelector('.hpfoot #hpPhoneB');
+     R.글=vis(Z.querySelector('.hpzpc'))&&!vis(Z.querySelector('.hpzmo'));
+     const c0=getComputedStyle(Z).borderTopColor;$('hpComp').dispatchEvent(new DragEvent('dragenter',{bubbles:true,cancelable:true,dataTransfer:new DataTransfer()}));await W(250);
+     R.파랗게=$('hpComp').classList.contains('over')&&getComputedStyle(Z).borderTopColor!==c0;
+     $('hpComp').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:new DataTransfer()}));await W(50);R.놓으면=!$('hpComp').classList.contains('over');
+     const h0=$('hpZone').offsetHeight;HP.items.push({id:999,kind:'text',name:'콘티 글',text:'주 은혜임을'});hpTray();await W(50);
+     R.카드=Z.querySelectorAll('.hptray li').length===1&&$('hpZone').offsetHeight<h0*.6;HP.items=[];hpTray();
+     return JSON.stringify(R)`);
+   const o=JSON.parse(r),ok=Object.values(o).every(v=>v===true)&&Object.keys(o).length===6;if(!ok)console.log('  ',r);is('넣는 칸: 점선 큰 칸 · 끌면 파랗게 · 카드는 칸 안 · 옛 제안 단추 없음',ok);}
+  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5},S);await send('Emulation.setEmulatedMedia',{features:[{name:'hover',value:'none'},{name:'pointer',value:'coarse'}]},S);
+  is('폰(터치)에선 "눌러서 사진 고르기"만',await ev(`await W(50);console.log(matchMedia("(hover:none) and (pointer:coarse)").matches);const Z=document.querySelector('.hpzone'),vis=e=>getComputedStyle(e).display!=='none';return vis(Z.querySelector('.hpzmo'))&&!vis(Z.querySelector('.hpzpc'))&&!vis(Z.querySelector('.hpzor'))`));
+  await send('Emulation.setTouchEmulationEnabled',{enabled:false},S);await send('Emulation.setEmulatedMedia',{features:[]},S);
   // 악보 파트 나누기 (12-07 호감: verse·pre-chorus·chorus·bridge별로 정확히)
   {const r=await ev(`const keep=askJSON;let P='';askJSON=async p=>{P=p;return{title:'곡',sections:[{label:'Verse 1',slides:[['a','b','c','d','e']]},{label:'Pre-Chorus',slides:[['f','g']]},{label:'CHORUS',slides:[['h','i','j']]},{label:'Bridge',slides:[['k']]},{label:'V2',slides:[['l','m']]},{label:'Outro',slides:[['n']]}]}};
      const s={mode:'score',pages:[{blob:STAFF}],title:'',status:'',notes:[]};await convertOne(s,{...FMT,lines:2},true);askJSON=keep;

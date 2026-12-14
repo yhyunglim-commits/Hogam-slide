@@ -70,6 +70,12 @@ try{
   is(`찬양 자막 역할 메뉴: 다른 곳 스크롤엔 남고, 단추가 움직이면 닫힘 (${rm})`,rm==='true:true:false');
   const sp=await ev(`const b=document.createElement('button');b.textContent='도형';document.querySelector('#pvSong .pvbody').prepend(b);shapePop(b,()=>{});await W(100);const on=!!document.querySelector('.tp-pop');window.dispatchEvent(new Event('scroll'));await W(100);const still=!!document.querySelector('.tp-pop');document.querySelector('#pvSong .pvbody').scrollTop+=200;await W(150);const r=on+':'+still+':'+!!document.querySelector('.tp-pop');b.remove();return r`);
   is(`도형 고르기 창: 단추가 그대로면 남고, 스크롤로 단추가 움직이면 닫힘 (${sp})`,sp==='true:true:false');
+  // 크게 보기(떠 있는 층)에서 고치는 칸: 뒤에 깔린 앱 머리줄 때문에 다 잘려 안 보이던 것 (12-15 화면편집 시험이 잡음)
+  {const r=await ev(`setPage('slides');scrollTo(0,300);await W(300);const a=allShots();const i=a.findIndex(s=>s.k==='song'||/song/.test(shotKey(s)));openSlide(i<0?0:i);await W(500);
+     const o=edOf(bigCv),k=(o.lay.regions||[]).find(q=>edEditable(bigCv,q.k));if(!k)return 'no-region';startInline(k.k);await W(300);
+     const t=RICH?$('sbRich'):$('sbInl'),cp=t.style.clipPath,r=t.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),ok=!t.hidden&&!cp&&(e===t||t.contains(e));
+     endInline(false);closeSlide();await W(200);return ok?'ok':'cp='+cp`);
+   is(`크게 보기에서 고치는 칸이 다 보임 (${r})`,r==='ok');}
   is('콘솔 오류 없음',!errs.length,errs.join(' | '));
 }catch(e){bad++;console.log('실패 (멈춤)',e.message);}
 finally{console.log(`\n통과 ${ok} · 실패 ${bad}`);ws.close();ch.kill();srv.close();await z(500);try{fs.rmSync(tmp,{recursive:true,force:true});}catch(e){}process.exit(bad?1:0);}
