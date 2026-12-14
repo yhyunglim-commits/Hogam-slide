@@ -44,6 +44,18 @@ try{
       const slides=g.items.map(it=>({l:it.lines.join('/'),bad:scBad(it)}));
       songs.length=0;results=[];$('outText').value='';return {st,shots,slides}`);
     if(r.err){is(C.title+': 띠 만들기',false,r.err);continue;}
+    // 찬양 자막에서 직접 나눈 꼴(splits): 장마다 띠가 있고, 띠 음절이 그 장 가사와 같고, 음표 머리 아래
+    for(const [si,SP] of (C.splits||[]).entries()){const q=await ev(`const C=${JSON.stringify(C)},SP=${JSON.stringify(SP)};const blob=await (await fetch('/시안/실제악보/'+encodeURIComponent(C.img))).blob();
+      window.ANS={title:C.title,sections:C.sections,staves:C.staves,notes:[]};const s=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});await convertOne(s,FMT,true);
+      const R=s.result,f=FMT,tt=f.titleMode==='none'?'':f.titleMode==='custom'?f.customTitle:((f.numberSongs?'1. ':'')+R.title);
+      const t=SP.map((ls,i)=>{const p=[];if(tt&&(f.titleWhere==='every'||i===0))p.push(tt);const q=[...ls];if(f.endMark){if(f.endPos==='inline')q[q.length-1]+=f.endMark;else q.push(f.endMark);}p.push(...q);return p.join('\\n');}).join('\\n'+'\\n'.repeat(f.slideGap));
+      results=[R];songs=[newSong({mode:'lib',title:R.title,result:R,status:'done'})];setOutput(t);setPage('slides');await W(400);await scoreReady();await W(300);
+      const g=songGroups().find(g=>g.type==='song'),out=g.items.map(it=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const seen=[];const x=cv.getContext('2d'),f0=x.fillText.bind(x);
+        x.fillText=function(t,...a){if(parseFloat(this.font.match(/([0-9.]+)px/)[1])<60&&t.length===1)seen.push(t);return f0(t,...a);};drawScreen(cv,it,g.songIdx||0);
+        const hs=scoreRowsOf(it);return{img:cv.toDataURL('image/png'),n:hs.length,bad:scBad(it),said:seen.join('').replace(new RegExp(C.title.replace(/ /g,' ?')+'$'),'').replace(/\\s/g,''),K:scKey(it.lines.join(''))};});
+      songs.length=0;results=[];$('outText').value='';return out`);
+      if(OUT)q.forEach((o,i)=>fs.writeFileSync(path.join(OUT,f.replace('.json','')+'-나눔'+(si+1)+'-'+String(i+1).padStart(2,'0')+'.png'),Buffer.from(o.img.split(',')[1],'base64')));
+      is(`${C.title}: 직접 나눈 꼴 ${si+1} — 장마다 띠 · 띠 가사 = 장 가사 · 경고 없음`,q.every(o=>o.n&&!o.bad&&o.said===o.K),JSON.stringify(q.map(o=>[o.n,o.bad,o.said,o.K])));}
     // 예배에 저장된 망가진 줄(다음 줄 첫머리가 붙은 것): 보관함이 있을 때·없을 때 모두 되살아나고 음표 머리 아래
     if(C.broken)for(const withLib of [true,false]){const q=await ev(`const C=${JSON.stringify(C)};const blob=await (await fetch('/시안/실제악보/'+encodeURIComponent(C.img))).blob();
       window.ANS={title:C.title,sections:C.sections,staves:C.staves,notes:[]};const s=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});await convertOne(s,FMT,true);

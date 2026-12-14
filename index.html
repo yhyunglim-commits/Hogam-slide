@@ -5030,7 +5030,7 @@ function scorePlan(r){const per=scPer(),sig=JSON.stringify(r.sections||[])+'#'+p
     if(!g.k){const P=ps[si];if(P.length&&P[P.length-1].tb===g.a)P[P.length-1].tb=g.b;else P.push({ta:g.a,tb:g.b,k:null});continue;}
     const E=km.get(g.k);let a=g.a,c0=g.c0,s2=si;
     while(a<g.b){const end=Math.min(g.b,ends[s2]),c1=end===g.b?g.c1:Math.round(g.c0+(end-g.a)*(g.c1-g.c0)/(g.b-g.a));
-      ps[s2].push({ta:a,tb:end,k:g.k,E,j0:scSylAt(E,c0),j1:scSylAt(E,c1),fz:g.fz});a=end;c0=c1;if(a<g.b)s2++;}}
+      ps[s2].push({ta:a,tb:end,k:g.k,E,c0,c1,j0:scSylAt(E,c0),j1:scSylAt(E,c1),fz:g.fz});a=end;c0=c1;if(a<g.b)s2++;}}
   const slides=[],flat=[];
   secs.forEach((x,i)=>{let P=ps[i];
     // 악보 줄이 없는 글자: 앞(없으면 뒤) 조각에 붙여요
@@ -5046,7 +5046,7 @@ function scorePlan(r){const per=scPer(),sig=JSON.stringify(r.sections||[])+'#'+p
     for(let j=0;j<ch.length;j+=per){const g=ch.slice(j,j+per),lines=g.length===2?g.map(c=>c.map(p=>text(p).join(' ')).join(' ')):linesOf(g[0]);
       const sl={label:x.sec.label,first:j===0,lines,K:scKey(lines.join('')),strip:g.map(c=>c.map(p=>({s:p.E.s,r:p.E.r,j0:p.j0,j1:p.j1,full:p.full,txt:p.txt})))};slides.push(sl);flat.push(sl);}
     x.pieces=P;x.text=text;});
-  const plan={slides,flat,secs};SCPLAN.set(r,{sig,plan});return plan;}
+  const plan={slides,flat,secs,T};SCPLAN.set(r,{sig,plan});return plan;}
 // 곡 → 장: 계획 그대로. 띠를 뺀 곡(off)은 조각 하나 = 슬라이드 한 줄, 한 장에 두 줄. 20자 넘는 줄은 혼자 한 장에 두 줄 (12-12 호감)
 const SC_LONG=20;
 function scorePack(song,f,off){const plan=scorePlan(song),out=[];
@@ -5070,11 +5070,26 @@ function scHalf(t){const w=String(t).split(/\s+/).filter(Boolean);if(w.length<2)
 function scoreSongOf(sc){if(!sc||sc.type!=='song')return null;const t=scKey(String(sc.songKey||sc.title||'').replace(/^\d+\.\s*/,''));
   return results.find(r=>r&&r.score&&Array.isArray(r.score.st)&&scKey(r.title)===t)||(scoreRowsOf(sc)[0]||{}).res||null;}
 function scoreCenter(lay,H){const d=H*(.5-(+LOOK.song.posY||50)/100);if(!d)return;for(const t of lay.texts)if(['lyrics','title','en'].includes(t.el||t.kind))t.y0+=d;}
-// 장 → 띠: 그 장의 글자를 곡 계획의 장과 맞대요. 계획과 같은 장이면 그 장의 조각 그대로, 고친 지 얼마 안 돼 계획과 조금 다르면 가장 비슷한 장의 조각
+// 장 → 띠: 그 장의 글자를 곡 계획의 장과 맞대요. 계획과 같은 장이면 그 장의 조각 그대로, 곡 글자 안에 그대로 있으면 그 범위(scFree), 고친 지 얼마 안 돼 조금 다르면 가장 비슷한 장의 조각
 let scIdx=null;
+// 장을 찬양 자막에서 직접 다시 나눈 경우 (12-14 호감 '수정했더니 악보가 사라졌어'): 그 장 글자가 곡 전체 글자의 어디인지 찾아
+// 그 범위의 음절만큼 악보 줄을 잘라 옆으로 이어요. 같은 글이 여러 번(후렴 반복)이면 이 곡에서 앞 장들 글자 수로 가장 가까운 곳
+const SCOFF={t:null,m:null};
+function scOffOf(sc){const t=$('outText').value;if(SCOFF.t!==t){SCOFF.t=t;SCOFF.m=new Map();let ch=-1,o=0;for(const x of parseText(t,'song',0)){if(x.type!=='song')continue;if(x.chunk!==ch){ch=x.chunk;o=0;}SCOFF.m.set(x.chunk+':'+x.line,o);o+=scKey((x.lines||[]).join('')).length;}}
+  return SCOFF.m.get(sc.chunk+':'+sc.line);}
+function scFree(res,K,sc){const plan=scorePlan(res),T=plan.T||'';if(!T)return null;const at=[];for(let i=T.indexOf(K);i>=0;i=T.indexOf(K,i+1))at.push(i);if(!at.length)return null;
+  const e=scOffOf(sc);let a=at[0];if(e!=null)for(const i of at)if(Math.abs(i-e)<Math.abs(a-e))a=i;const b=a+K.length,ps=[];
+  for(const x of plan.secs)for(const p of x.pieces||[]){const oa=Math.max(a,p.ta),ob=Math.min(b,p.tb);if(ob<=oa)continue;
+    const cl=c=>Math.max(p.c0,Math.min(p.c1,c)),j0=scSylAt(p.E,cl(p.c0+oa-p.ta)),j1=ob>=p.tb?p.j1:scSylAt(p.E,cl(p.c0+ob-p.ta)),txt=T.slice(oa,ob);
+    const q=ps[ps.length-1];if(q&&q.s===p.E.s&&q.r===p.E.r&&q.j1===j0){q.j1=j1;q.txt+=txt;continue;}if(j1>j0)ps.push({s:p.E.s,r:p.E.r,j0,j1,txt});}
+  if(!ps.length)return null;ps.forEach(p=>{p.full=p.j0===0&&p.j1===res.score.st[p.s].rows[p.r].syl.length;p.res=res;p.line=0;});
+  // 한 줄로 이으면 너무 작아지는 장(오선 1.9줄 넘게)은 두 줄로: 조각 경계에서 두 줄 너비가 비슷하게
+  if(ps.length>1&&scLine(res,ps,1e9).W>1.9){let bi=1,bw=1e9;for(let i=1;i<ps.length;i++){const w=Math.max(scLine(res,ps.slice(0,i),1e9).W,scLine(res,ps.slice(i),1e9).W);if(w<bw){bw=w;bi=i;}}ps.forEach((p,i)=>p.line=i<bi?0:1);}
+  return ps;}
 function scoreRowsOf(sc){if(!sc||sc.type!=='song'||sc.blank)return[];const K=scKey((sc.lines||[]).join(''));if(K.length<2)return[];
   const t=scKey(String(sc.songKey||sc.title||'').replace(/^\d+\.\s*/,'')),own=results.filter(r=>scoreOn(r)&&scKey(r.title)===t),rs=own.length?own:results.filter(scoreOn);
   let hit=null,res=null;for(const r of rs){const sl=scorePlan(r).flat.find(x=>x.K===K);if(sl){hit=sl;res=r;break;}}
+  if(!hit)for(const r of own){const f=scFree(r,K,sc);if(f)return f;}
   let near=false;if(!hit&&own.length){let bd=1e9;for(const r of own)for(const x of scorePlan(r).flat){if(Math.abs(x.K.length-K.length)>Math.max(2,K.length*.3))continue;const d=scLev(x.K,K);if(d<=Math.max(1,Math.floor(K.length*.3))&&d<bd){bd=d;hit=x;res=r;}}near=!!hit;}
   if(!hit)return[];
   const ps=hit.strip.flatMap((line,li)=>line.map(p=>({...p,res,line:li})));
@@ -5490,12 +5505,10 @@ function readEditedSongs(){
       else if(!sections.length||(!labRe&&sections[sections.length-1].label!==guess))sections.push({label:guess,slides:[]});
       sections[sections.length-1].slides.push(lines);
     });
-    if(sections.length)out.push({r,sections,chunk:g[0].chunk,g});
+    if(sections.length)out.push({r,sections,chunk:g[0].chunk});
   });
   return out;
 }
-// 예배를 열 때: 악보 띠 곡 중 글자는 곡 데이터와 같고 장 나눔만 다른(옛 코드로 나눈) 곡은 지금 곡 계획으로 다시 나눠요.
-// 저장된 예배 글은 다시 나누지 않아서 고친 나눔이 옛 예배에 안 먹던 것 (12-14 호감 '예수 열방의 소망'). 글자를 고친 곡·송출 중엔 안 건드려요
 // 망가진 띠 음절 되살리기 (12-14 호감 '예수 열방의 소망'): 옛 코드에서 한 장 가사가 두 오선에 걸쳤을 때 '고친 가사로 채우기'를 누르면
 // 오선 한 줄에 다음 줄 첫머리 음절이 붙고 자리도 다시 펴져요('우리위해…사신' + '생명의주'). AI가 처음 읽은 글(k0) + 다음 줄 첫머리 꼴일 때만 고쳐요:
 // 보관함에 같은 악보의 원래 줄이 있으면 그것으로, 없으면 붙은 음절만 떼고 자리는 원래 폭에 고르게 (그다음 음표 머리에 맞춰 그려요)
@@ -5508,16 +5521,6 @@ function scoreRepair(){let n=0;for(const r of results){if(!scoreHas(r))continue;
       R.syl=R.syl.slice(0,m);R.cells=R.syl.map((_,j)=>+(m>1?a+(b-a)*j/(m-1):(a+b)/2).toFixed(4));}
     delete R.hand;R.ok=true;n++;}));}
   if(n){scoreLink();scIdx=null;store.set('results',results);}return n;}
-function scoreResplit(){if(LIVE||VIEW||!$('outText').value.trim()||!results.some(scoreOn))return 0;scoreLink();
-  const f=FMT,em=f.endMark||'',bare=a=>a.join('').split(em||'\u0000').join('').replace(/\s+/g,''),fix=new Set();
-  for(const {r,g} of readEditedSongs()){if(!scoreOn(r))continue;
-    const old=g.map(sc=>sc.lines.map(l=>l.trim()).filter(Boolean)).filter(a=>a.length),now=packOf(r,ffmt(r,f)).map(x=>x.lines);
-    if(bare(old.flat())!==bare(now.flat()))continue;
-    if(JSON.stringify(old.map(a=>bare(a)))!==JSON.stringify(now.map(a=>bare(a))))fix.add(r);}
-  if(!fix.size)return 0;const t0=$('outText').value,d0=dirty;
-  setOutput(mergeOutput(results,fix));dirty=true;store.set('dirty',true);saveSession();
-  toastUndo(`악보에 맞게 ${fix.size}곡의 장을 다시 나눴어요`,()=>{setOutput(t0);dirty=d0;store.set('dirty',d0);saveSession();},'되돌리기',7000);
-  return fix.size;}
 function syncEdits(){
   const f=FMT;let changed=false;
   for(const {r,sections} of readEditedSongs()){
@@ -9684,7 +9687,7 @@ function loadSession(id){
   issues=[];checked=false;exported=false;libPend=[];libSkipKey={};$('libBanner').classList.add('hidden');
   renderSongs();renderIssues();refreshOutMeta();renderHist();
   $('savedAt').textContent=$('savedAt').title=`저장됨 · ${fmtTime(c.updated)}`;fitTitle();closeRail();scrollTo(0,0);trackMe();showClash();
-  if(!LIVE&&!VIEW&&scoreRepair())saveSession();scoreResplit();
+  if(!LIVE&&!VIEW&&scoreRepair())saveSession();
 }
 function newSessClick(){saveSession();const c=newSessionObj();SESS.unshift(c);loadSession(c.id);toast('새 예배 자막을 시작했어요');}
 $('docTitle').addEventListener('input',scheduleSave);
