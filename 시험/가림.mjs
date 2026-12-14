@@ -66,10 +66,10 @@ try{
   }
   // 화면에 고정돼 뜨는 작은 창(역할 메뉴 · 도형 고르기): 스크롤하면 닫혀요 (단추가 사라져도 창만 남아 머리줄 위에 뜨던 것)
   await ev(`setPage('song');scrollTo(0,0);await W(500);return 1`);
-  const rm=await ev(`const b=document.querySelector('[data-r]');if(!b)return 'no';b.click();await W(100);const on=!!document.querySelector('.rolemenu');document.querySelector('#pvSong .pvbody').scrollTop+=200;await W(150);return on+':'+!!document.querySelector('.rolemenu')`);
-  is(`찬양 자막 역할 메뉴: 열렸다가 스크롤하면 닫힘 (${rm})`,rm==='true:false');
-  const sp=await ev(`const b=document.createElement('button');document.body.appendChild(b);shapePop(b,()=>{});await W(100);const on=!!document.querySelector('.tp-pop');scrollBy(0,50);window.dispatchEvent(new Event('scroll'));await W(150);const r=on+':'+!!document.querySelector('.tp-pop');b.remove();return r`);
-  is(`도형 고르기 창: 열렸다가 스크롤하면 닫힘 (${sp})`,sp==='true:false');
+  const rm=await ev(`const b=document.querySelector('[data-r]');if(!b)return 'no';b.click();await W(100);const on=!!document.querySelector('.rolemenu');document.querySelector('#pvSong .pvbody').scrollTop+=200;await W(150);const still=!!document.querySelector('.rolemenu');b.style.marginTop='40px';window.dispatchEvent(new Event('scroll'));await W(150);b.style.marginTop='';return on+':'+still+':'+!!document.querySelector('.rolemenu')`);
+  is(`찬양 자막 역할 메뉴: 다른 곳 스크롤엔 남고, 단추가 움직이면 닫힘 (${rm})`,rm==='true:true:false');
+  const sp=await ev(`const b=document.createElement('button');b.textContent='도형';document.querySelector('#pvSong .pvbody').prepend(b);shapePop(b,()=>{});await W(100);const on=!!document.querySelector('.tp-pop');window.dispatchEvent(new Event('scroll'));await W(100);const still=!!document.querySelector('.tp-pop');document.querySelector('#pvSong .pvbody').scrollTop+=200;await W(150);const r=on+':'+still+':'+!!document.querySelector('.tp-pop');b.remove();return r`);
+  is(`도형 고르기 창: 단추가 그대로면 남고, 스크롤로 단추가 움직이면 닫힘 (${sp})`,sp==='true:true:false');
   is('콘솔 오류 없음',!errs.length,errs.join(' | '));
 }catch(e){bad++;console.log('실패 (멈춤)',e.message);}
 finally{console.log(`\n통과 ${ok} · 실패 ${bad}`);ws.close();ch.kill();srv.close();await z(500);try{fs.rmSync(tmp,{recursive:true,force:true});}catch(e){}process.exit(bad?1:0);}

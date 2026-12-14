@@ -5675,7 +5675,7 @@ function setRole(c,v){const k=roleK(c);if(!k)return;v=String(v||'').trim().slice
 function roleMenu(a,c){document.querySelector('.rolemenu')?.remove();const cur=SROLE[roleK(c)]||'',m=document.createElement('div');m.className='rolemenu';m.setAttribute('role','menu');
   m.innerHTML=ROLES.map(r=>`<button type="button" role="menuitemradio" aria-checked="${(cur||'찬양')===r}" data-v="${r}">${r==='찬양'?'찬양 (번호만)':r}</button>`).join('')+`<label class="rmown"><input type="text" maxlength="12" placeholder="직접 쓰기 (예: 경배찬양)" value="${ROLES.includes(cur)?'':esc(cur)}" aria-label="구분 직접 쓰기"></label>`;
   document.body.appendChild(m);const r=a.getBoundingClientRect();m.style.left=Math.min(innerWidth-m.offsetWidth-8,r.left)+'px';m.style.top=(r.bottom+6)+'px';
-  const close=()=>{m.remove();removeEventListener('pointerdown',out,true);removeEventListener('scroll',out,true);removeEventListener('keydown',esc_,true);},out=e=>{if(!(e.target instanceof Node&&m.contains(e.target)))close();}, // 스크롤해도 닫아요 (12-14, 도형 창과 같은 까닭)
+  const close=()=>{m.remove();removeEventListener('pointerdown',out,true);removeEventListener('scroll',out,true);removeEventListener('keydown',esc_,true);},y0=a.getBoundingClientRect().top,out=e=>{if(e.type==='scroll'&&Math.abs(a.getBoundingClientRect().top-y0)<2)return;if(!(e.target instanceof Node&&m.contains(e.target)))close();}, // 스크롤로 단추가 움직이면 닫아요 (12-14, 도형 창과 같은 까닭)
     esc_=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();a.focus();}};
   setTimeout(()=>{addEventListener('pointerdown',out,true);addEventListener('scroll',out,true);addEventListener('keydown',esc_,true);},0);
   m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{close();setRole(c,b.dataset.v);});
@@ -6247,8 +6247,8 @@ function objNew(sc,t,kind){const z=Math.max(0,...objsOf(sc).map(q=>q.z||0))+1,sq
 function shapePop(btn,pick){document.querySelector('.tp-pop')?.remove();const p=document.createElement('div');p.className='tp-pop';p.setAttribute('role','menu');p.setAttribute('aria-label','도형 고르기');
   p.innerHTML=SHAPES.map(([k,n,d])=>`<button type="button" role="menuitem" data-k="${k}" data-tip="${n}" aria-label="${n}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}" fill="${k==='line'?'none':'currentColor'}" stroke="currentColor" stroke-width="${k==='line'?2:0}" stroke-linecap="round"/></svg></button>`).join('');
   document.body.appendChild(p);const r=btn.getBoundingClientRect(),b=p.getBoundingClientRect();p.style.left=Math.max(8,Math.min(innerWidth-b.width-8,r.left+r.width/2-b.width/2))+'px';p.style.top=(r.top-b.height-8>8?r.top-b.height-8:r.bottom+8)+'px';
-  // 스크롤해도 닫아요: 화면에 고정된 창이라 단추가 스크롤로 사라져도 남아 머리줄 위에 떠 있던 것 (12-14)
-  const off=e=>{if(!(e.target instanceof Node&&p.contains(e.target))&&e.target!==btn){p.remove();removeEventListener('pointerdown',off,true);removeEventListener('scroll',off,true);}};setTimeout(()=>{addEventListener('pointerdown',off,true);addEventListener('scroll',off,true);},0);
+  // 스크롤로 단추가 움직이면 닫아요: 화면에 고정된 창이라 단추가 스크롤로 사라져도 남아 머리줄 위에 떠 있던 것 (12-14). 열 때 생기는 작은 스크롤에는 안 닫혀요
+  const y0=btn.getBoundingClientRect().top,off=e=>{if(e.type==='scroll'&&Math.abs(btn.getBoundingClientRect().top-y0)<2)return;if(!(e.target instanceof Node&&p.contains(e.target))&&e.target!==btn){p.remove();removeEventListener('pointerdown',off,true);removeEventListener('scroll',off,true);}};setTimeout(()=>{addEventListener('pointerdown',off,true);addEventListener('scroll',off,true);},0);
   p.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{p.remove();removeEventListener('pointerdown',off,true);removeEventListener('scroll',off,true);pick(b.dataset.k);});p.querySelector('button').focus();
   p.onkeydown=e=>{if(e.key==='Escape'){p.remove();btn.focus();}};}
 // '삽입' 묶음 (다른 묶음처럼 제목을 붙여요)
