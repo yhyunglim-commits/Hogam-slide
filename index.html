@@ -3039,6 +3039,48 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 .newsdlg{border:0;border-radius:16px;padding:26px;width:min(440px,calc(100vw - 32px));background:var(--surface);color:var(--text);font-family:var(--sans);box-shadow:0 24px 60px -12px rgba(0,0,0,.35)}
 /* 처음 둘러보기 (12-07 호감): 한 곳씩 밝히고 말풍선 · 오른쪽 위 건너뛰기 */
 .tour{position:fixed;inset:0;z-index:9000}
+/* 로그인 전 AI 체험 (12-14) */
+#gate .gtry{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid #3A3550;background:#16151C;color:var(--ink);text-decoration:none;transition:border-color .15s,background .15s}
+#gate .gtry:hover{border-color:#7C6BD6;background:#1C1A26}#gate .gtry:focus-visible{outline:3px solid #A994E8;outline-offset:3px}
+#gate .gtry-ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#2C2550;color:#C9B8FF;font-size:19px}
+#gate .gtry-tx{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left}#gate .gtry-tx b{font-size:15px;font-weight:700}#gate .gtry-tx small{font-size:12.5px;color:var(--sub)}
+#gate .gtry>.ph-arrow-right{color:var(--sub)}
+.demo{position:fixed;inset:0;z-index:9500;overflow-y:auto;background:#0C0C10;color:#ECEAF4;color-scheme:dark;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.demo[hidden]{display:none}
+.dm-top{display:flex;align-items:center;gap:10px;padding:18px clamp(16px,4vw,48px)}.dm-top img{width:28px;height:28px}.dm-top b{font-size:16px}
+.dm-tag{font-size:12px;font-weight:700;color:#C9B8FF;background:#2C2550;border-radius:99px;padding:3px 9px}
+.dm-x{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#A3A0B5;font:500 14px inherit;cursor:pointer;padding:8px}.dm-x:hover{color:#fff}
+.dm-body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:clamp(20px,4vw,56px);align-items:center;max-width:1280px;margin:0 auto;padding:clamp(8px,3vh,40px) clamp(16px,4vw,48px) 48px;min-height:calc(100vh - 140px);box-sizing:border-box}
+.dm-photo{position:relative;margin:0;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 30px 60px -28px rgba(0,0,0,.8)}
+.dm-photo img{display:block;width:100%;height:auto}
+.dm-photo figcaption{background:#16151C;color:#8C89A0;font-size:12.5px;padding:10px 14px}
+.dm-scan{position:absolute;left:0;right:0;top:0;height:22%;opacity:0;pointer-events:none;background:linear-gradient(180deg,rgba(139,92,246,0),rgba(139,92,246,.28) 70%,rgba(139,92,246,.9) 100%)}
+.demo.reading .dm-scan{opacity:1;animation:dmscan 1.6s ease-in-out infinite alternate}
+@keyframes dmscan{from{transform:translateY(-100%)}to{transform:translateY(360%)}}
+.dm-side h1{margin:0 0 14px;font-size:clamp(24px,2.6vw,34px);line-height:1.3;letter-spacing:-.02em}
+.dm-sub{margin:0 0 26px;color:#A3A0B5;font-size:15px;line-height:1.65}
+.dm-steps{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:12px}
+.dm-steps li{display:flex;align-items:center;gap:10px;color:#6E6B80;font-size:15px;transition:color .2s}
+.dm-steps li:before{content:'';flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #3A3550;box-sizing:border-box}
+.dm-steps li.on{color:#ECEAF4}.dm-steps li.on:before{border-color:#8b5cf6;border-top-color:transparent;animation:dmspin .8s linear infinite}
+.dm-steps li.ok{color:#ECEAF4}.dm-steps li.ok:before{border:0;background:#8b5cf6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+@keyframes dmspin{to{transform:rotate(360deg)}}
+.dm-go,.dm-kakao{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border:0;border-radius:12px;font:700 16px inherit;cursor:pointer}
+.dm-go{background:#8b5cf6;color:#fff}.dm-go:hover{background:#7c4ef0}.dm-go:disabled{opacity:.6;cursor:default}
+.dm-kakao{background:#FEE500;color:rgba(0,0,0,.86)}.dm-kakao:hover{background:#F5DC00}.dm-kakao svg{width:21px;height:21px}
+.dm-go:focus-visible,.dm-kakao:focus-visible,.dm-again:focus-visible,.dm-x:focus-visible,.dm-nav:focus-visible,.dm-thumbs button:focus-visible{outline:3px solid #A994E8;outline-offset:3px}
+.dm-free{margin:0 0 16px;font-size:15px;line-height:1.6;color:#A3A0B5}.dm-free b{color:#ECEAF4}
+.dm-again{display:block;margin:12px auto 0;border:0;background:none;color:#8C89A0;font:500 14px inherit;cursor:pointer;padding:6px}.dm-again:hover{color:#fff}
+.dm-cvw{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 30px 60px -28px rgba(0,0,0,.8);background:#000}
+.dm-cvw canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.dm-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;min-width:0;min-height:0;max-height:44px;padding:0;margin:0;box-sizing:border-box;line-height:1;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:22px;display:grid;place-items:center;cursor:pointer}.dm-nav:hover{background:rgba(0,0,0,.7)}.dm-nav:disabled{opacity:0;pointer-events:none}
+.dm-nav.prev{left:12px}.dm-nav.next{right:12px}
+.dm-no{position:absolute;right:12px;bottom:10px;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.45);border-radius:99px;padding:3px 9px}
+.dm-thumbs{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding:2px}
+.dm-thumbs button{flex:none;width:calc((100% - 32px)/5);min-width:96px;padding:0;border:0;border-radius:6px;overflow:hidden;background:none;cursor:pointer;opacity:.55;transition:opacity .15s}
+.dm-thumbs button[aria-current=true]{opacity:1;outline:2px solid #8b5cf6;outline-offset:2px}.dm-thumbs canvas{display:block;width:100%;height:auto}
+@media (max-width:860px){.dm-body{grid-template-columns:1fr;align-items:start;min-height:0}.dm-side h1 br{display:none}}
+@media (prefers-reduced-motion:reduce){.demo.reading .dm-scan{animation:none;opacity:.5}.dm-steps li.on:before{animation:none}}
 .tourhole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(12,16,28,.58);outline:2px solid var(--blue,#007AFF);outline-offset:2px;transition:top .3s,left .3s,width .3s,height .3s;pointer-events:none}
 .tourhole.mid{outline:0}
 .tourpop{position:fixed;width:min(320px,calc(100vw - 24px));background:var(--surface);color:var(--text);border-radius:16px;padding:18px 18px 14px;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);font-family:var(--sans);transition:top .3s,left .3s;animation:tourIn .25s ease}
@@ -3742,6 +3784,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
         <p class="gvsub">찬양·말씀·순서를 슬라이드로 만들고 바로 송출해요.</p>
         <p class="ginv hidden" id="gInv">초대 링크로 오셨어요. 카카오로 시작하면 바로 교회에 들어갈 수 있어요.</p>
         <button class="gkakao" id="gKakao" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.54 2 10.9c0 2.83 1.88 5.31 4.71 6.7l-.96 3.53c-.08.3.26.54.52.37l4.2-2.78c.5.06 1 .09 1.53.09 5.52 0 10-3.54 10-7.9S17.52 3 12 3z"/></svg>카카오로 시작하기</button>
+        <a class="gtry" id="gTry" href="?demo"><span class="gtry-ic" aria-hidden="true"><i class="ph ph-magic-wand"></i></span><span class="gtry-tx"><b>로그인 없이 AI 체험하기</b><small>찬송가 악보 한 장으로 슬라이드 만들어 보기</small></span><i class="ph ph-arrow-right" aria-hidden="true"></i></a>
         <div class="gor" aria-hidden="true">또는</div>
         <button type="button" class="glink gcodeopen" id="gCodeOpen" aria-expanded="false" aria-controls="gCodeBox">초대 코드로 들어가기</button>
         <div id="gCodeBox" class="gcodebox hidden"><label class="gl"><span>초대 코드</span><input id="gCode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예) AB3DEF7H"></label><p class="gerr" id="gCodeErr" role="alert"></p><button class="gkakao" id="gCodeGo" type="button">코드 넣고 카카오로 시작하기</button></div>
@@ -3990,7 +4033,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
         <div class="hpcomp hpchat" id="hpComp">
         <div class="hpmsg"><span class="hpav" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 2l1.9 5.6L17.5 9.5l-5.6 1.9L10 17l-1.9-5.6L2.5 9.5l5.6-1.9zM18.5 13l.95 2.55L22 16.5l-2.55.95L18.5 20l-.95-2.55L15 16.5l2.55-.95z"/></svg></span><div class="hpbub" aria-live="polite"><p id="hpB1">안녕하세요! 이번 주 <b>주보나 악보</b>를 주시면 예배 슬라이드를 만들어 드릴게요.</p><p id="hpB2">사진 한 장이면 충분해요. 순서·말씀·찬양 가사·광고까지 알아서 나눠 드려요.</p><span class="hpdots" id="hpDots" hidden aria-label="입력 중"><i></i><i></i><i></i></span></div></div>
         <div class="cwk hplast" id="hpLast" hidden></div>
-        <div class="hpsug" id="hpSug"><button type="button" data-hk="jubo"><i class="ph ph-newspaper" aria-hidden="true"></i>주보 사진 넣기</button><button type="button" data-hk="score"><i class="ph ph-music-notes" aria-hidden="true"></i>악보 사진 넣기</button><button type="button" data-hk="ppt"><i class="ph ph-presentation" aria-hidden="true"></i>찬양 PPT 넣기</button><button type="button" data-cm="paste"><i class="ph ph-chat-text" aria-hidden="true"></i>콘티 붙여 넣기</button></div>
+        <div class="hpsug" id="hpSug"><button type="button" id="hpTry" hidden><i class="ph ph-magic-wand" aria-hidden="true"></i>예시 악보로 해 보기</button><button type="button" data-hk="jubo"><i class="ph ph-newspaper" aria-hidden="true"></i>주보 사진 넣기</button><button type="button" data-hk="score"><i class="ph ph-music-notes" aria-hidden="true"></i>악보 사진 넣기</button><button type="button" data-hk="ppt"><i class="ph ph-presentation" aria-hidden="true"></i>찬양 PPT 넣기</button><button type="button" data-cm="paste"><i class="ph ph-chat-text" aria-hidden="true"></i>콘티 붙여 넣기</button></div>
         <label class="hpbig" id="hpZone"><input type="file" id="hpPick" multiple accept="image/*,application/pdf,.pdf,.pptx,.ppt,.key" aria-label="주보·악보·PPT 넣기">
           <b>여기에 파일을 끌어다 놓아도 돼요</b><span>주보 사진·PDF · 악보 사진 · 찬양 PPT</span></label>
         <ul class="hptray" id="hpTray" aria-label="넣은 것"></ul>
@@ -4234,6 +4277,28 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 <div class="thbody"><div id="thOpts"></div><div class="thgrid" id="thGrid"></div></div>
 <div class="dmfoot"><span class="hint" id="thMsg" role="status">고른 슬라이드의 글꼴·색·크기·배치가 테마로 바뀌어요. ‘이 슬라이드만’ 꾸민 건 그대로이고, 입힌 뒤 되돌릴 수 있어요.</span><span class="bgbt"><button type="button" class="btn" id="thOff">테마 빼기</button><button type="button" class="btn pri" id="thGo">이 테마 입히기</button></span></div></dialog>
 <dialog class="newsdlg ntdlg" id="ntDlg" aria-labelledby="ntT"><div class="newstop"><b>공지</b><span class="newsver" id="ntD"></span></div><h2 id="ntT"></h2><p class="ntbody" id="ntB"></p><div class="newsbt"><button type="button" class="btn" id="ntRef" hidden>🎁 추천 이벤트 열기</button><button type="button" class="btn pri" id="ntOk" autofocus>확인</button></div></dialog>
+<div class="demo" id="demo" hidden role="dialog" aria-modal="true" aria-labelledby="tyT">
+  <header class="dm-top"><img src="brand/mark.svg" alt=""><b>호감슬라이드</b><span class="dm-tag">AI 체험</span><button type="button" class="dm-x" id="tyX"><i class="ph ph-arrow-left" aria-hidden="true"></i> 처음 화면으로</button></header>
+  <div class="dm-body">
+    <div class="dm-left">
+      <figure class="dm-photo" id="tyPhoto"><img src="brand/demo/manbok.png" alt="찬송가 ‘만복의 근원 하나님’ 악보" width="2080" height="779"><i class="dm-scan" aria-hidden="true"></i><figcaption>찬송가 1장 · 저작권이 끝난 옛 곡을 호감슬라이드가 다시 그렸어요</figcaption></figure>
+      <div class="dm-stage" id="tyStage" hidden><div class="dm-cvw"><canvas id="tyCv" width="1920" height="1080" aria-label="만든 슬라이드"></canvas>
+        <button type="button" class="dm-nav prev" id="tyPrev" aria-label="앞 장"><i class="ph ph-caret-left" aria-hidden="true"></i></button><button type="button" class="dm-nav next" id="tyNext" aria-label="다음 장"><i class="ph ph-caret-right" aria-hidden="true"></i></button><span class="dm-no" id="tyNo"></span></div>
+        <div class="dm-thumbs" id="tyThumbs" role="group" aria-label="만든 슬라이드 고르기"></div></div>
+    </div>
+    <div class="dm-side">
+      <h1 id="tyT">악보 사진 한 장이면<br>찬양 슬라이드가 만들어져요</h1>
+      <p class="dm-sub" id="tySub">왼쪽 악보를 AI에게 보여 줄게요. 로그인하지 않아도 돼요.</p>
+      <ol class="dm-steps" id="tySteps" hidden><li>악보에서 가사 읽기</li><li>한 장에 두 줄씩 나누기</li><li>오선 줄을 잘라 가사 아래 악보 띠 붙이기</li></ol>
+      <button type="button" class="dm-go" id="tyGo"><i class="ph ph-magic-wand" aria-hidden="true"></i> AI로 읽기</button>
+      <div class="dm-end" id="tyEnd" hidden>
+        <p class="dm-free">우리 교회 악보로 해 보세요.<br>처음 <b>50번</b>은 무료예요.</p>
+        <button type="button" class="dm-kakao" id="tyKakao"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.54 2 10.9c0 2.83 1.88 5.31 4.71 6.7l-.96 3.53c-.08.3.26.54.52.37l4.2-2.78c.5.06 1 .09 1.53.09 5.52 0 10-3.54 10-7.9S17.52 3 12 3z"/></svg>카카오로 시작하기</button>
+        <button type="button" class="dm-again" id="tyAgain">악보 다시 보기</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="tour" id="tour" hidden><div class="tourhole" id="tourHole"></div><button type="button" class="tourskip" id="tourSkip">건너뛰기</button>
 <div class="tourpop" id="tourPop" role="dialog" aria-modal="true" aria-labelledby="tourT" aria-describedby="tourD"><div class="tourn" id="tourN"></div><h3 id="tourT"></h3><p id="tourD"></p><div class="tourbt"><button type="button" class="btn ghost" id="tourPrev">이전</button><button type="button" class="btn pri" id="tourNext">다음</button></div></div></div>
 <dialog class="newsdlg" id="newsDlg" aria-labelledby="newsT"><div class="newstop"><b>NEW</b><span class="newsver" id="newsV"></span></div><h2 id="newsT"></h2><ul class="newsul" id="newsB"></ul><div class="newsbt"><button type="button" class="btn" id="newsMan">호감 매뉴얼 보기</button><button type="button" class="btn pri" id="newsOk" autofocus>확인</button></div></dialog>
@@ -4266,12 +4331,14 @@ let CH=null;try{CH=sessionStorage.getItem('cj_church')||localStorage.getItem('cj
 // 호감 읽기 전용 보기(18단계): 이 탭에서만. 2시간이 지나거나 '나가기'를 누르면 끝나고, 받은 자료는 이 브라우저에서 지워요
 let VIEW=null;try{VIEW=JSON.parse(sessionStorage.getItem('hogam_view')||'null');}catch(e){}
 if(VIEW?.id)CH=VIEW.id;else VIEW=null;
+// 로그인 전 AI 체험(?demo, 12-14 호감): 이 브라우저의 교회 자료를 읽지도 쓰지도 않아요 → 이미 로그인했던 컴퓨터에서 해도 안 섞여요
+const DEMO=new URLSearchParams(location.search).has('demo');if(DEMO){CH='demo';VIEW=null;}
 const OKSU='00000000-0000-0000-0000-000000000001';
 // 개인 취향만 교회와 상관없이 같이 쓰고, 나머지는 교회마다 따로 저장해요 (교회 것이 섞이지 않게)
 const MY_KEYS=new Set(['theme','lkHide','lvAll','lobbySec','stEnd','railPinned','joinCode','folds','rail_hist','rail_lib','lkOpen','shotZoom','startOff','newsSeen','cols','histH','libW']);
 const storeKey=k=>'cj_'+(CH&&!MY_KEYS.has(k)?`c:${CH}:`:'')+k;
-let NOSTORE=false; // 읽기 전용 보기를 끝낼 때: 지운 뒤 닫히면서 다시 저장하지 않게
-const store={get(k,d){try{const v=localStorage.getItem(storeKey(k));return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){if(NOSTORE)return false;try{localStorage.setItem(storeKey(k),JSON.stringify(v));return true;}catch(e){return false;}}};
+let NOSTORE=DEMO; // 읽기 전용 보기를 끝낼 때: 지운 뒤 닫히면서 다시 저장하지 않게 (체험 모드는 처음부터)
+const store={get(k,d){if(DEMO)return d;try{const v=localStorage.getItem(storeKey(k));return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){if(NOSTORE)return false;try{localStorage.setItem(storeKey(k),JSON.stringify(v));return true;}catch(e){return false;}}};
 function keepChurch(id){try{sessionStorage.setItem('cj_church',id);localStorage.setItem('cj_lastChurch',id);return sessionStorage.getItem('cj_church')===id;}catch(e){return false;}}
 // 교회를 나누기 전에 저장된 것은 옥수교회 것이에요. 옥수교회 팀원이 처음 열 때 한 번 옮겨요
 function moveOldStore(){Object.keys(localStorage).filter(k=>k.startsWith('cj_')&&!k.startsWith('cj_c:')&&k!=='cj_lastChurch'&&!MY_KEYS.has(k.slice(3))).forEach(k=>{
@@ -7553,7 +7620,7 @@ const INFO_PRESET=[['예배 전','예배가 곧 시작됩니다\n기도로 예�
 /* ======================== 미디어: 이미지 · PDF(쪽마다 한 장) · 동영상(이 컴퓨터에만) ======================== */
 const MID=/^m[a-z0-9]{4,30}$/;
 function mediaDb(){return new Promise((res,rej)=>{const r=indexedDB.open('hogam-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
-async function mediaKv(mode,fn){const db=await mediaDb();try{return await new Promise((res,rej)=>{const t=db.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error);});}finally{db.close();}}
+async function mediaKv(mode,fn){if(DEMO)return;const db=await mediaDb();try{return await new Promise((res,rej)=>{const t=db.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error);});}finally{db.close();}}
 const MIMG={};let mediaUrl={};
 // 쪽 그림: 이 컴퓨터 → 없으면 팀에서 받아요. 받으면 다시 그려요
 function slideImg(mid,p){const k=mid+'.'+p,o=MIMG[k];if(o)return o.img;if(!MID.test(mid))return null;const n=MIMG[k]={img:null};
@@ -8071,7 +8138,7 @@ var startMode=false;
 // '오늘 하루 안 보기': 이 기기에서 밤 12시까지 새로고침해도 저절로 안 떠요 (새 예배 자막 만들기를 누르면 떠요)
 const startOff=()=>store.get('startOff','')===new Date().toLocaleDateString('sv');
 $('contiOff').onchange=e=>store.set('startOff',e.target.checked?new Date().toLocaleDateString('sv'):'');
-function openStart(){openConti();startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start','hpon');$('contiTitle').textContent='예배 준비 AI 헬퍼';$('hpDrop').hidden=false;hpStage(HP.busy?'run':'home');$('hpSample').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&inHist(x));renderHpLast();if(!HP.busy)hpGreet();hpTray();if(HP.busy)hpRunUI();hpMiniUI();
+function openStart(){openConti();$('hpTry').hidden=Object.keys(LIB).length>0;startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start','hpon');$('contiTitle').textContent='예배 준비 AI 헬퍼';$('hpDrop').hidden=false;hpStage(HP.busy?'run':'home');$('hpSample').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&inHist(x));renderHpLast();if(!HP.busy)hpGreet();hpTray();if(HP.busy)hpRunUI();hpMiniUI();
   $('contiStartTop').hidden=$('contiHist').hidden=$('contiBlank').hidden=$('contiOffL').hidden=false;$('contiOff').checked=startOff();$('contiNewL').hidden=true;$('contiSvcTitle').value=sundayName();$('contiHistQ').value='';renderStartHist();}
 $('contiHistQ').oninput=renderStartHist;
 // 새 예배로 시작: 지금 예배가 비어 있으면 그걸 쓰고, 아니면 새로 만들어요
@@ -8272,6 +8339,8 @@ hz.addEventListener('drop',ev=>{const f=[...ev.dataTransfer.files];if(f.length)h
 const HP_ACC=$('hpPick').accept,hpPickReset=()=>{const p=$('hpPick');p.accept=HP_ACC;delete p.dataset.kind;};
 $('hpPick').onchange=()=>{const p=$('hpPick'),k=p.dataset.kind;hpAdd([...p.files],undefined,k==='jubo'||k==='score'?k:undefined);p.value='';hpPickReset();};
 $('hpZone').addEventListener('click',e=>{if(e.target!==$('hpPick'))hpPickReset();});
+// 예시 악보 (12-14): 찬양 보관함이 빈 교회(아직 곡을 안 만든 곳)에만 보여요. 넣고 나면 평소처럼 '예배 만들기'로 진짜 AI가 읽어요
+$('hpTry').onclick=async()=>{try{const b=await (await fetch('brand/demo/manbok.png')).blob();await hpAdd([new File([b],'만복의 근원 하나님 (예시 악보).png',{type:'image/png'})],undefined,'score');toast('예시 악보를 넣었어요. ‘예배 만들기’를 누르면 AI가 읽어요',4000);}catch(e){toast('예시 악보를 불러오지 못했어요');}};
 // 제안 단추: 주보·악보는 그 종류로 바로 넣고, PPT는 PPT 파일만 고르게
 $('hpSug').querySelectorAll('[data-hk]').forEach(b=>b.onclick=()=>{const p=$('hpPick');p.dataset.kind=b.dataset.hk;p.accept=b.dataset.hk==='ppt'?'.pptx,.ppt,.key':'image/*,application/pdf,.pdf';p.click();});
 // 첫 화면 인사: 입력 중 점 → 한 글자씩 → 단추가 떠오름. 누르거나 끌어오면 바로 다 보여요
@@ -11087,6 +11156,7 @@ async function bgKeep(id,v){try{if(!('caches' in window))return;const c=await ca
 async function bgKept(id){try{if(!('caches' in window))return null;const r=await (await caches.open('hogam-bg')).match(bgKeyUrl(id));return r?await r.text():null;}catch(e){return null;}}
 
 async function initAuth(){
+  if(DEMO){demoStart();return;}
   if(!sb){showGate('setup');return;}
   // 이름표가 있고 인터넷이 끊겼으면 바로 들어가요 (supabase는 열쇠를 새로 받으려고 30초쯤 다시 시도해서 기다리지 않아요)
   {const u0=offUid();if(u0&&offGet(u0)&&await offDown()&&await offBoot(u0,true)){sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me){liveWipe();me=null;showGate();}});return;}}
@@ -11253,6 +11323,40 @@ const TOUR=[
   {el:'#ptabs [data-pg=slides]',pg:'slides',t:'슬라이드 미리보기',d:'만든 슬라이드를 한눈에 보고, 글자를 눌러 바로 고쳐요. 실수로 지워도 되돌릴 수 있어요.'},
   {el:'#expW',pg:'slides',t:'내보내기 · 송출',d:'PPT·PDF로 내보내거나, 예배당 화면에 바로 띄울 수 있어요.'},
   {t:'이제 호감슬라이드를 시작해 보세요',d:'샘플 예배는 예배 보관함에 남아 있어요. 언제든 다시 열어 보고, 필요 없으면 지워도 돼요.',pg:'slides'}];
+/* ---- 로그인 전 AI 체험 (12-14 호감 '가입한 교회 17곳이 AI를 한 번도 안 돌렸어') ----
+   ?demo 로 열어요. 예시 악보(찬송가 1장, 곡·가사 모두 오래된 것, 악보 그림은 호감슬라이드가 새로 그림: brand/demo/manbok.abc)를
+   AI가 한 번 읽은 답(DEMO_ANS)을 넣고, 악보 자르기·장 나누기·띠 그리기는 실제 앱 코드가 그대로 해요. 서버·저장소는 안 써요 */
+// 2026-12-14 시험 서버에서 진짜 AI가 이 악보를 읽은 답 그대로 (예시 악보를 바꾸면 다시 읽어서 바꿔요)
+const DEMO_ANS={"title":"만복의 근원 하나님","sections":[{"label":"1절","slides":[["만복의 근원 하나님","온 백성 찬송드리고"],["저 천사여 찬송하세","찬송 성부 성자 성령"]]}],"staves":[["만복의근원하나님온백성찬송드리고"],["저천사여찬송하세찬송성부성자성령"]],"notes":["파트 표시가 없어 한 절로 묶음"]};
+const DMO={list:[],i:0};
+function demoStart(){hideGate();$('demo').hidden=false;document.title='AI 체험 · 호감슬라이드';
+  $('tyX').onclick=()=>{location.href=location.pathname;};$('tyGo').onclick=demoRun;$('tyKakao').onclick=()=>$('gKakao').click();
+  $('tyPrev').onclick=()=>demoGo(DMO.i-1);$('tyNext').onclick=()=>demoGo(DMO.i+1);
+  addEventListener('keydown',e=>{if($('tyStage').hidden)return;if(e.key==='ArrowRight')demoGo(DMO.i+1);else if(e.key==='ArrowLeft')demoGo(DMO.i-1);});
+  $('tyGo').focus();}
+async function demoRun(){const W=ms=>new Promise(r=>setTimeout(r,ms)),go=$('tyGo'),steps=[...$('tySteps').children],tick=i=>steps.forEach((li,j)=>li.className=j<i?'ok':j===i?'on':'');
+  go.disabled=true;go.innerHTML='AI가 읽는 중…';$('demo').classList.add('reading');$('tySteps').hidden=false;$('tySub').textContent='AI가 악보를 읽고 있어요. 실제로 쓸 때도 1분 안팎이면 끝나요.';tick(0);
+  try{const b=await (await fetch('brand/demo/manbok.png')).blob();
+    askJSON=async()=>{await W(2200);tick(1);await W(1300);return JSON.parse(JSON.stringify(DEMO_ANS));};
+    const s=newSong({mode:'score',pages:[{blob:b,url:URL.createObjectURL(b)}]});songs.push(s);
+    await convertOne(s,FMT,true);if(s.status!=='done'||!scoreOn(s.result))throw new Error(s.msg||'만들지 못했어요');tick(2);
+    s.status='done';renderSongs();orderChanged(true);setPage('slides');
+    const t0=Date.now();while(s.result.score.st.some((_,i)=>!scoreImg(s.result.score.id,i))&&Date.now()-t0<5000)await W(100);
+    await document.fonts.ready;await W(900);tick(3);
+    const g=songGroups().find(x=>x.type==='song');DMO.list=g?g.items.map(it=>({it,si:g.songIdx||0})):[];if(!DMO.list.length)throw new Error('슬라이드가 없어요');
+  }catch(e){console.warn('체험',e);$('demo').classList.remove('reading');go.disabled=false;go.innerHTML='<i class="ph ph-magic-wand" aria-hidden="true"></i> 다시 해 보기';$('tySub').textContent='체험을 만들지 못했어요. 한 번 더 눌러 주세요.';return;}
+  $('demo').classList.remove('reading');go.hidden=true;$('tySteps').hidden=true;
+  $('tyT').textContent=`슬라이드 ${DMO.list.length}장을 만들었어요`;
+  $('tySub').textContent='가사를 읽어 한 장에 두 줄씩 나누고, 가사 아래에 그 줄의 악보 띠를 붙였어요. 실제로 쓸 때는 글자·배경·띠 크기를 마음대로 고치고, 바로 예배당 화면에 띄울 수 있어요.';
+  $('tyEnd').hidden=false;
+  const th=$('tyThumbs');th.innerHTML='';DMO.list.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`${i+1}번째 장`);
+    const c=document.createElement('canvas');c.width=384;c.height=216;drawScreen(c,x.it,x.si);b.appendChild(c);b.onclick=()=>demoGo(i);th.appendChild(b);});
+  demoShowSlides();}
+function demoShowSlides(){$('tyPhoto').hidden=true;$('tyStage').hidden=false;$('tyAgain').textContent='악보 다시 보기';
+  $('tyAgain').onclick=()=>{$('tyStage').hidden=true;$('tyPhoto').hidden=false;$('tyAgain').textContent='슬라이드 다시 보기';$('tyAgain').onclick=demoShowSlides;};demoGo(DMO.i);}
+function demoGo(i){if(!DMO.list.length)return;DMO.i=Math.max(0,Math.min(DMO.list.length-1,i));const x=DMO.list[DMO.i];drawScreen($('tyCv'),x.it,x.si);
+  $('tyNo').textContent=`${DMO.i+1} / ${DMO.list.length}`;$('tyPrev').disabled=!DMO.i;$('tyNext').disabled=DMO.i===DMO.list.length-1;
+  [...$('tyThumbs').children].forEach((b,j)=>b.setAttribute('aria-current',j===DMO.i));}
 let TR=null;
 async function tourDue(){if(VIEW||LIVE||store.get('tourSeen',0))return false;if(SESS.some(x=>x.name!==SAMPLE_NAME&&inHist(x)))return false;
   try{const u=(await sb.auth.getSession()).data.session?.user;if(u?.user_metadata?.tour)return store.set('tourSeen',1),false;}catch(e){}return true;}

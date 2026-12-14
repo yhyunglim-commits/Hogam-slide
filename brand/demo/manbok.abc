@@ -1,0 +1,10 @@
+% 로그인 전 AI 체험용 예시 악보 (12-14). 곡조 OLD HUNDREDTH(L. Bourgeois 1551), 가사 찬송가 1장.
+% 그림 만들기: verovio(npm)로 이 글을 SVG로 → 크롬으로 찍어 manbok.png (옵션 lyricSize 5 · lyricTopMinMargin 6: 가사가 오선에 붙으면 띠 음절 자리를 못 찾아요. 제목 줄은 HTML로 얹음, 가로 2080px)
+X:1
+T:만복의 근원 하나님
+L:1/2
+K:G
+G G F E D G A B2 | B B B A G c B A2 |
+w:만 복 의 근 원 하 나 님 온 백 성 찬 송 드 리 고
+G A B A G E F G2 | d B G A c B A G2 |]
+w:저 천 사 여 찬 송 하 세 찬 송 성 부 성 자 성 령
