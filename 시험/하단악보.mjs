@@ -292,6 +292,26 @@ try{
     r.sections=JSON.parse(keep);Object.assign(r.score.st[2].rows[0],JSON.parse(Rk));scChanged();scoreRebuild(r);await W(300);return a`);
   is(`후렴 한 글자 고치기: 같은 조각 · 경고 없음 · 띠 글자 고침 (${JSON.stringify(ed9)})`,ed9.p==='1:15-19,2:0-17'&&!ed9.bad&&ed9.said.replace(/파트 ?시험 ?찬양$/,'').replace(/\s/g,'')==='할렐루야영원토록주를높이네주의사랑노래하리');
   is(`후렴에 음절 넣기: 장 그대로 · 경고 → 고친 가사로 채우면 경고 사라짐`,ed9.l2.startsWith('할렐루야/영원히 영원토록')&&ed9.bad2&&ed9.fills===1&&!ed9.bad3,JSON.stringify(ed9));
+  // 못갖춘마디 (12-15 호감 '나의 등 뒤에서'): 오선 끝 음 '나'가 다음 줄 '의 인생…'의 첫 글자 → 낱말이 두 장으로 갈리면 안 돼요.
+  //    '나'와 그 음표가 다음 장으로 넘어가요 (띠는 앞 오선 끝 조각 + 다음 오선)
+  await ev(`LOOK.song.scPer=1;const XR=[['나의등뒤에서나를도우시는주나'],['의인생길에서지치고곤하여매'],['일처럼주저앉고싶을때']];
+    const c=document.createElement('canvas');c.width=1400;c.height=900;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1400,900);x.fillStyle=x.strokeStyle='#111';
+    XR.forEach((rows,s)=>{const y0=130+s*260,n=rows[0].length,xs=[...Array(n)].map((_,j)=>130+j*(1180/n));x.lineWidth=2;
+      for(let l=0;l<5;l++){x.beginPath();x.moveTo(60,y0+l*12);x.lineTo(1340,y0+l*12);x.stroke();}
+      xs.forEach((cx,j)=>{x.beginPath();x.ellipse(cx,y0+18+(j%4)*6,7,5,-.4,0,7);x.fill();x.fillRect(cx+6,y0-20+(j%4)*6,2,38);});
+      x.font='600 26px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';[...rows[0]].forEach((ch,j)=>x.fillText(ch,xs[j],y0+88));x.textAlign='left';});
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    ANS={title:'못갖춘마디 시험',sections:[{label:'1절',slides:[['나의 등 뒤에서 나를 도우시는 주','나의 인생 길에서 지치고 곤하여'],['매일처럼 주저앉고 싶을 때']]}],staves:XR};
+    window.S12=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});songs.push(S12);await convertOne(S12,FMT,true);if(!S12.result.score)return JSON.stringify(S12.notes);
+    S12.status='done';renderSongs();orderChanged(true);setPage('slides');await W(600);await scoreReady();await W(300);return 1`);
+  const G12=`songGroups().find(g=>g.type==='song'&&/못갖춘마디/.test(g.title))`;
+  const pk12=await ev(`const g=${G12};return g.items.map(s=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const seen=[];const x=cv.getContext('2d'),f0=x.fillText.bind(x);
+    x.fillText=function(t,...a){if(parseFloat(this.font.match(/([0-9.]+)px/)[1])<60&&t.length===1)seen.push(t);return f0(t,...a);};drawScreen(cv,s,g.songIdx||0);
+    return {l:s.lines.join('/'),p:scoreRowsOf(s).map(e=>e.s+':'+e.j0+'-'+e.j1).join(','),bad:scBad(s),said:seen.join('').replace(/못갖춘마디 ?시험$/,'').replace(/\s/g,'')===scKey(s.lines.join('')),seen:seen.join('')};})`);
+  const want12=[['나의 등 뒤에서/나를 도우시는 주','0:0-13'],['나의 인생 길에서/지치고 곤하여','0:13-14,1:0-12'],['매일처럼/주저앉고 싶을 때','1:12-13,2:0-10']];
+  is(`못갖춘마디: 줄 끝 음 '나'·'매'는 다음 장 첫 낱말로 · 음표도 같이 (${pk12.map(x=>x.l+' ['+x.p+']').join(' | ')})`,pk12.length===3&&want12.every(([l,p],i)=>pk12[i].l===l&&pk12[i].p===p));
+  if(SHOT)for(const i of [1,2]){const d=await ev(`const g=${G12},cv=document.createElement('canvas');cv.width=1920;cv.height=1080;drawScreen(cv,g.items[${i}],g.songIdx||0);return cv.toDataURL('image/png')`);fs.writeFileSync(path.join(SHOT,'못갖춘-'+i+'.png'),Buffer.from(d.split(',')[1],'base64'));}
+  is('못갖춘마디: 음절 경고 없음 · 띠 작은 가사 = 큰 가사',pk12.every(x=>!x.bad&&x.said),JSON.stringify(pk12));
   is('파트 시험 뒤 콘솔 오류 없음',!errs.length,errs.join(' | '));
   // 넓어진 띠는 옮겨 둔 자리여도 화면 밖으로 안 나감 (12-14: 앞에서 왼쪽으로 옮겨 둔 띠가 넓어지며 잘렸던 것)
   const in9=await ev(`const g=songGroups().find(g=>g.type==='song'&&/파트 시험/.test(g.title)),o=LOOK.song.ox_q_score;LOOK.song.ox_q_score=-400;const r=g.items.map(s=>{const z=scoreLay(1920,1080,s,null);return[Math.round(z.X),Math.round(z.X+z.sw)];});LOOK.song.ox_q_score=o;return r`);

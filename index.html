@@ -5113,19 +5113,30 @@ function scorePlan(r){const per=scPer(),sig=JSON.stringify(r.sections||[])+'#'+p
     const ch=P.map(p=>[p]);
     if(ch.length>1&&P[0].short){ch[1].unshift(...ch[0]);ch.shift();}
     if(ch.length>1&&P[P.length-1].short&&ch[ch.length-1].length===1){ch[ch.length-2].push(...ch[ch.length-1]);ch.pop();}
-    const text=p=>{const A=x.pos[p.ta-x.o],B=x.pos[p.tb-x.o-1],ls=[];for(let li=A[0];li<=B[0];li++){const s=x.lines[li];let e=li===B[0]?B[1]+1:s.length;while(e<s.length&&!scKey(s[e]))e++;const t=s.slice(li===A[0]?A[1]:0,e).trim();if(t)ls.push(t);}return ls;};
+    scWordFix(x,ch.flat());
+    const text=p=>{const A=x.pos[(p.xa??p.ta)-x.o],B=x.pos[(p.xb??p.tb)-x.o-1],ls=[];for(let li=A[0];li<=B[0];li++){const s=x.lines[li];let e=li===B[0]?B[1]+1:s.length;while(e<s.length&&!scKey(s[e]))e++;const t=s.slice(li===A[0]?A[1]:0,e).trim();if(t)ls.push(t);}return ls;};
     const linesOf=c=>c.length===1?(t=>t.length===2?t:scHalf(t.join(' ')))(text(c[0])):c.length===2?c.map(p=>text(p).join(' ')):scHalf(c.map(p=>text(p).join(' ')).join(' '));
     for(let j=0;j<ch.length;j+=per){const g=ch.slice(j,j+per),lines=g.length===2?g.map(c=>c.map(p=>text(p).join(' ')).join(' ')):linesOf(g[0]);
-      const sl={label:x.sec.label,first:j===0,lines,K:scKey(lines.join('')),strip:g.map(c=>c.map(p=>({s:p.E.s,r:p.E.r,j0:p.j0,j1:p.j1,full:p.full,txt:p.txt})))};slides.push(sl);flat.push(sl);}
-    x.pieces=P;x.text=text;});
+      const sl={label:x.sec.label,first:j===0,lines,K:scKey(lines.join('')),strip:g.map(c=>c.flatMap(p=>[...(p.pre||[]),p,...(p.post||[])]).map(p=>({s:p.E.s,r:p.E.r,j0:p.j0,j1:p.j1,full:p.full,txt:p.txt})))};slides.push(sl);flat.push(sl);}
+    x.pieces=ch.flat().flatMap(p=>[...(p.pre||[]),p,...(p.post||[])]);x.text=text;});
   const plan={slides,flat,secs,T};SCPLAN.set(r,{sig,plan});return plan;}
+// 오선 경계가 낱말 가운데면 (12-15 호감 '나의 등 뒤에서'): 줄 끝 못갖춘마디 음 '나' + 다음 줄 '의 인생…'처럼 낱말이 두 장으로 갈려요.
+// 짧은 쪽 조각을 옆 장으로 옮기고(글자는 xa/xb로 넓히고) 그 음표도 띠 조각(pre/post)으로 같이 옮겨요. 옮긴 조각은 att
+function scWordFix(x,L){const at=i=>x.pos[i-x.o],same=(i,j)=>{const a=at(i),b=at(j);return a&&b&&a[0]===b[0]&&!/[\s/|,.!?·]/.test(x.lines[a[0]].slice(a[1]+1,b[1]));};
+  const cut=(p,m)=>{const cm=Math.round(p.c0+(m-p.ta)*(p.c1-p.c0)/(p.tb-p.ta)),jm=scSylAt(p.E,cm);if(jm<=p.j0||jm>=p.j1)return null;
+    const mk=(o)=>{const q={...p,...o};q.full=q.j0===0&&q.j1===q.E.n;q.short=!q.full&&(q.j1-q.j0)<q.E.n*.5;q.txt=x.K.slice(q.ta-x.o,q.tb-x.o);delete q.pre;delete q.post;return q;};
+    return[mk({tb:m,c1:cm,j1:jm}),mk({ta:m,c0:cm,j0:jm})];};
+  for(let i=0;i+1<L.length;i++){const p=L[i],q=L[i+1],m=p.xb??p.tb;if(m!==(q.xa??q.ta)||!same(m-1,m))continue;
+    let ws=m-1;while(ws>p.ta&&same(ws-1,ws))ws--;let we=m;while(we+1<q.tb&&same(we,we+1))we++;we++;
+    if(m-ws<=we-m&&ws>p.ta){const r=cut(p,ws);if(!r)continue;Object.assign(p,r[0]);r[1].att=true;(q.pre=q.pre||[]).unshift(r[1]);q.xa=ws;}
+    else if(we<q.tb){const r=cut(q,we);if(!r)continue;Object.assign(q,r[1]);delete q.xa;r[0].att=true;(p.post=p.post||[]).push(r[0]);p.xb=we;}}}
 // 곡 → 장: 계획 그대로. 띠를 뺀 곡(off)은 조각 하나 = 슬라이드 한 줄, 한 장에 두 줄. 20자 넘는 줄은 혼자 한 장에 두 줄 (12-12 호감)
 const SC_LONG=20;
 function scorePack(song,f,off){const plan=scorePlan(song),out=[];
   if(!off){for(const sl of plan.slides)if(sl.fallback)out.push(...packSong({...song,sections:[sl.sec]},f));else out.push({label:sl.label,first:sl.first,lines:sl.lines});return out;}
   for(const x of plan.secs){if(!x.pieces){out.push(...packSong({...song,sections:[x.sec]},f));continue;}
     const two=c=>c.length===2?c:scHalf(c.join(' '));let g=[];const first0=out.length;const flush=()=>{if(g.length)out.push({label:x.sec.label,first:out.length===first0,lines:g.length===2?g:two([g[0]])});g=[];};
-    for(const p of x.pieces){const c=x.text(p),t=c.join(' ');if(t.length>SC_LONG){flush();out.push({label:x.sec.label,first:out.length===first0,lines:two(c)});}else{g.push(t);if(g.length===2)flush();}}
+    for(const p of x.pieces){if(p.att)continue;const c=x.text(p),t=c.join(' ');if(t.length>SC_LONG){flush();out.push({label:x.sec.label,first:out.length===first0,lines:two(c)});}else{g.push(t);if(g.length===2)flush();}}
     flush();}
   return out;
 }
