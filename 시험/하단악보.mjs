@@ -269,7 +269,12 @@ try{
   is(`조각을 이어 붙인 장도 박스 크기·자리 · 오선 높이 같음 (${JSON.stringify(box9)})`,box9.every(v=>v&&v[0]===box9[0][0]&&v[1]===box9[0][1]&&v[2]===box9[0][2]));
   // 후렴 첫 장은 두 조각을 옆으로 이어 붙여 한 줄 (그림 두 번 그림: 오선 2째 줄 뒷부분 + 3째 줄)
   const draw9=await ev(`const g=${G9},s=g.items[2],cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const x=cv.getContext('2d'),d0=x.drawImage.bind(x),seen=[];x.drawImage=function(im,...a){if(a.length===8)seen.push([Math.round(a[0]/im.width*1000),Math.round(a[2]/im.width*1000),Math.round(a[4])]);return d0(im,...a);};drawScreen(cv,s,g.songIdx||0);return seen`);
-  is(`후렴 첫 장 띠: 2째 줄 뒷조각 + 3째 줄을 옆으로 (${JSON.stringify(draw9)})`,draw9.length===2&&draw9[0][0]>500&&draw9[1][0]===0&&draw9[1][1]===1000&&draw9[1][2]>draw9[0][2]);
+  // 자리표·조표는 첫 조각에만 (12-14 호감): 첫 조각은 줄 가운데서 시작하니 오선 맨 앞(0~cf)을 떼어 앞에 붙이고, 둘째 조각은 cf부터 · 조각 사이 회색 구분선 없음
+  const cf9=await ev(`return [1,2].map(i=>Math.round(scClef(S9.result,i)*1000))`);
+  is(`후렴 첫 장 띠: 자리표 + 2째 줄 뒷조각 + 3째 줄(자리표 뺌)을 틈 없이 옆으로 (자리표 끝 ${cf9} · ${JSON.stringify(draw9)})`,cf9.every(v=>v>40&&v<200)&&draw9.length===3&&draw9[0][0]===0&&Math.abs(draw9[0][1]-cf9[0])<=1&&draw9[1][0]>500&&Math.abs(draw9[2][0]-cf9[1])<=1&&Math.abs(draw9[2][0]+draw9[2][1]-1000)<=1&&draw9[1][2]>draw9[0][2]&&draw9[2][2]>draw9[1][2]);
+  const div9=await ev(`const g=${G9},s=g.items[2],cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const x=cv.getContext('2d'),f0=x.fillRect.bind(x),seen=[];x.fillRect=function(...a){if(this.fillStyle==='rgba(0, 0, 0, 0.18)')seen.push(a);return f0(...a);};drawScreen(cv,s,g.songIdx||0);return seen.length`);
+  is(`조각 사이 회색 구분선 없음 (${div9})`,div9===0);
+  if(process.env.SHOT9){const u=await ev(`const g=${G9},s=g.items[2],cv=document.createElement('canvas');cv.width=1920;cv.height=1080;drawScreen(cv,s,g.songIdx||0);return cv.toDataURL('image/png')`);(await import('fs')).writeFileSync(process.env.SHOT9,Buffer.from(u.split(',')[1],'base64'));}
   // 한 장에 두 줄: 파트를 넘지 않고, 후렴 장은 띠 두 줄 (첫 줄은 조각 둘)
   await ev(`LOOK.song.scPer=2;scoreRebuild();await W(400);return 1`);
   const two9=await ev(`const g=${G9};return g.items.map(s=>({l:s.lines.join('/'),p:scoreRowsOf(s).map(e=>e.s+':'+e.j0+'-'+e.j1+'@'+e.line).join(',')}))`);

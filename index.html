@@ -4958,7 +4958,7 @@ function scClean(im){try{const W=im.width,H=im.height,c=document.createElement('
     let y4=y0;for(let y=y0;y<Math.min(H,y0+H*.5);y++){let m=0;for(let i=0;i<W;i++){const o=(y*W+i)*4;if(d[o]*.3+d[o+1]*.59+d[o+2]*.11<210)m++;}if(m/W>.35)y4=y;}
     const bars=[];if(y4-y0>8){const dd=x.getImageData(0,0,W,H).data;let run=-1;for(let i=0;i<=W;i++){let n=0;if(i<W)for(let y=y0;y<=y4;y++){const o=(y*W+i)*4;if(dd[o]*.3+dd[o+1]*.59+dd[o+2]*.11<200)n++;}
       const on=i<W&&n>=(y4-y0+1)*.97;if(on&&run<0)run=i;if(!on&&run>=0){if(i-run<=Math.max(6,W*.006)){const v=(run+i-1)/2/W;if(v>.03&&v<.97)bars.push(+v.toFixed(4));}run=-1;}}}
-    c._bars=bars;if(y4-y0>8)c._heads=scHeads(x.getImageData(0,0,W,H).data,W,H,y0,y4);}return c;}catch(e){return im;}}
+    c._bars=bars;if(y4-y0>8)c._heads=scHeads(x.getImageData(0,0,W,H).data,W,H,y0,y4);if(y4-y0>8)c._sp=(y4-y0)/4/W;}return c;}catch(e){return im;}}
 // 음표 머리 찾기 (12-14 호감 '예수 열방의 소망': 가사를 한 줄에 고르게 펴 적은 악보는 글자 자리가 음표와 어긋나요)
 // 오선을 지우고, 속 빈 머리(2분·온음표)는 메우고, 머리 굵기(오선 칸의 0.36) 이상 두꺼운 덩어리만 남겨요 → 기둥·꼬리·붙임줄·작은 글자는 빠져요
 // 같은 높이 이웃 머리 사이를 머리 바로 위·아래에서 가는 곡선이 잇고 있으면 붙임줄(tie): 그 음엔 새 음절이 없어요
@@ -5116,9 +5116,14 @@ function scoreY0(res,s){const S=res.score.st[s];if(S.y0!=null)return S.y0;const 
 function scCut(res,s,R,j){const c=scCells(res,s,R)||[],a=c[j-1],b=c[j];if(a==null||b==null)return j/(c.length||1);const im=scoreImg(res.score.id,s),bs=(im&&im._bars||[]).filter(v=>v>a+.004&&v<b-.004),m=(a+b)/2;
   return bs.length?bs.reduce((x,y)=>Math.abs(y-m)<Math.abs(x-m)?y:x):m;}
 // 띠 한 줄의 크기 (띠 너비 대비): k 줄임, A 오선 첫 줄 위, Bi 오선 첫 줄~그림 끝, Lh 가사 칸, W 줄 너비
-const SC_PG=.014;
-function scLine(res,line,w=1){const ps=line.map(p=>{const S=res.score.st[p.s],R=S.rows[p.r]||null,n=R&&R.syl?R.syl.length:0,x0=p.j0<=0?0:scCut(res,p.s,R,p.j0),x1=p.j1>=n?1:scCut(res,p.s,R,p.j1);return{...p,S,R,x0,x1:Math.max(x1,x0+.02),y0:scoreY0(res,p.s)};});
-  const U=ps.reduce((a,p)=>a+p.x1-p.x0,0),k=Math.min(1,(w-SC_PG*(ps.length-1))/U);let A=0,Bi=0,Lh=0;
+// 조각을 옆으로 이을 땐 틈·구분선 없이 한 줄 악보처럼: 자리표·조표는 첫 조각에만 (줄 가운데서 시작하면 그 오선 맨 앞 것을 떼어 붙이고 pre), 뒤 조각은 떼요 (12-14 호감)
+const SC_PG=0;
+// 자리표·조표(·박자표) 끝 = 첫 음표(머리 · 첫 음절 자리 중 앞쪽)에서 오선 칸 1.6만큼 앞. 머리 찾기는 줄 맨 앞을 건너뛰어서 음절 자리도 같이 봐요
+function scClef(res,s){const im=scoreImg(res.score.id,s);if(!im||!im._sp)return 0;const R=(res.score.st[s].rows||[]).find(r=>r&&r.cells&&r.cells.length),c0=R?(scCells(res,s,R)||R.cells)[0]:1,h0=im._heads&&im._heads.length?im._heads[0].x:1,a=Math.min(c0,h0);
+  if(!(a<.4))return 0;const v=a-1.6*im._sp;return v>.03?+v.toFixed(4):0;}
+function scLine(res,line,w=1){const ps=line.map((p,pi)=>{const S=res.score.st[p.s],R=S.rows[p.r]||null,n=R&&R.syl?R.syl.length:0,cf=scClef(res,p.s);let x0=p.j0<=0?0:scCut(res,p.s,R,p.j0);const x1=p.j1>=n?1:scCut(res,p.s,R,p.j1);
+    let pre=0;if(cf){if(pi&&!x0)x0=cf;else if(!pi&&x0>cf)pre=cf;}return{...p,S,R,x0,pre,x1:Math.max(x1,x0+.02),y0:scoreY0(res,p.s)};});
+  const U=ps.reduce((a,p)=>a+p.pre+p.x1-p.x0,0),k=Math.min(1,(w-SC_PG*(ps.length-1))/U);let A=0,Bi=0,Lh=0;
   for(const p of ps){A=Math.max(A,k*p.S.ar*p.y0);Bi=Math.max(Bi,k*p.S.ar*(p.S.cy-p.y0));if(p.R&&p.R.a!=null)Lh=Math.max(Lh,k*p.S.ar*(p.R.b-p.R.a));}
   return{ps,k,A,Bi,Lh,W:k*U+SC_PG*(ps.length-1)};}
 // 곡의 띠 칸 크기 (띠 너비 대비): 곡 계획의 모든 장·줄에서. n = 한 장의 띠 줄 수
@@ -5131,8 +5136,8 @@ function scorePaint(x,S){const{X,Y,sw,h,pad,iw,IW,gap,slot,box,ls,res,L}=S,Hc=x.
   ls.forEach((m,i)=>{if(i){x.fillStyle='rgba(0,0,0,.09)';x.fillRect(X+pad,y0-gap/2,IW,Math.max(1,Hc/1080));}const top=y0+box.A*iw;y0+=slot+gap;
     const lw=m.W*iw,lx=X+pad+(IW-lw)/2,ly=top+m.Bi*iw,syl=[],cells=[];let px=lx;
     x.save();x.globalCompositeOperation='multiply';
-    m.ps.forEach((p,pi)=>{const im=scoreImg(res.score.id,p.s),pw=m.k*(p.x1-p.x0)*iw,sc2=m.k*p.S.ar*iw;
-      if(pi){x.fillStyle='rgba(0,0,0,.18)';x.fillRect(px-SC_PG*iw/2,top-sc2*.1,Math.max(1,Hc/1080),sc2*(p.S.cy-p.y0)*.9);}
+    m.ps.forEach(p=>{const im=scoreImg(res.score.id,p.s),pw=m.k*(p.x1-p.x0)*iw,sc2=m.k*p.S.ar*iw;
+      if(p.pre&&im){const qw=m.k*p.pre*iw;x.drawImage(im,0,0,im.width*p.pre,im.height*p.S.cy,px,top-sc2*p.y0,qw,sc2*p.S.cy);px+=qw;}
       if(im)x.drawImage(im,im.width*p.x0,0,im.width*(p.x1-p.x0),im.height*p.S.cy,px,top-sc2*p.y0,pw,sc2*p.S.cy);
       const R=p.R;if(R&&R.a!=null){if(R.orig){if(im)x.drawImage(im,im.width*p.x0,im.height*R.a,im.width*(p.x1-p.x0),im.height*(R.b-R.a),px,ly+m.Lh*iw*.1,pw,sc2*(R.b-R.a));}
         else if(R.cells&&R.cells.length===R.syl.length){const F=scSylFor(R,p.txt,p.j0,p.j1),cc=scCells(res,p.s,R);F.syl.forEach((t,j)=>{syl.push(t);cells.push((px-lx+(cc[p.j0+j]-p.x0)/(p.x1-p.x0)*pw)/lw);});}}
