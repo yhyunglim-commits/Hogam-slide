@@ -54,13 +54,13 @@ try{
   // 4번
   const pt=await ev(`LOOK.info.style='cap';lookChanged&&lookChanged();renderShots();await W(300);const sc=songGroups().flatMap(g=>g.items).find(s=>s.type==='info'&&s.ik==='point');const c=document.createElement('canvas');c.width=1920;c.height=1080;const lay=drawScreen(c,sc,0);const d=c.getContext('2d').getImageData(0,0,1920,1080).data,al=(y0,y1)=>{let n=0;for(let y=y0;y<y1;y+=4)for(let x=0;x<1920;x+=4)n+=d[(y*1920+x)*4+3]>0;return n;};
     return {cap:infoCapSc(sc),ks:(lay.regions||[]).map(r=>r.k).join(','),top:al(0,700),low:al(820,1010),els:textElems('info','point',true).map(e=>e.n).join(',')}`);
-  is(`설교 요점이 방송 자막이 됨 (영역 ${pt.ks})`,pt.cap&&/ctitle/.test(pt.ks)&&/itime/.test(pt.ks)&&/iband/.test(pt.ks));
+  is(`설교 요점이 방송 자막 세 줄(요점·설명·출처)이 됨 (영역 ${pt.ks})`,pt.cap&&/ctitle/.test(pt.ks)&&/itime/.test(pt.ks)&&/iband/.test(pt.ks)&&/inote/.test(pt.ks));
   is(`위쪽은 비고(배경 비침) 아래에 띠 두 줄 (위 ${pt.top} · 아래 ${pt.low})`,pt.top===0&&pt.low>3000);
-  is(`설정 칸 글자 항목: ${pt.els}`,pt.els==='요점,번호,출처,요점 상자,출처 상자');
+  is(`설정 칸 글자 항목: ${pt.els}`,pt.els==='요점,번호,설명,출처,요점 상자,설명 상자');
   await ev(`LOOK.info.style='full';renderShots();await W(200);return 1`);
   // 5번
   const tg=await ev(`const s0=songGroups().find(g=>g.type==='song').items[0];lookTab='song';lookSlideKey=s0.ovKey;lookScope='slide';buildLookUI();await W(50);const a=[...document.querySelectorAll('#lookCtl .lkevery')].map(e=>e.closest('.rg')?.querySelector('.seg2[role=radiogroup]')?.getAttribute('aria-label')+(e.closest('.rgh')?'':'(제목 밖)'));lookScope='all';buildLookUI();await W(50);return a.join('|')+'#'+document.querySelectorAll('#lookCtl .lkevery').length`);
-  is(`'이 장만'일 때 늘 모든 장인 모양 단추에 '모든 장' 표시 (${tg})`,tg.startsWith('찬양 모양 (모든 찬양)')&&tg.endsWith('#0'));
+  is(`찬양 모양은 범위를 따르니 '이 장만'이어도 따로 표시 없음 (${tg})`,tg==='#0');
   // 6번
   const ct=await ev(`LOOK.song.style='cap';const g=songGroups().find(g=>g.type==='song'),c=document.createElement('canvas');c.width=1920;c.height=1080;const lay=drawScreen(c,g.items[0],0),t=lay.texts.find(t=>t.kind==='captitle'),box=(lay.regions||[]).find(r=>r.k==='capbox');
     LOOK.song.capTitle=false;const lay2=drawScreen(c,g.items[0],0);LOOK.song.capTitle=true;buildLookUI();await W(50);const sw=[...document.querySelectorAll('#lookCtl .lksw span')].some(s=>s.textContent.startsWith('자막 위 곡 제목'));LOOK.song.style='full';

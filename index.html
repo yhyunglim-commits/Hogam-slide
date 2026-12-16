@@ -6136,7 +6136,7 @@ const LOOK_CTRLS=[
 ];
 let lookTab=store.get('lookTab','song');
 let capLast='';
-function lookChanged(){try{if(capAuto()){const m=capKey();if(m!==capLast){const first=!capLast;capLast=m;if(!first)rewrapWord();}}else capLast='';}catch(e){}
+function lookChanged(){try{if(capAutoAny()){const m=capKey();if(m!==capLast){const first=!capLast;capLast=m;if(!first)rewrapWord();}}else capLast='';}catch(e){}
   if(BSET.auto){const m=autoWordMax();if(m!==BSET.max){BSET.max=m;store.set('bset2',BSET);$('bMax').value=m;syncWordCtl();rewrapWord();}}
   const fn=document.querySelector('[data-fitnow]');if(fn)fn.textContent=fitNow(fn.dataset.fitnow);}
 let lkOpen=store.get('lkOpen',{}),lookSlideKey=null,lookScope='all',lookElem={song:'lyrics',word:'body',quote:'body',info:'title'}; // lookElem: 화면 종류마다 지금 바꾸는 글자
@@ -6169,8 +6169,10 @@ const kOv=(ov,ik)=>Object.fromEntries(Object.entries(ov).map(([k,v])=>[kk(ik,k),
 const ikOf=ok=>{const id=String(ok).split(':')[1];return(INFO.find(o=>o.id===id)||{}).k;};
 // '모든 장'으로 정하면 그 키로 따로 정해 둔 장의 값을 지워요 (같은 뜻의 예전 키도)
 // '이 곡 전체': 찬양 장의 키 's:곡:3' → 곡 키 's:곡:*'. 그 곡의 모든 장 아래에 깔리고, 장마다 바꾼 값이 이겨요 (12-12 호감)
-const songOvK=k=>typeof k==='string'&&/^s:.*:[^:]+$/.test(k)?k.slice(0,k.lastIndexOf(':')+1)+'*':null;
-const isSongOvK=k=>/^s:.*:\*$/.test(k);
+// 12-16 호감: 설교 본문(w:본문:*) · 참고 구절(q:구절:*) · 순서·광고(i:항목:*)도 같은 방식으로 '이 묶음 전체'
+const songOvK=k=>typeof k==='string'&&/^[swqi]:.*:[^:]+$/.test(k)?k.slice(0,k.lastIndexOf(':')+1)+'*':null;
+const isSongOvK=k=>/^[swqi]:.*:\*$/.test(k);
+const GRP_ALL={song:'이 곡 전체',word:'이 본문 전체',quote:'이 구절 전체',info:'이 항목 전체'},GRP_ONE={song:'이 곡',word:'이 본문',quote:'이 구절',info:'이 항목'};
 const songSlideKs=k=>{const p=k.slice(0,k.lastIndexOf(':')+1);return Object.keys(SLIDE_OV).filter(o=>!isSongOvK(o)&&o.slice(0,o.lastIndexOf(':')+1)===p);};
 const ovMerged=sc=>{const s=sc&&sc.ovKey;if(!s)return{};const g=SLIDE_OV[songOvK(s)];return g?{...g,...(SLIDE_OV[s]||{})}:(SLIDE_OV[s]||{});};
 function ovDel(pre,k){const m=k.match(/^k_([a-z]+)_(.+)$/);for(const ok in SLIDE_OV)if(ok.startsWith(pre)){const o=SLIDE_OV[ok];delete o[k];if(m&&ikOf(ok)===m[1])delete o[m[2]];}}
@@ -6212,7 +6214,7 @@ function textElems0(grp,ik,icap,qcap){
   if(icap){const small={id:'body',n:ik==='notice'?'안내 글':'작은 글',font:'cFont',weight:'cWeight',size:'cSize'};
     const cb=shEl('cbox','자막 상자'),cb2=shEl('cbox2','둘째 상자');if(ik==='notice')return[{id:'title',n:'순서 내용',font:'chFont',weight:'chWeight',size:'chSize',color:'chColor'},{...small,n:'맡은 이',color:'cbColor'},cb,...(LOOK.info.k_notice_plate?[{...cb2,n:'이름표 밑줄·위 띠'}]:[])];
     if(ik==='stitle'){const st=KL(LOOK.info,'stitle').stCap||'band';return[{...title,n:'곡 제목',font:'cFont',weight:'cWeight',size:'ctSize',color:'ctColor'},elem('band','영어 제목','sb'),elem('time','작사·작곡','sm'),...(st==='plate'?[]:[elem('note','아래 작은 글','sn')]),st==='text'?{...cb2,n:'왼쪽 막대'}:{...cb,n:st==='plate'?'이름표':'제목 띠'},...(st==='band'?[{...cb2,n:'아래 띠'}]:st==='plate'?[{...cb2,n:'이름표 밑줄'}]:[])];}
-    if(ik==='point')return[{...title,n:'요점',size:'ctSize',color:'ctColor'},elem('time','번호','tm',{size:null,color:null}),elem('band','출처','bn',{size:null,color:null}),{...cb,n:'요점 상자'},{...cb2,n:'출처 상자'}];
+    if(ik==='point')return[{...title,n:'요점',size:'ctSize',color:'ctColor'},elem('time','번호','tm',{size:null,color:null}),{...note,n:'설명',size:null,color:null,lineH:null,align:null,spacing:null},elem('band','출처','bn',{size:null,color:null}),{...cb,n:'요점 상자'},{...cb2,n:'설명 상자'}];
     if(ik==='sermon')return[{...title,size:'ctSize',color:'ctColor'},elem('csub','부제목','cs'),{...small,n:'구절',color:'cbColor'},{id:'cwho',n:'설교자',font:'cwFont',weight:'cwWeight',size:'cwSize',color:'cwColor'},{...cb,n:'제목 상자'},{...cb2,n:'구절 상자'}];
     return[{...title,weight:'cWeight',size:'ctSize',color:'ctColor',spacing:ik==='ad'?'spacing':null},{id:'body',n:'내용',font:'font2',weight:'weight2',size:'cSize',color:'cbColor',spacing:'spacing2',lineH:'lineH'},cb,...(ik==='ad'?[{...cb2,n:'제목 상자'}]:[])];}
   if(ik==='notice')return[{...title,n:'순서 내용',size:'hdSize',color:'color',align:'tAlign',lineH:'tLh'},{id:'body',n:'맡은 이',font:'font2',weight:'weight2',size:'nSize',color:'color2',spacing:'spacing2',lineH:'lineH',align:'align'},{...note,n:'안내 글',size:'nt2Size'},FOOT];
@@ -6399,7 +6401,7 @@ function insRow(grp,slideKey,ik){const sc=refSc(grp,slideKey,ik),kd=grp==='song'
 // 목록·새로 넣기에서 고른 항목을 슬라이드에서도 고르기
 function edPick2(sc,k){const cv=$('slidebox').classList.contains('on')?bigCv:[...document.querySelectorAll('.shotw canvas')].find(c=>c.offsetParent&&c._sc&&c._sc.ovKey===sc.ovKey);if(cv){const c=edOf(cv);if(c&&c.lay&&c.lay.regions.some(q=>q.k===k))edSel(cv,[k]);}}
 // 범위를 '이 장만·이 곡 전체'로 골라도 늘 모든 장에 적용되는 모양 단추(찬양 모양 등)엔 '모든 장' 표시 (12-16 호감 5번: 이 장만 골랐는데 다 바뀐다던 것)
-function lkAllTag(){if(!lookSlideKey||lookScope==='all')return;$('lookCtl').querySelectorAll('.seg2[role=radiogroup][aria-label*="(모든 "]').forEach(g=>{const h=g.closest('.rg')?.querySelector('.rgh>span'),at=h||g;if(at.parentElement.querySelector('.lkevery'))return;at.insertAdjacentHTML(h?'beforeend':'beforebegin','<em class="lkn lkevery" title="이 설정은 고른 범위와 상관없이 모든 장에 적용돼요">모든 장</em>');});} // 묶음 제목 옆에
+function lkAllTag(){if(!lookSlideKey||lookScope!=='slide')return;$('lookCtl').querySelectorAll('.seg2[role=radiogroup][data-scopenote]').forEach(g=>{const h=g.closest('.rg')?.querySelector('.rgh>span'),at=h||g;if(at.parentElement.querySelector('.lkevery'))return;const t=g.dataset.scopenote;at.insertAdjacentHTML(h?'beforeend':'beforebegin',`<em class="lkn lkevery" title="이 모양은 장을 나누는 기준이 바뀌어서, ‘이 장만’이어도 ${t}에 적용돼요">${t}</em>`);});} // 묶음 제목 옆에
 function buildLookUI(){
   const box=$('lookCtl');$('liveHome').appendChild($('rgLive'));box.innerHTML='';queueMicrotask(placeLive);queueMicrotask(lkAllTag);$('lookBox').classList.toggle('vert',lookVert());
   const pg=typeof curPage==='string'?curPage:'slides',inBox=!!$('lookBox').closest('#sbSet');
@@ -6410,7 +6412,7 @@ function buildLookUI(){
   tabs.innerHTML=G.length>1?`<div class="seg2" role="tablist" aria-label="바꿀 화면">${G.map(g=>`<button role="tab" data-g="${g}">${NM[g]}</button>`).join('')}</div>`:`<span class="lkone">${NM[G[0]]}</span>`;
   tabs.querySelectorAll('[data-g]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.g===lookTab);b.onclick=()=>{lookTab=b.dataset.g;store.set('lookTab',lookTab);lookSlideKey=null;buildLookUI();};});
   box.appendChild(tabs);
-  const grp=LOOK[lookTab]?lookTab:'song',slideKey=lookSlideKey,songK=grp==='song'?songOvK(slideKey):null;if(lookScope==='song'&&!songK)lookScope='slide';const scope=slideKey?lookScope:'all',cg=grp==='quote'?'word':grp;
+  const grp=LOOK[lookTab]?lookTab:'song',slideKey=lookSlideKey,songK=songOvK(slideKey);if(lookScope==='song'&&!songK)lookScope='slide';const scope=slideKey?lookScope:'all',cg=grp==='quote'?'word':grp;
   let L=LOOK[grp];
   const OVP={song:'s:',word:'w:',quote:'q:',info:'i:'}[grp];
   if(scope==='song')L=new Proxy({},{get:(_,k)=>{const o=SLIDE_OV[songK];return o&&k in o&&!FK.includes(k)?o[k]:LOOK[grp][k];},set:(_,k,v)=>{if(FK.includes(k)){LOOK[grp][k]=v;for(const p of['s:','w:','q:','i:'])ovDel(p,k);return true;}const o=SLIDE_OV[songK]||(SLIDE_OV[songK]={});if(typeof k==='string')freezeDeps(o,k,{...LOOK[grp],...o},null);o[k]=v;for(const ok of songSlideKs(slideKey))delete SLIDE_OV[ok][k];return true;}});
@@ -6419,10 +6421,10 @@ function buildLookUI(){
   const L0=L;
   if(slideKey){const ownOf=k=>SLIDE_OV[k]&&Object.keys(SLIDE_OV[k]).filter(k=>k!=='bg'&&k!=='objs'&&k!=='runs').length,own=scope==='song'?ownOf(songK):ownOf(slideKey);const sc=document.createElement('div');sc.className='lkscope';
     // 범위 이름은 '장'으로: '이 슬라이드만'이 한 장인지 곡인지 헷갈렸어요 (12-12 호감)
-    const mn=multiOv(slideKey).length;sc.innerHTML=`<div class="seg2" role="radiogroup" aria-label="바꿀 범위"><button type="button" role="radio" data-sc="slide" aria-checked="${scope==='slide'}" title="${mn>1?'Shift로 고른 장들에 한 번에 적용돼요.':'여기서 바꾸면 지금 이 한 장에만 적용돼요. Shift를 누르고 다른 장을 누르면 여러 장을 같이 바꿔요.'} 배경 사진·로고 파일은 모든 장이 같이 써요.">${mn>1?`고른 ${mn}장`:'이 장만'}</button>${songK?`<button type="button" role="radio" data-sc="song" aria-checked="${scope==='song'}" title="이 곡의 모든 장에 적용돼요. 장이 늘거나 줄어도 이 곡이면 같이 따라가요.">이 곡 전체</button>`:''}<button type="button" role="radio" data-sc="all" aria-checked="${scope==='all'}">모든 ${grp==='song'?'찬양':grp==='quote'?'참고 구절':grp==='info'?'순서·광고':'설교 본문'}</button></div>${own?`<button type="button" class="btn sm" data-ovclear title="${scope==='song'?'이 곡만 따로 바꾼 설정을 지우고 다른 찬양과 똑같이 맞춰요':'이 장만 따로 바꾼 설정을 지우고 다른 장과 똑같이 맞춰요'}">따로 바꾼 것 지우기</button>`:''}`;
+    const mn=multiOv(slideKey).length;sc.innerHTML=`<div class="seg2" role="radiogroup" aria-label="바꿀 범위"><button type="button" role="radio" data-sc="slide" aria-checked="${scope==='slide'}" title="${mn>1?'Shift로 고른 장들에 한 번에 적용돼요.':'여기서 바꾸면 지금 이 한 장에만 적용돼요. Shift를 누르고 다른 장을 누르면 여러 장을 같이 바꿔요.'} 배경 사진·로고 파일은 모든 장이 같이 써요.">${mn>1?`고른 ${mn}장`:'이 장만'}</button>${songK?`<button type="button" role="radio" data-sc="song" aria-checked="${scope==='song'}" title="${GRP_ONE[grp]}의 모든 장에 적용돼요. 장이 늘거나 줄어도 ${GRP_ONE[grp]}이면 같이 따라가요.">${GRP_ALL[grp]}</button>`:''}<button type="button" role="radio" data-sc="all" aria-checked="${scope==='all'}">모든 ${grp==='song'?'찬양':grp==='quote'?'참고 구절':grp==='info'?'순서·광고':'설교 본문'}</button></div>${own?`<button type="button" class="btn sm" data-ovclear title="${scope==='song'?GRP_ONE[grp]+'만 따로 바꾼 설정을 지우고 다른 장과 똑같이 맞춰요':'이 장만 따로 바꾼 설정을 지우고 다른 장과 똑같이 맞춰요'}">따로 바꾼 것 지우기</button>`:''}`;
     sc.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{lookScope=b.dataset.sc;buildLookUI();});
     if(lookRun&&lookRun.ov===slideKey){sc.classList.add('runmode');sc.querySelectorAll('[data-sc]').forEach(b=>b.disabled=true);sc.insertAdjacentHTML('beforeend','<p class="lkhint lkrun">고른 글자 꾸밈은 이 장에만 적용돼요</p>');} // 범위 단추는 항목 전체를 바꿀 때만 (2026-11-29)
-    sc.querySelector('[data-ovclear]')?.addEventListener('click',()=>{const ck=scope==='song'?songK:slideKey,o=SLIDE_OV[ck]||{},keep={};for(const k of['bg','objs','runs'])if(o[k])keep[k]=o[k];if(Object.keys(keep).length)SLIDE_OV[ck]=keep;else delete SLIDE_OV[ck];saveLook();buildLookUI();toast(scope==='song'?'이 곡을 모든 찬양 설정으로 돌렸어요':'이 장을 모든 장 설정으로 돌렸어요');});
+    sc.querySelector('[data-ovclear]')?.addEventListener('click',()=>{const ck=scope==='song'?songK:slideKey,o=SLIDE_OV[ck]||{},keep={};for(const k of['bg','objs','runs'])if(o[k])keep[k]=o[k];if(Object.keys(keep).length)SLIDE_OV[ck]=keep;else delete SLIDE_OV[ck];saveLook();buildLookUI();toast(scope==='song'?GRP_ONE[grp]+'을 모든 장 설정으로 돌렸어요':'이 장을 모든 장 설정으로 돌렸어요');});
     box.appendChild(sc);}
   // 묶음: 위에 바로 쓰는 칸(q), ▾ 누르면 펼쳐지는 칸(p)
   const sec=(key,title,icon)=>{const rg=document.createElement('div');rg.className='rg';rg.dataset.k=key;
@@ -6473,20 +6475,26 @@ function buildLookUI(){
     w.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{setBg(b.dataset.bg);buildLookUI();});
     const ci=w.querySelector('input[type=color]');ci.oninput=()=>setBg(ci.value);ci.onchange=()=>buildLookUI();
     box.appendChild(w);setRib(null);return;}
-  const cap=grp==='quote'&&isCapStyle(LOOK.quote.quoteStyle),isW0=grp!=='song';
+  // 모양 단추(배치 한 벌)도 고른 범위에 써요 (12-16 호감). force='grp': 장을 나누는 기준이 바뀌는 모양은 '이 장만'이어도 그 묶음 전체에
+  const lkPut=(fn,force)=>{const sc0=scope==='slide'&&force==='grp'&&songK?'song':scope,pre={song:'s:',word:'w:',quote:'q:',info:'i:'}[grp];
+    const Ts=sc0==='all'?[LOOK[grp]]:sc0==='song'?[SLIDE_OV[songK]||(SLIDE_OV[songK]={})]:multiOv(slideKey).map(k=>SLIDE_OV[k]||(SLIDE_OV[k]={}));
+    for(const T of Ts){const b=JSON.parse(JSON.stringify(T));fn(T);const ks=[...new Set([...Object.keys(b),...Object.keys(T)])].filter(k=>JSON.stringify(b[k])!==JSON.stringify(T[k]));
+      if(sc0==='all')for(const k of ks)ovDel(pre,k);else if(sc0==='song')for(const o of songSlideKs(slideKey))for(const k of ks)delete SLIDE_OV[o][k];}};
+  const scNote=f=>scope==='slide'&&f&&songK?` data-scopenote="${GRP_ALL[grp]}"`:''; // '이 장만'인데 묶음 전체에 들어가는 모양 단추
+  const cap=grp==='quote'&&isCapStyle(L0.quoteStyle),isW0=grp!=='song';
   // 참고 구절 자막 박스
-  if(grp==='song'||grp==='word'||grp==='quote'&&!isCapStyle(LOOK.quote.quoteStyle)){const sw=grp==='song',s=sec('lay2',sw?'찬양 모양':'본문 배치','ph-layout'),r=document.createElement('div'),cur=sw?(LOOK.song.style==='cap'?'cap':'full'):(LOOK[grp].wLay||'box');r.className='lk lkseg';
-    r.innerHTML=`<div class="seg2" role="radiogroup" aria-label="${sw?'찬양 모양 (모든 찬양)':'본문 배치 (모든 본문)'}">${(sw?[['full','전체 화면'],['cap','방송 자막']]:[['box','상자'],['min','미니멀'],['band','세로 띠'],['bi','한영 병기']]).map(([v,n])=>`<button type="button" role="radio" data-wl="${v}" aria-checked="${cur===v}">${n}</button>`).join('')}</div>`;
-    r.querySelectorAll('[data-wl]').forEach(b=>b.onclick=()=>{const v=b.dataset.wl;if(sw)LOOK.song.style=v;else layWord(grp,v);saveLook();buildLookUI();});s.q.appendChild(r);
-    if(sw&&cur==='cap'){const l=document.createElement('label');l.className='lksw lkwide';l.innerHTML=`<span>자막 위 곡 제목${scope!=='all'?' <em class="lkn">모든 장</em>':''}</span><input type="checkbox" role="switch"><i aria-hidden="true"></i>`;const i=l.querySelector('input');i.checked=LOOK.song.capTitle!==false;i.onchange=()=>{LOOK.song.capTitle=i.checked;saveLook();};s.q.appendChild(l);}
+  if(grp==='song'||grp==='word'||grp==='quote'&&!cap){const sw=grp==='song',s=sec('lay2',sw?'찬양 모양':'본문 배치','ph-layout'),r=document.createElement('div'),cur=sw?(L0.style==='cap'?'cap':'full'):(L0.wLay||'box');r.className='lk lkseg';
+    r.innerHTML=`<div class="seg2" role="radiogroup" aria-label="${sw?'찬양 모양':'본문 배치'}">${(sw?[['full','전체 화면'],['cap','방송 자막']]:[['box','상자'],['min','미니멀'],['band','세로 띠'],['bi','한영 병기']]).map(([v,n])=>`<button type="button" role="radio" data-wl="${v}" aria-checked="${cur===v}">${n}</button>`).join('')}</div>`;
+    r.querySelectorAll('[data-wl]').forEach(b=>b.onclick=()=>{const v=b.dataset.wl;lkPut(T=>{if(sw)T.style=v;else layWord(grp,v,T);});saveLook();buildLookUI();});s.q.appendChild(r);
+    if(sw&&cur==='cap'){const l=document.createElement('label');l.className='lksw lkwide';l.innerHTML=`<span>자막 위 곡 제목</span><input type="checkbox" role="switch"><i aria-hidden="true"></i>`;const i=l.querySelector('input');i.checked=L0.capTitle!==false;i.onchange=()=>{lkPut(T=>{T.capTitle=i.checked;});saveLook();};s.q.appendChild(l);}
     const p=document.createElement('p');p.className='lkhint lkwide';p.textContent=sw?(cur==='cap'?'방송 화면 위에 얹는 자막이에요. 배경이 비치게 나가요.':'가사를 화면 가득 보여 줘요.'):cur==='bi'?'영어는 KJV예요. 다른 번역은 슬라이드의 영어 글을 눌러 고쳐요.':cur==='band'?'왼쪽 띠에 책 이름과 장이 들어가요. 띠 색은 띠를 눌러 바꿔요.':'';if(p.textContent)s.p.appendChild(p);else s.rg.classList.add('noP');}
   if(grp==='quote'){const s=sec('cap','구절 모양','ph-quotes');
-    const r=document.createElement('div');r.className='lk lkseg';r.innerHTML=`<div class="seg2" role="radiogroup" aria-label="참고 구절 모양 (모든 참고 구절)"><button type="button" role="radio" data-q2="body">본문처럼</button><button type="button" role="radio" data-q2="caption">자막 박스</button><button type="button" role="radio" data-q2="box2">두 색 상자</button><button type="button" role="radio" data-q2="tag">구절 태그</button></div>`;
-    r.querySelectorAll('[data-q2]').forEach(b=>{b.setAttribute('aria-checked',(LOOK.quote.quoteStyle||'body')===b.dataset.q2);b.onclick=()=>{LOOK.quote.quoteStyle=b.dataset.q2;saveLook();syncQStyle();renderWTabs();buildLookUI();};});s.q.appendChild(r);
+    const r=document.createElement('div');r.className='lk lkseg';r.innerHTML=`<div class="seg2" role="radiogroup" aria-label="참고 구절 모양"${scNote(1)}><button type="button" role="radio" data-q2="body">본문처럼</button><button type="button" role="radio" data-q2="caption">자막 박스</button><button type="button" role="radio" data-q2="box2">두 색 상자</button><button type="button" role="radio" data-q2="tag">구절 태그</button></div>`;
+    r.querySelectorAll('[data-q2]').forEach(b=>{b.setAttribute('aria-checked',(L0.quoteStyle||'body')===b.dataset.q2);b.onclick=()=>{lkPut(T=>{T.quoteStyle=b.dataset.q2;},'grp');saveLook();syncQStyle();renderWTabs();buildLookUI();};});s.q.appendChild(r);
     if(cap){const b=document.createElement('button');b.type='button';b.className='btn sm pri lkwide capfit';b.innerHTML='<i class="ph ph-magic-wand" aria-hidden="true"></i> 자동 최적으로 맞추기';
       b.title='모든 참고 구절을 띠 한 줄에 꼭 맞는 글자 수로 다시 나누고, 슬라이드마다 따로 바꾼 설정을 지워요';
       b.onclick=()=>{const heads=$('quoteText').value.split(gapRe()).map(c=>c.split('\n')[0].trim()).filter(Boolean);heads.forEach(h=>delete WOV[h]);store.set('wordOv',WOV);QMAX=0;store.set('quoteMax',0);
-        for(const k in SLIDE_OV)if(k.startsWith('q:'))delete SLIDE_OV[k];saveLook();capLast=capKey();rewrapWord();renderWCharCtl();buildLookUI();toast('참고 구절을 띠 한 줄에 꽉 차게 다시 나눴어요');};s.p.appendChild(b);
+        for(const k in SLIDE_OV)if(k.startsWith('q:')){const q=SLIDE_OV[k].quoteStyle;delete SLIDE_OV[k];if(q&&isSongOvK(k))SLIDE_OV[k]={quoteStyle:q};}saveLook();capLast=capKey();rewrapWord();renderWCharCtl();buildLookUI();toast('참고 구절을 띠 한 줄에 꽉 차게 다시 나눴어요');};s.p.appendChild(b);
       const p=document.createElement('p');p.className='lkhint lkwide';p.textContent='자막 박스는 배경이 비치게 나가요. 그래서 배경 사진·로고·아래 문구·머리글은 쓰지 않아요.';s.p.appendChild(p);
       if(L.quoteStyle==='tag'){color(s.p,'capHex','자막 상자');slider(s.p,'capAlpha',true);color(s.p,'capMain','구절 태그');color(s.p,'capHi','강조 글자 (**…**)');slider(s.p,'capBottom',true);}
       else if(L.quoteStyle==='box2'){pairs(s.p);color(s.p,'capMain','진한 상자');color(s.p,'capLight','밝은 상자');slider(s.p,'capBottom',true,'상자 아래 여백');text(s.p,'capRight','오른쪽 문구');}
@@ -6498,13 +6506,13 @@ function buildLookUI(){
   const ik=grp==='info'?((slideKey&&(INFO.find(o=>o.id===slideKey.split(':')[1])||{}).k)||(INFO[infoSel]||{}).k||'notice'):null,ICAP=grp==='info'&&L.style==='cap'&&!['cover','media'].includes(ik); // 표지는 늘 전체 화면 (설교 요점은 12-16부터 방송 자막도) (infoCapSc와 같은 규칙)
   if(grp==='info'){ // 모양: 전체 화면 / 방송 자막
     s=sec('look','모양','ph-squares-four');
-    {const r=document.createElement('div');r.className='lk lkseg';r.innerHTML=`<div class="seg2" role="radiogroup" aria-label="순서·광고 모양 (모든 순서·광고)"><button type="button" role="radio" data-is="full">전체 화면</button><button type="button" role="radio" data-is="cap">방송 자막</button></div>`;
-      r.querySelectorAll('[data-is]').forEach(b=>{b.setAttribute('aria-checked',(LOOK.info.style||'full')===b.dataset.is);b.onclick=()=>{LOOK.info.style=b.dataset.is;saveLook();buildLookUI();renderInfoList();renderInfoEd();toast(b.dataset.is==='cap'?'표지 말고는 화면 아래 자막 상자로 보여 줘요 (배경이 비쳐요)':'순서·광고를 전체 화면으로 보여 줘요');};});s.q.appendChild(r);}
+    {const r=document.createElement('div');r.className='lk lkseg';r.innerHTML=`<div class="seg2" role="radiogroup" aria-label="순서·광고 모양"${scNote(1)}><button type="button" role="radio" data-is="full">전체 화면</button><button type="button" role="radio" data-is="cap">방송 자막</button></div>`;
+      r.querySelectorAll('[data-is]').forEach(b=>{b.setAttribute('aria-checked',(L0.style||'full')===b.dataset.is);b.onclick=()=>{lkPut(T=>{T.style=b.dataset.is;},'grp');saveLook();buildLookUI();renderInfoList();renderInfoEd();toast(b.dataset.is==='cap'?'표지 말고는 화면 아래 자막 상자로 보여 줘요 (배경이 비쳐요)':'순서·광고를 전체 화면으로 보여 줘요');};});s.q.appendChild(r);}
     if(L.style==='cap'){hint(s.p,'방송 화면 위에 얹는 자막이에요. 배경이 비치게 나가고, 표지만 전체 화면이에요. 글자 색은 상자 색에 맞춰 저절로 흰색·검정이 돼요.');pairs(s.p);color(s.p,'capMain','진한 상자');color(s.p,'capLight','밝은 상자');}
     else{hint(s.p,'표지·설교·안내는 사진 위에, 광고·고백문은 흰 상자 안에 글자가 놓여요.');slider(s.p,'box',true,'흰 상자 불투명도');}
-    {const I=LOOK.info,opt=ik==='ad'&&!ICAP?['ad',[['box','상자'],['photo','글 + 사진']],I.k_ad_lay||'box','광고 배치 (모든 광고)']:ik==='text'&&!ICAP?['text',[['box','상자'],['tab','제목 탭']],I.k_text_lay||'box','고백문 배치 (모든 고백문)']:ik==='notice'&&ICAP?['plate',[['off','기본'],['on','이름표']],I.k_notice_plate?'on':'off','순서 자막 모양 (모든 순서)']:ik==='stitle'&&ICAP?['stcap',[['band','띠 두 줄'],['plate','이름표'],['text','글만']],I.k_stitle_stCap||'band','찬양 제목 카드 방송 자막 모양 (모든 찬양 제목 카드)']:ik==='stitle'?['outline',[['1','외곽선 글자'],['0','채운 글자']],String(I.k_stitle_outline??'1'),'찬양 제목 카드 제목 글자']:null;
-     if(opt){const[k,ch,cur,al]=opt,r=document.createElement('div');r.className='lk lkseg';r.innerHTML=`<div class="seg2" role="radiogroup" aria-label="${al}">${ch.map(([v,n])=>`<button type="button" role="radio" data-il="${v}" aria-checked="${cur===v}">${n}</button>`).join('')}</div>`;
-       r.querySelectorAll('[data-il]').forEach(b=>b.onclick=()=>{const v=b.dataset.il;if(k==='plate')I.k_notice_plate=v==='on'?1:'';else if(k==='outline')I.k_stitle_outline=v;else if(k==='stcap')I.k_stitle_stCap=v;else layInfo(k,v);saveLook();buildLookUI();if(k==='ad')renderInfoEd();});s.p.appendChild(r);}}}
+    {const I=L0,opt=ik==='ad'&&!ICAP?['ad',[['box','상자'],['photo','글 + 사진']],I.k_ad_lay||'box','광고 배치']:ik==='text'&&!ICAP?['text',[['box','상자'],['tab','제목 탭']],I.k_text_lay||'box','고백문 배치']:ik==='notice'&&ICAP?['plate',[['off','기본'],['on','이름표']],I.k_notice_plate?'on':'off','순서 자막 모양']:ik==='stitle'&&ICAP?['stcap',[['band','띠 두 줄'],['plate','이름표'],['text','글만']],I.k_stitle_stCap||'band','찬양 제목 카드 방송 자막 모양']:ik==='stitle'?['outline',[['1','외곽선 글자'],['0','채운 글자']],String(I.k_stitle_outline??'1'),'찬양 제목 카드 제목 글자']:null;
+     if(opt){const[k,ch,cur,al]=opt,r=document.createElement('div');r.className='lk lkseg';r.innerHTML=`<div class="seg2" role="radiogroup" aria-label="${al}"${scNote(1)}>${ch.map(([v,n])=>`<button type="button" role="radio" data-il="${v}" aria-checked="${cur===v}">${n}</button>`).join('')}</div>`;
+       r.querySelectorAll('[data-il]').forEach(b=>b.onclick=()=>{const v=b.dataset.il;lkPut(T=>{if(k==='plate')T.k_notice_plate=v==='on'?1:'';else if(k==='outline')T.k_stitle_outline=v;else if(k==='stcap')T.k_stitle_stCap=v;else layInfo(k,v,T);},'grp');saveLook();buildLookUI();if(k==='ad')renderInfoEd();});s.p.appendChild(r);}}}
   if(itemPane(box,{grp,L,slideKey,ik,ICAP,cap,scope,G})){setRib(null);return;}
   // 한 줄 글자 수 (찬양: 자막 양식 · 크게 보기에서 '이 슬라이드만'이면 그 곡만 / 말씀: 말씀 한 줄 글자 수) → 배치에 넣어요
   const charsCtl=g=>{const isW=grp!=='song',songIdx=grp==='song'&&scope!=='all'&&slideKey?results.findIndex(r=>r&&(r.title||'').trim()===slideKey.split(':').slice(1,-1).join(':').trim()):-1;
@@ -6748,7 +6756,7 @@ function logoBox(x,W,H,L,footY,img){
 }
 // 자막처럼 배경 없이 아래쪽에 얹는 참고 구절 모양: 띠(caption) · 두 색 상자(box2)
 const isCapStyle=v=>v==='caption'||v==='box2'||v==='tag';
-function isCaption(sc){return sc&&sc.ed==='quote'&&isCapStyle(LOOK.quote.quoteStyle);}
+function isCaption(sc){return sc&&sc.ed==='quote'&&isCapStyle(lkS(sc,'quote','quoteStyle'));}
 // 두 색 상자 색 조합 (진한 상자 · 밝은 상자)
 const CAPPAIRS=[['주황·베이지','#C25E1D','#E8DECB'],['남색·하늘','#1F3A5F','#CFE0F0'],['초록·연두','#2F5D3A','#DCE8C8'],['청록·민트','#0E6874','#CDEBE4'],['자주·분홍','#7A2E4D','#F2D6DF'],['보라·연보라','#4B3A78','#E2DBF2'],['먹색·회색','#2B2B2B','#E3E3E3'],['갈색·크림','#5C3A21','#F1E6D2']];
 // 참고 구절 · 자막 박스: 배경 없이(투명) 아래쪽에 상자만 그려요
@@ -6851,7 +6859,7 @@ function withLook(sc,fn){
   if(t!=='quote'&&!Object.keys(ov).length)return fn();
   const base=LOOK[grp0],src=t==='quote'?{...LOOK.quote,head:base.head,sub:base.sub,footer:base.footer,footerOn:base.footerOn}:base;
   const ov2=Object.fromEntries(Object.entries(ov).filter(([k])=>!FK.includes(k))); // 아래 문구는 장마다 따로 두지 않아요 (넣고 빼기 hide_footer만)
-  LOOK[grp0]={...src,...(t==='info'?kOv(ov2,sc.ik):ov2)};try{return fn();}finally{LOOK[grp0]=base;}
+  const q0=LOOK.quote;LOOK[grp0]={...src,...(t==='info'?kOv(ov2,sc.ik):ov2)};if(t==='quote')LOOK.quote={...q0,...ov2};try{return fn();}finally{LOOK[grp0]=base;LOOK.quote=q0;}
 }
 // 한 장을 그리다 오류가 나도 예배는 열려요: 그 장만 '그리지 못했어요'(송출은 검은 화면)로 두고 알려요
 // (2026-12-01 배경 칸 하나 때문에 오순절 예배가 통째로 안 열렸던 일). 저장된 예배는 밖에서 온 자료라 여기서 막아요
@@ -6968,10 +6976,10 @@ function thLook(base,t,o){const L=JSON.parse(JSON.stringify(base)),B=t.bold;
   if(has('text')){if(o.text==='tab')Object.assign(I,TX);else for(const k in TX)delete I[k];}
   return L;}
 // 배치 바꾸기 (각 화면 '모양'에서, 테마가 없어도 돼요). 배치에 맞는 크기·글자색도 같이 (2026-11-30 호감: 테마 창 배치 고르기를 빼고 모양으로)
-function layWord(g,v){const L=LOOK[g],t=thOf(g),W={box:{size:3,lineH:1.42,bxW:71.9,bxH:49,rSize:2.9,align:'left'},min:{size:3.6,lineH:1.55,bxW:84.4,bxH:49,rSize:1.7,align:'left'},band:{size:2.35,lineH:1.5,bxW:75.4,bxH:52,align:'center',hSize:.85},bi:{size:3.3,lineH:1.45,bxW:85.4,bxH:35,rSize:1.8,align:'left'}}[v];if(!W)return;
+function layWord(g,v,L=LOOK[g]){const t=thOf(g),W={box:{size:3,lineH:1.42,bxW:71.9,bxH:49,rSize:2.9,align:'left'},min:{size:3.6,lineH:1.55,bxW:84.4,bxH:49,rSize:1.7,align:'left'},band:{size:2.35,lineH:1.5,bxW:75.4,bxH:52,align:'center',hSize:.85},bi:{size:3.3,lineH:1.45,bxW:85.4,bxH:35,rSize:1.8,align:'left'}}[v];if(!W)return;
   Object.assign(L,W,{wLay:v});const ink=t?t.ink:'#ffffff';L.color=v==='box'?(t?inkOn(t.panelA>50?t.panel:t.bg):'#1d1d1d'):ink;L.rColor=v==='band'?(t?t.bandInk:'#ffffff'):v==='bi'?ink:(t?t.acc:'#ffffff');
   if(v==='band'){L.hColor=t?t.bandInk:'#ffffff';if(!L.wBand)L.wBand=t?t.band:'#2C5A86';}if(v==='bi'&&!L.enColor)L.enColor=t?t.acc:'#9FD3FF';for(const k of Object.keys(L))if(/^o[xy]_/.test(k))delete L[k];}
-function layInfo(ik,v){const I=LOOK.info,t=thOf(ik),p='k_'+ik+'_';
+function layInfo(ik,v,I=LOOK.info){const t=thOf(ik),p='k_'+ik+'_';
   const AD={ibW:47,hdSize:4.4,bSize:1.9,lineH:1.65,boxText:t?t.sub:'#E8E8E8',boxTitle:t?t.ink:'#ffffff',bnColor:t?t.acc:'#9FD3FF',bnWeight:700,bnSize:1.3,bnSpacing:38},TX={ibW:82,bSize:2.25,lineH:1.75,boxText:t?t.ink:'#ffffff',hdSize:1.9,weight:800,spacing:31,tmColor:t?t.acc:'#9FD3FF',tmWeight:700,tmSize:1.6},X=ik==='ad'?AD:TX,on=v!=='box';
   I[p+'lay']=v;for(const k in X){if(on)I[p+k]=X[k];else delete I[p+k];}if(!on){I[p+'boxText']=t?t.ink:'#1d1d1d';I[p+'boxTitle']=t?t.ink:'#1d1d1d';}}
 const fontsOf=t=>[...new Set([t.f1,t.f2,t.fb])];
@@ -7026,7 +7034,8 @@ function wordLay(x,W,H,sc,L){const texts=[],deco=[],WF=`"${L.font}", "Noto Sans 
   let footer=null;if(L.footerOn){const[fx2,fy]=OFF(L,'footer',W,H);footer={text:L.footer,y:H*FOOT_Y+fy,dx:fx2,st:footSt(L,W)};}
   return{texts,box,footer,deco};}
 // 찬양 방송 자막: 배경 없이 아래 가운데 상자 (테마 '방송 자막')
-const songCapSc=sc=>!!sc&&sc.type==='song'&&LOOK.song.style==='cap';
+const lkS=(sc,g,k)=>{const o=ovMerged(sc);return k in o?o[k]:LOOK[g][k];}; // 장·묶음에 고른 모양이 이겨요 (12-16)
+const songCapSc=sc=>!!sc&&sc.type==='song'&&lkS(sc,'song','style')==='cap';
 const capSc=sc=>isCaption(sc)||infoCapSc(sc)||songCapSc(sc);
 function drawSongCap(x,W,H,sc,opt){x.clearRect(0,0,W,H);const L=LOOK.song,R=[],lines0=(sc.lines||[]).filter(l=>l.trim());if(sc.blank||!lines0.length)return{texts:[],box:null,footer:null,caption:true,regions:[]};
   const fs=W*(L.capSize||2.5)/100,F=`"${L.font}", "Noto Sans KR", sans-serif`,wt=lookW(L),sp=fs*(L.spacing||0)/100*.5,lh=fs*1.4,BW=W*.64,px=W*.026,py=W*.016;
@@ -7371,7 +7380,7 @@ function edFit(f,k,r,z,x,y){const p0=isShape(k)||r.shape?0:4,px=Math.max(p0,(38-
 addEventListener('resize',()=>edPlace());
 // 글 크기 설정 이름 [이름, 최소, 최대]
 function sizeRange(g,k){k=String(k).replace(/^k_[a-z]+_/,'');const cg=g==='quote'?'word':g,c=LOOK_CTRLS.find(x=>x[0]===cg&&x[1]===k);return c?[c[3],c[4]]:(SZR[k]||[.6,6]);}
-function edElem(sc,k){const g=tabOf(sc);return textElems(g,sc.ik,infoCapSc(sc),isCaption(sc)&&LOOK.quote.quoteStyle).find(e=>e.id===REGEL[k]);}
+function edElem(sc,k){const g=tabOf(sc);return withLook(sc,()=>textElems(g,sc.ik,infoCapSc(sc),isCaption(sc)&&lkS(sc,'quote','quoteStyle'))).find(e=>e.id===REGEL[k]);}
 function edSizes(sc,k){const g=tabOf(sc);if(k==='logo')return['logoSize'];if(k==='score')return['score_w'];if(k==='box')return g==='info'?['ibW','ibH']:['bxW','bxH'];
   if(isShape(k))return[k+'_w',k+'_h'];
   const e=edElem(sc,k);return e&&e.size?[e.size]:[];}
@@ -7539,7 +7548,7 @@ function applySongWindow(){const sc=$('edScroll'),hl=sc?.querySelector('.hl');if
 addEventListener('resize',()=>setTimeout(applySongWindow,50));
 
 /* ---- 말씀 자막: 설교 본문 / 참고 구절 ---- */
-document.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{LOOK.quote.quoteStyle=b.dataset.qs;saveLook();buildLookUI();syncQStyle();renderWTabs();toast(b.dataset.qs==='box2'?'참고 구절을 배경 없는 두 색 상자로 보여 줘요':b.dataset.qs==='caption'?'참고 구절을 배경 없는 자막 박스로 보여 줘요':'참고 구절을 본문 디자인으로 보여 줘요');});
+document.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{LOOK.quote.quoteStyle=b.dataset.qs;ovDel('q:','quoteStyle');saveLook();buildLookUI();syncQStyle();renderWTabs();toast(b.dataset.qs==='box2'?'참고 구절을 배경 없는 두 색 상자로 보여 줘요':b.dataset.qs==='caption'?'참고 구절을 배경 없는 자막 박스로 보여 줘요':'참고 구절을 본문 디자인으로 보여 줘요');});
 $('qRight').oninput=e=>{LOOK.quote.capRight=e.target.value;saveLook();};
 function syncQStyle(){document.querySelectorAll('[data-qs]').forEach(b=>b.setAttribute('aria-checked',b.dataset.qs===(LOOK.quote.quoteStyle||'body')));}
 function quoteChunks(){const t=$('quoteText').value.trim();return t?t.split(gapRe()).filter(x=>x.trim()):[];}
@@ -7640,7 +7649,7 @@ $('wAskY').onclick=()=>{$('wAsk').hidden=true;const f=wAskFn;wAskFn=null;f&&f();
 function wTidyRaw(raw){const x=wCur(),k=wTab.k,key=x?x.c.split('\n')[0].trim():'';let title=($('wRef').value.trim()||(x?wParts(x.c).h:wPend[k].title)).trim();
   const make=()=>verseResult(raw,title,maxFor(x?key:title)||BSET.max,wEdOf(k)).text;let r=make();if(!r)return false;
   if(!title&&!/^\d{1,3} /.test(r)){title=k==='q'?'참고 구절':'설교 본문';r=make();}
-  if(k==='q'&&capAuto())r=reflowCap(r);
+  if(k==='q'&&capAuto(x?key:title))r=reflowCap(r);
   $('wEd').blur();wPut(r);rememberWord(r,raw,title);wPend[k]={title:'',at:null};wRawDraft=null;
   if(k==='w'){$('verseIn').value=raw;$('bTitle').value=title;}scheduleSave();renderWTabs();
   // 글꼴 조각을 다 받은 뒤 다시 재요 (그사이 손대지 않았을 때만)
@@ -7815,7 +7824,7 @@ const infoCapF=(L,W)=>{const fs=W*L.cSize/100;return{fs,sp:fs*lv(L,'spacing2','i
 const infoBodyF=(L,W)=>{const fs=W*L.bSize/100;return{fs,sp:fs*lv(L,'spacing2','info')/100,font:`${lv(L,'weight2','info')} ${fs}px "${L.font2}", "Noto Sans KR", serif`};};
 // 항목 하나 → 슬라이드 여러 장 (광고·고백문은 빈 줄과 '화면당 줄'로 나눠요)
 function infoScreens(){const out=[],W=1920,H=1080;
-  INFO.forEach((it,i)=>{const L=KL(LOOK.info,it.k);if(it.k==='media'){const base={type:'info',ed:'info',ik:'media',iid:it.id,chunk:IBASE+i,title:infoName(it),item:it,cs:0,ce:0,src:[]};for(let p=0;p<Math.max(1,it.np||1);p++)out.push({...base,lines:[],pi:0,page:p,pages:it.np||1,line:i*1000+p});return;}const base={type:'info',ed:'info',ik:it.k,iid:it.id,chunk:IBASE+i,title:infoName(it),item:it,cs:0,ce:0,src:[]};
+  INFO.forEach((it,i)=>{const L=KL({...LOOK.info,...kOv(SLIDE_OV['i:'+it.id+':*']||{},it.k)},it.k);if(it.k==='media'){const base={type:'info',ed:'info',ik:'media',iid:it.id,chunk:IBASE+i,title:infoName(it),item:it,cs:0,ce:0,src:[]};for(let p=0;p<Math.max(1,it.np||1);p++)out.push({...base,lines:[],pi:0,page:p,pages:it.np||1,line:i*1000+p});return;}const base={type:'info',ed:'info',ik:it.k,iid:it.id,chunk:IBASE+i,title:infoName(it),item:it,cs:0,ce:0,src:[]};
     let pages=[[]];
     if(it.k==='ad'||it.k==='text'){const cap=L.style==='cap',b=infoBoxR(W,H,L),f=cap?infoCapF(L,W):infoBodyF(L,W),pad=cap?W*.035:W*.035,max=Math.max(1,(cap?L.capLines:L.maxLines)|0),bw=cap?W*.86:b.w;pages=[];
       let pi=0;for(const para of infoParas(it.body)){pi++;const raw=para.split('\n');if(it.k==='ad'&&raw[0]&&raw[0].trim())raw[0]=adPre(pi-1)+raw[0];const fb=adBold(it,pi-1)&&raw.length>1&&raw[0].trim(),hl=fb?wrapTo([raw[0]],boldF(f.font,lv(L,'weight2','info')),f.sp,bw-pad*2).filter(l=>l!==''):[],ls=[...hl,...(fb?raw.slice(1):raw).flatMap(l=>l===BL?['']:wrapTo([l],f.font,f.sp,bw-pad*2).filter(l=>l!==''))]; // BL = 항목 안 빈 줄 (한 줄 띄움)
@@ -7824,7 +7833,7 @@ function infoScreens(){const out=[],W=1920,H=1080;
     pages.forEach((ls,j)=>out.push({...base,lines:[...ls],pi:ls.pi??0,hn:ls.hn||0,hd:ls.hd||null,page:j,pages:pages.length,line:i*1000+j}));});
   return out;}
 // 방송 자막(아래쪽 상자): 배경 없이 상자만 · 표지는 늘 전체 화면
-function infoCapSc(sc){return!!sc&&sc.type==='info'&&!['cover','media'].includes(sc.ik)&&LOOK.info.style==='cap';} // 표지는 늘 전체 화면 · 설교 요점은 12-16부터 설교 제목처럼 띠 두 줄 (호감 4번) (찬양 제목 카드는 2026-12-03부터 방송 자막도)
+function infoCapSc(sc){return!!sc&&sc.type==='info'&&!['cover','media'].includes(sc.ik)&&lkS(sc,'info','style')==='cap';} // 표지는 늘 전체 화면 · 설교 요점은 12-16부터 설교 제목처럼 띠 두 줄 (호감 4번) (찬양 제목 카드는 2026-12-03부터 방송 자막도)
 let _sref={k:null,v:''};
 // 설교 본문 이름: 넣은 말씀의 첫 본문 → 없으면 말씀 탭 '본문' 칸에 적어 둔 이름 (12-10 호감: 본문 이름만 적고 글을 아직 안 넣은 예배에서 빈칸이던 것)
 function sermonRef(){const pend=String((typeof wPend!=='undefined'&&wPend.w.title)||$('bTitle').value||'').replace(/\s+/g,' ').trim(),k=$('wordText').value+'\u0001'+pend;if(_sref.k===k)return _sref.v;
@@ -7881,16 +7890,22 @@ function drawInfoCap(x,W,H,sc,opt){
     else{const lh=fs*1.55,wt=i=>i===0&&ls.length>1?BW:400,bw=Math.min(W*.86,Math.max(...ls.map((l,i)=>meas(l,fs,wt(i),CF)))+padX*2),bh=lh*ls.length+fs*1.6,bx=W/2-bw/2+ox,by=BOT-bh;
       const dy=box('cbox',bx,by,bw,bh,M);if(ls.length>1){el='ihead';const chF=lv(L,'chFont','info');T([ls[0]],W*lv(L,'chSize','info')/100*1.1,+L.chWeight||wt(0),chF,`"${chF}", "Noto Sans KR", sans-serif`,mInk,W/2+ox,by+dy+fs*.8+lh*.5,lh,'center',0,bw);}el='inotice';const rest=ls.length>1?ls.slice(1):ls;T(rest,fs,400,L.cFont,CF,mInk,W/2+ox,by+dy+fs*.8+lh*(ls.length>1?1:0)+lh*rest.length/2,lh,'center',0,bw);el='cbody';}
   }else if(it.k==='point'){
-    // 설교 요점 방송 자막 (12-16 호감 4번): 설교 제목 자막처럼 진한 띠(번호 │ 요점) + 밝은 띠(출처). 설명은 길어서 자막에선 빼요
-    const one=v=>String(v||'').replace(/\s*\n\s*/g,' ').trim(),title=one(it.title)||'설교 요점',tm=one(it.time),bn=one(it.band),ts=cts*1.25,tsp=ts*L.spacing/100*.5,padX=W*.019;
+    // 설교 요점 방송 자막 (12-16 호감): 띠 세 줄 — 진한 띠(번호 │ 요점) · 밝은 띠(설명, 두 줄 안으로 글자를 줄여요) · 작은 띠(출처)
+    const one=v=>String(v||'').replace(/\s*\n\s*/g,' ').trim(),title=one(it.title)||'설교 요점',tm=one(it.time),bn=one(it.band),ts=cts*1.25,tsp=ts*L.spacing/100*.5,padX=W*.019,gap=H*.007;
     const FF=p=>`"${lv(L,p+'Font','info')}", "Noto Sans KR", sans-serif`,tmz=ts*.72,tmW=lv(L,'tmWeight','info'),tmF=FF('tm'),tmSp=tmz*.08;
     const tsegs=title.includes('**')?title.split('**').map((t,i)=>[t,i%2?Math.max(700,TW):300]):[[title,TW]];
     const tw=run(tsegs,ts,M,0,0,tsp,false),nw=tm?meas(tm,tmz,tmW,tmF,tmSp):0,gp=tm?W*.016:0,bar=tm?Math.max(2,W*.0016):0;
-    const b1h=H*.088,b1w=Math.max(W*.3,nw+gp*2+bar+tw+padX*2.4),b2h=H*.066,gap=H*.007,b2y=BOT-b2h,b1y=bn?b2y-gap-b1h:BOT-b1h;
+    // 설명: 줄마다 · 두 줄을 넘으면 글자를 줄이고, 그래도 넘으면 두 줄로 합쳐요
+    const nF=FF('note'),nW=lv(L,'noteWeight','info'),nMax=W*.8-padX*2,nRaw=String(it.note||'').split('\n').map(l=>l.trim()).filter(Boolean);let ns=cs*.95,nl=[];
+    if(nRaw.length){for(;;){nl=wrapTo(nRaw,`${nW} ${ns}px ${nF}`,0,nMax).filter(l=>l!=='');if(nl.length<=2||ns<cs*.6)break;ns*=.92;}if(nl.length>2){nl=wrapTo([nRaw.join(' ')],`${nW} ${ns}px ${nF}`,0,nMax).filter(l=>l!=='');if(nl.length>2)nl=[nl[0],nl.slice(1).join(' ')];}}
+    const nlh=ns*1.4,b2h=nl.length?nlh*nl.length+H*.026:0,b2w=nl.length?Math.max(...nl.map(l=>meas(l,ns,nW,nF,0)))+padX*2:0;
+    const bs=cs*.78,bF=FF('bn'),bW=lv(L,'bnWeight','info'),bw=bn?meas(bn,bs,bW,bF,0):0,b3h=bn?H*.046:0;
+    const b1h=H*.088,b1w=Math.max(W*.3,nw+gp*2+bar+tw+padX*2.4),b3y=BOT-b3h,b2y=b3y-(bn?gap:0)-b2h,b1y=b2y-(nl.length?gap:bn?gap:0)-b1h;
     const d1=box('cbox',X0,b1y,b1w,b1h,M);let cx=X0+padX*1.2;
     if(tm){el='itime';T([tm],tmz,tmW,lv(L,'tmFont','info'),tmF,mInk,cx,b1y+b1h/2+d1,tmz*1.25,'left',tmSp,nw+tmz);cx+=nw+gp;x.save();x.globalAlpha=.45;x.fillStyle=mInk;x.fillRect(cx,b1y+b1h*.28+d1,bar,b1h*.44);x.restore();cx+=bar+gp;}
     el='ctitle';run(tsegs,ts,mInk,cx,b1y+b1h/2+d1,tsp);
-    if(bn){const bs=cs*.98,bF=FF('bn'),bW=lv(L,'bnWeight','info'),w=meas(bn,bs,bW,bF,0),d2=box('cbox2',X0,b2y,w+padX*2,b2h,P);el='iband';T([bn],bs,bW,lv(L,'bnFont','info'),bF,pInk,X0+padX,b2y+b2h/2+d2,bs*1.25,'left',0,w+bs);}
+    if(nl.length){const d2=box('cbox2',X0,b2y,b2w,b2h,P);el='inote';T(nl,ns,nW,lv(L,'noteFont','info'),nF,pInk,X0+padX,b2y+b2h/2+d2,nlh,'left',0,b2w);}
+    if(bn){x.save();x.globalAlpha=(L.cbox_a??100)/100*.92;x.fillStyle=M;x.fillRect(X0,b3y,bw+padX*1.6,b3h);x.restore();el='iband';T([bn],bs,bW,lv(L,'bnFont','info'),bF,mInk,X0+padX*.8,b3y+b3h/2,bs*1.25,'left',0,bw+bs);}
     el='cbody';
   }else if(it.k==='sermon'){
     const ts=cts*1.25,ss=W*L.csSize/100,ssp=ss*lv(L,'csSpacing','info')/100,SF=`"${L.csFont}", "Noto Sans KR", sans-serif`,SW=lv(L,'csWeight','info'),padX=W*.019,title=String(it.title||'').replace(/\s*\n\s*/g,' ').trim()||'설교 제목',tsp=ts*L.spacing/100*.5;
@@ -8114,7 +8129,7 @@ function renderInfoEd(){const box=$('infoEd');if(!box)return;const o=INFO[infoSe
   let h='';
   if(o.k==='notice')h+=`<div class="fld"><span>자주 쓰는 안내</span><div class="chips">${INFO_PRESET.map(([n],i)=>`<button type="button" data-pre="${i}">${n}</button>`).join('')}</div></div>`;
   if(o.k==='text')h+=`<div class="fld"><span>보관한 고백문</span><div class="chips">${ILIB.length?ILIB.map((t,i)=>`<span class="libc"><button type="button" data-lib="${i}">${esc(t.title)}</button><em role="button" tabindex="0" data-libx="${i}" aria-label="${esc(t.title)} 보관함에서 빼기" title="보관함에서 빼기">×</em></span>`).join(''):'<p class="hint2">한 번 붙여 넣고 ‘보관’을 누르면 다음 주부터 골라 써요.</p>'}</div></div>`;
-  for(const[k,lab,t,ph]of IFIELDS[o.k])if(t==='items')h+=adItemsHtml(o,lab,ph);else if(!(o.k==='ad'&&k==='band'&&!adBandOn()))h+=`<label class="fld"><span>${lab}</span>${t==='input'?`<input type="text" data-f="${k}" placeholder="${esc(ph)}">`:`<textarea data-f="${k}" class="${t==='big'?'big':t==='two'?'two':''}"${t==='two'?' rows="2"':''} placeholder="${esc(ph)}"></textarea>`}</label>`;
+  for(const[k,lab,t,ph]of IFIELDS[o.k])if(t==='items')h+=adItemsHtml(o,lab,ph);else if(!(o.k==='ad'&&k==='band'&&!adBandOn(o)))h+=`<label class="fld"><span>${lab}</span>${t==='input'?`<input type="text" data-f="${k}" placeholder="${esc(ph)}">`:`<textarea data-f="${k}" class="${t==='big'?'big':t==='two'?'two':''}"${t==='two'?' rows="2"':''} placeholder="${esc(ph)}"></textarea>`}</label>`;
   if(o.k==='media')h+=`<p class="hint">${o.mk==='video'?`동영상${o.dur>0?` · ${Math.floor(o.dur/60)}분 ${o.dur%60}초`:''} · 이 컴퓨터에만 저장돼요. 다른 컴퓨터에서는 첫 장면만 보여요.`:o.mk==='pdf'?`PDF ${o.np}쪽 · 쪽마다 한 장이에요.`:'이미지 한 장이에요.'}</p>
     <label class="fld"><span>화면 맞춤</span><select data-mf="fit"><option value="contain">전체가 보이게</option><option value="cover">화면을 꽉 채우게</option></select></label>
     ${o.mk==='video'?`<label class="fld"><span>처음 소리 크기 (%)</span><input type="number" min="0" max="100" step="5" data-mf="vol"></label><label class="ck"><input type="checkbox" data-mf="loop"> 끝나면 처음부터 다시</label>`:''}
@@ -8134,7 +8149,7 @@ function renderInfoEd(){const box=$('infoEd');if(!box)return;const o=INFO[infoSe
     const i=ILIB.findIndex(t=>t.title===title);if(i>=0)ILIB[i]={title,body};else ILIB.push({title,body});store.set('infoLib',ILIB);teamSet('infoLib');renderInfoEd();toast(`‘${title}’을 보관했어요`);});}
 // 광고 입력칸: 항목마다 한 칸(첫 줄 굵게 · ↑ ↓ ×). 저장은 예전처럼 광고 내용 한 칸에 빈 줄로 나눠서, 첫 줄 굵게만 항목별로 fb (2026-12-03 호감 3번)
 // '작은 머리글'은 '글 + 사진' 배치에서만 보여서 그때만 칸을 보여요 (호감 2번)
-const adBandOn=()=>KL(LOOK.info,'ad').lay==='photo'&&LOOK.info.style!=='cap';
+const adBandOn=o=>{const v={...LOOK.info,...kOv((o&&SLIDE_OV['i:'+o.id+':*'])||{},'ad')};return KL(v,'ad').lay==='photo'&&v.style!=='cap';};
 const adParas=o=>{const a=infoParas(o.body);if(!a.length)a.push('');return a;};
 // 광고 항목 머리 (12-06 호감): 항목 첫 줄 앞에 1. · ① · • · ▶ · 직접 쓴 말. 모든 광고에 같이 (LOOK.info.k_ad_mark). 저장 글에는 안 넣고 그릴 때만 붙여요
 const AD_MARKS=[['','없음'],['num','1. 2. 3.'],['circ','① ② ③'],['dot','• 점'],['arrow','▶ 화살표'],['own','직접 쓰기']];
@@ -9843,29 +9858,31 @@ function reflowChunk(c,max,ed='word'){const ls=c.split('\n'),out=[];let cur=[];c
 let WOV=store.get('wordOv',{}); // 본문 이름(첫 줄) → 이 탭만의 한 줄 글자 수
 let QMAX=store.get('quoteMax',0);
 const isQHead=h=>$('quoteText').value.split(gapRe()).some(c=>c.split('\n')[0].trim()===h);
-function capAutoMax(){const L=LOOK.quote,W=1920,c=capAutoMax.c||(capAutoMax.c=document.createElement('canvas').getContext('2d'));
+function capAutoMax(st){const L={...LOOK.quote,...(st?{quoteStyle:st}:{})},W=1920,c=capAutoMax.c||(capAutoMax.c=document.createElement('canvas').getContext('2d'));
   const fs=W*(L.capSize||2.5)/100,sp=fs*(L.spacing||0)/100;c.font=`${lookW(L)} ${fs}px "${L.font}", "Noto Sans KR", serif`;
   const sample='그들은열매를따고난올리브나무처럼될것이다';const per=c.measureText(sample).width/[...sample].length+sp,sw=c.measureText(' ').width+sp;
   const avail=capAvailW(L,W)-c.measureText('“  ”').width;return Math.max(10,Math.min(60,Math.floor(avail/(per+sw*.28)*.96)));}
-const capAuto=()=>isCapStyle(LOOK.quote.quoteStyle)&&!QMAX;
-const maxFor=h=>(WOV[h]&&WOV[h].max)||(isQHead(h)?(QMAX||(isCapStyle(LOOK.quote.quoteStyle)?capAutoMax():0)):0)||BSET.max;
+const qStyleOf=h=>{const o=h&&SLIDE_OV['q:'+h+':*'];return o&&o.quoteStyle!=null?o.quoteStyle:LOOK.quote.quoteStyle;}; // 구절마다 고른 모양 (12-16)
+const capAuto=h=>isCapStyle(h?qStyleOf(h):LOOK.quote.quoteStyle)&&!QMAX;
+const capAutoAny=()=>!QMAX&&(isCapStyle(LOOK.quote.quoteStyle)||Object.keys(SLIDE_OV).some(k=>k.startsWith('q:')&&isSongOvK(k)&&isCapStyle(SLIDE_OV[k].quoteStyle)));
+const maxFor=h=>(WOV[h]&&WOV[h].max)||(isQHead(h)?(QMAX||(isCapStyle(qStyleOf(h))?capAutoMax(qStyleOf(h)):0)):0)||BSET.max;
 // 자막 박스 자동: 글자 수 대신 실제 너비를 재서 띠 한 줄을 꽉 채우도록 단어 단위로 나눠요
-function capFit(text,first){const L=LOOK.quote,W=1920,c=capAutoMax.c||(capAutoMax.c=document.createElement('canvas').getContext('2d'));
+function capFit(text,first,st){const L={...LOOK.quote,...(st?{quoteStyle:st}:{})},W=1920,c=capAutoMax.c||(capAutoMax.c=document.createElement('canvas').getContext('2d'));
   const fs=W*(L.capSize||2.5)/100,sp=fs*(L.spacing||0)/100;c.font=`${lookW(L)} ${fs}px "${L.font}", "Noto Sans KR", serif`;
   const avail=capAvailW(L,W)*.995,wd=(t,f)=>spacedW(c,(f?'“ ':'')+t.replace(/(^|\s)\d{1,3}\s+(?=\S)/g,'$1').trim()+' ”',sp);
   const out=[];let cur='';for(const w of text.split(/\s+/).filter(Boolean)){const t=cur?cur+' '+w:w;if(cur&&wd(t,first&&!out.length)>avail){out.push(cur);cur=w;}else cur=t;}if(cur)out.push(cur);return out;}
-function reflowCap(c){const ls=c.split('\n'),out=[];let cur=[];const flush=()=>{if(cur.length){out.push(...capFit(cur.join(' '),!out.length));cur=[];}};
+function reflowCap(c){const ls=c.split('\n'),st=qStyleOf(ls[0].trim()),out=[];let cur=[];const flush=()=>{if(cur.length){out.push(...capFit(cur.join(' '),!out.length,st));cur=[];}};
   for(const l of ls.slice(1)){const t=l.trim();if(!t){flush();if(out.length&&out[out.length-1]!=='')out.push('');continue;}if(/^\d{1,3}\s/.test(t))flush();cur.push(t);}
   flush();while(out.length&&out[out.length-1]==='')out.pop();return[ls[0],...out].join('\n');}
-const capKey=()=>{const L=LOOK.quote;return[L.capSize,L.spacing,L.font,lookW(L),L.quoteStyle].join('|');};
+const capKey=()=>{const L=LOOK.quote;return[L.capSize,L.spacing,L.font,lookW(L),L.quoteStyle,...Object.keys(SLIDE_OV).filter(k=>k.startsWith('q:')&&isSongOvK(k)).sort().map(k=>k+'='+(SLIDE_OV[k].quoteStyle||''))].join('|');};
 // 자막 글이 들어가는 너비: 띠는 화면 거의 끝까지, 두 색 상자는 상자 안쪽 여백만큼 좁아요
 const capAvailW=(L,W)=>L.quoteStyle==='box2'?W*.86-W*.035*2:L.quoteStyle==='tag'?W*.88-W*.052:W*(1-.13);
 function rewrapWord(only){let changed=0,kept=0;const clean=x=>x.replace(/[ \t]+$/gm,'').trim();
   for(const id of ['wordText','quoteText']){const ta=$(id),t=ta.value.trim();if(!t)continue;const ch=t.split(gapRe()).filter(x=>x.trim());let ch2=0;
     const out=ch.map(c=>{const h=c.split('\n')[0].trim();if(only&&h!==only)return c;const max=maxFor(h),s=WSRC[h];
       const fresh=s&&clean(c)===clean(s.gen);
-      if(!only&&s&&!fresh&&!(id==='quoteText'&&capAuto())){kept++;return c;} // 손으로 고친 글은 그대로 (상자보다 긴 줄은 화면에서 알아서 나뉘어요)
-      const r=id==='quoteText'&&capAuto()&&!(WOV[h]&&WOV[h].max)?reflowCap(c):fresh?verseResult(s.raw,s.title,max,id==='quoteText'?'quote':'word').text:reflowChunk(c,max,id==='quoteText'?'quote':'word');
+      if(!only&&s&&!fresh&&!(id==='quoteText'&&capAuto(h))){kept++;return c;} // 손으로 고친 글은 그대로 (상자보다 긴 줄은 화면에서 알아서 나뉘어요)
+      const r=id==='quoteText'&&capAuto(h)&&!(WOV[h]&&WOV[h].max)?reflowCap(c):fresh?verseResult(s.raw,s.title,max,id==='quoteText'?'quote':'word').text:reflowChunk(c,max,id==='quoteText'?'quote':'word');
       if(!r||clean(r)===clean(c))return c;ch2++;if(fresh)rememberWord(r,s.raw,s.title);return r;});
     if(ch2){changed+=ch2;ta.value=out.join(gapStr());ta.dispatchEvent(new Event('input',{bubbles:true}));}}
   if(changed)toast('말씀 자막을 지금 글자 수로 다시 나눴어요'+(kept?' · 손으로 고친 글은 그대로 뒀어요':''));
@@ -11649,7 +11666,7 @@ async function liveBake(onStep,stop=()=>false,old=null,onSlide=null){
   const common=JSON.stringify([LOOK,SEN,songColors,Object.entries(MEDIA).map(([k,v])=>[k,v&&v.length,v&&v.slice(-40)]),typeof sermonRef==='function'?sermonRef():'']),qt=$('quoteText').value;
   const slides=[],todo=[],have=new Map((old?.slides||[]).map(x=>[x.h,x]));
   groups.forEach((g,gi)=>g.items.forEach((sc,n)=>{
-    const s={id:g.items[0].type+(g.chunk??'')+':'+n,g:gi,...(sc.item&&sc.item.k==='media'&&sc.item.mk==='video'&&MID.test(sc.item.mid)?{video:{mid:sc.item.mid,loop:!!sc.item.loop,vol:sc.item.vol??100,fit:sc.item.fit||'contain'}}:{}),h:liveHash(common+JSON.stringify(sc,(k,v)=>liveSkip.has(k)?undefined:v)+JSON.stringify([g.songIdx,g.title,SLIDE_OV[sc.ovKey],...(bgEntOf(sc)?[bgEntOf(sc),!!BGI[bgEntOf(sc).b]?.img]:[]),sc.ed==='quote'?[qt,g.chunk]:0]))};
+    const s={id:g.items[0].type+(g.chunk??'')+':'+n,g:gi,...(sc.item&&sc.item.k==='media'&&sc.item.mk==='video'&&MID.test(sc.item.mid)?{video:{mid:sc.item.mid,loop:!!sc.item.loop,vol:sc.item.vol??100,fit:sc.item.fit||'contain'}}:{}),h:liveHash(common+JSON.stringify(sc,(k,v)=>liveSkip.has(k)?undefined:v)+JSON.stringify([g.songIdx,g.title,ovMerged(sc),...(bgEntOf(sc)?[bgEntOf(sc),!!BGI[bgEntOf(sc).b]?.img]:[]),sc.ed==='quote'?[qt,g.chunk]:0]))};
     s.say=stageSay(sc);
     const be=!sc.blank&&bgEntOf(sc);if(be&&be.b.startsWith('m:')){const tn=toneOf(sc);s.motion={c:motionCols(be.b),s:be.s||3,d:be.d,f:tn?TONE_F[tn]:''};}
     const o=have.get(s.h);if(o&&(o.text||!lvSwKeyed()))for(const k of ['full','clear','green','thumb','text'])s[k]=o[k];else todo.push([s,sc,g]);slides.push(s);}));
