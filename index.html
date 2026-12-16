@@ -4962,7 +4962,9 @@ async function scoreCut(blobs,staves){
     const d=x.getImageData(0,0,W,H).data,ink=new Uint8Array(W*H),lum=new Uint8Array(W*H);for(let i=0;i<W*H;i++){lum[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;ink[i]=lum[i]<170?1:0;}
     const row=new Float32Array(H),rowL=new Float32Array(H);for(let y=0;y<H;y++){let n=0,m=0;const o=y*W;for(let i=0;i<W;i++){n+=ink[o+i];if(lum[o+i]<210)m++;}row[y]=n/W;rowL[y]=m/W;}
     // 오선: 가로로 길게 어두운 줄 (흐린 회색·반 픽셀에 걸친 선도 잡게 기준을 너그럽게, 12-12 실제 악보에서 한 줄이 빠졌던 것) → 간격이 고른 다섯 줄씩
-    const ls=[];for(let y=0;y<H;y++)if(rowL[y]>.35){if(ls.length&&y-ls[ls.length-1].b<=1)ls[ls.length-1].b=y;else ls.push({a:y,b:y});}
+    // 빽빽한 가사 줄도 가로로 어두운 점이 많아요: 오선은 틈 2칸 안으로 이어진 선이 너비 30% 넘게 (12-16 538장 작은 사진)
+    const long=y=>{let best=0,run=0,gap=0;for(let i=0;i<W;i++){if(lum[y*W+i]<210){run+=gap+1;gap=0;if(run>best)best=run;}else if(run&&++gap>2){run=0;gap=0;}}return best>=W*.3;};
+    const ls=[];for(let y=0;y<H;y++)if(rowL[y]>.35&&long(y)){if(ls.length&&y-ls[ls.length-1].b<=1)ls[ls.length-1].b=y;else ls.push({a:y,b:y});}
     const ys=ls.map(l=>(l.a+l.b)/2),sv=[],even=(g,m)=>m>=3&&g.slice(1).every((v,j)=>Math.abs(v-g[j]-m)<=Math.max(1.5,m*.35));
     for(let i=0;i<ys.length;){const g=ys.slice(i,i+5);
       if(g.length===5&&even(g,(g[4]-g[0])/4)){sv.push({y0:g[0],y4:g[4],sp:(g[4]-g[0])/4});i+=5;continue;}
@@ -4973,7 +4975,7 @@ async function scoreCut(blobs,staves){
   const n=staves.length;
   if(!st.length)return{ok:false,why:'악보에서 오선을 찾지 못해 가사만 넣었어요'};
   if(st.length!==n)return{ok:false,why:`오선 줄 수가 맞지 않아(찾은 ${st.length}줄·AI ${n}줄) 가사만 넣었어요`};
-  const out=[],imgs=[];let prevB=-1,prevP=null;
+  const out=[],imgs=[];let prevB=-1,prevP=null;const multi=staves.some(v=>Array.isArray(v)&&v.filter(t=>scSyl(t).length).length>1);
   for(let i=0;i<n;i++){const s=st[i],{W,H,ink,lum,row,rowL,c}=s.P,rows=(Array.isArray(staves[i])?staves[i]:[staves[i]]).map(scSyl).filter(a=>a.length);
     if(s.P!==prevP){prevB=-1;prevP=s.P;}
     const lim=s.next?s.next.y0-4.4*s.next.sp:H,bands=[];let a=-1,b=-1,y1=Math.round(s.y4+s.sp*1.2);
@@ -4986,24 +4988,78 @@ async function scoreCut(blobs,staves){
     let x0=0,x1=W-1;while(x0<W&&lum[yl*W+x0]>=210)x0++;while(x1>0&&lum[yl*W+x1]>=210)x1--;x0=Math.max(0,x0-6);x1=Math.min(W-1,x1+6);const cw=x1-x0;
     // 윗변이 1·2번 괄호나 코드를 가로지르면 오선 1.2칸 안에서 빈 줄까지 올려요 ('1.'·♭이 지워지지 않게. 더 위에서 내려온 건 윗줄 조각이라 지워요, 12-12)
     let top=Math.max(prevB+1,Math.round(s.y0-4.6*s.sp));{let y=top;const t0=top;while(y>prevB+1&&y>t0-1.2*s.sp&&row[y]>0)y--;if(row[y]===0)top=y;}
-    const cut=lb.length?lb[0].a-2:Math.min(H-1,Math.round(s.y4+2.6*s.sp)),bot=Math.min(H-1,(lb.length?lb[lb.length-1].b:cut)+3);prevB=lb.length?lb[lb.length-1].b:cut;
-    const R=rows.map((syl,r)=>{const bd=lb[r],k0=scKey(syl.join(''));if(!bd)return{syl,k0,ok:false};
-      const col=new Uint16Array(cw+1);for(let y=bd.a;y<=bd.b;y++){const o=y*W;for(let i=x0;i<=x1;i++)col[i-x0]+=ink[o+i];}
-      let runs=[],cur=null;for(let i=0;i<=cw;i++)if(col[i]){if(cur&&i-cur.b<=1)cur.b=i;else{cur={a:i,b:i};runs.push(cur);}}
-      const bh=bd.b-bd.a+1;runs.forEach(q=>{let t=1e9,u=-1;for(let y=bd.a;y<=bd.b;y++){const o=y*W+x0;for(let i=q.a;i<=q.b;i++)if(ink[o+i]){if(y<t)t=y;if(y>u)u=y;}}q.h=u-t+1;});
-      runs=runs.filter(q=>q.h>bh*.42); // 붙임표(-)·늘임줄은 키가 낮아서 빼요
+    // 여러 절이 겹친 악보(찬송가)는 글자 덩어리로 가사 줄 찾기(scLyr)를 먼저, 못 찾으면 예전처럼 가로줄 잉크 양으로 (12-16). 한 절 악보는 예전 그대로
+    const LY=multi&&rows.length?scLyr(s,x0,x1,rows):null,lr=LY?LY.filter(Boolean):[];
+    const ya0=lr.length?Math.min(...lr.map(q=>q.a)):lb.length?lb[0].a:-1,yb0=lr.length?Math.max(...lr.map(q=>q.b)):lb.length?lb[lb.length-1].b:-1;
+    const cut=ya0>=0?ya0-2:Math.min(H-1,Math.round(s.y4+2.6*s.sp)),bot=Math.min(H-1,(yb0>=0?yb0:cut)+3);prevB=yb0>=0?yb0:cut;
+    const R=rows.map((syl,r)=>{const bd=lr.length?LY[r]:lb[r],k0=scKey(syl.join(''));if(!bd)return{syl,k0,ok:false};
+      let runs=bd.runs;const bh=bd.b-bd.a+1;
+      if(!runs){const col=new Uint16Array(cw+1);for(let y=bd.a;y<=bd.b;y++){const o=y*W;for(let i=x0;i<=x1;i++)col[i-x0]+=ink[o+i];}
+        runs=[];let cur=null;for(let i=0;i<=cw;i++)if(col[i]){if(cur&&i-cur.b<=1)cur.b=i;else{cur={a:i,b:i};runs.push(cur);}}
+        runs.forEach(q=>{let t=1e9,u=-1;for(let y=bd.a;y<=bd.b;y++){const o=y*W+x0;for(let i=q.a;i<=q.b;i++)if(ink[o+i]){if(y<t)t=y;if(y>u)u=y;}}q.h=u-t+1;});}
+      runs=runs.filter(q=>q.h>(bd.gh||bh)*.42); // 붙임표(-)·늘임줄은 키가 낮아서 빼요
+      // 찬송가 절 번호('1.')는 줄 맨 앞의 좁은 덩어리: 음절보다 많으면 떼요
+      {const ws=runs.map(q=>q.b-q.a).sort((p,q)=>p-q),md=ws[ws.length>>1]||0;let g2=3;while(runs.length>syl.length&&g2--&&runs[0].b-runs[0].a<md*.65)runs.shift();}
       // 음절 수에 맞추기: 많으면 가장 좁은 이웃끼리 합치고, 적으면 가장 넓은 덩어리를 나눠요
       let rr=runs.map(q=>({a:q.a,b:q.b})),g=400;const want=syl.length;
       while(rr.length>want&&g--){let bi=0,bw=1e9;for(let j=0;j<rr.length-1;j++){const w=rr[j+1].b-rr[j].a;if(w<bw){bw=w;bi=j;}}rr.splice(bi,2,{a:rr[bi].a,b:rr[bi+1].b});}
       while(rr.length<want&&rr.length&&g--){let bi=0;rr.forEach((q,j)=>{if(q.b-q.a>rr[bi].b-rr[bi].a)bi=j;});const q=rr[bi],m=Math.round((q.a+q.b)/2);rr.splice(bi,1,{a:q.a,b:m-1},{a:m+1,b:q.b});}
       const ws=rr.map(q=>q.b-q.a),med=ws.slice().sort((p,q)=>p-q)[ws.length>>1]||0,ok=rr.length===want&&ws.every(w=>w<med*1.9+2);
       return{syl,k0,ok,cells:rr.length===want?rr.map(q=>+((q.a+q.b)/2/cw).toFixed(4)):syl.map((_,j)=>+((j+.5)/want).toFixed(4)),a:+((bd.a-top)/(bot-top)).toFixed(4),b:+((bd.b-top)/(bot-top)).toFixed(4)};});
-    // 그림: 흰 바탕 JPEG, 너비 1400 안쪽 (교회 저장 공간을 아껴요)
+    // 그림: 흰 바탕 JPEG, 너비 1400 안쪽 (교회 저장 공간을 아껴요). 찬송가 작은 사진은 2배까지 키워요: 음표 머리 찾기가 픽셀 단위라 (12-16)
     const t=document.createElement('canvas');t.width=cw;t.height=Math.max(1,bot-top);const tx=t.getContext('2d',{willReadFrequently:true});tx.fillStyle='#fff';tx.fillRect(0,0,t.width,t.height);tx.drawImage(c,x0,top,cw,bot-top,0,0,cw,bot-top);scEdge(tx,cw,bot-top,Math.round(s.y0-top-s.sp*.5));
-    const z=Math.min(1,1400/cw),o=document.createElement('canvas');o.width=Math.round(cw*z);o.height=Math.max(1,Math.round((bot-top)*z));const ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,o.width,o.height);ox.drawImage(t,0,0,cw,bot-top,0,0,o.width,o.height);
+    const z=Math.min(multi?2:1,1400/cw),o=document.createElement('canvas');o.width=Math.round(cw*z);o.height=Math.max(1,Math.round((bot-top)*z));const ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,o.width,o.height);ox.drawImage(t,0,0,cw,bot-top,0,0,o.width,o.height);
     imgs.push(o.toDataURL('image/jpeg',.82));out.push({ar:+((bot-top)/cw).toFixed(4),cy:+((cut-top)/(bot-top)).toFixed(4),y0:+((s.y0-top)/(bot-top)).toFixed(4),rows:R});}
   return{ok:true,st:out,imgs};
 }
+// 찬송가 가사 줄 찾기 (12-16 호감 '찬송가도 악보가 들어가야'): 음표 기둥이 가사까지 내려오고, 1~4절이 붙어 있고, 후렴은 2·3절 사이 높이에 따로 적혀요.
+// 오선 아래~다음 오선 위에서 위·아래 끝에 닿는 가는 세로줄(기둥·묶음줄)을 지우고, 끝에 닿지 않는 글자 덩어리만 남겨요 → 글자 기둥마다 위아래 글자를 나눠
+// 높이가 같은 것끼리 한 줄로 묶어요 → AI 가사 줄(위에서부터)과 음절 수가 가장 잘 맞게 짝지어요. 짝 없는 줄(코드·'후렴' 글씨)은 버려요
+// 돌려주는 값: AI 줄마다 {a,b 위·아래(그림 y), runs 음절 덩어리(x는 x0부터), gh 글자 높이} 또는 null
+function scLyr(s,x0,x1,rows){const{W,H,ink}=s.P,sp=s.sp,ya=Math.round(s.y4+.6*sp),yb=Math.min(H-1,s.next?Math.round(s.next.y0-.6*s.next.sp):H-1),w=x1-x0+1,h=yb-ya+1;
+  if(h<sp*2.5||w<sp*8)return null;const m=new Uint8Array(w*h);for(let y=0;y<h;y++){const o=(y+ya)*W+x0;for(let i=0;i<w;i++)m[y*w+i]=ink[o+i];}
+  const th=Math.max(3,sp*.6);
+  // 끝에서부터 가는 동안만 지워요: 기둥 끝이 글자에 닿아도 글자는 남아요
+  const wid=(y,i)=>{let a=i,b=i;while(a>0&&m[y*w+a-1])a--;while(b<w-1&&m[y*w+b+1])b++;return b-a+1;};
+  for(let i=0;i<w;i++)for(const dn of [1,-1]){const y0=dn>0?0:h-1;let n=0;while(n<h&&m[(y0+dn*n)*w+i]&&wid(y0+dn*n,i)<=th)n++;for(let k=0;k<n;k++)m[(y0+dn*k)*w+i]=0;}
+  const lab=new Int32Array(w*h).fill(-1),cs=[];
+  for(let p=0;p<w*h;p++){if(!m[p]||lab[p]>=0)continue;const q=[p],id=cs.length;lab[p]=id;let k=0,X0=1e9,X1=-1,Y0=1e9,Y1=-1;
+    while(k<q.length){const v=q[k++],X=v%w,Y=(v/w)|0;if(X<X0)X0=X;if(X>X1)X1=X;if(Y<Y0)Y0=Y;if(Y>Y1)Y1=Y;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const XX=X+dx,YY=Y+dy;if(XX<0||YY<0||XX>=w||YY>=h)continue;const u=YY*w+XX;if(m[u]&&lab[u]<0){lab[u]=id;q.push(u);}}}
+    cs.push({ok:Y0>0&&Y1<h-1&&q.length>=Math.max(4,sp*sp*.05),w:X1-X0+1,h:Y1-Y0+1,n:q.length});}
+  let G=new Uint8Array(w*h);for(let p=0;p<w*h;p++)if(lab[p]>=0&&cs[lab[p]].ok)G[p]=1;
+  // 글자 기둥(세로로 겹치는 글자들) → 기둥마다 위아래로 끊어 글자 칸
+  const cx=new Uint16Array(w);for(let y=0;y<h;y++)for(let i=0;i<w;i++)cx[i]+=G[y*w+i];
+  const cols=[];for(let i=0;i<w;i++)if(cx[i]){const c=cols[cols.length-1];if(c&&i-c.b<=1)c.b=i;else cols.push({a:i,b:i});}
+  // 한글 글자는 거의 정사각형: 글자 폭(기둥 폭의 가운데 값)으로 기둥에 몇 글자가 쌓였는지 세어 나눠요 (절 사이 틈이 글자 속 틈만큼 좁은 악보도 있어요)
+  const ws=cols.map(c=>c.b-c.a+1).filter(v=>v>sp*.8).sort((p,q)=>p-q);if(!ws.length)return null;const gh=Math.max(sp*1.2,Math.min(sp*5,ws[ws.length>>1]));
+  // 붙임줄·이음줄(옆으로 길고 얇게 휜 선)은 글자가 아니에요: 글자 위에 붙어 글자 높이를 틀리게 해요 (122장 '아기를')
+  const arc=c=>c.ok&&c.w>c.h*1.5&&c.h<gh*.7&&c.n/c.w<c.h*.45;if(cs.some(arc)){G=new Uint8Array(w*h);for(let p=0;p<w*h;p++)if(lab[p]>=0&&cs[lab[p]].ok&&!arc(cs[lab[p]]))G[p]=1;}
+  let seg=[];for(const c of cols){const ps=[];let a=-1,b=-1;for(let y=0;y<h;y++){let on=0;for(let i=c.a;i<=c.b&&!on;i++)on=G[y*w+i];if(on){if(a>=0&&y-b>gh*.4){ps.push([a,b]);a=-1;}if(a<0)a=y;b=y;}}if(a>=0)ps.push([a,b]);
+    const pr=y=>{let n=0;for(let i=c.a;i<=c.b;i++)n+=G[y*w+i];return n;};
+    // 쌓인 글자는 나눌 자리 둘레(글자 높이의 30%)에서 잉크가 가장 옅은 가로줄로 자르고, 조각마다 잉크 있는 곳까지 줄여요
+    for(const [pa,pb] of ps){const e=pb-pa+1;if(e<gh*.45)continue;const k=Math.max(1,Math.round(e/(gh*1.12))),cu=[pa];
+      for(let j=1;j<k;j++){const t=pa+j*e/k,r=e/k*.3;let by=Math.round(t),bv=1e9;for(let y=Math.round(t-r);y<=Math.round(t+r);y++){const v=pr(y)+Math.abs(y-t)/(r+1)*.5;if(v<bv){bv=v;by=y;}}cu.push(by);}cu.push(pb+1);
+      for(let j=0;j<k;j++){let sa=cu[j],sb=cu[j+1]-1;while(sa<sb&&!pr(sa))sa++;while(sb>sa&&!pr(sb))sb--;if(sb-sa+1>=gh*.3)seg.push({x0:c.a,x1:c.b,a:sa,b:sb,c:(sa+sb)/2});}}}
+  if(!seg.length)return null;
+  // 높이가 같은 글자 칸끼리 한 줄
+  seg.sort((p,q)=>p.c-q.c);let L=[];for(const q of seg){const l=L[L.length-1];if(l&&Math.abs(q.c-l.c)<gh*.35){l.s.push(q);l.c=l.s.reduce((t,o)=>t+o.c,0)/l.s.length;}else L.push({s:[q],c:q.c});}
+  L.forEach(l=>{l.x0=Math.min(...l.s.map(q=>q.x0));l.x1=Math.max(...l.s.map(q=>q.x1));l.n=l.s.length;});
+  if(L.length>9)L=L.slice().sort((p,q)=>q.n-p.n).slice(0,9).sort((p,q)=>p.c-q.c);
+  // 짝짓기: 줄마다 AI 가사 줄 하나(또는 버림). 옆으로 겹치는 두 줄은 위의 것이 앞 가사 줄, 같은 가사 줄로 묶는 줄끼리는 안 겹치게
+  const N=rows.length,ov=(p,q)=>Math.min(p.x1,q.x1)-Math.max(p.x0,q.x0)>Math.min(p.x1-p.x0,q.x1-q.x0)*.3,as=new Array(L.length),sum=new Array(N).fill(0);let best=null,bc=1e9,unu=0;
+  const go=k=>{let lb=unu*.8;for(let r=0;r<N;r++)lb+=Math.max(0,sum[r]-rows[r].length);if(lb>=bc)return;
+    if(k===L.length){let c=unu*.8;for(let r=0;r<N;r++)c+=Math.abs(rows[r].length-sum[r]);if(c<bc){bc=c;best=as.slice();}return;}
+    for(let r=-1;r<N;r++){let bad=false;if(r>=0)for(let j=0;j<k&&!bad;j++)if(as[j]>=0&&ov(L[j],L[k])&&as[j]>=r)bad=true;if(bad)continue;
+      as[k]=r;if(r<0)unu+=L[k].n;else sum[r]+=L[k].n;go(k+1);if(r<0)unu-=L[k].n;else sum[r]-=L[k].n;}};
+  go(0);if(!best)return null;
+  return rows.map((_,r)=>{const ls=L.filter((l,k)=>best[k]===r);if(!ls.length)return null;const sg=ls.flatMap(l=>l.s),a=Math.min(...sg.map(q=>q.a)),b=Math.max(...sg.map(q=>q.b));
+    const col=new Uint16Array(w),top=new Int32Array(w).fill(1e9),bt=new Int32Array(w).fill(-1);
+    for(const q of sg)for(let y=q.a;y<=q.b;y++)for(let i=q.x0;i<=q.x1;i++)if(G[y*w+i]){col[i]++;if(y<top[i])top[i]=y;if(y>bt[i])bt[i]=y;}
+    const runs=[];let cur=null;for(let i=0;i<w;i++)if(col[i]){if(cur&&i-cur.b<=1){cur.b=i;cur.t=Math.min(cur.t,top[i]);cur.u=Math.max(cur.u,bt[i]);}else{cur={a:i,b:i,t:top[i],u:bt[i]};runs.push(cur);}}
+    // 작은 사진은 옆 글자끼리 붙어요: 글자 몇 개 폭인 덩어리는 그만큼 고르게 나눠요 (538장)
+    const rs=[];for(const q of runs){q.h=q.u-q.t+1;const k=Math.round((q.b-q.a+1)/(gh*1.05));if(k<2){rs.push(q);continue;}const e=(q.b-q.a+1)/k;for(let j=0;j<k;j++)rs.push({a:Math.round(q.a+j*e),b:Math.round(q.a+(j+1)*e)-1,h:q.h});}
+    return{a:a+ya,b:b+ya,runs:rs,gh:gh+1};});}
 // 잘린 윗변에 닿은 잉크 덩어리(윗줄 가사·붙임줄 조각)를 지워요. 오선(lim) 가까이 내려오는 덩어리는 이 줄 음표라 둬요 (12-12 호감 '잘린 흔적')
 function scEdge(x,W,H,lim){if(lim<2)return;const im=x.getImageData(0,0,W,H),d=im.data,dark=i=>d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11<235,seen=new Uint8Array(W*H);
   for(let sx=0;sx<W;sx++){if(seen[sx]||!dark(sx))continue;const st=[sx],px=[];seen[sx]=1;let low=0;
@@ -5027,19 +5083,26 @@ function scoreImg(id,i){const k=id+'.'+i,o=SCI[k];if(o)return o.img;if(!SCID.tes
     if(!u){n.gone=1;return;}const im=new Image();im.src=u;try{await im.decode();}catch(e){return;}n.img=scClean(im);scoreRedraw();})();return null;}
 // 불러온 띠 그림도 윗변 조각을 지워요: 전에 만든 띠도 AI로 다시 읽지 않고 깨끗해져요 (첫 오선 줄 위까지만)
 function scClean(im){try{const W=im.width,H=im.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
-  const d=x.getImageData(0,0,W,H).data;let y0=-1;for(let y=0;y<H&&y0<0;y++){let m=0;for(let i=0;i<W;i++){const o=(y*W+i)*4;if(d[o]*.3+d[o+1]*.59+d[o+2]*.11<210)m++;}if(m/W>.35)y0=y;}
+  const d=x.getImageData(0,0,W,H).data,dk=(y,i)=>{const o=(y*W+i)*4;return d[o]*.3+d[o+1]*.59+d[o+2]*.11<210;};
+  // 오선 줄 = 틈 2칸 안으로 이어진 어두운 선이 너비 30% 넘게 (빽빽한 찬송가 가사 줄을 오선으로 잘못 보지 않게, 12-16)
+  const isL=y=>{let m=0,best=0,run=0,gap=0;for(let i=0;i<W;i++){if(dk(y,i)){m++;run+=gap+1;gap=0;if(run>best)best=run;}else if(run&&++gap>2){run=0;gap=0;}}return m/W>.35&&best>=W*.3;};
+  let y0=-1;for(let y=0;y<H&&y0<0;y++)if(isL(y))y0=y;
   if(y0>4)scEdge(x,W,H,y0-3);if(y0>=0){c._y0=y0/H;
-    // 마디줄: 오선 첫 줄~끝 줄을 빈틈없이 잇는 세로줄 (파트 경계에서 악보 줄을 자를 때 써요)
-    let y4=y0;for(let y=y0;y<Math.min(H,y0+H*.5);y++){let m=0;for(let i=0;i<W;i++){const o=(y*W+i)*4;if(d[o]*.3+d[o+1]*.59+d[o+2]*.11<210)m++;}if(m/W>.35)y4=y;}
+    // 마디줄: 오선 첫 줄~끝 줄을 빈틈없이 잇는 세로줄 (파트 경계에서 악보 줄을 자를 때 써요). 오선 위나 아래로 삐져나오면 음표 기둥이라 빼요 (12-16 찬송가)
+    let y4=y0;for(let y=y0;y<Math.min(H,y0+H*.5);y++)if(isL(y))y4=y;
     const bars=[];if(y4-y0>8){const dd=x.getImageData(0,0,W,H).data;let run=-1;for(let i=0;i<=W;i++){let n=0;if(i<W)for(let y=y0;y<=y4;y++){const o=(y*W+i)*4;if(dd[o]*.3+dd[o+1]*.59+dd[o+2]*.11<200)n++;}
-      const on=i<W&&n>=(y4-y0+1)*.97;if(on&&run<0)run=i;if(!on&&run>=0){if(i-run<=Math.max(6,W*.006)){const v=(run+i-1)/2/W;if(v>.03&&v<.97)bars.push(+v.toFixed(4));}run=-1;}}}
+      const ex=v=>v>=0&&v<H&&[-1,0,1].some(dx=>i+dx>=0&&i+dx<W&&(o=>dd[o]*.3+dd[o+1]*.59+dd[o+2]*.11<200)((v*W+i+dx)*4)),sp4=(y4-y0)/4,on=i<W&&n>=(y4-y0+1)*.97&&!ex(Math.round(y0-sp4*.5))&&!ex(Math.round(y4+sp4*.5));if(on&&run<0)run=i;if(!on&&run>=0){if(i-run<=Math.max(6,W*.006)){const v=(run+i-1)/2/W;if(v>.03&&v<.97)bars.push(+v.toFixed(4));}run=-1;}}}
     c._bars=bars;if(y4-y0>8)c._heads=scHeads(x.getImageData(0,0,W,H).data,W,H,y0,y4);if(y4-y0>8)c._sp=(y4-y0)/4/W;}return c;}catch(e){return im;}}
 // 음표 머리 찾기 (12-14 호감 '예수 열방의 소망': 가사를 한 줄에 고르게 펴 적은 악보는 글자 자리가 음표와 어긋나요)
 // 오선을 지우고, 속 빈 머리(2분·온음표)는 메우고, 머리 굵기(오선 칸의 0.36) 이상 두꺼운 덩어리만 남겨요 → 기둥·꼬리·붙임줄·작은 글자는 빠져요
 // 같은 높이 이웃 머리 사이를 머리 바로 위·아래에서 가는 곡선이 잇고 있으면 붙임줄(tie): 그 음엔 새 음절이 없어요
-function scHeads(d,W,H,y0,y4){const sp=(y4-y0)/4;if(sp<4)return null;const A=Math.max(0,Math.round(y0-4.5*sp)),B=Math.min(H-1,Math.round(y4+4.5*sp)),h=B-A+1,N=W*h;
+// 흐린 회색 잉크 악보(407장 사진)는 머리 기준(140)을 잉크의 진한 쪽 10%만큼 올려서도 찾아 보고, 머리를 더 많이 찾은 쪽을 써요 (12-16)
+function scHeads(d,W,H,y0,y4){const sp=(y4-y0)/4;if(sp<4)return null;const A=Math.max(0,Math.round(y0-4.5*sp)),B=Math.min(H-1,Math.round(y4+4.5*sp));
+  const hg=new Uint32Array(20);let t=0;for(let p=A*W;p<(B+1)*W;p+=3){const o=p*4,l=d[o]*.3+d[o+1]*.59+d[o+2]*.11;if(l<200){hg[Math.floor(l/10)]++;t++;}}let c=0,p10=0;for(let k=0;k<20;k++){c+=hg[k];if(c>=t*.1){p10=k*10+5;break;}}
+  const T=Math.min(175,140+Math.max(0,p10-30)),a=scHeads1(d,W,H,y0,y4,140);if(T<=140)return a;const b=scHeads1(d,W,H,y0,y4,T);return b.length>a.length?b:a;}
+function scHeads1(d,W,H,y0,y4,T){const sp=(y4-y0)/4,A=Math.max(0,Math.round(y0-4.5*sp)),B=Math.min(H-1,Math.round(y4+4.5*sp)),h=B-A+1,N=W*h;
   const lum=i=>{const o=i*4;return d[o]*.3+d[o+1]*.59+d[o+2]*.11;},m=new Uint8Array(N),line=new Uint8Array(h);
-  const near=new Uint8Array(h);for(let y=0;y<h;y++){let n=0,n2=0;for(let i=0;i<W;i++){const l=lum((y+A)*W+i),v=l<140;m[y*W+i]=v;n+=v;n2+=l<200;}const on=y+A>=y0-3&&y+A<=y4+3;line[y]=on&&n/W>.35?1:0;near[y]=on&&n2/W>.3?1:0;}
+  const near=new Uint8Array(h);for(let y=0;y<h;y++){let n=0,n2=0;for(let i=0;i<W;i++){const l=lum((y+A)*W+i),v=l<T;m[y*W+i]=v;n+=v;n2+=l<200;}const on=y+A>=y0-3&&y+A<=y4+3;line[y]=on&&n/W>.35?1:0;near[y]=on&&n2/W>.3?1:0;}
   for(let y=1;y<h-1;y++)if(line[y]){let a=y,b=y;while(a>0&&line[a-1])a--;while(b<h-1&&line[b+1])b++;for(let i=0;i<W;i++)if(!m[(a-1)*W+i]&&!m[(b+1)*W+i])for(let q=a;q<=b;q++)m[q*W+i]=0;y=b;}
   const lab=new Uint8Array(N);for(let p=0;p<N;p++){if(m[p]||lab[p])continue;const q=[p];lab[p]=1;let k=0,x0=1e9,x1=-1,ya=1e9,yb=-1,edge=false,big=false;
     while(k<q.length){const v=q[k++],X=v%W,Y=(v/W)|0;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<ya)ya=Y;if(Y>yb)yb=Y;if(!X||!Y||X===W-1||Y===h-1)edge=true;if(q.length>sp*sp*2){big=true;}
@@ -5054,6 +5117,8 @@ function scHeads(d,W,H,y0,y4){const sp=(y4-y0)/4;if(sp<4)return null;const A=Mat
     const x=sx/q.length,y=sy/q.length+A,pos=(y4-y)/(sp/2);
     if(q.length>=sp*sp*.1&&x1-x0+1<=sp*1.1&&pos>-5&&pos<13&&x>sp*7.5)hd.push({x,y,pos});}
   hd.sort((a,b)=>a.x-b.x);
+  // 찬송가는 한 기둥에 소프라노·알토 두 머리: 같은 자리 머리는 하나로(가장 높은 음 = 가락) (12-16)
+  for(let k=1;k<hd.length;k++)if(hd[k].x-hd[k-1].x<sp*.5){if(hd[k].pos>hd[k-1].pos)hd[k-1]=hd[k];hd.splice(k,1);k--;}
   const dark=(i,y)=>{if(y<A||y>B||near[y-A])return false;const o=(y*W+i)*4;return d[o]*.3+d[o+1]*.59+d[o+2]*.11<200;};
   return hd.map((H0,k)=>{let tie=false;const P=hd[k-1];if(P&&Math.abs(P.pos-H0.pos)<.35){const xa=Math.round(P.x+.75*sp),xb=Math.round(H0.x-.75*sp);
       if(xb>xa)for(const sg of [1,-1]){let hit=0;for(let i=xa;i<=xb;i++){for(let dy=Math.round(.2*sp);dy<=1.9*sp;dy++)if(dark(i,Math.round(P.y+sg*dy))){hit++;break;}}if(hit>=(xb-xa+1)*.85){tie=true;break;}}}
@@ -5112,7 +5177,9 @@ function scorePlan(r){const per=scPer(),sig=JSON.stringify(r.sections||[])+'#'+p
     const out=[];for(const p of P){if(p.k){out.push(p);continue;}const q=out[out.length-1];if(q)q.tb=p.tb;else out.push(p);}
     if(out.length>1&&!out[0].k){out[1].ta=out[0].ta;out.shift();}
     P=out.filter(p=>p.k);if(!P.length){slides.push({fallback:true,sec:x.sec});return;}
-    P.forEach(p=>{p.full=p.j0===0&&p.j1===p.E.n;p.short=!p.full&&(p.j1-p.j0)<p.E.n*.5;p.txt=T.slice(p.ta,p.tb);});
+    // 짧은 조각: 줄의 절반 안쪽, 또는 여러 절 오선에서 줄 전체여도 오선의 40% 안쪽(찬송가 '아기를 보고') → 이웃 장에 붙여요 (12-16)
+    const span=p=>{const S=r.score.st[p.E.s],c=S.rows[p.E.r].cells;return S.rows.length>1&&c&&c.length>=p.j1&&p.j1>p.j0?c[p.j1-1]-c[p.j0]:1;};
+    P.forEach(p=>{p.full=p.j0===0&&p.j1===p.E.n;p.short=!p.full&&(p.j1-p.j0)<p.E.n*.5||span(p)<.4;p.txt=T.slice(p.ta,p.tb);});
     const ch=P.map(p=>[p]);
     if(ch.length>1&&P[0].short){ch[1].unshift(...ch[0]);ch.shift();}
     if(ch.length>1&&P[P.length-1].short&&ch[ch.length-1].length===1){ch[ch.length-2].push(...ch[ch.length-1]);ch.pop();}
@@ -5207,7 +5274,15 @@ const SC_PG=0;
 // 자리표·조표(·박자표) 끝 = 첫 음표(머리 · 첫 음절 자리 중 앞쪽)에서 오선 칸 1.6만큼 앞. 머리 찾기는 줄 맨 앞을 건너뛰어서 음절 자리도 같이 봐요
 function scClef(res,s){const im=scoreImg(res.score.id,s);if(!im||!im._sp)return 0;const R=(res.score.st[s].rows||[]).find(r=>r&&r.cells&&r.cells.length),c0=R?(scCells(res,s,R)||R.cells)[0]:1,h0=im._heads&&im._heads.length?im._heads[0].x:1,a=Math.min(c0,h0);
   if(!(a<.4))return 0;const v=a-1.6*im._sp;return v>.03?+v.toFixed(4):0;}
-function scLine(res,line,w=1){const ps=line.map((p,pi)=>{const S=res.score.st[p.s],R=S.rows[p.r]||null,n=R&&R.syl?R.syl.length:0,cf=scClef(res,p.s);let x0=p.j0<=0?0:scCut(res,p.s,R,p.j0);const x1=p.j1>=n?1:scCut(res,p.s,R,p.j1);
+// 가사 줄이 오선의 일부에만 있으면(찬송가 '아기를 보고'는 줄 앞쪽만, 후렴은 줄 가운데부터): 같은 오선의 다른 가사 줄이 더 이어지는 쪽은 마디줄에서 잘라요 (12-16)
+function scEnd(res,s,R,end){const S=res.score.st[s],c=R&&scCells(res,s,R);if(!c||!c.length||S.rows.length<2)return end;const o=S.rows.filter(q=>q&&q!==R&&q.cells&&q.cells.length).map(q=>scCells(res,s,q)||q.cells);if(!o.length)return end;
+  // 마디줄이 음표 하나 넘게 떨어져 있으면(못갖춘마디: 후렴 첫 음 '엎'이 앞 마디 끝에) 이웃 음표 머리와의 가운데서 잘라요
+  const im=scoreImg(res.score.id,s),bs=im&&im._bars||[],hx=(im&&im._heads||[]).map(h=>h.x),gs=hx.slice(1).map((v,j)=>v-hx[j]).sort((p,q)=>p-q),g=gs[gs.length>>1]||.05;
+  if(!end){const a=c[0],m=Math.min(...o.map(q=>q[0]));if(a-m<=.08)return 0;const b=bs.filter(v=>v>m+.004&&v<a-.004),pv=hx.filter(v=>v<a-g*.3).pop();
+    return b.length&&(pv==null||b[b.length-1]>pv)?b[b.length-1]:pv!=null?(pv+a)/2:0;}
+  const a=c[c.length-1],m=Math.max(...o.map(q=>q[q.length-1]));if(m-a<=.08)return 1;const b=bs.filter(v=>v>a+.004&&v<m-.004),nx=hx.find(v=>v>a+g*.3);
+  return b.length&&(nx==null||b[0]<nx)?b[0]:nx!=null?(nx+a)/2:1;}
+function scLine(res,line,w=1){const ps=line.map((p,pi)=>{const S=res.score.st[p.s],R=S.rows[p.r]||null,n=R&&R.syl?R.syl.length:0,cf=scClef(res,p.s);let x0=p.j0<=0?scEnd(res,p.s,R,0):scCut(res,p.s,R,p.j0);const x1=p.j1>=n?scEnd(res,p.s,R,1):scCut(res,p.s,R,p.j1);
     let pre=0;if(cf){if(pi&&!x0)x0=cf;else if(!pi&&x0>cf)pre=cf;}return{...p,S,R,x0,pre,x1:Math.max(x1,x0+.02),y0:scoreY0(res,p.s)};});
   const U=ps.reduce((a,p)=>a+p.pre+p.x1-p.x0,0),k=Math.min(1,(w-SC_PG*(ps.length-1))/U);let A=0,Bi=0,Lh=0;
   for(const p of ps){A=Math.max(A,k*p.S.ar*p.y0);Bi=Math.max(Bi,k*p.S.ar*(p.S.cy-p.y0));if(p.R&&p.R.a!=null)Lh=Math.max(Lh,k*p.S.ar*(p.R.b-p.R.a));}

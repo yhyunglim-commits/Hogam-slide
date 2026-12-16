@@ -41,8 +41,13 @@ try{
       const res=s.result,g=songGroups().find(g=>g.type==='song'&&g.title.includes(C.title));
       const st=res.score.st.map((S0,i)=>{const im=scoreImg(res.score.id,i),R=S0.rows[0];if(!R)return{skip:1,heads:0,ties:0,syl:0,cells:[],text:[],hx:[]};return{heads:(im&&im._heads||[]).length,ties:(im&&im._heads||[]).filter(h=>h.tie).length,syl:R.syl.length,cells:((typeof scCells==="function"?scCells(res,i,R):R.cells)||[]).map(v=>+v.toFixed(3)),text:(R.cells||[]).map(v=>+v.toFixed(3)),hx:(im&&im._heads||[]).map(h=>h.x)};});
       const shots=g.items.map(it=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;drawScreen(cv,it,g.songIdx||0);return cv.toDataURL('image/png');});
+      // 장마다 띠에 쓴 작은 글자(음절) = 그 장 가사 (12-16 찬송가: 띠가 그 장 가사 부분만) · 띠 조각의 오선 안 자리(x0~x1)
+      const said=g.items.map(it=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const seen=[],x=cv.getContext('2d'),f0=x.fillText.bind(x);
+        x.fillText=function(t,...a){if(parseFloat(this.font.match(/([0-9.]+)px/)[1])<60&&t.length===1)seen.push(t);return f0(t,...a);};drawScreen(cv,it,g.songIdx||0);
+        const hs=scoreRowsOf(it),ls=[];hs.forEach(e=>(ls[e.line]=ls[e.line]||[]).push(e));
+        return{K:scKey(it.lines.join('')),s:seen.join('').replace(new RegExp(C.title.replace(/ /g,' ?')+'$'),'').replace(/\s/g,''),n:hs.length,ps:ls.filter(Boolean).flatMap(l=>scLine(res,l,1e9).ps.map(p=>({t:scKey(p.txt||''),x0:+p.x0.toFixed(3),x1:+p.x1.toFixed(3)})))};});
       const slides=g.items.map(it=>({l:it.lines.join('/'),bad:scBad(it)}));
-      songs.length=0;results=[];$('outText').value='';return {st,shots,slides}`);
+      songs.length=0;results=[];$('outText').value='';return {st,shots,slides,said}`);
     if(r.err){is(C.title+': 띠 만들기',false,r.err);continue;}
     // 찬양 자막에서 직접 나눈 꼴(splits): 장마다 띠가 있고, 띠 음절이 그 장 가사와 같고, 음표 머리 아래
     for(const [si,SP] of (C.splits||[]).entries()){const q=await ev(`const C=${JSON.stringify(C)},SP=${JSON.stringify(SP)};const blob=await (await fetch('/시안/실제악보/'+encodeURIComponent(C.img))).blob();
@@ -69,11 +74,17 @@ try{
     if(OUT)r.shots.forEach((u,i)=>fs.writeFileSync(path.join(OUT,f.replace('.json','')+'-'+String(i+1).padStart(2,'0')+'.png'),Buffer.from(u.split(',')[1],'base64')));
     r.st.forEach((s,i)=>console.log(`  ${C.title} 오선 ${i+1}: 머리 ${s.heads} · 붙임 ${s.ties} · 음절 ${s.syl}`));
     // 음절마다 가장 가까운 음표 머리까지 거리가 머리 간격의 1/4 안
-    const far=r.st.flatMap((s,i)=>{if(s.skip)return[];if(!s.hx.length)return[`${i+1}: 머리 없음`];const gs=s.hx.slice(1).map((v,j)=>v-s.hx[j]).sort((a,b)=>a-b),gm=gs[gs.length>>1];return s.cells.map((c,j)=>[j,Math.min(...s.hx.map(h=>Math.abs(h-c)))]).filter(([,d])=>d>gm*.25).map(([j])=>`${i+1}-${j}`);});
+    // 사진에서 음표 머리를 음절보다 적게 찾은 줄은 글자 자리를 그대로 써요(맞대기 안 함) → 이 검사에서 빼고 알려요
+    const few=r.st.map((s,i)=>!s.skip&&s.hx.length&&s.heads<s.syl?i+1:0).filter(Boolean);if(few.length)console.log('  머리가 음절보다 적어 글자 자리 그대로인 오선:',few.join(' '));
+    const far=r.st.flatMap((s,i)=>{if(s.skip||few.includes(i+1))return[];if(!s.hx.length)return[`${i+1}: 머리 없음`];const gs=s.hx.slice(1).map((v,j)=>v-s.hx[j]).sort((a,b)=>a-b),gm=gs[gs.length>>1];return s.cells.map((c,j)=>[j,Math.min(...s.hx.map(h=>Math.abs(h-c)))]).filter(([,d])=>d>gm*.25).map(([j])=>`${i+1}-${j}`);});
     is(`${C.title}: 음절이 모두 음표 머리 아래 (${far.join(' ')})`,!far.length);
     if(C.want)is(`${C.title}: 음절 자리가 사람이 확인한 자리와 같음`,C.want.every((w,i)=>w.length===r.st[i].cells.length&&w.every((v,j)=>Math.abs(v-r.st[i].cells[j])<.006)),JSON.stringify(r.st.map(s=>s.cells)));
     else console.log('  기대값 없음 — 확인 뒤 want에 넣을 자리:',JSON.stringify(r.st.map(s=>s.cells)));
-    is(`${C.title}: 음절 경고 없음`,r.slides.every(x=>!x.bad),JSON.stringify(r.slides));}
+    is(`${C.title}: 음절 경고 없음`,r.slides.every(x=>!x.bad),JSON.stringify(r.slides));
+    is(`${C.title}: 장마다 띠 · 띠 글자 = 장 가사`,r.said.every(o=>o.n&&o.s===o.K),JSON.stringify(r.said.filter(o=>!o.n||o.s!==o.K).map(o=>[o.K,o.s])));
+    // edges: [{t:'조각 글자',x0:[가장 작게,가장 크게],x1:[..]}] — 오선 일부만 부르는 조각이 마디에서 잘렸는지 (12-16 122장 '아기를 보고' · 후렴 '엎드려…')
+    for(const E of C.edges||[]){const ps=r.said.flatMap(o=>o.ps).filter(p=>p.t===E.t),inr=(v,a)=>!a||v>=a[0]&&v<=a[1];
+      is(`${C.title}: '${E.t}' 띠는 오선 ${E.x0?E.x0.join('~'):''}${E.x1?' ~ '+E.x1.join('~'):''}`,ps.length&&ps.every(p=>inr(p.x0,E.x0)&&inr(p.x1,E.x1)),JSON.stringify(ps));}}
   is('콘솔 오류 없음',!errs.length,errs.join(' | '));
 }catch(e){bad++;console.log('실패 (멈춤)',e.message);}
 finally{console.log(`\n통과 ${ok} · 실패 ${bad}`);ws.close();ch.kill();srv.close();await z(500);try{fs.rmSync(tmp,{recursive:true,force:true});}catch(e){}process.exit(bad?1:0);}
