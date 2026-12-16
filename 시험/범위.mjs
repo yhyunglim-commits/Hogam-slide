@@ -74,7 +74,22 @@ try{
   // 4. 송출: 묶음 설정을 바꾸면 그 곡 그림을 다시 떠요 (전엔 그대로였어요)
   const lv=await ev(`await RS();const d0=await liveBake(null,()=>false,null);SLIDE_OV['s:첫 곡:*']={capSize:4,style:'cap'};const d1=await liveBake(null,()=>false,d0);return d0.slides.filter((s,i)=>s.h!==d1.slides[i].h).map(s=>s.id).join(',')`);
   is(`송출: '이 곡 전체'로 바꾸면 그 곡 장만 다시 그림 (${lv})`,lv.split(',').length===2&&lv.split(',').every(x=>x.startsWith('song')));
-  if(SHOT){const snap=async nm=>{const r=await send('Page.captureScreenshot',{format:'png'},S);fs.writeFileSync(path.join(SHOT,nm+'.png'),Buffer.from(r.result.data,'base64'));};
+  // 5. 찬양·말씀·순서광고 탭(장을 안 고름): 그 탭에서 고른 곡·본문 기준 · 따로 정한 모양이 있으면 그 묶음부터 (12-16 호감)
+  const pgv=await ev(`const rd=()=>{const sc=[...document.querySelectorAll('#lookCtl .lkscope [data-sc]')].map(b=>b.textContent+(b.getAttribute('aria-checked')==='true'?'*':'')).join('/');const on=[...document.querySelectorAll('#lookCtl [data-wl]')].filter(b=>b.getAttribute('aria-checked')==='true'||b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.wl).join(',');return sc+'#'+on;};
+    const chunk=t=>songGroups().find(g=>g.type==='song'&&g.items[0].ovKey.startsWith('s:'+t+':')).chunk;const out=[];
+    await RS();SLIDE_OV['s:둘째 곡:*']={style:'cap'};lookSlideKey=null;setPage('song');await W(300);
+    songTab=chunk('둘째 곡');lookTab='song';buildLookUI();await W(50);out.push(rd());
+    songTab=chunk('첫 곡');buildLookUI();await W(50);out.push(rd());
+    document.querySelector('#lookCtl [data-sc=song]').click();await W(50);document.querySelector('#lookCtl [data-wl=cap]').click();await W(100);
+    out.push(ALL().filter(o=>o.s.type==='song').map(o=>songCapSc(o.s)?1:0).join('')+(LOOK.song.style==='cap'?'모두':'곡만'));
+    await RS();SLIDE_OV['w:로마서 8:28:*']={wLay:'band'};lookSlideKey=null;setPage('word');await W(300);
+    wTab={k:'w',i:1};lookTab='word';buildLookUI();await W(50);out.push(rd());
+    wTab={k:'w',i:0};buildLookUI();await W(50);out.push(rd());
+    setPage('slides');await W(300);lookSlideKey=null;buildLookUI();await W(50);out.push(document.querySelectorAll('#lookCtl .lkscope').length);
+    return out.join(' | ')`);
+  is(`찬양·말씀 탭 모양 칸은 고른 곡·본문 기준 (${pgv})`,pgv==='이 곡 전체*/모든 찬양#cap | 이 곡 전체/모든 찬양*#full | 1111곡만 | 이 본문 전체*/모든 설교 본문#band | 이 본문 전체/모든 설교 본문*#box | 0');
+  if(SHOT){await ev(`await RS();SLIDE_OV['s:둘째 곡:*']={style:'cap'};lookSlideKey=null;setPage('song');await W(300);songTab=songGroups().find(g=>g.type==='song'&&g.items[0].ovKey.startsWith('s:둘째 곡:')).chunk;refreshOutMeta();lookTab='song';buildLookUI();renderPv();await W(400);return 1`);const r0=await send('Page.captureScreenshot',{format:'png'},S);fs.writeFileSync(path.join(SHOT,'0-찬양탭.png'),Buffer.from(r0.result.data,'base64'));
+    const snap=async nm=>{const r=await send('Page.captureScreenshot',{format:'png'},S);fs.writeFileSync(path.join(SHOT,nm+'.png'),Buffer.from(r.result.data,'base64'));};
     await ev(`await PICK('q:시편 23:1:1','slide');document.querySelector('#lookCtl [data-q2]')?.scrollIntoView({block:'center'});await W(300);return 1`);await snap('1-참고구절-이장만');
     await ev(`await PICK('s:첫 곡:1','song');$('lookCtl').scrollTop=0;await W(300);return 1`);await snap('2-찬양-이곡전체');
     await ev(`await RS();INFO.push({id:'p1',k:'point',time:'POINT 1',title:'미가의 집에서는 미가가 왕이었습니다',note:'자기 소견에 옳은 대로 행하던 시절, 하나님의 자리를 내가 차지하고 있지는 않은지 돌아봅니다',band:'사사기 17:4-6'});renderInfoList();renderShots();await W(300);await PICK('i:p1:0','song');LOOK.info.style='cap';lookChanged();renderShots();buildLookUI();await W(500);document.querySelector('.shot')&&[...document.querySelectorAll('.shot')].pop().scrollIntoView({block:'center'});await W(300);return 1`);await snap('3-요점-자막');

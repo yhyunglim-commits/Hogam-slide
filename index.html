@@ -6412,9 +6412,10 @@ function buildLookUI(){
   tabs.innerHTML=G.length>1?`<div class="seg2" role="tablist" aria-label="바꿀 화면">${G.map(g=>`<button role="tab" data-g="${g}">${NM[g]}</button>`).join('')}</div>`:`<span class="lkone">${NM[G[0]]}</span>`;
   tabs.querySelectorAll('[data-g]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.g===lookTab);b.onclick=()=>{lookTab=b.dataset.g;store.set('lookTab',lookTab);lookSlideKey=null;buildLookUI();};});
   box.appendChild(tabs);
-  // 순서·광고 탭: 장을 안 골라도 목록에서 고른 항목 기준 · '이 항목 전체 / 모든 순서·광고' (항목 설정이 있으면 이 항목부터, 12-16 호감)
-  const grp=LOOK[lookTab]?lookTab:'song',it=!lookSlideKey&&!inBox&&pg==='info'&&grp==='info'?INFO[infoSel]:null,infoK=it?'i:'+it.id+':0':null;
-  if(it&&lookInfo.id!==it.id)lookInfo={id:it.id,sc:Object.keys(SLIDE_OV['i:'+it.id+':*']||{}).some(k=>k!=='bg'&&k!=='objs'&&k!=='runs')?'song':'all'};
+  // 찬양·말씀·순서광고 탭: 장을 안 골라도 그 탭에서 고른 곡·본문·구절·항목 기준 · '이 곡 전체 / 모든 찬양' 처럼 (따로 정한 모양이 있으면 그 묶음부터, 12-16 호감)
+  const grp=LOOK[lookTab]?lookTab:'song',OVP0={song:'s:',word:'w:',quote:'q:',info:'i:'}[grp],pgG=!lookSlideKey&&!inBox&&['song','word','info'].includes(pg)?pvGroup(pg,songGroups()):null,
+    infoK=pgG&&pgG.items[0]&&typeof pgG.items[0].ovKey==='string'&&pgG.items[0].ovKey.startsWith(OVP0)&&songOvK(pgG.items[0].ovKey)?pgG.items[0].ovKey:null;
+  if(infoK&&lookInfo.id!==songOvK(infoK))lookInfo={id:songOvK(infoK),sc:Object.keys(SLIDE_OV[songOvK(infoK)]||{}).some(k=>k!=='bg'&&k!=='objs'&&k!=='runs')?'song':'all'};
   const slideKey=lookSlideKey||infoK,songK=songOvK(slideKey);if(!infoK&&lookScope==='song'&&!songK)lookScope='slide';const scope=infoK?lookInfo.sc:slideKey?lookScope:'all',cg=grp==='quote'?'word':grp;
   let L=LOOK[grp];
   const OVP={song:'s:',word:'w:',quote:'q:',info:'i:'}[grp];
