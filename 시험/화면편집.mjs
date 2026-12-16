@@ -368,8 +368,8 @@ try{
      &&o.plate.a===0&&in1(P.ctitle)&&in1(P.iband)&&in1(P.itime)&&!P.inote&&Math.abs((P.ctitle[0]+P.ctitle[2])/2-.5)<.02&&P.iband[1]>P.ctitle[3]-.01
      &&o.text.a===0&&in1(T.ctitle)&&in1(T.inote)&&in1(T.iband)&&!T.cbox&&T.cbox2&&T.ctitle[0]<.12&&T.inote[3]<=T.ctitle[1]+.01&&T.iband[1]>=T.ctitle[3]-.01
      &&o.el.band==='title,band,time,note,cbox,cbox2'&&o.el.plate==='title,band,time,cbox,cbox2'&&o.el.text==='title,band,time,note,cbox2'
-     &&o.btn==='띠 두 줄/이름표/글만'&&o.saved==='plate'&&o.selCap==='ctitle,iband,itime'&&o.selFull==='ititle,iband,inote'&&o.point===false;
-   if(!ok)console.log('  ',r);is('찬양 제목 카드: 방송 자막이면 띠 두 줄·이름표·글만 중 고른 모양 · 단추 저장 · 입력칸 고르기 · 설교 요점은 전체 화면',ok);}
+     &&o.btn==='띠 두 줄/이름표/글만'&&o.saved==='plate'&&o.selCap==='ctitle,iband,itime'&&o.selFull==='ititle,iband,inote'&&o.point===true;
+   if(!ok)console.log('  ',r);is('찬양 제목 카드: 방송 자막이면 띠 두 줄·이름표·글만 중 고른 모양 · 단추 저장 · 입력칸 고르기 · 설교 요점도 방송 자막 (12-16 호감 4번)',ok);}
   // 표지 글 기본 글꼴 나눔명조 (2026-12-03 호감 4번): 새 모양·다시 열기는 나눔명조, 예전에 저장한 모양은 그때 글꼴 그대로
   {const r=await ev(`if(window.rs)await rs();const f=v=>mkLook(v).info.k_cover_font,cv=document.createElement('canvas');cv.width=960;cv.height=540;
      const sc=allShots().find(s=>s.ik==='cover'),t=(drawScreen(cv,sc,0,{}).texts||[]).find(t=>t.kind==='ititle');
