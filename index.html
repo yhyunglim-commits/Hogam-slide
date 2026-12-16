@@ -3552,7 +3552,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <div class="page tri" id="pgWord">
       <section class="panel" id="wordPanel">
       <div class="ph2"><span class="pico c2 wpico" aria-hidden="true"><i class="ph-fill ph-book-open-text" aria-hidden="true"></i></span><h2 id="wPanT">설교 본문</h2><span class="meta" id="wordCount"></span>
-        <span class="acts tools rbtools"><button type="button" class="tbtn wkrv" id="wKrv" hidden title="저작권이 끝난 개역한글판(대한성서공회) 본문을 넣어요"><span>개역한글<span class="krvv"> 넣기</span></span></button><a class="tlink" id="wGp" data-tip="갓피아성경" href="https://www.godpia.com/read/reading.asp" target="_blank" rel="noopener" aria-label="갓피아성경 열기"><img src="brand/godpia.png" width="16" height="16" alt=""><span>갓피아성경</span></a><button class="tbtn" id="wordCopy" data-tip="복사" aria-label="말씀 자막 복사"><i class="ph ph-copy" aria-hidden="true"></i></button><button class="tbtn danger" id="wordClear" data-tip="비우기" aria-label="비우기"><i class="ph ph-trash" aria-hidden="true"></i></button></span></div>
+        <span class="acts tools rbtools"><button type="button" class="tbtn wkrv" id="wKrv" hidden title="저작권이 끝난 개역한글판(대한성서공회) 본문을 넣어요"><span>개역한글<span class="krvv"> 넣기</span></span></button><a class="tlink" id="wGp" data-tip="갓피아성경" href="https://www.godpia.com/read/reading.asp?ver=saenew" target="_blank" rel="noopener" aria-label="갓피아성경 열기"><img src="brand/godpia.png" width="16" height="16" alt=""><span>갓피아성경</span></a><button class="tbtn" id="wordCopy" data-tip="복사" aria-label="말씀 자막 복사"><i class="ph ph-copy" aria-hidden="true"></i></button><button class="tbtn danger" id="wordClear" data-tip="비우기" aria-label="비우기"><i class="ph ph-trash" aria-hidden="true"></i></button></span></div>
       <div class="foldbody" id="wordBody">
       <div class="songcopy" id="wTabs" role="group" aria-label="본문과 참고 구절"></div>
       <div class="wname">
@@ -6127,7 +6127,7 @@ function readImage(file,max,type){return new Promise((res,rej)=>{const im=new Im
   x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL(type,.86));};im.onerror=()=>rej(new Error('이미지를 열 수 없어요'));im.src=u;});}
 let CH_LOOK=store.get('look',{}),LOOK=mkLook(CH_LOOK);const LOOK_RAW=store.get('look',{});
 let SL={own:false,m:true}; // 지금 예배: own=모양을 예배에 저장 · m=교회 기본 배경 사진을 씀
-let INFO=[],infoSel=0,ILIB=store.get('infoLib',[]); // 순서·광고 항목 · 고른 항목 · 고백문 보관함
+let lookInfo={id:null,sc:'all'},INFO=[],infoSel=0,ILIB=store.get('infoLib',[]); // 순서·광고 항목 · 고른 항목 · 고백문 보관함
 let CH_COLORS=store.get('songColors',{}),songColors={...CH_COLORS}; // 제목 → 팔레트 id (지금 예배 것)
 const LOOK_CTRLS=[
  ['song','size','가사 크기',3,7,.1,''],['song','spacing','가사 자간',-30,60,1,'%'],['song','lineH','가사 줄간격',1,2,.02,''],['song','posY','가사 높이',40,80,1,'%'],['song','titleSize','제목 크기',1,3.5,.1,''],['song','titleGap','제목·가사 간격',2,20,.5,'%'],
@@ -6412,7 +6412,10 @@ function buildLookUI(){
   tabs.innerHTML=G.length>1?`<div class="seg2" role="tablist" aria-label="바꿀 화면">${G.map(g=>`<button role="tab" data-g="${g}">${NM[g]}</button>`).join('')}</div>`:`<span class="lkone">${NM[G[0]]}</span>`;
   tabs.querySelectorAll('[data-g]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.g===lookTab);b.onclick=()=>{lookTab=b.dataset.g;store.set('lookTab',lookTab);lookSlideKey=null;buildLookUI();};});
   box.appendChild(tabs);
-  const grp=LOOK[lookTab]?lookTab:'song',slideKey=lookSlideKey,songK=songOvK(slideKey);if(lookScope==='song'&&!songK)lookScope='slide';const scope=slideKey?lookScope:'all',cg=grp==='quote'?'word':grp;
+  // 순서·광고 탭: 장을 안 골라도 목록에서 고른 항목 기준 · '이 항목 전체 / 모든 순서·광고' (항목 설정이 있으면 이 항목부터, 12-16 호감)
+  const grp=LOOK[lookTab]?lookTab:'song',it=!lookSlideKey&&!inBox&&pg==='info'&&grp==='info'?INFO[infoSel]:null,infoK=it?'i:'+it.id+':0':null;
+  if(it&&lookInfo.id!==it.id)lookInfo={id:it.id,sc:Object.keys(SLIDE_OV['i:'+it.id+':*']||{}).some(k=>k!=='bg'&&k!=='objs'&&k!=='runs')?'song':'all'};
+  const slideKey=lookSlideKey||infoK,songK=songOvK(slideKey);if(!infoK&&lookScope==='song'&&!songK)lookScope='slide';const scope=infoK?lookInfo.sc:slideKey?lookScope:'all',cg=grp==='quote'?'word':grp;
   let L=LOOK[grp];
   const OVP={song:'s:',word:'w:',quote:'q:',info:'i:'}[grp];
   if(scope==='song')L=new Proxy({},{get:(_,k)=>{const o=SLIDE_OV[songK];return o&&k in o&&!FK.includes(k)?o[k]:LOOK[grp][k];},set:(_,k,v)=>{if(FK.includes(k)){LOOK[grp][k]=v;for(const p of['s:','w:','q:','i:'])ovDel(p,k);return true;}const o=SLIDE_OV[songK]||(SLIDE_OV[songK]={});if(typeof k==='string')freezeDeps(o,k,{...LOOK[grp],...o},null);o[k]=v;for(const ok of songSlideKs(slideKey))delete SLIDE_OV[ok][k];return true;}});
@@ -6421,8 +6424,8 @@ function buildLookUI(){
   const L0=L;
   if(slideKey){const ownOf=k=>SLIDE_OV[k]&&Object.keys(SLIDE_OV[k]).filter(k=>k!=='bg'&&k!=='objs'&&k!=='runs').length,own=scope==='song'?ownOf(songK):ownOf(slideKey);const sc=document.createElement('div');sc.className='lkscope';
     // 범위 이름은 '장'으로: '이 슬라이드만'이 한 장인지 곡인지 헷갈렸어요 (12-12 호감)
-    const mn=multiOv(slideKey).length;sc.innerHTML=`<div class="seg2" role="radiogroup" aria-label="바꿀 범위"><button type="button" role="radio" data-sc="slide" aria-checked="${scope==='slide'}" title="${mn>1?'Shift로 고른 장들에 한 번에 적용돼요.':'여기서 바꾸면 지금 이 한 장에만 적용돼요. Shift를 누르고 다른 장을 누르면 여러 장을 같이 바꿔요.'} 배경 사진·로고 파일은 모든 장이 같이 써요.">${mn>1?`고른 ${mn}장`:'이 장만'}</button>${songK?`<button type="button" role="radio" data-sc="song" aria-checked="${scope==='song'}" title="${GRP_ONE[grp]}의 모든 장에 적용돼요. 장이 늘거나 줄어도 ${GRP_ONE[grp]}이면 같이 따라가요.">${GRP_ALL[grp]}</button>`:''}<button type="button" role="radio" data-sc="all" aria-checked="${scope==='all'}">모든 ${grp==='song'?'찬양':grp==='quote'?'참고 구절':grp==='info'?'순서·광고':'설교 본문'}</button></div>${own?`<button type="button" class="btn sm" data-ovclear title="${scope==='song'?GRP_ONE[grp]+'만 따로 바꾼 설정을 지우고 다른 장과 똑같이 맞춰요':'이 장만 따로 바꾼 설정을 지우고 다른 장과 똑같이 맞춰요'}">따로 바꾼 것 지우기</button>`:''}`;
-    sc.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{lookScope=b.dataset.sc;buildLookUI();});
+    const mn=multiOv(slideKey).length;sc.innerHTML=`<div class="seg2" role="radiogroup" aria-label="바꿀 범위">${infoK?'':`<button type="button" role="radio" data-sc="slide" aria-checked="${scope==='slide'}" title="${mn>1?'Shift로 고른 장들에 한 번에 적용돼요.':'여기서 바꾸면 지금 이 한 장에만 적용돼요. Shift를 누르고 다른 장을 누르면 여러 장을 같이 바꿔요.'} 배경 사진·로고 파일은 모든 장이 같이 써요.">${mn>1?`고른 ${mn}장`:'이 장만'}</button>`}${songK?`<button type="button" role="radio" data-sc="song" aria-checked="${scope==='song'}" title="${GRP_ONE[grp]}의 모든 장에 적용돼요. 장이 늘거나 줄어도 ${GRP_ONE[grp]}이면 같이 따라가요.">${GRP_ALL[grp]}</button>`:''}<button type="button" role="radio" data-sc="all" aria-checked="${scope==='all'}">모든 ${grp==='song'?'찬양':grp==='quote'?'참고 구절':grp==='info'?'순서·광고':'설교 본문'}</button></div>${own?`<button type="button" class="btn sm" data-ovclear title="${scope==='song'?GRP_ONE[grp]+'만 따로 바꾼 설정을 지우고 다른 장과 똑같이 맞춰요':'이 장만 따로 바꾼 설정을 지우고 다른 장과 똑같이 맞춰요'}">따로 바꾼 것 지우기</button>`:''}`;
+    sc.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{if(infoK)lookInfo.sc=b.dataset.sc;else lookScope=b.dataset.sc;buildLookUI();});
     if(lookRun&&lookRun.ov===slideKey){sc.classList.add('runmode');sc.querySelectorAll('[data-sc]').forEach(b=>b.disabled=true);sc.insertAdjacentHTML('beforeend','<p class="lkhint lkrun">고른 글자 꾸밈은 이 장에만 적용돼요</p>');} // 범위 단추는 항목 전체를 바꿀 때만 (2026-11-29)
     sc.querySelector('[data-ovclear]')?.addEventListener('click',()=>{const ck=scope==='song'?songK:slideKey,o=SLIDE_OV[ck]||{},keep={};for(const k of['bg','objs','runs'])if(o[k])keep[k]=o[k];if(Object.keys(keep).length)SLIDE_OV[ck]=keep;else delete SLIDE_OV[ck];saveLook();buildLookUI();toast(scope==='song'?GRP_ONE[grp]+'을 모든 장 설정으로 돌렸어요':'이 장을 모든 장 설정으로 돌렸어요');});
     box.appendChild(sc);}
@@ -6625,7 +6628,7 @@ function histGo(from,to,back){endInline(true);if(!from.length){toast(back?'되�
 function delSnap(){return {song:$('outText').value,word:$('wordText').value,quote:$('quoteText').value,info:JSON.stringify(INFO),ord:JSON.stringify(store.get(ordKey(),null)),dirty,res:JSON.stringify(results),st:songs.map(s=>s.status)};}
 function delSwap(h,back){const f=back?h.a:h.b,t=back?h.b:h.a,n=delSnap();if(['song','word','quote','info'].some(k=>n[k]!==f[k]))return false;
   results=JSON.parse(t.res);store.set('results',results);if(songs.length===t.st.length){songs.forEach((x,i)=>x.status=t.st[i]);renderSongs();}
-  INFO=JSON.parse(t.info);store.set(ordKey(),JSON.parse(t.ord));
+  INFO=JSON.parse(t.info);infoSel=Math.max(0,Math.min(infoSel,INFO.length-1));store.set(ordKey(),JSON.parse(t.ord));
   for(const [k,id] of [['song','outText'],['word','wordText'],['quote','quoteText']])if($(id).value!==t[k]){$(id).value=t[k];$(id).dispatchEvent(new Event('input',{bubbles:true}));}
   dirty=t.dirty;store.set('dirty',dirty);store.set('out',t.song);selKeys.clear();if(typeof paintHL==='function')paintHL();saveInfo();return true;}
 // 지운 뒤 부르면: 되돌리기 기록에 넣고, 알림의 '되돌리기'도 같은 기록으로 (그래서 ⌘⇧Z로 다시 할 수 있어요)
@@ -6639,7 +6642,7 @@ addEventListener('keydown',e=>{if(!RICH||!(e.metaKey||e.ctrlKey)||e.altKey)retur
 // 글 칸에서는 브라우저 되돌리기를 그대로 써요
 addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||e.target.closest?.('input:not([type=range]):not([type=checkbox]):not([type=color]),textarea,[contenteditable]')||document.querySelector('dialog[open]'))return;
   const k=e.key.toLowerCase(),re=k==='y'||k==='z'&&e.shiftKey;if(k!=='z'&&!re)return;
-  if(!edOn()&&!$('slidebox').classList.contains('on')&&!lookSlideKey&&curPage!=='slides')return;e.preventDefault();re?redoLook():undoLook();}); // 미리보기에선 고른 것이 없어도 (지우면 고른 게 풀려요, 12-07)
+  if(!edOn()&&!$('slidebox').classList.contains('on')&&!lookSlideKey&&curPage!=='slides'&&curPage!=='info')return;e.preventDefault();re?redoLook():undoLook();}); // 순서·광고 탭도: 붙여 넣기·지우기·모양 (12-16 호감) // 미리보기에선 고른 것이 없어도 (지우면 고른 게 풀려요, 12-07)
 function saveLook(){footSync();noteLook();SL.own=true;scheduleSave();for(const k in SLIDE_OV)if(!Object.keys(SLIDE_OV[k]).length)delete SLIDE_OV[k];store.set('slideOv',SLIDE_OV);{const v=JSON.stringify(SLIDE_OV);if(v!==saveLook.v){if(Object.keys(SLIDE_OV).length)OV_LINE=true;saveLook.v=v;scheduleSave();}}renderShots();lookChanged();if($('slidebox').classList.contains('on'))drawSlide();}
 
 /* ---- 캔버스로 화면 그리기 (미리보기와 내려받기가 똑같이 나와요) ---- */
@@ -8114,10 +8117,10 @@ function renderInfoList(){const box=$('infoList');if(!box)return;const sc=infoSc
 function insInfoOrder(i){const p=store.get(ordKey(),null);if(!Array.isArray(p))return;let n=-1;const at=p.findIndex(t=>t==='i'&&++n===i);if(at>=0){p.splice(at+1,0,'i');store.set(ordKey(),p);}}
 function copyInfo(){const o=INFO[infoSel];if(!o)return false;const pre='i:'+o.id+':',ov={};for(const k in SLIDE_OV)if(k.startsWith(pre))ov[k.slice(pre.length)]=SLIDE_OV[k];
   store.set('infoClip',{o,ov});toast(`‘${infoName(o)}’ 복사했어요 · ⌘V(Ctrl+V)로 붙여 넣어요`);return true;}
-function pasteInfo(){const c=store.get('infoClip',null);if(!c||!c.o||!IKIND[c.o.k])return false;const o={...JSON.parse(JSON.stringify(c.o)),id:newInfo(c.o.k).id};
+function pasteInfo(){const c=store.get('infoClip',null);if(!c||!c.o||!IKIND[c.o.k])return false;const b=delSnap(),o={...JSON.parse(JSON.stringify(c.o)),id:newInfo(c.o.k).id};
   for(const k in c.ov||{})SLIDE_OV['i:'+o.id+':'+k]=JSON.parse(JSON.stringify(c.ov[k]));
-  const at=INFO.length?infoSel+1:0;if(INFO.length)insInfoOrder(infoSel);INFO.splice(at,0,o);infoSel=at;saveLook();saveInfo();renderPv();buildLookUI();
-  $('infoList').querySelector('li.sel')?.scrollIntoView({block:'nearest'});toast(`‘${infoName(o)}’ 붙여 넣었어요`);return true;}
+  const at=INFO.length?infoSel+1:0;if(INFO.length)insInfoOrder(infoSel);INFO.splice(at,0,o);infoSel=at;lookPrev=lookSnap();saveLook();saveInfo();histPush({del:1,b,a:delSnap()});lookCut=true;renderPv();buildLookUI();
+  $('infoList').querySelector('li.sel')?.scrollIntoView({block:'nearest'});toast(`‘${infoName(o)}’ 붙여 넣었어요 · ⌘Z로 되돌려요`);return true;}
 {const box=$('infoList');if(box){box.addEventListener('keydown',e=>{if(e.target!==box||!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey||e.isComposing||!['KeyC','KeyV'].includes(e.code))return;
   if(e.code==='KeyC'?copyInfo():pasteInfo()){e.preventDefault();e.stopPropagation();}});}}
 {const box=$('infoList');if(box){box.tabIndex=0;box.addEventListener('keydown',e=>{if(e.target!==box||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();e.stopPropagation();
@@ -8733,7 +8736,7 @@ function krvLoad(){return KRV||(KRV=fetch('brand/krv.json').then(r=>{if(!r.ok)th
 async function krvRaw(r){const bi=r&&!r.bad?BIBLE.findIndex(b=>b[0]===r.book):-1;if(bi<0||!r.ch)return'';const c=(await krvLoad())[bi]?.[r.ch-1];if(!c)return'';
   const a=+r.v1||1,b=r.v1?(r.v2&&+r.v2>a?+r.v2:a):c.length,out=[];for(let v=a;v<=Math.min(b,c.length);v++)if(c[v-1])out.push(`${v} ${c[v-1]}`);return out.join('\n');}
 var GP='gen exo lev num deu jos jdg rut 1sa 2sa 1ki 2ki 1ch 2ch ezr neh est job psa pro ecc sng isa jer lam ezk dan hos jol amo oba jnh mic nam hab zep hag zec mal mat mrk luk jhn act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm heb jas 1pe 2pe 1jn 2jn 3jn jud rev'.split(' ');
-function gpUrl(r){const i=r&&!r.bad?BIBLE.findIndex(b=>b[0]===r.book):-1;if(i<0||!r.ch)return'https://www.godpia.com/read/reading.asp';const v=+r.v1||1;return`https://www.godpia.com/read/reading.asp?ver=gae&vol=${GP[i]}&chap=${r.ch}&sec=${v}&goSec=gae_${GP[i]}_${r.ch}_${v}`;}
+function gpUrl(r){const i=r&&!r.bad?BIBLE.findIndex(b=>b[0]===r.book):-1;if(i<0||!r.ch)return'https://www.godpia.com/read/reading.asp?ver=saenew';const v=+r.v1||1;return`https://www.godpia.com/read/reading.asp?ver=saenew&vol=${GP[i]}&chap=${r.ch}&sec=${v}&goSec=saenew_${GP[i]}_${r.ch}_${v}`;} // 늘 새번역으로 (12-16 호감)
 function wGpUI(){try{const r=parseRefStr($('wRef').value);$('wGp').href=gpUrl(r);$('wKrv').hidden=!r;}catch(e){}} // 처음 그릴 때는 성경 목록이 아직 없을 수 있어요
 $('wRef').addEventListener('input',wGpUI);
 /* ======================== 성경 약어 한 줄 (2026-12-08 호감) ========================

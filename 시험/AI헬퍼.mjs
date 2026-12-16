@@ -113,7 +113,7 @@ try{
   await ev(`[...$('hpRows').querySelectorAll('.more button')][0].click();await W(100);return 1`);
   const rows2=await ev(`return [...$('hpRows').children].map(li=>li.className+'|'+li.textContent)`);
   is('펼치면 초록: PPT·말씀(개역한글·갓피아)·표지·설교',rows2.some(r=>r.startsWith('g|주 은혜 놀라워')&&r.includes('PPT'))&&rows2.some(r=>r.startsWith('g|에베소서 2장 8-10절')&&r.includes('개역한글')&&r.includes('갓피아'))&&rows2.filter(r=>r.startsWith('g|')).length>=4);
-  is('갓피아 링크는 그 본문으로 (vol=eph&chap=2&sec=8)',await ev(`const a=[...$('hpRows').querySelectorAll('a')].find(x=>x.textContent.includes('갓피아'));return !!a&&a.href==='https://www.godpia.com/read/reading.asp?ver=gae&vol=eph&chap=2&sec=8&goSec=gae_eph_2_8'&&a.target==='_blank'`));
+  is('갓피아 링크는 그 본문 새번역으로 (vol=eph&chap=2&sec=8)',await ev(`const a=[...$('hpRows').querySelectorAll('a')].find(x=>x.textContent.includes('갓피아'));return !!a&&a.href==='https://www.godpia.com/read/reading.asp?ver=saenew&vol=eph&chap=2&sec=8&goSec=saenew_eph_2_8'&&a.target==='_blank'`));
   // 고치기
   await ev(`[...$('hpRows').querySelectorAll('button')].find(b=>b.textContent==='맞아요').click();await W(100);return 1`);
   is('[맞아요] → 그 줄이 초록으로',await ev(`return ![...$('hpRows').children].some(li=>li.className==='y'&&li.textContent.includes('같은 곡인가요'))`));

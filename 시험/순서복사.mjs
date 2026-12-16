@@ -1,4 +1,5 @@
 // 순서·광고 복사 시험: node 시험/순서복사.mjs  (30초쯤. 크롬만 있으면 돼요)
+// 12-16 호감: 순서·광고 탭 모양 칸은 고른 항목 기준(이 항목 전체/모든 순서·광고) · ⌘Z·⌘⇧Z로 붙여 넣기 되돌리기
 // 12-16 호감: 순서·광고 목록에서 항목을 고르고 ⌘C·⌘V → 고른 항목 바로 아래에 같은 항목 · 그 항목 모양 설정도 · 다른 예배에서도 · 글 칸에선 글자 복사 그대로
 import http from 'http';import fs from 'fs';import os from 'os';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
 const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -26,7 +27,7 @@ const key=async(k,code,s=S)=>{const vk={ArrowRight:39,ArrowLeft:37,Enter:13,' ':
 const open=async()=>{await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof liveRestore==='function'&&LOOK`);await z(1500);await ev(`$('gate').classList.remove('on');if(document.body.classList.contains('lkhide'))$('lkTog').click()`);};  // 꾸미기 칸은 처음엔 접혀 있어요(12-05) → 펴고 시험
 try{
   await send('Page.navigate',{url:base},S);await z(2500);await ev(`sessionStorage.setItem('cj_church','test-church')`);await open();
-  const cmd=async(code)=>{for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:code.slice(3).toLowerCase(),code,modifiers:4,windowsVirtualKeyCode:code.charCodeAt(3)},S);await z(350);};
+  const cmd=async(code,sh)=>{for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:code.slice(3).toLowerCase(),code,modifiers:sh?12:4,windowsVirtualKeyCode:code.charCodeAt(3)},S);await z(350);};
   await ev(`window.W=ms=>new Promise(r=>setTimeout(r,ms));
     INFO=[{id:'a1',k:'ad',title:'교회 소식',body:'첫 문단\\n\\n둘째 문단'},{id:'a2',k:'sermon',title:'그 아홉은 어디있느냐'},{id:'a3',k:'point',time:'POINT 1',title:'미가의 집',note:'설명',band:'사사기 17:4'}];
     SLIDE_OV['i:a1:*']={style:'cap'};renderInfoList();setPage('info');await W(800);return 1`);
@@ -44,12 +45,30 @@ try{
   // 2. 붙여 넣은 걸 고쳐도 원래 항목은 그대로
   await ev(`INFO[1].title='바뀐 소식';SLIDE_OV['i:'+INFO[1].id+':*'].style='full';return 1`);
   is('붙여 넣은 걸 고쳐도 원래 항목·모양은 그대로',await ev(`return INFO[0].title==='교회 소식'&&SLIDE_OV['i:a1:*'].style==='cap'`));
+  // 2-1. 순서·광고 탭 모양 칸: 고른 항목의 진짜 값
+  const lk=()=>ev(`await W(50);const sc=[...document.querySelectorAll('#lookCtl .lkscope [data-sc]')].map(b=>b.textContent+(b.getAttribute('aria-checked')==='true'?'*':'')).join('/'),st=document.querySelector('#lookCtl [data-is][aria-checked=true]')?.textContent;return sc+'#'+st`);
+  await ev(`$('infoList').querySelectorAll('li')[0].click();return 1`);const k0=await lk();if(SHOT){const r=await send('Page.captureScreenshot',{format:'png'},S);fs.writeFileSync(path.join(SHOT,'모양칸.png'),Buffer.from(r.result.data,'base64'));}
+  is(`항목 설정이 있는 항목: '이 항목 전체'가 골라지고 방송 자막에 불 (${k0})`,k0==='이 항목 전체*/모든 순서·광고#방송 자막');
+  await ev(`$('infoList').querySelectorAll('li')[2].click();return 1`);const k2=await lk();
+  is(`설정이 없는 항목: '모든 순서·광고' · 전체 화면 (${k2})`,k2==='이 항목 전체/모든 순서·광고*#전체 화면');
+  const k3=await ev(`document.querySelector('#lookCtl [data-sc=song]').click();await W(50);document.querySelector('#lookCtl [data-is=cap]').click();await W(100);const sl=songGroups().flatMap(g=>g.items).filter(s=>s.type==='info');return INFO.map(o=>infoCapSc(sl.find(s=>s.ovKey&&s.ovKey.startsWith('i:'+o.id+':')))?'자막':'전체').join(',')+'#'+LOOK.info.style+'#'+JSON.stringify(SLIDE_OV['i:a2:*'])`);
+  is(`'이 항목 전체'로 방송 자막 → 그 항목만 (${k3})`,k3.startsWith('자막,전체,자막,전체#full'));
+  await ev(`delete SLIDE_OV['i:a2:*'];saveLook();buildLookUI();return 1`);
   // 3. 아래쪽 항목에서 붙여 넣기 · 순서 화면(미리보기) 순서도 맞음
   await ev(`$('infoList').querySelectorAll('li')[3].click();await W(100);return 1`);await cmd('KeyV');
   const n2=await names();
   is(`마지막 항목에서 붙여 넣으면 맨 끝에 (${n2})`,n2.endsWith('point:미가의 집 | ad:교회 소식'));
   const ord=await ev(`return songGroups().filter(g=>g.type==='info').map(g=>(INFO[g.chunk-IBASE]||{}).title).join(',')`);
   is(`미리보기 순서도 목록과 같음 (${ord})`,ord==='교회 소식,바뀐 소식,그 아홉은 어디있느냐,미가의 집,교회 소식');
+  // 3-1. ⌘Z로 붙여 넣기 되돌리기 · ⌘⇧Z로 다시
+  await cmd('KeyZ');const u1=await names();
+  is(`⌘Z로 방금 붙여 넣은 항목이 사라짐 (${u1})`,u1.split('|').length===4&&!u1.endsWith('point:미가의 집 | ad:교회 소식'));
+  await cmd('KeyZ',1);const u2=await names();
+  is(`⌘⇧Z로 다시 붙음 (${u2})`,u2.endsWith('point:미가의 집 | ad:교회 소식'));
+  await ev(`document.activeElement.blur();return 1`);await cmd('KeyZ');
+  is('목록 밖(순서·광고 탭 어디서나)에서도 ⌘Z',(await names()).split('|').length===4);await cmd('KeyZ',1);
+  await ev(`$('infoList').querySelectorAll('li')[0].querySelector('.ix').click();await W(100);$('infoList').focus();return 1`);await cmd('KeyZ');
+  is('× 로 지운 항목도 ⌘Z로 돌아옴',(await names()).startsWith('ad:교회 소식 | ad:바뀐 소식'));
   if(SHOT){const r=await send('Page.captureScreenshot',{format:'png'},S);fs.writeFileSync(path.join(SHOT,'순서복사.png'),Buffer.from(r.result.data,'base64'));}
   // 4. 글 칸에 커서가 있으면 항목은 안 복사·안 붙여 넣음
   const n0=(await names()).split('|').length;
