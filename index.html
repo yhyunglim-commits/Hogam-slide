@@ -8110,6 +8110,16 @@ function renderInfoList(){const box=$('infoList');if(!box)return;const sc=infoSc
   box.querySelectorAll('li').forEach(li=>{const i=+li.dataset.i;li.onclick=()=>{box.focus({preventScroll:true});if(infoSel===i)return;infoSel=i;renderInfoList();renderInfoEd();renderPv();buildLookUI();};
     li.querySelector('.ix').onclick=e=>{e.stopPropagation();removeInfo(i);};});}
 // 순서·광고 목록: 항목을 누른 뒤 ↑↓로 위아래 항목 고르기 (글 쓰는 칸 안에서는 커서가 움직여요, 2026-11-29 호감)
+// 순서·광고 목록: 항목을 고르고 ⌘C·⌘V로 복사해 바로 아래에 붙여 넣기 · 다른 예배에서도 · 그 항목 모양 설정도 같이 (2026-12-16 호감)
+function insInfoOrder(i){const p=store.get(ordKey(),null);if(!Array.isArray(p))return;let n=-1;const at=p.findIndex(t=>t==='i'&&++n===i);if(at>=0){p.splice(at+1,0,'i');store.set(ordKey(),p);}}
+function copyInfo(){const o=INFO[infoSel];if(!o)return false;const pre='i:'+o.id+':',ov={};for(const k in SLIDE_OV)if(k.startsWith(pre))ov[k.slice(pre.length)]=SLIDE_OV[k];
+  store.set('infoClip',{o,ov});toast(`‘${infoName(o)}’ 복사했어요 · ⌘V(Ctrl+V)로 붙여 넣어요`);return true;}
+function pasteInfo(){const c=store.get('infoClip',null);if(!c||!c.o||!IKIND[c.o.k])return false;const o={...JSON.parse(JSON.stringify(c.o)),id:newInfo(c.o.k).id};
+  for(const k in c.ov||{})SLIDE_OV['i:'+o.id+':'+k]=JSON.parse(JSON.stringify(c.ov[k]));
+  const at=INFO.length?infoSel+1:0;if(INFO.length)insInfoOrder(infoSel);INFO.splice(at,0,o);infoSel=at;saveLook();saveInfo();renderPv();buildLookUI();
+  $('infoList').querySelector('li.sel')?.scrollIntoView({block:'nearest'});toast(`‘${infoName(o)}’ 붙여 넣었어요`);return true;}
+{const box=$('infoList');if(box){box.addEventListener('keydown',e=>{if(e.target!==box||!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey||e.isComposing||!['KeyC','KeyV'].includes(e.code))return;
+  if(e.code==='KeyC'?copyInfo():pasteInfo()){e.preventDefault();e.stopPropagation();}});}}
 {const box=$('infoList');if(box){box.tabIndex=0;box.addEventListener('keydown',e=>{if(e.target!==box||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();e.stopPropagation();
   const n=Math.max(0,Math.min(INFO.length-1,infoSel+(e.key==='ArrowUp'?-1:1)));if(n===infoSel)return;infoSel=n;renderInfoList();renderInfoEd();renderPv();buildLookUI();box.querySelector('li.sel')?.scrollIntoView({block:'nearest'});});}}
 const IFIELDS={
