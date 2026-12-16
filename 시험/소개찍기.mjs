@@ -69,7 +69,7 @@ try{
       const SEC=[{label:'1절',slides:[['아침 햇살 비추듯','주님 사랑 내게 와'],['나의 작은 노래로','주를 높이 찬양해']]},{label:'후렴',slides:[['오늘도 주와 함께','기쁨으로 걸어가']]}];
       askJSON=async()=>({title:'아침 햇살',sections:JSON.parse(JSON.stringify(SEC)),staves,notes:[]});
       songs.length=0;results=[];$('outText').value='';setPage('song');const s=newSong({mode:'score',pages:[{blob,url}],fileName:'아침 햇살.png'});songs.push(s);
-      await convertOne(s,FMT,true);if(!s.result||!s.result.score)throw new Error('악보 띠가 안 붙음: '+JSON.stringify(s.notes));s.status='done';renderSongs();
+      await convertOne(s,FMT,true);if(!s.result||!s.result.score)throw new Error('악보 띠가 안 붙음: '+JSON.stringify(s.notes));delete s.result.score.off;s.status='done';renderSongs();
       $('convertBtn').disabled=false;$('convertBtn').click();await new Promise(r=>setTimeout(r,2500));await scoreReady();renderShots();document.activeElement?.blur();return 1`,F);await z(2000);
     const r=await send('Page.captureScreenshot',{format:'webp',quality:86,captureBeyondViewport:false},F);fs.writeFileSync(path.join(ROOT,'brand','first','song.webp'),Buffer.from(r.result.data,'base64'));console.log('찍음 first/song.webp');}
 }catch(e){console.log('멈춤:',e.message);process.exitCode=1;}

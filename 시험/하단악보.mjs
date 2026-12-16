@@ -59,7 +59,8 @@ try{
     LOOK.song.scPer=1;songs.length=0;$('outText').value='';results=[];setPage('song');await W(300);return 1`);
 
   // 1. AI 요청: 악보일 때만 staves
-  await ev(`window.S1=newSong({mode:'score',pages:[{blob:SC,url:URL.createObjectURL(SC)}]});songs.push(S1);await convertOne(S1,FMT,true);return 1`);
+  await ev(`window.S1=newSong({mode:'score',pages:[{blob:SC,url:URL.createObjectURL(SC)}]});songs.push(S1);await convertOne(S1,FMT,true);window.OFF0=S1.result&&S1.result.score&&S1.result.score.off;if(S1.result&&S1.result.score)delete S1.result.score.off;return 1`);
+  is('새로 읽은 곡은 하단 악보가 꺼져 있음 (12-16 호감 기본 끔)',await ev(`return OFF0===1`));
   is('악보 읽기 요청에 staves(오선 줄마다 음절)가 들어감',await ev(`return LAST.includes('"staves"')&&LAST.includes('하단 악보용')`));
   const sc1=await ev(`const s=S1.result&&S1.result.score;return s?{n:s.st.length,ok:s.st.map(S=>S.rows.map(R=>R.ok)),cells:s.st.map(S=>S.rows[0].cells),notes:S1.notes,cy:s.st.map(S=>S.cy)}:{notes:S1.notes}`);
   is(`오선 4줄을 찾고 줄마다 가사 음절 자리를 맞춤 (${JSON.stringify(sc1.ok)})`,sc1.n===4&&sc1.ok.every(r=>r[0]),JSON.stringify(sc1));
@@ -247,7 +248,7 @@ try{
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));
     ANS={title:'파트 시험 찬양',sections:[{label:'1절',slides:[['아침마다 새 노래로','주님 앞에 나아가네'],['온 맘 다해 찬양하리','나의 구주 예수님']]},{label:'후렴',slides:[['할렐루야 영원토록 주를 높이리','주의 사랑 노래하리'],['기쁨으로 주를 따르리']]},
       {label:'2절',slides:[['저녁마다 감사함으로','주님 앞에 엎드리네'],['두 손 들어 경배하리','나의 왕 되신 주']]},{label:'후렴',slides:[['할렐루야 영원토록 주를 높이리','주의 사랑 노래하리'],['기쁨으로 주를 따르리']]}],staves:XR};
-    window.S9=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});songs.push(S9);await convertOne(S9,FMT,true);if(!S9.result.score)return JSON.stringify(S9.notes);
+    window.S9=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});songs.push(S9);await convertOne(S9,FMT,true);if(!S9.result.score)return JSON.stringify(S9.notes);delete S9.result.score.off;
     S9.status='done';renderSongs();orderChanged(true);setPage('slides');await W(600);await scoreReady();await W(300);return 1`);
   const G9=`songGroups().find(g=>g.type==='song'&&/파트 시험/.test(g.title))`;
   const pk9=await ev(`const g=${G9};return g.items.map(s=>({l:s.lines.join('/'),p:scoreRowsOf(s).map(e=>e.s+':'+e.j0+'-'+e.j1+'@'+e.line),bad:scBad(s)}))`);
@@ -302,7 +303,7 @@ try{
       x.font='600 26px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';[...rows[0]].forEach((ch,j)=>x.fillText(ch,xs[j],y0+88));x.textAlign='left';});
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));
     ANS={title:'못갖춘마디 시험',sections:[{label:'1절',slides:[['나의 등 뒤에서 나를 도우시는 주','나의 인생 길에서 지치고 곤하여'],['매일처럼 주저앉고 싶을 때']]}],staves:XR};
-    window.S12=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});songs.push(S12);await convertOne(S12,FMT,true);if(!S12.result.score)return JSON.stringify(S12.notes);
+    window.S12=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});songs.push(S12);await convertOne(S12,FMT,true);if(!S12.result.score)return JSON.stringify(S12.notes);delete S12.result.score.off;
     S12.status='done';renderSongs();orderChanged(true);setPage('slides');await W(600);await scoreReady();await W(300);return 1`);
   const G12=`songGroups().find(g=>g.type==='song'&&/못갖춘마디/.test(g.title))`;
   const pk12=await ev(`const g=${G12};return g.items.map(s=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const seen=[];const x=cv.getContext('2d'),f0=x.fillText.bind(x);
@@ -375,6 +376,25 @@ try{
    if(SHOT)await shot('곡카드-안내'+th+'.png');
    await ev(`const s=songs[0];if('thumb0' in s){s.thumb=s.thumb0;delete s.thumb0;}if(LIB0===undefined)delete LIB[s.title];delete s.libClash;s.notes=[];renderSongs();return 1`);
    is(`곡 카드 안내${th?' (그림 있는 카드)':''}: 카드 너비로 그림 아래 · 단추가 상자 안 (${r})`,r==='[true,true,true,true]');}
+  // 12. 하단 악보를 끄고 고친 가사는 켜도 그대로 (12-16 호감 '끄고 가사를 수정했는데 켜니까 다시 다 흐트러졌어')
+  await ev(`ANS={title:'고친 가사 시험',sections:[{label:'1절',slides:[['주님의 사랑 넘치네','내 맘에 기쁨 가득해']]},{label:'후렴',slides:[['할렐루야 찬양해','영원히 주를 노래해']]}],staves:ROWS.map(r=>[r])};
+    window.S13=newSong({mode:'score',pages:[{blob:SC,url:URL.createObjectURL(SC)}]});songs.push(S13);await convertOne(S13,FMT,true);S13.status='done';renderSongs();orderChanged(true);setPage('song');await W(400);return 1`);
+  const C13=`songChunks().findIndex(c=>c.includes('고친 가사 시험'))`;
+  const e13=await ev(`const i=${C13},ch=songChunks();window.OFF13=S13.result.score.off;ch[i]=ch[i].replace('넘치네','넘쳐요');const ta=$('outText');ta.value=ch.join(gapStr());ta.dispatchEvent(new Event('input',{bubbles:true}));await W(300);
+    const li=[...document.querySelectorAll('#setlist li.song')][songs.indexOf(S13)];li.querySelector('[data-sc]').click();await W(400);const on=songChunks()[${C13}];
+    setPage('slides');await W(300);const g=songGroups().find(g=>g.type==='song'&&/고친 가사 시험/.test(g.title)),strip=g.items.some(s=>scoreRowsOf(s).length);setPage('song');await W(300);
+    [...document.querySelectorAll('#setlist li.song')][songs.indexOf(S13)].querySelector('[data-sc]').click();await W(400);
+    return{off0:OFF13,on:on.includes('넘쳐요'),strip,off:songChunks()[${C13}].includes('넘쳐요'),t:$('toast').textContent}`);
+  is(`끄고 고친 가사는 켜고 다시 꺼도 그대로 · 띠는 고친 가사를 따라감 (${JSON.stringify(e13)})`,e13.off0===1&&e13.on&&e13.strip&&e13.off&&/고친 가사는 그대로/.test(e13.t));
+  // 13. 곡 탭에서 ⌘A는 이 곡만 (12-16 호감 '1~6번까지 다 선택돼 복사돼')
+  await ev(`selectSongTab(${'${C13}'});await W(400);$('outText').focus();return 1`.replace('${C13}',C13));
+  for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'a',code:'KeyA',windowsVirtualKeyCode:65,modifiers:4},S);await z(200);
+  const sa=await ev(`const ta=$('outText'),t=ta.value.slice(ta.selectionStart,ta.selectionEnd);return{t,mine:t.includes('고친 가사 시험')&&t.includes('넘쳐요'),other:t.includes('시험 찬양'),win:$('edScroll').classList.contains('win')}`);
+  is(`곡 탭에서 ⌘A는 이 곡 글만 고름 (${JSON.stringify({mine:sa.mine,other:sa.other,win:sa.win})})`,sa.win&&sa.mine&&!sa.other&&!/\n\s*$/.test(sa.t));
+  // 14. '아멘'은 곡 맨 끝에 한 번만 (12-16 호감 '찬송가는 마지막 절을 부르고 나서만 아멘')
+  const am=await ev(`const v=amenOnce([{label:'1절',slides:[['참 반가운 성도여','다 이리 와서']]},{label:'후렴',slides:[['엎드려 절하세','구주 나셨네'],['아멘']]},{label:'2절',slides:[['저 천사여 찬송을','높이 불러서']]},{label:'후렴',slides:[['엎드려 절하세','구주 나셨네 아멘']]},{label:'후렴',slides:[['엎드려 절하세','구주 나셨네'],['아멘']]}]);
+    const one=amenOnce([{label:'1절',slides:[['내 귀에 들린 말씀 중','귀하신 이름 예수 아멘']]}]);return{v:v.map(x=>x.slides.map(s=>s.join('/')).join(' | ')),one:one[0].slides[0][1],asks:LAST.includes('맨 마지막 화면에만')}`);
+  is(`아멘은 마지막 파트에만 (${am.v.join(' ‖ ')})`,JSON.stringify(am.v)===JSON.stringify(['참 반가운 성도여/다 이리 와서','엎드려 절하세/구주 나셨네','저 천사여 찬송을/높이 불러서','엎드려 절하세/구주 나셨네','엎드려 절하세/구주 나셨네 | 아멘'])&&am.one==='귀하신 이름 예수 아멘'&&am.asks);
   is('송출 전 준비가 띠 그림까지 기다림',await ev(`return drawReady.toString().includes('scoreReady')`));
   is('콘솔 오류 없음',!errs.length,errs.join(' | '));
 }catch(e){bad++;console.log('실패 (멈춤)',e.message);}

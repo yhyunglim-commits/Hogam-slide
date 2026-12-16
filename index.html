@@ -1263,7 +1263,7 @@ details.look summary{cursor:pointer;list-style:none;display:flex;align-items:cen
 .scrow2 span[contenteditable=true]{cursor:text;user-select:text;-webkit-user-select:text;background:#fff;outline:2px solid #0a84ff}
 .scorig{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;color:#1d1d1f;margin-top:14px;padding-top:10px;border-top:1px solid #e3e3e8;cursor:pointer;width:100%}.scorig input{width:18px;height:18px;margin:0}
 .scnote,.tp-scnote{font-size:12.5px;color:var(--muted,#666);margin:8px 0 0;line-height:1.5}
-.song .scsw{margin-top:6px;width:max-content}
+.song .scsw{margin-top:6px;width:max-content}.scbeta{font-style:normal;font-size:11px;color:var(--muted,#888);margin-left:2px}
 .tp-scrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}.tp-scrow>span{font-size:13px;color:var(--muted,#666);margin-right:4px}
 .maildlg h2{font-size:18px;margin:0 0 6px}
 .maildlg .seg2{margin:12px 0 4px;width:100%;display:flex}.maildlg .seg2 button{flex:1}
@@ -4806,7 +4806,7 @@ function renderSongs(){
     li.innerHTML=`<button class="grip" aria-label="${i+1}번 곡 순서 옮기기 (끌거나 위·아래 화살표)">${GRIP}</button>${cover}<div class="body">
       <div class="top"><input type="text" placeholder="${s.mode==='score'?'곡 제목 — 비우면 악보에서 읽어요':'곡 제목'}" value="${esc(s.title)}" aria-label="${i+1}번 곡 제목"></div>
       <div class="sub"><span class="pill ${pill[0]}">${s.status==='work'?'<span class="spin"></span>':''}${pill[1]}</span><span>${sub}</span></div>
-      ${s.result&&s.result.score?`<label class="tp-sw scsw" data-tip="이 곡 슬라이드 아래에 악보 줄을 띄워요"><span>하단 악보</span><input type="checkbox" role="switch" data-sc aria-label="${i+1}번 곡 하단 악보"${s.result.score.off?'':' checked'}><i aria-hidden="true"></i></label>`:''}
+      ${s.result&&s.result.score?`<label class="tp-sw scsw" data-tip="이 곡 슬라이드 아래에 악보 줄을 띄워요"><span>하단 악보 <em class="scbeta">시험 기능</em></span><input type="checkbox" role="switch" data-sc aria-label="${i+1}번 곡 하단 악보"${s.result.score.off?'':' checked'}><i aria-hidden="true"></i></label>`:''}
       ${s.mode==='score'?`<div class="pages">${s.pages.length>1?s.pages.map((p,j)=>`<button class="pg" data-lb="${j}" aria-label="${j+1}쪽 크게 보기"><img src="${p.url}" alt=""><i>${j+1}</i><span class="x" data-rm="${j}" role="button" aria-label="${j+1}쪽 빼기">×</span></button>`).join(''):''}
         <label class="addpg"><input type="file" accept="image/*,application/pdf" multiple hidden data-add>+ 다음 쪽</label></div>`
       :s.mode==='text'?`<textarea rows="4" placeholder="가사를 붙여 넣으세요. 줄바꿈은 대충이어도 괜찮아요.">${esc(s.text)}</textarea>`:''}
@@ -4822,7 +4822,7 @@ function renderSongs(){
     li.querySelector('.top input').oninput=e=>{s.title=e.target.value;if(s.result){s.result.title=e.target.value;}};
     li.querySelector('.top input').onchange=()=>{if(s.result){if(s.status==='done')saveToLib(s,{auto:true});orderChanged();}};
     li.querySelector('textarea')?.addEventListener('input',e=>{s.text=e.target.value;updateConvertBtn();});
-    li.querySelector('[data-sc]')?.addEventListener('change',e=>{scoreLink();const r=scoreRes(s.result);if(e.target.checked)delete r.score.off;else r.score.off=1;scoreRebuild(r);if(s.status==='done'||s.mode==='lib')saveToLib(s,{auto:true});toast(e.target.checked?'이 곡에 하단 악보를 넣었어요':'이 곡은 하단 악보를 뺐어요');});
+    li.querySelector('[data-sc]')?.addEventListener('change',e=>{scoreLink();const r=scoreRes(s.result),snap=scoreSnap(r);if(e.target.checked)delete r.score.off;else r.score.off=1;const kept=scoreRebuild(r,snap);if(s.status==='done'||s.mode==='lib')saveToLib(s,{auto:true});toast((e.target.checked?'이 곡에 하단 악보를 넣었어요':'이 곡은 하단 악보를 뺐어요')+(kept?' · 고친 가사는 그대로 뒀어요':''));});
     li.querySelectorAll('[data-lb]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-rm]'))return;openLB(s,+b.dataset.lb);});
     li.querySelectorAll('[data-rm]').forEach(b=>b.onclick=e=>{e.stopPropagation();const j=+b.dataset.rm;URL.revokeObjectURL(s.pages[j].url);s.pages.splice(j,1);s.status='idle';renderSongs();});
     li.querySelectorAll('[data-add]').forEach(inp=>inp.addEventListener('change',async e=>{for(const f of e.target.files)s.pages.push(...await fileToPages(f));s.status='idle';renderSongs();}));
@@ -4899,7 +4899,7 @@ function orderChanged(send){
 }
 // 자막 결과를 다시 만들 때, 이미 있는 곡(직접 고친 글 포함)과 말씀은 그대로 두고
 // 새 곡만 지금 순서 자리에 끼워 넣어요. 목록에서 뺀 곡은 빠져요.
-function mergeOutput(list,force){
+function mergeOutput(list,force){mergeOutput.kept=0;
   const gap='\n'+'\n'.repeat(FMT.songGap),chunks=songChunks();
   const norm=x=>String(x||'').replace(/^\d+\.\s*/,'').replace(/\/\/\s*$/,'').replace(/\s+/g,'').trim();
   const firstLine=c=>c.split('\n').find(l=>l.trim())||'';
@@ -4909,7 +4909,10 @@ function mergeOutput(list,force){
     const gen=songText(r,FMT,i),gl=gen.split('\n').filter(l=>l.trim());
     const keys=[norm(r.title),norm(gl[0]),norm(gl[1])].filter(Boolean);
     const j=chunks.findIndex((c,k)=>!used.has(k)&&!wordIdx.has(k)&&(()=>{const f=norm(firstLine(c)),sec=norm((c.split('\n').filter(l=>l.trim())[1])||'');return keys.includes(f)||(gl[1]&&norm(gl[1])===sec&&norm(gl[0])===f);})());
-    if(j>=0&&force&&force.has(r)){used.add(j);songOut.push(gen);}
+    // 하단 악보를 켜고 끄기 전 글(force가 Map)과 다르면 손으로 고친 곡이라 그대로 둬요 (12-16 호감 '끄고 고친 가사가 켜니까 흐트러졌어')
+    const same=x=>String(x||'').replace(/^\d+\.\s*/gm,'').replace(/\s+/g,'');
+    if(j>=0&&force&&force.has(r)&&force instanceof Map&&force.get(r)!=null&&same(chunks[j])!==same(force.get(r))){used.add(j);mergeOutput.kept++;let c=chunks[j];if(FMT.numberSongs&&FMT.titleMode==='song')c=c.replace(/^\d+\.\s*/,`${i+1}. `);songOut.push(c);}
+    else if(j>=0&&force&&force.has(r)){used.add(j);songOut.push(gen);}
     else if(j>=0){used.add(j);let c=chunks[j];if(FMT.numberSongs&&FMT.titleMode==='song')c=c.replace(/^\d+\.\s*/,`${i+1}. `);songOut.push(c);}
     else songOut.push(gen);
   });
@@ -5242,7 +5245,9 @@ function scSongFs(x,res,L){const sc=res.score,key=[sc.id,L.font,lookW(L),sc.st.m
   sc.st.forEach((S,i)=>{for(const R of S.rows){if(R.orig||R.a==null||!R.cells||R.cells.length!==R.syl.length)continue;m=Math.min(m,scSylFit(x,{syl:R.syl,cells:scCells(res,i,R)},iw,(R.b-R.a)*iw*S.ar*.95,L).fs/iw);}});
   x.restore();const v=isFinite(m)?m:null;if(SCZ.size>50)SCZ.clear();SCZ.set(key,v);return v;}
 // 한 줄/두 줄을 바꾸거나 곡의 띠를 빼면 그 곡들의 찬양 자막 글을 다시 만들어요 (다른 곡에서 직접 고친 글은 그대로)
-function scoreRebuild(only){scoreLink();if(only)only=scoreRes(only);const f=new Set(only?[only]:results.filter(r=>r&&r.score));scIdx=null;if(!f.size||!$('outText').value.trim()||only&&!results.includes(only)){scoreRedraw();return;}setOutput(mergeOutput(results,f));dirty=true;store.set('dirty',true);store.set('results',results);scheduleSave();}
+// 바꾸기 전에 scoreSnap으로 그때의 만든 글을 적어 두면, 그 글과 달라진(손으로 고친) 곡은 덮지 않아요. 돌려주는 값 = 그대로 둔 곡 수
+function scoreSnap(only){scoreLink();const m=new Map();for(const r of only?[scoreRes(only)]:results.filter(r=>r&&r.score)){const i=results.indexOf(r);if(i>=0)m.set(r,songText(r,FMT,i));}return m;}
+function scoreRebuild(only,snap){scoreLink();if(only)only=scoreRes(only);const f=snap||new Set(only?[only]:results.filter(r=>r&&r.score));scIdx=null;if(!f.size||!$('outText').value.trim()||only&&!results.includes(only)){scoreRedraw();return 0;}setOutput(mergeOutput(results,f));dirty=true;store.set('dirty',true);store.set('results',results);scheduleSave();return mergeOutput.kept;}
 // 새로고침하면 찬양 칸의 곡(songs)과 슬라이드의 곡(results)이 다른 사본이 돼요: 악보 정보는 한 객체를 같이 쓰게 묶어요 (12-12 토글이 안 먹던 것)
 function scoreLink(){const m=new Map();results.forEach(r=>r&&r.score&&m.set(r.score.id,r.score));songs.forEach(s=>{const r=s.result;if(r&&r.score&&m.has(r.score.id))r.score=m.get(r.score.id);});}
 const scoreRes=r=>results.find(x=>x&&x.score&&r&&r.score&&x.score.id===r.score.id)||r;
@@ -5255,9 +5260,9 @@ function scorePane(sc){const d=document.createElement('div');d.className='rg tp-
     <div class="tp-scrow"><button type="button" class="btn sm" data-a="syl"><i class="ph ph-pencil-simple" aria-hidden="true"></i> 음절 고치기</button><button type="button" class="btn sm ghost" data-a="off">이 곡은 악보 띠 빼기</button></div>
     <p class="tp-scnote">띠를 끌면 옮기고, 모서리를 끌면 크기가 바뀌어요. 두 번 누르면 음절을 고쳐요. 자리와 크기는 위에서 고른 범위(이 장만 · 이 곡 전체 · 모든 찬양)에 적용돼요. ‘한 장에 악보’는 모든 찬양에 같이 적용돼요.</p>
     <p class="tp-scnote">${SC_COPY}</p>`;
-  d.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{const v=+b.dataset.per;if(v===scPer())return;LOOK.song.scPer=v;saveLookStep();scoreRebuild();buildLookUI();toast(v===2?'한 장에 악보 두 줄씩 나눴어요':'한 장에 악보 한 줄씩 나눴어요');});
+  d.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{const v=+b.dataset.per;if(v===scPer())return;const snap=scoreSnap();LOOK.song.scPer=v;saveLookStep();scoreRebuild(null,snap);buildLookUI();toast(v===2?'한 장에 악보 두 줄씩 나눴어요':'한 장에 악보 한 줄씩 나눴어요');});
   d.querySelector('[data-a="syl"]').onclick=()=>scoreEdit(sc);
-  d.querySelector('[data-a="off"]').onclick=()=>{const r=hit&&hit.res;if(!r)return;r.score.off=1;scoreRebuild(r);renderSongs();edClear();buildLookUI();toastUndo('이 곡은 악보 띠를 뺐어요. 찬양 칸의 ‘하단 악보’로 다시 켤 수 있어요',()=>{delete r.score.off;scoreRebuild(r);renderSongs();buildLookUI();});};
+  d.querySelector('[data-a="off"]').onclick=()=>{const r=hit&&hit.res;if(!r)return;const snap=scoreSnap(r);r.score.off=1;scoreRebuild(r,snap);renderSongs();edClear();buildLookUI();toastUndo('이 곡은 악보 띠를 뺐어요. 찬양 칸의 ‘하단 악보’로 다시 켤 수 있어요',()=>{const s2=scoreSnap(r);delete r.score.off;scoreRebuild(r,s2);renderSongs();buildLookUI();});};
   return d;}
 // 음절 고치기 창: 음절을 누르면 글자 고치기, 옆으로 끌면 음표 아래 자리 맞추기
 function scoreEdit(sc){const hits=scoreRowsOf(sc).filter((e,i,a)=>a.findIndex(o=>o.res===e.res&&o.s===e.s&&o.r===e.r)===i);if(!hits.length){toast('이 장에는 악보 띠가 없어요');return;}
@@ -5314,6 +5319,7 @@ ${s.mode==='score'?`- 음절 사이 하이픈(-)·늘임줄·음절 간격은 �
 [3. 하단 악보용 "staves"]
 - 악보에 있는 오선(다섯 줄 하나)마다 쪽 순서, 위에서 아래 순서로 빠짐없이 하나씩 적습니다. 피아노 반주 오선처럼 가사가 없는 오선도 빈 배열 []로 적습니다.
 - 각 오선 바로 아래 가사 줄을 위에서부터(1절, 2절…) 배열로 적되, 띄어쓰기·하이픈·늘임표 없이 음절만 이어 씁니다. 영어 가사는 음절을 하이픈으로 나눕니다(A-ma-zing grace). 펼치지 말고 악보에 보이는 그대로 적습니다.`:''}
+- 악보 끝의 '아멘'은 곡을 다 부른 뒤 한 번만 부릅니다. 절이나 후렴을 되풀이해 펼쳐도 '아멘'은 맨 마지막 화면에만 넣습니다.
 - 찬송가 특유의 옛말(맘, 주께, ~하리라, ~일세)은 그대로 둡니다. 영어 가사는 원문 그대로 둡니다.
 ${f.note?`- 추가 요청: ${f.note}`:''}
 
@@ -5326,6 +5332,11 @@ ${STYLE_EXAMPLE}
 // AI가 준 파트 이름을 한 가지로 맞추고, 한 화면 줄 수를 넘는 화면은 같은 파트 안에서만 나눠요 (12-07 호감: 파트별로 정확히)
 const PART_RE=[[/^(?:verse|v)\s*(\d*)$/i,n=>(n||'1')+'절'],[/^(?:pre[\s-]*chorus|pc|프리\s*코러스|프리\s*후렴)\s*(\d*)$/i,n=>'프리코러스'+n],[/^(?:chorus|c|refrain|후렴|코러스)\s*(\d*)$/i,n=>'후렴'+n],[/^(?:bridge|b|브릿지|브리지)\s*(\d*)$/i,n=>'브릿지'+n],[/^(?:ending|outro|coda|tag|엔딩|아웃트로|코다|태그)\s*(\d*)$/i,n=>'엔딩'+n]];
 function partName(l){l=String(l||'').replace(/[\[\]()]/g,'').trim();for(const [re,f] of PART_RE){const m=l.match(re);if(m)return f(m[1]||'');}return l;}
+// '아멘'은 곡 맨 끝에 한 번만 (12-16 호감 '찬송가는 마지막 절 뒤에만 아멘'): 여러 파트 끝에 붙어 있으면 마지막 것만 남겨요
+function amenOnce(sections){const A=/(?:^|\s)아\s*멘[\s.!~]*$/,ends=sections.map(x=>{const sl=x.slides[x.slides.length-1];return sl&&A.test(sl[sl.length-1]||'');});
+  if(ends.filter(Boolean).length<2)return sections;const last=ends.lastIndexOf(true);
+  return sections.map((x,i)=>{if(!ends[i]||i===last)return x;const slides=x.slides.map(sl=>sl.slice()),sl=slides[slides.length-1],t=sl[sl.length-1].replace(A,'').trim();
+    if(t)sl[sl.length-1]=t;else sl.pop();if(!sl.length)slides.pop();return{...x,slides};}).filter(x=>x.slides.length);}
 function tidyParts(sections,max){return sections.map(x=>({label:partName(x.label),slides:x.slides.flatMap(sl=>{if(sl.length<=max)return[sl];const n=Math.ceil(sl.length/max),out=[];let k=0;for(let i=0;i<n;i++){const c=Math.ceil((sl.length-k)/(n-i));out.push(sl.slice(k,k+c));k+=c;}return out;})}));}
 function localConvert(s,f){
   const lines=s.text.split('\n').map(x=>x.replace(/\s+/g,' ').trim());
@@ -5374,10 +5385,10 @@ async function convertOne(s,f,expand){
       if(lastErr)throw lastErr;
       res={title:(s.title.trim()||v.title||'').trim(),linesUsed:f.lines,charsUsed:f.maxChars,
         sections:v.sections.map(x=>({label:String(x.label||''),slides:(x.slides||[]).map(sl=>(Array.isArray(sl)?sl:[sl]).map(String).map(t=>t.trim()).filter(Boolean)).filter(sl=>sl.length)})).filter(x=>x.slides.length)};
-      res.sections=tidyParts(res.sections,f.lines);
+      res.sections=tidyParts(amenOnce(res.sections),f.lines);
       if(!res.sections.length)throw{message:'악보에서 가사를 찾지 못했어요.'};
       s.notes=(Array.isArray(v.notes)?v.notes:String(v.notes||'').split(/\n|(?<=[.。])\s+|;\s*/)).map(x=>String(x).trim()).filter(x=>x&&x.length>1).slice(0,5);
-      if(s.mode==='score'&&Array.isArray(v.staves)&&v.staves.length){try{const m=await scoreMake(s.pages.map(p=>p.blob),v.staves);if(m.ok)res.score=m.score;else s.notes=[...s.notes,'하단 악보: '+m.why].slice(0,5);}catch(e){console.warn('하단 악보를 만들지 못했어요',e);}}
+      if(s.mode==='score'&&Array.isArray(v.staves)&&v.staves.length){try{const m=await scoreMake(s.pages.map(p=>p.blob),v.staves);if(m.ok)res.score={...m.score,off:1};else s.notes=[...s.notes,'하단 악보: '+m.why].slice(0,5);}catch(e){console.warn('하단 악보를 만들지 못했어요',e);}}
     }
     if(!s.title&&res.title)s.title=res.title;
     s.result=res;s.status='done';
@@ -9015,7 +9026,11 @@ function infoFollow(el){const o=INFO[infoSel];if(!o)return;const pa=infoParaAt(e
 function leftFmtKey(e,run){const k=e.key.toLowerCase(),tip={b:'굵게',i:'기울임',u:'밑줄'}[k],el=e.target;if(!tip||!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey||e.isComposing||!(el.selectionEnd>el.selectionStart))return;
   e.preventDefault();lookRun=null;run();if(!lookRun){buildLookUI();return;} // 못 찾으면(두 장에 걸침 등) 앞에 고른 글자를 꾸미지 않게
   const b=document.querySelector('#lookCtl .tp-sty button[aria-label="'+tip+'"]');if(b&&!b.disabled)b.click();}
-$('outText').addEventListener('keydown',e=>leftFmtKey(e,songSelRun));$('wEd').addEventListener('keydown',e=>leftFmtKey(e,wordSelRun));
+$('outText').addEventListener('keydown',e=>leftFmtKey(e,songSelRun));
+// 곡 탭에서 ⌘A는 이 곡만 골라요. 이미 이 곡이 다 골라져 있으면 한 번 더 눌러 전체 (12-16 호감 '1~6번이 다 선택돼 복사돼')
+$('outText').addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey||e.code!=='KeyA'||e.isComposing||!$('edScroll')?.classList.contains('win'))return;
+  const r=songRanges()[songTab];if(!r)return;const ta=e.target,ls=ta.value.split('\n');let a=0;for(let k=0;k<r.cs;k++)a+=ls[k].length+1;let b=a;for(let k=r.cs;k<=r.ce;k++)b+=ls[k].length+(k<r.ce?1:0);
+  if(ta.selectionStart===a&&ta.selectionEnd===b)return;e.preventDefault();ta.setSelectionRange(a,b);});$('wEd').addEventListener('keydown',e=>leftFmtKey(e,wordSelRun));
 $('infoEd').addEventListener('keydown',e=>{const el=e.target.closest?.('[data-f],[data-ab]');if(el&&(el.tagName==='TEXTAREA'||el.tagName==='INPUT'))leftFmtKey(e,()=>infoSelRun(el));});
 const selInfo=()=>{const ta=$('sbInl'),a=ta.selectionStart,b=ta.selectionEnd;if(!sbEditK||!inC||b<=a)return null;const v=ta.value,t=v.slice(a,b);if(!t.trim())return null;const q=t.replace(/\s+/g,''),pre=v.slice(0,a).replace(/\s+/g,'');let n=0,p=-1;while((p=(pre+q).indexOf(q,p+1))>=0&&p<pre.length)n++;return{k:sbEditK,ov:inC.sc.ovKey,t:t.trim(),n};};
 const sameRun=(a,b)=>!!a&&!!b&&a.k===b.k&&a.ov===b.ov&&a.t===b.t&&a.n===b.n;
@@ -11387,7 +11402,8 @@ async function demoRun(){const W=ms=>new Promise(r=>setTimeout(r,ms)),go=$('tyGo
   try{const b=await (await fetch('brand/demo/manbok.png')).blob();
     askJSON=async()=>{await W(2200);tick(1);await W(1300);return JSON.parse(JSON.stringify(DEMO_ANS));};
     const s=newSong({mode:'score',pages:[{blob:b,url:URL.createObjectURL(b)}]});songs.push(s);
-    await convertOne(s,FMT,true);if(s.status!=='done'||!scoreOn(s.result))throw new Error(s.msg||'만들지 못했어요');tick(2);
+    await convertOne(s,FMT,true);if(s.result&&s.result.score)delete s.result.score.off; // 체험은 잘 맞춰 둔 예시 악보라 띠를 켜서 보여 줘요 (실제 곡은 기본 꺼짐, 12-16)
+    if(s.status!=='done'||!scoreOn(s.result))throw new Error(s.msg||'만들지 못했어요');tick(2);
     s.status='done';renderSongs();orderChanged(true);setPage('slides');
     const t0=Date.now();while(s.result.score.st.some((_,i)=>!scoreImg(s.result.score.id,i))&&Date.now()-t0<5000)await W(100);
     await document.fonts.ready;await W(900);tick(3);

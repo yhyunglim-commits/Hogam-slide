@@ -36,17 +36,17 @@ try{
   for(const f of list){const C=JSON.parse(fs.readFileSync(path.join(CASES,f),'utf8'));
     const r=await ev(`const C=${JSON.stringify(C)};const blob=await (await fetch('/시안/실제악보/'+encodeURIComponent(C.img))).blob();
       window.ANS={title:C.title,sections:C.sections,staves:C.staves,notes:[]};askJSON=async()=>JSON.parse(JSON.stringify(ANS));
-      const s=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});songs.push(s);await convertOne(s,FMT,true);if(!s.result||!s.result.score)return {err:JSON.stringify(s.notes||s.msg)};
+      const s=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});songs.push(s);await convertOne(s,FMT,true);if(s.result&&s.result.score)delete s.result.score.off;if(!s.result||!s.result.score)return {err:JSON.stringify(s.notes||s.msg)};
       s.status='done';renderSongs();orderChanged(true);setPage('slides');await W(500);await scoreReady();await W(300);
       const res=s.result,g=songGroups().find(g=>g.type==='song'&&g.title.includes(C.title));
-      const st=res.score.st.map((S0,i)=>{const im=scoreImg(res.score.id,i),R=S0.rows[0];return{heads:(im&&im._heads||[]).length,ties:(im&&im._heads||[]).filter(h=>h.tie).length,syl:R.syl.length,cells:((typeof scCells==="function"?scCells(res,i,R):R.cells)||[]).map(v=>+v.toFixed(3)),text:(R.cells||[]).map(v=>+v.toFixed(3)),hx:(im&&im._heads||[]).map(h=>h.x)};});
+      const st=res.score.st.map((S0,i)=>{const im=scoreImg(res.score.id,i),R=S0.rows[0];if(!R)return{skip:1,heads:0,ties:0,syl:0,cells:[],text:[],hx:[]};return{heads:(im&&im._heads||[]).length,ties:(im&&im._heads||[]).filter(h=>h.tie).length,syl:R.syl.length,cells:((typeof scCells==="function"?scCells(res,i,R):R.cells)||[]).map(v=>+v.toFixed(3)),text:(R.cells||[]).map(v=>+v.toFixed(3)),hx:(im&&im._heads||[]).map(h=>h.x)};});
       const shots=g.items.map(it=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;drawScreen(cv,it,g.songIdx||0);return cv.toDataURL('image/png');});
       const slides=g.items.map(it=>({l:it.lines.join('/'),bad:scBad(it)}));
       songs.length=0;results=[];$('outText').value='';return {st,shots,slides}`);
     if(r.err){is(C.title+': 띠 만들기',false,r.err);continue;}
     // 찬양 자막에서 직접 나눈 꼴(splits): 장마다 띠가 있고, 띠 음절이 그 장 가사와 같고, 음표 머리 아래
     for(const [si,SP] of (C.splits||[]).entries()){const q=await ev(`const C=${JSON.stringify(C)},SP=${JSON.stringify(SP)};const blob=await (await fetch('/시안/실제악보/'+encodeURIComponent(C.img))).blob();
-      window.ANS={title:C.title,sections:C.sections,staves:C.staves,notes:[]};const s=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});await convertOne(s,FMT,true);
+      window.ANS={title:C.title,sections:C.sections,staves:C.staves,notes:[]};const s=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});await convertOne(s,FMT,true);if(s.result&&s.result.score)delete s.result.score.off;
       const R=s.result,f=FMT,tt=f.titleMode==='none'?'':f.titleMode==='custom'?f.customTitle:((f.numberSongs?'1. ':'')+R.title);
       const t=SP.map((ls,i)=>{const p=[];if(tt&&(f.titleWhere==='every'||i===0))p.push(tt);const q=[...ls];if(f.endMark){if(f.endPos==='inline')q[q.length-1]+=f.endMark;else q.push(f.endMark);}p.push(...q);return p.join('\\n');}).join('\\n'+'\\n'.repeat(f.slideGap));
       results=[R];songs=[newSong({mode:'lib',title:R.title,result:R,status:'done'})];setOutput(t);setPage('slides');await W(400);await scoreReady();await W(300);
@@ -58,7 +58,7 @@ try{
       is(`${C.title}: 직접 나눈 꼴 ${si+1} — 장마다 띠 · 띠 가사 = 장 가사 · 경고 없음`,q.every(o=>o.n&&!o.bad&&o.said===o.K),JSON.stringify(q.map(o=>[o.n,o.bad,o.said,o.K])));}
     // 예배에 저장된 망가진 줄(다음 줄 첫머리가 붙은 것): 보관함이 있을 때·없을 때 모두 되살아나고 음표 머리 아래
     if(C.broken)for(const withLib of [true,false]){const q=await ev(`const C=${JSON.stringify(C)};const blob=await (await fetch('/시안/실제악보/'+encodeURIComponent(C.img))).blob();
-      window.ANS={title:C.title,sections:C.sections,staves:C.staves,notes:[]};const s=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});await convertOne(s,FMT,true);
+      window.ANS={title:C.title,sections:C.sections,staves:C.staves,notes:[]};const s=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});await convertOne(s,FMT,true);if(s.result&&s.result.score)delete s.result.score.off;
       const good=JSON.parse(JSON.stringify(s.result));if(${withLib})LIB[C.title]={result:good};else delete LIB[C.title];
       const bad=JSON.parse(JSON.stringify(s.result));for(const b of C.broken){const R=bad.score.st[b.s].rows[b.r];R.syl=[...b.syl];R.cells=b.cells;}
       results=[bad];songs=[newSong({mode:'lib',title:C.title,result:bad,status:'done'})];setOutput(songText(bad,FMT,0));saveSession();loadSession(curSess);await W(200);setPage('slides');await W(400);await scoreReady();await W(300);
@@ -69,7 +69,7 @@ try{
     if(OUT)r.shots.forEach((u,i)=>fs.writeFileSync(path.join(OUT,f.replace('.json','')+'-'+String(i+1).padStart(2,'0')+'.png'),Buffer.from(u.split(',')[1],'base64')));
     r.st.forEach((s,i)=>console.log(`  ${C.title} 오선 ${i+1}: 머리 ${s.heads} · 붙임 ${s.ties} · 음절 ${s.syl}`));
     // 음절마다 가장 가까운 음표 머리까지 거리가 머리 간격의 1/4 안
-    const far=r.st.flatMap((s,i)=>{if(!s.hx.length)return[`${i+1}: 머리 없음`];const gs=s.hx.slice(1).map((v,j)=>v-s.hx[j]).sort((a,b)=>a-b),gm=gs[gs.length>>1];return s.cells.map((c,j)=>[j,Math.min(...s.hx.map(h=>Math.abs(h-c)))]).filter(([,d])=>d>gm*.25).map(([j])=>`${i+1}-${j}`);});
+    const far=r.st.flatMap((s,i)=>{if(s.skip)return[];if(!s.hx.length)return[`${i+1}: 머리 없음`];const gs=s.hx.slice(1).map((v,j)=>v-s.hx[j]).sort((a,b)=>a-b),gm=gs[gs.length>>1];return s.cells.map((c,j)=>[j,Math.min(...s.hx.map(h=>Math.abs(h-c)))]).filter(([,d])=>d>gm*.25).map(([j])=>`${i+1}-${j}`);});
     is(`${C.title}: 음절이 모두 음표 머리 아래 (${far.join(' ')})`,!far.length);
     if(C.want)is(`${C.title}: 음절 자리가 사람이 확인한 자리와 같음`,C.want.every((w,i)=>w.length===r.st[i].cells.length&&w.every((v,j)=>Math.abs(v-r.st[i].cells[j])<.006)),JSON.stringify(r.st.map(s=>s.cells)));
     else console.log('  기대값 없음 — 확인 뒤 want에 넣을 자리:',JSON.stringify(r.st.map(s=>s.cells)));
