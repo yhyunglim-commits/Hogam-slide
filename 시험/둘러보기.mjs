@@ -54,6 +54,23 @@ try{
   if(SHOT){for(const i of [0,1,2,3,6,7,8]){await ev(`tourGo(${i});return 1`);await z(600);await shot(`tour-${i}.png`,S);}}
   await ev(`$('tourNext').click();await W(500);return 1`);
   is('시작하기 → 둘러보기가 닫히고 AI 헬퍼가 열림 · 본 것으로 적힘',await ev(`return $('tour').hidden&&$('contibox').classList.contains('on')&&store.get('tourSeen',0)===1&&!TR`));
+  // 주보 없이 첫 예배 (12-18 호감): 자기 예배가 없는 새 교회에 '주보가 아직 없으세요?' 줄 → 본문·가사로 바로 첫 슬라이드
+  const NB=JSON.parse(await ev(`await W(3500);return JSON.stringify({vis:!$('hpNoB').hidden&&$('hpNoB').offsetParent!=null,t:[...$('hpNoB').children].map(x=>x.textContent).join('|')})`));
+  is('둘러보기를 마친 새 교회: AI 헬퍼에 "주보가 아직 없으세요?" 줄 (본문 · 가사)',NB.vis&&NB.t==='주보가 아직 없으세요?|이번 주 본문 넣기|찬양 가사 붙여 넣기');if(!NB.vis)console.log('  ',JSON.stringify(NB));
+  await shot('nob-1.png',S);
+  const W1=JSON.parse(await ev(`const s0=curSess;$('hpNoWord').click();await W(300);const f=document.activeElement===$('bBook');
+    const pick=(id,v)=>{const e=$(id);e.value=v;e.dispatchEvent(new Event('change'));};pick('bBook','시편');pick('bChap','23');pick('bV1','1');pick('bV2','3');await W(200);
+    const kv=!$('wKrv').hidden;$('wKrv').click();for(let i=0;i<40&&!$('wordText').value;i++)await W(150);await W(400);
+    return JSON.stringify({page:curPage,newS:curSess!==s0,name:$('docTitle').value,f,kv,closed:!$('contibox').classList.contains('on'),word:$('wordText').value.slice(0,30),shots:allShots().length,saved:hasWork(curS())})`));
+  is('본문 넣기: 새 예배 · 말씀 탭 · 성경 칸에 커서 → 성경·장·절 고르고 개역한글 넣기 = 슬라이드',W1.page==='word'&&W1.newS&&W1.name!=='샘플 예배 (둘러보기)'&&W1.f&&W1.kv&&W1.closed&&/여호와는 나의 목자/.test(W1.word)&&W1.shots>0&&W1.saved);if(!(W1.shots>0&&W1.f))console.log('  ',JSON.stringify(W1));
+  await shot('nob-2-word.png',S);
+  is('자기 예배가 생기면 그 줄은 안 보임',await ev(`openStart();await W(300);const h=$('hpNoB').hidden;closeConti();return h`));
+  const S2=JSON.parse(await ev(`const s0=curSess;$('hpNoSong').click();await W(300);const ta=[...document.querySelectorAll('.song textarea')].pop();const f=document.activeElement===ta;
+    ta.value='아침 햇살 비추듯\\n주님 사랑 내게 와\\n나의 작은 노래로\\n주를 높이 찬양해';ta.dispatchEvent(new Event('input',{bubbles:true}));await W(200);
+    $('convertBtn').click();for(let i=0;i<120&&songs[0]?.status!=='done';i++)await W(250);await W(400);
+    return JSON.stringify({page:curPage,newS:curSess!==s0,f,n:songs.length,st:songs[0]?.status,shots:allShots().length,saved:hasWork(curS())})`));
+  is('가사 붙여 넣기: 새 예배 · 찬양 탭 · 가사 칸에 커서 → 붙여 넣고 찬양 자막에 넣기 = 슬라이드',S2.page==='song'&&S2.newS&&S2.f&&S2.n===1&&S2.st==='done'&&S2.shots>0&&S2.saved);if(!(S2.shots>0))console.log('  ',JSON.stringify(S2));
+  await shot('nob-3-song.png',S);
   is('한 번 보면 다시 안 뜸',!(await ev(`return await tourDue()`)));
   is('예배가 이미 있는 사람에게는 안 뜸',!(await ev(`store.set('tourSeen',0);const k=SESS.slice();SESS=[{id:'x1',name:'성탄 예배',text:'a',results:[]}];const r=await tourDue();SESS=k;store.set('tourSeen',1);return r`)));
   // 다시 보기: 지금 예배로 돌아오고, 샘플은 하나만

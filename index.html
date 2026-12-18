@@ -2962,6 +2962,7 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 .hpzone:has(.hptray:not(:empty)) .hpbig{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px 10px;padding:12px 14px}.hpzone:has(.hptray:not(:empty)) .hpbig .hpzic{font-size:20px;margin:0}.hpzone:has(.hptray:not(:empty)) .hpbig b{font-size:14px}.hpzone:has(.hptray:not(:empty)) .hpbig small{display:none}
 .hpsug{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;padding:8px 22px 12px 68px}.hpsug button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--text2);border-radius:8px;padding:7px 9px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}.hpsug button:hover,.hpsug button[aria-expanded=true]{background:var(--glass);color:var(--text)}.hpsug i{font-size:16px}
 .hpchat .hpsug>*,.hpchat .hpzone{transition:opacity .3s,transform .3s}.hpchat.wait .hpsug>*,.hpchat.wait .hpzone{opacity:0;transform:translateY(6px);pointer-events:none}
+.hpnob{padding-top:0;align-items:center}.hpnob>span{color:var(--text3);font-size:13px;margin-right:2px}
 .hpchat .hpzone{transition-delay:.06s}.hpchat .hpsug>:nth-child(1){transition-delay:.18s}.hpchat .hpsug>:nth-child(2){transition-delay:.24s}.hpchat .hpsug>:nth-child(3){transition-delay:.3s}
 @media (max-width:600px){.hpmsg{padding:18px 16px 0}.hpzone{margin:14px 16px 0}.hpsug{padding:6px 16px 10px}.hpbig{padding:24px 14px 20px}}
 .hptray{list-style:none;margin:0;padding:0 10px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.hptray:empty{display:none}
@@ -4045,6 +4046,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
           <i class="ph ph-upload-simple hpzic" aria-hidden="true"></i><b><span class="hpzpc">주보·악보 사진을 여기에 끌어다 놓으세요</span><span class="hpzmo">눌러서 사진 고르기</span></b><span class="hpzor">또는 <u>파일 고르기</u></span><small>사진·PDF·찬양 PPT · 여러 개를 한 번에 넣어도 돼요</small></label>
         <ul class="hptray" id="hpTray" aria-label="넣은 것"></ul></div>
         <div class="hpsug" id="hpSug"><button type="button" data-cm="paste"><i class="ph ph-chat-text" aria-hidden="true"></i>콘티 글 붙여 넣기</button><button type="button" id="hpTry" hidden><i class="ph ph-magic-wand" aria-hidden="true"></i>예시 악보로 해 보기</button><button type="button" id="hpPhoneB" aria-expanded="false"><i class="ph ph-device-mobile" aria-hidden="true"></i>폰으로 찍어 보내기</button></div>
+        <div class="hpsug hpnob" id="hpNoB" hidden><span>주보가 아직 없으세요?</span><button type="button" id="hpNoWord"><i class="ph ph-book-open-text" aria-hidden="true"></i>이번 주 본문 넣기</button><button type="button" id="hpNoSong"><i class="ph ph-clipboard-text" aria-hidden="true"></i>찬양 가사 붙여 넣기</button></div>
         <div class="hpfoot"><span class="hplinks"><button type="button" class="btn ghost" data-cm="form">양식으로 쓰기</button><button type="button" class="btn ghost" id="hpSample" hidden><i class="ph ph-presentation" aria-hidden="true"></i> 샘플 예배 보기</button></span><span class="hpai" id="hpAi"></span><button type="button" class="btn pri" id="hpGo" disabled>예배 만들기 <i class="ph ph-arrow-right" aria-hidden="true"></i></button></div>
         </div>
         <div class="hpphone" id="hpPhone" hidden></div>
@@ -8329,7 +8331,7 @@ var startMode=false;
 // '오늘 하루 안 보기': 이 기기에서 밤 12시까지 새로고침해도 저절로 안 떠요 (새 예배 자막 만들기를 누르면 떠요)
 const startOff=()=>store.get('startOff','')===new Date().toLocaleDateString('sv');
 $('contiOff').onchange=e=>store.set('startOff',e.target.checked?new Date().toLocaleDateString('sv'):'');
-function openStart(){openConti();$('hpTry').hidden=Object.keys(LIB).length>0;startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start','hpon');$('contiTitle').textContent='예배 준비 AI 헬퍼';$('hpDrop').hidden=false;hpStage(HP.busy?'run':'home');$('hpSample').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&inHist(x));renderHpLast();if(!HP.busy)hpGreet();hpTray();if(HP.busy)hpRunUI();hpMiniUI();
+function openStart(){openConti();$('hpTry').hidden=Object.keys(LIB).length>0;$('hpNoB').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&hasWork(x));startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start','hpon');$('contiTitle').textContent='예배 준비 AI 헬퍼';$('hpDrop').hidden=false;hpStage(HP.busy?'run':'home');$('hpSample').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&inHist(x));renderHpLast();if(!HP.busy)hpGreet();hpTray();if(HP.busy)hpRunUI();hpMiniUI();
   $('contiStartTop').hidden=$('contiHist').hidden=$('contiBlank').hidden=$('contiOffL').hidden=false;$('contiOff').checked=startOff();$('contiNewL').hidden=true;$('contiSvcTitle').value=sundayName();$('contiHistQ').value='';renderStartHist();}
 $('contiHistQ').oninput=renderStartHist;
 // 새 예배로 시작: 지금 예배가 비어 있으면 그걸 쓰고, 아니면 새로 만들어요
@@ -8371,6 +8373,9 @@ function startRename(li,c){const b=li.querySelector('button'),t=b.querySelector(
   i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();fin(true);}else if(e.key==='Escape'){e.preventDefault();fin(false);}};
   i.onblur=()=>fin(true);i.onclick=e=>e.stopPropagation();setTimeout(()=>{if(!i.isConnected)return;i.focus();if(i.value===c.name)i.select();},0);}
 $('contiBlank').onclick=()=>{startNew();closeConti();setPage('song');toast('새 예배를 시작했어요');};
+// 주보 없이 첫 예배 (12-18 호감: 가입한 날 주보가 없어 아무것도 못 만들고 나감)
+$('hpNoWord').onclick=()=>{startNew();closeConti();setPage('word');setTimeout(()=>$('bBook').focus(),50);toast('성경·장·절을 고르고 ‘개역한글 넣기’를 누르면 본문이 들어가요');};
+$('hpNoSong').onclick=()=>{startNew();closeConti();setPage('song');$('addTextSong').click();toast('찬양 가사를 붙여 넣어 주세요');};
 // 순서지·주보 사진: 골라 넣기 · 끌어 넣기 · 붙여 넣기
 let CPG=[];const CPG_MAX=6;
 function clearContiFiles(){CPG.forEach(p=>URL.revokeObjectURL(p.url));CPG=[];renderContiFiles();}
@@ -11551,7 +11556,7 @@ const TOUR=[
   {el:'#ptabs [data-pg=info]',pg:'info',t:'순서·광고',d:'표지·사도신경·설교 제목·광고처럼 예배 순서 화면을 만들어요.'},
   {el:'#ptabs [data-pg=slides]',pg:'slides',t:'슬라이드 미리보기',d:'만든 슬라이드를 한눈에 보고, 글자를 눌러 바로 고쳐요. 실수로 지워도 되돌릴 수 있어요.'},
   {el:'#expW',pg:'slides',t:'내보내기 · 송출',d:'PPT·PDF로 내보내거나, 예배당 화면에 바로 띄울 수 있어요.'},
-  {t:'이제 호감슬라이드를 시작해 보세요',d:'샘플 예배는 예배 보관함에 남아 있어요. 언제든 다시 열어 보고, 필요 없으면 지워도 돼요.',pg:'slides'}];
+  {t:'이제 호감슬라이드를 시작해 보세요',d:'주보가 없어도 돼요. 이번 주 본문이나 찬양 가사 하나로 먼저 만들어 보세요. 샘플 예배는 예배 보관함에 남아 있어요.',pg:'slides'}];
 /* ---- 로그인 전 AI 체험 (12-14 호감 '가입한 교회 17곳이 AI를 한 번도 안 돌렸어') ----
    ?demo 로 열어요. 예시 악보(찬송가 1장, 곡·가사 모두 오래된 것, 악보 그림은 호감슬라이드가 새로 그림: brand/demo/manbok.abc)를
    AI가 한 번 읽은 답(DEMO_ANS)을 넣고, 악보 자르기·장 나누기·띠 그리기는 실제 앱 코드가 그대로 해요. 서버·저장소는 안 써요 */
