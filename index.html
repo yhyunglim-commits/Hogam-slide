@@ -858,7 +858,7 @@ header.doc{isolation:isolate}
    반투명 옆 메뉴 · 도구 막대 · 흰 맥 버튼 · 시스템 파랑 · 가는 아이콘
    이 아래가 마지막 층이에요. 색은 모두 토큰으로만 써요.
    ================================================================ */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--blue:#8aaeff;--on-blue:#0b1a33;--st-s:#D9A6F2;--st-w:#FFC266;--st-i:#6EDC8A;--st-q:#7AD4E3;--lib:#8aaeff;--bad-txt:#FF7A70;
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--blue:#8aaeff;--on-blue:#0b1a33;--st-s:#D9A6F2;--st-w:#FFC266;--st-i:#6EDC8A;--st-q:#7AD4E3;--lib:#8aaeff;--bad-txt:#FFA39C;
   --lift:0 0 0 1px rgba(255,255,255,.04); --mark:rgba(255,210,77,.4);
   --hero:linear-gradient(135deg,#12303a 0%,#11332d 55%,#172221 100%);
   color-scheme:dark;
@@ -876,7 +876,7 @@ header.doc{isolation:isolate}
   --card-edge:0 0 0 .5px rgba(0,0,0,.6),0 1px 3px rgba(0,0,0,.3);
   --focus:0 0 0 3.5px rgba(10,132,255,.45);
 }}
-:root[data-theme="dark"]{--blue:#8aaeff;--on-blue:#0b1a33;--st-s:#D9A6F2;--st-w:#FFC266;--st-i:#6EDC8A;--st-q:#7AD4E3;--lib:#8aaeff;--bad-txt:#FF7A70;
+:root[data-theme="dark"]{--blue:#8aaeff;--on-blue:#0b1a33;--st-s:#D9A6F2;--st-w:#FFC266;--st-i:#6EDC8A;--st-q:#7AD4E3;--lib:#8aaeff;--bad-txt:#FFA39C;
   --lift:0 0 0 1px rgba(255,255,255,.04); --mark:rgba(255,210,77,.4);
   --hero:linear-gradient(135deg,#12303a 0%,#11332d 55%,#172221 100%);
   color-scheme:dark;
@@ -1638,7 +1638,7 @@ header.doc #meBox .megear i{font-size:9px!important;line-height:1}
   --text:#1D1D1F; --text2:#4B4B50; --text3:#68686D; /* 12-05 UI 점검 2번: #86868B은 흰 바탕 3.6 */
   --pri:#007AFF; --pri-h:#0066D6; --pri-soft:#E8F2FF; --pri-ink:#0062CC; --pri-grad:linear-gradient(#2D8FFF,#007AFF);
   --amber:#FF9500; --amber-soft:#FFF3E0; --blue:#007AFF; --blue-soft:#E8F2FF; --violet:#AF52DE; --violet-soft:#F6ECFC;
-  --ok:#1E9E4A; --ok-soft:#E3F6E9; --bad:#E5352B; --bad-soft:#FDECEB; --bad-line:#F6C7C4;
+  --ok:#137A39; --ok-soft:#E3F6E9; --bad:#E5352B; --bad-soft:#FDECEB; --bad-line:#F6C7C4;
   --warn:#C77700; --warn-soft:#FFF4E0; --warn-line:#FFDFA8; --warn-ink:#7A4A00;
   --ink:#1D1D1F; --stage:#ECECF0; --stage2:#E3E3E8; --stage-ink:#4B4B50; --stage-edge:rgba(0,0,0,.1); --stage-cur:#1D1D1F;
   --hero:none; --glass:rgba(0,0,0,.05); --glass2:rgba(0,0,0,.08);
@@ -1936,9 +1936,9 @@ input[type=checkbox]{width:18px!important;height:18px!important;flex:none}
 .contic .chist li .hth{grid-row:span 2}
 /* 손가락으로 누를 때: 보이는 크기는 그대로, 눌리는 자리만 44px 가까이 넓혀요 (2026-12-05 UI 점검 8번) */
 @media (pointer:coarse){
-  :is(.gtx,.chipc,.ib,.stp2 button,.stp button,.sw button,.shotzoom button,.ix,#menuBtn,.tundo,.rgh,.cth-h button){position:relative}
-  :is(.gtx,.chipc,.ib,.stp2 button,.stp button,.sw button,.shotzoom button,.ix,#menuBtn,.tundo,.rgh,.cth-h button,.shotbig,.setlist .song .grip)::after{content:'';position:absolute;inset:-6px}
-  .ck:has(input){padding:6px;margin:-6px}
+  :is(.gtx,.chipc,.ib,.stp2 button,.stp button,.sw button,.shotzoom button,.ix,#menuBtn,.tundo,.rgh,.cth-h button,#gate .gflinks a,.cform .grip){position:relative}
+  :is(.gtx,.chipc,.ib,.stp2 button,.stp button,.sw button,.shotzoom button,.ix,#menuBtn,.tundo,.rgh,.cth-h button,.shotbig,.setlist .song .grip,#gate .gflinks a,.cform .grip)::after{content:'';position:absolute;inset:-6px}
+  :is(.ck,.bgf label.c,.thparts label):has(input){padding:6px;margin:-6px}
 }
 .th.ph0,.hth.ph0{display:grid!important;place-items:center;font-size:15px;font-weight:700;color:var(--text3);line-height:1}
 .contic .chist li button:hover,.contic .chist li button:focus-visible{background:var(--sunken)}
@@ -2255,7 +2255,7 @@ body.tri2 .tri>.pvcol{grid-column:2;grid-row:1/span 2}
 #gate #gPick .glink{margin-left:auto;margin-right:auto}
 @media (max-width:860px){#gate .gpk{grid-template-columns:minmax(0,1fr)}#gate .gpk-c{padding:22px}}
 /* ===== 첫 화면 (2026-12-08 호감 확정, 시안/첫화면-작업실.html → 옮김): 어두운 작업실 · 왼쪽 로그인 · 오른쪽 실제 앱(어두운 화면) 4장이 5초마다 바뀌고 점으로 골라요 ===== */
-#gate{background:#0C0C10;color-scheme:dark;--page:#0C0C10;--ink:#ECEAF4;--sub:#A3A0B5;--muted:#6E6B80;--card:#16151C;--fill:#1B1A22;--line:#2E2C3A;--lilac:#231F3A;--lilac2:#2C2550;--shadow:0 22px 48px -20px rgba(0,0,0,.6)}
+#gate{background:#0C0C10;color-scheme:dark;--page:#0C0C10;--ink:#ECEAF4;--sub:#A3A0B5;--muted:#8A879C;--card:#16151C;--fill:#1B1A22;--line:#2E2C3A;--lilac:#231F3A;--lilac2:#2C2550;--shadow:0 22px 48px -20px rgba(0,0,0,.6)}
 #gate dialog.gv-inq{color-scheme:light;--ink:#221A3D;--sub:#5E5875;--muted:#9590A8;--fill:#F6F4FB;--line:#ECE9F3;--lilac2:#E4DAFF}
 #gate .gv-sky::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 65% 50%,#000 20%,transparent 80%);mask-image:radial-gradient(ellipse 70% 70% at 65% 50%,#000 20%,transparent 80%)}
 #gate .gv-sky::after{content:"";position:absolute;width:70vmax;height:70vmax;right:-20vmax;top:50%;translate:0 -50%;border-radius:50%;background:radial-gradient(closest-side,rgba(70,110,255,.16),transparent)}
@@ -2277,7 +2277,7 @@ body.tri2 .tri>.pvcol{grid-column:2;grid-row:1/span 2}
 #gate .gkakao{display:flex;width:100%;height:50px;margin:0;padding:0 20px;border-radius:12px;font-size:15.5px}
 #gate .gkakao:hover{background:#F5DC00}
 #gate .ginv{max-width:none;margin:0 0 18px;color:#C9C0FF}
-#gate .gor{display:flex;align-items:center;gap:12px;margin:16px 0;font-size:12px;color:#5D5A6E}
+#gate .gor{display:flex;align-items:center;gap:12px;margin:16px 0;font-size:12px;color:#817E93}
 #gate .gor::before,#gate .gor::after{content:"";flex:1;height:1px;background:#2A2836}
 #gate .gor:has(+.gcodeopen[hidden]){display:none}
 #gate .gcodeopen{display:flex;align-items:center;justify-content:center;width:100%;height:48px;margin:0;padding:0;border-radius:12px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font-size:14.5px;font-weight:600}
@@ -2297,7 +2297,7 @@ body.tri2 .tri>.pvcol{grid-column:2;grid-row:1/span 2}
 #gate .gvw{position:relative;width:118%;border-radius:12px;overflow:hidden;background:#16151C;box-shadow:0 40px 100px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08)}
 #gate .gvw-bar{height:34px;display:flex;align-items:center;gap:7px;padding:0 14px;background:#1B1A22;border-bottom:1px solid rgba(255,255,255,.06)}
 #gate .gvw-bar i{width:11px;height:11px;border-radius:50%;background:#33313D}
-#gate .gvw-bar span{margin-left:12px;font-size:12px;color:#6E6B80}
+#gate .gvw-bar span{margin-left:12px;font-size:12px;color:#8A879C}
 #gate .gvw-shots{position:relative;aspect-ratio:2160/1260}
 #gate .gvw-shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease}
 #gate .gvw-shots img.is-on{opacity:1}
@@ -2315,7 +2315,7 @@ body.tri2 .tri>.pvcol{grid-column:2;grid-row:1/span 2}
 #gate .gflinks{display:flex;gap:18px;font-size:12.5px}
 #gate .gflinks a{color:var(--muted);font-weight:500}
 #gate .gflinks a:hover{color:var(--ink)}
-#gate .gfoot p{font-size:11.5px;line-height:1.6;color:#4E4B5E}
+#gate .gfoot p{font-size:11.5px;line-height:1.6;color:#817E93}
 /* 시작 방법 고르기·무료 시작·초대 코드: 오른쪽 화면 없이 가운데 한 칸 */
 #gate:is([data-v=pick],[data-v=free],[data-v=join],[data-v=setup]) .gwrap{grid-template-columns:minmax(0,1fr)}
 #gate:is([data-v=pick],[data-v=free],[data-v=join],[data-v=setup]) .gform{max-width:960px;justify-self:center}
@@ -3142,7 +3142,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 .alband::before{content:'안내';flex:none;padding:.18em .45em;border-radius:.3em;background:#fff;color:#1d2130;font-size:.7em;font-weight:700;letter-spacing:0} /* 12-10 호감: 반투명 유리 (검정 띠가 딱딱해 보여서) */
 .alband.top{top:5%;bottom:auto}
 .lvstage{position:relative}
-.lval[aria-pressed=true]{background:#ff4d4f!important;border-color:#ff4d4f!important;color:#fff!important}
+.lval[aria-pressed=true]{background:#D92D30!important;border-color:#D92D30!important;color:#fff!important}
 .lval[aria-pressed=true] kbd{color:#fff;border-color:rgba(255,255,255,.5)}
 .aldlg{width:min(620px,calc(100vw - 32px))}
 .albody{padding:4px 24px 18px;overflow:auto;max-height:calc(min(860px,100vh - 40px) - 140px);position:relative}
@@ -3164,7 +3164,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 .aldlg .dmfoot .sp{flex:1}
 /* 폰 리모컨 */
 .rmtg .rmalb{grid-column:1/-1;height:50px}
-.rmalb[aria-pressed=true]{background:#ff4d4f}
+.rmalb[aria-pressed=true]{background:#D92D30}
 .rmal[hidden],.stplan[hidden]{display:none!important}
 #stClock{white-space:nowrap}
 .rmal{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:#1c1c1e}
