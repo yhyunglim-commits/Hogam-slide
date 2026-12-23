@@ -52,14 +52,14 @@ try{
   // ── AI 헬퍼: 붙여 넣기 상자
   await ev(`SESS=[];openStart();await W(300);hpGreet.fin?.();HP.items=[];hpTray();return 1`);
   const B=JSON.parse(await ev(`$('hpPasteB').click();await W(100);return JSON.stringify({vis:!$('hpPasteBox').hidden,foc:document.activeElement===$('hpPasteIn'),dis:$('hpPasteOk').disabled,lab:$('hpPasteB').textContent,ex:$('hpPasteB').getAttribute('aria-expanded')})`));
-  is('‘콘티·설교 글 붙여 넣기’ → 상자가 뜨고 글 칸에 커서 · 빈 칸이면 첨부하기 꺼짐',B.vis&&B.foc&&B.dis&&B.lab.includes('콘티·설교 글 붙여 넣기')&&B.ex==='true');
+  is('‘글 붙여 넣기’ 큰 단추 → 상자가 뜨고 글 칸에 커서 · 빈 칸이면 첨부하기 꺼짐',B.vis&&B.foc&&B.dis&&B.lab.includes('글 붙여 넣기')&&B.ex==='true');
   is('상자 안에서 붙여 넣으면 바로 첨부하지 않음 (글 칸에 들어감)',await ev(`${paste('hpPasteIn','아무 글')}await W(100);return HP.items.length===0&&$('hpPasteBox').hidden===false`));
   await shot('sermon-1-box.png');
   const C=JSON.parse(await ev(`$('hpPasteIn').value=${T};$('hpPasteIn').dispatchEvent(new Event('input'));const en=!$('hpPasteOk').disabled;$('hpPasteOk').click();await W(150);
     return JSON.stringify({en,n:HP.items.length,k:HP.items[0]?.kind,hid:$('hpPasteBox').hidden,home:!$('contiStep1').hidden&&!$('hpDrop').hidden&&HP.stage==='home',tray:$('hpTray').textContent,go:!$('hpGo').disabled,ai:$('hpAi').textContent,toast:$('toast').textContent})`));
   is('첨부하기 → 넣은 것에 ‘붙여 넣은 글’로 붙고 상자는 닫힘 · 헬퍼 첫 화면 그대로 (바로 읽지 않음)',C.en&&C.n===1&&C.k==='text'&&C.hid&&C.home&&C.tray.includes('붙여 넣은 글')&&C.go&&/첨부했어요/.test(C.toast));
   is('설교 정보만이면 AI 안 씀 (AI 횟수 표시 없음)',C.ai==='');
-  is('그다음 사진도 더 넣을 수 있음',await ev(`const b=await (await fetch('brand/demo/manbok.png')).blob();await hpAdd([new File([b],'악보.png',{type:'image/png'})],undefined,'score');const ok=HP.items.length===2&&!$('hpGo').disabled&&/AI 1번/.test($('hpAi').textContent);HP.items.pop();hpTray();return ok`));
+  is('그다음 사진도 더 넣을 수 있음',await ev(`const b=await (await fetch('brand/demo/manbok.png')).blob();await hpAdd([new File([b],'악보.png',{type:'image/png'})],undefined,'score');const ok=HP.items.length===2&&!$('hpGo').disabled;HP.items.pop();hpTray();return ok`));
   await shot('sermon-2-tray.png');
 
   // ── 예배 만들기: 설교 정보 → AI 없이 한 번에
@@ -80,7 +80,7 @@ try{
     hpText('생수와 참된 예배\\n\\n오늘 본문은 사마리아 여인 이야기입니다. ... (시 23:1) ... 첫째, 목마름은 다시 찾아옵니다.');const ai=$('hpAi').textContent;hpBuild();for(let i=0;i<120&&HP.stage!=='chk';i++)await W(100);
     const P=INFO.filter(o=>o.k==='point'),rows=hpRowsOf(HP.res.items),q=quoteChunks();
     return JSON.stringify({ai,ain:AIN,pr:/"t":"point"/.test(LASTP)&&/"t":"quote"/.test(LASTP),sub:INFO.find(o=>o.k==='sermon')?.sub,P:P.map(o=>[o.time,o.title,o.note,o.band]),q:q.map(c=>c.split('\\n').slice(0,2).join('/')),kinds:songGroups().map(kindOf).join(''),rows:rows.map(r=>r.c+':'+r.t)})`));
-  is('설교문은 AI 1번 (요점·참고 구절을 묻는 지시문)',/AI 1번/.test(E.ai)&&E.ain===1&&E.pr);
+  is('설교문은 AI 1번 (요점·참고 구절을 묻는 지시문)',E.ain===1&&E.pr);
   is('설교 부제(대주제)가 설교 제목 화면에',E.sub==='예배의 회복');
   is('설교 요점 화면 2장: POINT 1·2 · 요점 · 설명 · 출처',JSON.stringify(E.P)===JSON.stringify([['POINT 1','목마름은 다시 찾아옵니다','세상의 물은 잠깐 시원할 뿐입니다',''],['POINT 2','예수님이 주시는 물은 영원합니다','','요한복음 7:38']]));
   is('참고 구절 2개가 개역한글로 (모르는 책은 뺌)',E.q.length===2&&/여호와는 나의 목자/.test(E.q[0])&&/로마서 8장 28절/.test(E.q[1]));

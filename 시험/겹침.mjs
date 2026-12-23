@@ -40,8 +40,7 @@ try{
     'section#v-home.view.on > header.doc (':'맨 위 머리줄: margin 0 -28px로 바깥 여백까지 일부러 채움','section#v-home.view.on > div#pbar.pbar (':'탭 줄: 머리줄과 같은 이유로 바깥 여백까지 채움',
     '#railNew.railnew > button#newSess.btn.sm (':'옆 메뉴 접힘: 아이콘 밑 이름표가 아이콘 칸보다 넓게 가운데 정렬 (보이는 모양 그대로)','aside#rail.rail > div.railsec > span.ricon (':'같은 이유: 옆 메뉴 이름표','div.railch > div.railtitle > span.ricon (':'같은 이유: 맨 위 예배 이름 이름표 (12-23)',
     'main > section#v-home.view.on (':'머리줄·탭 줄을 바깥 여백까지 채운 만큼 넓음','div.manhead > div.thpw (':'테마 넘기기 ‹ › 단추를 카드 줄 바깥으로 12px 걸치게 일부러',
-    'div#hpComp.hpcomp.hpchat (':'AI 헬퍼 대화 칸: 첫 줄(말풍선 줄)이 안쪽 여백 22px을 스스로 가져 글자는 테두리에서 떨어져 있음 (12-07)',
-    'button#contiBlank.btn.ghost (':'바탕 없는 단추 글자를 왼쪽 줄에 맞추려고 margin-left -12px (눈에 보이는 넘침 아님)'};
+    'div#hpComp.hpcomp.hpchat (':'AI 헬퍼 대화 칸: 첫 줄(말풍선 줄)이 안쪽 여백 22px을 스스로 가져 글자는 테두리에서 떨어져 있음 (12-07)'};
   // 로그인해야 열리는 창(팀원·교회·요금·초대)은 시험 서버가 없어 여기선 못 봐요
   const scan=`const vis=e=>{if(!(e instanceof Element))return false;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return r.width>1&&r.height>1&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0&&e.getClientRects().length>0;};
     const nm=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+[...e.classList].slice(0,2).map(c=>'.'+c).join('');const path=e=>{const a=[];for(let x=e;x&&x!==document.body&&a.length<4;x=x.parentElement)a.unshift(nm(x));return a.join(' > ');};
@@ -74,7 +73,7 @@ try{
     {await ev(`setPage('slides');await W(600);const sc=document.scrollingElement;sc.scrollTop=1500;dispatchEvent(new Event('scroll'));await W(400);sc.scrollTop=0;dispatchEvent(new Event('scroll'));await W(400);return 1`);
      const r=await ev(`${scan}`);for(const l of r){if(Object.keys(OK).some(k=>l.includes(k)))continue;(found[l]=found[l]||[]).push('slides 내렸다올림 '+w);}}}
   // 창으로 뜨는 화면들 (12-06 호감: 넘침 전부 검사) — 창마다 새로 열고 띄운 뒤 같은 검사
-  {const DLG=[['AI 헬퍼','openStart()'],['AI 헬퍼 폰 QR',"openStart();await W(300);$('hpPhoneB').click()"],['예배 보관함','openSv()'],['찬양 보관함','openLib()'],['설정','openSet()'],['매뉴얼','openMan()'],['테마 모두 보기',"setPage('slides');await W(500);thOpen()"],['내보내기 메뉴',"setPage('slides');await W(500);$('expBtn').click()"],['로그인','openLog()']];
+  {const DLG=[['이번 주 홈','closeConti();showHome()'],['AI 헬퍼','openStart()'],['AI 헬퍼 폰 QR',"openStart();await W(300);$('hpPhoneB').click()"],['예배 보관함','openSv()'],['찬양 보관함','openLib()'],['설정','openSet()'],['매뉴얼','openMan()'],['테마 모두 보기',"setPage('slides');await W(500);thOpen()"],['내보내기 메뉴',"setPage('slides');await W(500);$('expBtn').click()"],['로그인','openLog()']];
    const skip=[];
    for(const [w,h] of [[1360,710],[1024,768],[390,844]]){await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<500},S);
      for(const [nm,js] of DLG){await open();await seed();

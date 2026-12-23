@@ -47,7 +47,7 @@ try{
   is('사이드바에는 최근 5개만 (지금 여는 오래된 예배도 포함)',await ev(`const li=[...$('histList').children];return li.length===5&&li.some(x=>x.classList.contains('on'))`));
   is('개수가 보임',await ev(`return $('svCount').textContent==='7개'`));
   // 옆 메뉴: 새로 만들기 · 예배 보관함 · 찬양 보관함 · 휴지통 (12-06 호감: 순서 넣기 뺌) · 맨 위 예배 이름은 바로 고침, 교회 단추는 설정으로 (12-23 호감)
-  is('순서 넣기·교회 단추는 없고 맨 위에 예배 이름 칸 · 고치면 예배 이름이 바뀜',await ev(`const t=$('docTitle'),n0=t.value;t.focus();t.value='사이드바 이름 고침';t.dispatchEvent(new Event('input'));saveSession();await W(200);const r=!$('contiOpen')&&!$('churchBtn')&&t.offsetParent!==null&&!!t.closest('.railch')&&SESS.find(x=>x.id===curSess).name==='사이드바 이름 고침';t.value=n0;t.dispatchEvent(new Event('input'));saveSession();await W(100);t.blur();return r`));
+  is('옆 메뉴: 새로 만들기 → 예배 보관함 → 찬양 보관함 → 휴지통 · 예배 이름 칸은 없음 (12-24)',await ev(`const y=e=>e.getBoundingClientRect().top,a=[$('newSess'),document.querySelector('.rail [data-sec=hist]'),document.querySelector('.rail [data-sec=lib]'),document.querySelector('.rail [data-sec=trash]')];return !$('contiOpen')&&!$('churchBtn')&&$('docTitle').offsetParent===null&&a.every(e=>e&&e.offsetParent)&&a.every((e,i)=>!i||y(a[i-1])<y(e))`));
   is('설정 창에 교회 정보 (로그인한 교회) → 교회 창',await ev(`const m0=me,c0=CHURCHES;me={church:'c1',role:'admin',id:'u1'};CHURCHES=[{id:'c1',name:'은혜교회',my:'관리자'}];renderChurch();openSet();await W(200);const v=!$('setChInfo').hidden;$('setChInfo').click();await W(300);const r=v&&!$('setbox').classList.contains('on')&&$('chDlg').open;$('chDlg').close();me=m0;CHURCHES=c0;renderChurch();return r`));
   is('펼쳤을 때: 새로 만들기 · 예배 보관함 · 찬양 보관함 · 휴지통 (휴지통은 비어도 보임)',await ev(`TRASH.length=0;renderTrash();const t=[$('newSess').textContent.trim(),document.querySelector('[data-sec=hist] .rfold').textContent.trim(),document.querySelector('[data-sec=lib] .rfold').textContent.trim(),$('trashOpen').textContent.trim()];return t.join(',')==='새로 만들기,예배 보관함,찬양 보관함,휴지통'&&$('trashOpen').offsetParent!==null`));
   await ev(`document.body.classList.remove('railpinned');document.activeElement?.blur();return 1`);await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:900,y:500},S);await z(500);
@@ -56,12 +56,12 @@ try{
   await ev(`document.body.classList.add('railpinned');return 1`);
   // 아래 칸 한 줄
   await ev(`me=me||{name:'윤형림',church:'test-church'};RU={me,at:Date.now(),d:{bytes:1.3*1048576,mb_limit:20}};AIQ={left:42.4,limit:0,month:0,free:12.4,paid:30};aiDraw();return 1`);
-  is('아래 칸: 이름 밑에 AI 남은 횟수 한 줄',await ev(`const m=$('meAi');return !m.hidden&&m.textContent==='AI 42.4번 남음'&&m.offsetParent!==null`));
+  is('아래 칸: AI가 남았으면 횟수는 안 보임 (12-23 호감: 다 썼을 때만)',await ev(`return $('meAi').hidden`));
   is('용량 막대는 옆 메뉴에 안 보임',await ev(`return $('railUse').offsetParent===null`));
   is('의견 보내기는 아이콘 (이름은 그대로)',await ev(`const b=$('openMail');return b.textContent.includes('의견 보내기')&&b.getBoundingClientRect().width<40`));
   is('아래 칸이 한 줄 높이 (70px 안)',await ev(`return $('railFoot').getBoundingClientRect().height<72`));
   await ev(`RU.d.bytes=17*1048576;aiDraw();return 1`);
-  is('용량이 80%를 넘으면 그 줄에 경고',await ev(`const m=$('meAi');return m.textContent==='AI 42.4번 남음 · 용량 85%'&&m.classList.contains('lo')`));
+  is('용량이 80%를 넘으면 그 줄에 경고',await ev(`const m=$('meAi');return !m.hidden&&m.textContent==='용량 85%'&&m.classList.contains('lo')`));
   is('곡 목록이 아래 칸 밑에 안 깔림',await ev(`for(const t of ['가','나','다','라','마','바','사','아','자','차','카','타'])LIB['곡'+t]={title:'곡'+t,result:{sections:[]},saved:Date.now()};renderLib();await W(200);const l=$('libList').getBoundingClientRect(),f=$('railFoot').getBoundingClientRect(),r=$('rail');return l.bottom<=f.top+1&&r.scrollHeight<=r.clientHeight+1`));
   is('예배 보관함 첫 줄이 안 잘림',await ev(`const u=$('histList'),a=u.firstElementChild.getBoundingClientRect(),b=u.getBoundingClientRect();return a.top>=b.top-1&&u.scrollTop===0`));
   // 전체 보기 창

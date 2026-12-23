@@ -38,7 +38,7 @@ try{
   await load();await ev(`localStorage.clear()`);await load();
   // 1) 남은 AI 표시
   await fake();await ev(`R.ai_left=${AQ({left:42.4,free:12.4,paid:30})};R.church_usage={ai_limit:0,member_limit:5,mb_limit:20,members:4,ai_month:9,bytes:14.2*1048576,month:0,free:12.4,paid:30,left:42.4};await aiLeft(true);await new Promise(r=>setTimeout(r,200))`);
-  is('남은 AI는 소수 한 자리까지 "AI 42.4번 남음"',await ev(`return [...document.querySelectorAll('.aileft')].some(e=>!e.hidden&&e.textContent.startsWith('AI 42.4번 남음'))`));
+  is('AI가 남았으면 횟수 표시는 숨김 (12-23 호감: 다 썼을 때만)',await ev(`return [...document.querySelectorAll('.aileft')].every(e=>e.hidden)`));
   is('남아 있으면 충전 안내 없음',await ev(`return [...document.querySelectorAll('.aimore')].every(e=>e.hidden)`));
   is('옆 메뉴 사용량: AI 남은 횟수와 어디서 온 것인지',await ev(`const t=$('railUse').textContent;return t.includes('AI 남은 횟수')&&t.includes('42.4번')&&t.includes('처음 무료 12.4')&&t.includes('충전 30')&&!t.includes('이번 달 무료')`));
   await ev(`R.ai_left=${AQ({left:0.8,free:0.8})};await aiLeft(true)`);
