@@ -2943,7 +2943,8 @@ body.homeon #v-home>:not(header.doc):not(#wkHome):not(#hpPet),body.homeon #lkTog
 .wkhome.rise{animation:whRise .32s cubic-bezier(.2,.8,.3,1)}@keyframes whRise{from{opacity:0;transform:translateY(10px)}}
 .brand .mk.tap{animation:brTap .28s cubic-bezier(.3,.7,.4,1.4)}@keyframes brTap{35%{transform:scale(.84)}70%{transform:scale(1.06)}} /* 로고 딸깍 → 홈 (12-24 호감) */
 /* 예배 줄: 이번 주 카드가 맨 앞에 조금 크게, 그 옆에 지난 예배 (12-24 호감) */
-.whlist{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:20px;align-items:start}.whlist .whold{display:contents}
+.whlist{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:20px;align-items:start;margin-top:44px}.whlist .whold{display:contents}
+.whlist .whweek,.whlist .whold li{transform-origin:50% 0;transition:transform .18s ease-out} /* 맥 아래 바처럼 커서 가까운 카드가 커져요 (12-24 호감) */
 .whpic canvas,.whpic img{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#0E1626}
 .whblank{aspect-ratio:16/9;border-radius:12px;background:linear-gradient(160deg,#0A3F9C,#1B7BEF 70%,#7DBDFF);display:grid;place-content:center;justify-items:center;gap:10px;color:#fff;font-size:15px;font-weight:600;text-align:center;padding:12px}
 .whblank .hpglow{width:48px;height:48px;--gw:48px}
@@ -2962,7 +2963,7 @@ body.homeon #v-home>:not(header.doc):not(#wkHome):not(#hpPet),body.homeon #lkTog
 @media (max-width:820px){body:has(#termsBar:not([hidden])) .hppet,body:has(#noticeBar:not([hidden])) .hppet{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
 body.viewonly .hppet,body.viewonly #whA,body.viewonly .whai{display:none!important}
 body.starting #hpPet{display:none}body.starting .wkhome .hpglow img,body.starting .wkhome .hpglow::before{animation-play-state:paused} /* 헬퍼가 떠 있으면 뒤 홈은 멈춰요 */
-@media (max-width:820px){.whlist{grid-template-columns:repeat(2,minmax(0,1fr))}.whlist .whweek{grid-column:1/-1}.whparts{grid-template-columns:1fr 1fr;gap:10px}.wkhome h2{margin-top:32px}}
+@media (max-width:820px){.whlist{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:32px}.whlist .whweek{grid-column:1/-1}.whparts{grid-template-columns:1fr 1fr;gap:10px}.wkhome h2{margin-top:32px}}
 @media (max-width:560px){.whlist{display:block}.whlist .whold{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:20px -16px 0;padding:0 16px 6px}.whold li{flex:0 0 72%;scroll-snap-align:start}.hppet.idle{padding:9px}.hppet.idle #hpPetT{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .hpways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:12px}
@@ -3507,7 +3508,6 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     </header>
   <section class="wkhome" id="wkHome" hidden aria-labelledby="whH">
     <h1 id="whH" tabindex="-1">슬라이드 만들기</h1><div class="whparts" id="whParts"></div>
-    <h2>예배</h2>
     <div class="whlist"><div class="whweek"><div class="whpic" id="whPic"></div><div class="whinf"><h3 id="whT"></h3><p id="whP"></p><div class="whbtns"><button type="button" class="btn pri" id="whA"></button><button type="button" class="btn" id="whB"></button></div></div></div><ul class="whold" id="whOld" aria-label="지난 예배"></ul></div>
   </section>
   <button type="button" class="hppet" id="hpPet" hidden><span class="hpglow" aria-hidden="true"><img src="brand/mark.svg" alt=""></span><span id="hpPetT">AI 헬퍼 열기</span></button>
@@ -8421,6 +8421,10 @@ function renderHome(){homeState();
   old.forEach(c=>{const li=document.createElement('li'),u=safeImg(STHUMB[c.id]);li.innerHTML=`<button type="button" class="whcard"><span class="whth" aria-hidden="true">${u?`<img src="${u}" alt="">`:thChar(c.name,1)}</span><b></b></button>${VIEW?'':'<button type="button" class="lnk">이대로 새로 만들기</button>'}`;
     li.querySelector('b').textContent=c.name;li.querySelector('.whcard').onclick=()=>{saveSession();loadSession(c.id);renderHome();toast(`‘${c.name}’을 열었어요`);};
     const l=li.querySelector('.lnk');if(l){l.setAttribute('aria-label',`‘${c.name}’ 이대로 새로 만들기`);l.onclick=()=>{svCopyAll=false;svCopy(c);renderHome();};}ul.appendChild(li);});}
+{const L=$('wkHome').querySelector('.whlist'),fine=matchMedia('(hover:hover) and (pointer:fine)'),calm=matchMedia('(prefers-reduced-motion:reduce)');let raf=0,mx=0;
+  const cards=()=>L.querySelectorAll('.whweek,.whold li'),grow=()=>{raf=0;for(const c of cards()){const r=c.getBoundingClientRect(),d=Math.abs(mx-(r.left+r.width/2));c.style.transform=`scale(${(1+.1*Math.max(0,1-d/340)).toFixed(3)})`;}};
+  L.addEventListener('mousemove',e=>{if(!fine.matches||calm.matches||innerWidth<=820)return;mx=e.clientX;if(!raf)raf=requestAnimationFrame(grow);});
+  L.addEventListener('mouseleave',()=>{cancelAnimationFrame(raf);raf=0;cards().forEach(c=>c.style.transform='');});}
 $('hpPet').onclick=()=>{if(HP.busy)openStart();else if(homePend())hpReopen();else openStart();};
 $('brandHome').onclick=()=>{if(VIEW)return;const k=$('brandHome').querySelector('.mk'),h=$('wkHome');k.classList.remove('tap');void k.offsetWidth;k.classList.add('tap');showHome();h.classList.remove('rise');void h.offsetWidth;h.classList.add('rise');};$('brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('brandHome').click();}};
 // 첫 화면(AI 헬퍼): 예배 제목을 적고 주보·악보·글을 넣어요. 지난 예배는 홈·예배 보관함에서 (12-24 호감)
