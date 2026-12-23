@@ -73,7 +73,7 @@ try{
   const g1=JSON.parse(await ev(`await W(500);const p=$('hpB1');return JSON.stringify({typing:p.classList.contains('typing')&&!p.hidden,part:p.textContent.length>0&&p.textContent.length<40,n:p.textContent.length,h:p.hidden})`));
   if(!(g1.typing&&g1.part))console.log('  ',JSON.stringify(g1));is('첫 말풍선이 한 글자씩 써짐',g1.typing&&g1.part);
   const g2=JSON.parse(await ev(`await W(2600);const m=$('hpComp');return JSON.stringify({wait:m.classList.contains('wait'),dots:$('hpDots').hidden,t1:$('hpB1').textContent,t2:$('hpB2').textContent,sug:[...$('hpSug').children].map(b=>b.textContent),zone:$('hpZone').textContent.replace(/\s+/g,' ').trim(),op:getComputedStyle($('hpZone')).opacity})`));
-  is('3초 안에 다 나타남: 말풍선 둘 · 점선 넣는 칸 · 아래 글 링크 (콘티 글 · 폰)',!g2.wait&&g2.dots&&g2.t1==='안녕하세요! 이번 주 주보나 악보를 주시면 예배 슬라이드를 만들어 드릴게요.'&&g2.t2.startsWith('사진 한 장이면')&&g2.sug.join('|')==='콘티 글 붙여 넣기|예시 악보로 해 보기|폰으로 찍어 보내기'&&g2.zone==='주보·악보 사진을 여기에 끌어다 놓으세요눌러서 사진 고르기또는 파일 고르기사진·PDF·찬양 PPT · 여러 개를 한 번에 넣어도 돼요'&&g2.op==='1');
+  is('3초 안에 다 나타남: 말풍선 둘 · 점선 넣는 칸 · 아래 글 링크 (콘티 글 · 폰)',!g2.wait&&g2.dots&&g2.t1==='안녕하세요! 이번 주 주보나 악보를 주시면 예배 슬라이드를 만들어 드릴게요.'&&g2.t2.startsWith('사진 한 장이면')&&g2.sug.join('|')==='콘티·설교 글 붙여 넣기|예시 악보로 해 보기|폰으로 찍어 보내기'&&g2.zone==='주보·악보 사진을 여기에 끌어다 놓으세요눌러서 사진 고르기또는 파일 고르기사진·PDF·찬양 PPT · 여러 개를 한 번에 넣어도 돼요'&&g2.op==='1');
   is('써지는 중에 누르면 바로 다 보임',await ev(`closeConti();await W(100);openStart();await W(900);$('hpComp').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await W(50);return !$('hpComp').classList.contains('wait')&&$('hpB2').textContent.startsWith('사진 한 장이면')&&!$('hpB2').hidden&&$('hpDots').hidden`));
   is('움직임 줄이기를 켠 컴퓨터는 처음부터 다 보임',await (async()=>{await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]},S);const r=await ev(`closeConti();await W(100);openStart();await W(80);return !$('hpComp').classList.contains('wait')&&!$('hpB1').hidden&&$('hpB1').textContent.length>30`);await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]},S);return r;})());
   is('넣는 칸이 보이고 옛 세 갈래 카드는 숨음 · 아래 줄 "글 붙여 넣기"는 제안 단추로 옮겨 빠짐',await ev(`$('hpGreet')||hpGreet.fin&&hpGreet.fin();return !$('hpDrop').hidden&&$('hpZone').offsetHeight>30&&$('contiDrop0').offsetHeight===0&&!/글 붙여 넣기/.test($('hpDrop').querySelector('.hpfoot').textContent)`));
@@ -107,12 +107,13 @@ try{
   is('노랑: 이름이 조금 다른 곡 "같은 곡인가요?" [맞아요][다른 곡이에요]',rows.some(r=>r.startsWith('y|나의 영혼이 잠잠히')&&r.includes('같은 곡인가요')&&r.includes('맞아요')&&r.includes('다른 곡이에요')));
   is('노랑: 내용이 빈 광고',rows.some(r=>r.startsWith('y|광고')&&r.includes('비어 있어요')));
   is('초록은 접혀 있고 "잘된 것 N개 보기"',!rows.some(r=>r.startsWith('g|'))&&rows.some(r=>r.startsWith('more|')&&r.includes('잘된 것')));
-  is('요약: "N개 중 3개만 봐 주세요" · 알약 3색',await ev(`return $('hpSumT').textContent.includes('3개만 봐 주세요')&&$('hpPills').querySelectorAll('em').length===3`));
+  is('노랑: 개역한글로 넣은 본문은 번역본 확인 안내 + 갓피아 (12-23 호감)',rows.some(r=>r.startsWith('y|에베소서 2장 8-10절')&&r.includes('번역본이 맞는지 확인해 주세요')&&r.includes('갓피아')));
+  is('요약: "N개 중 4개만 봐 주세요" · 알약 3색',await ev(`return $('hpSumT').textContent.includes('4개만 봐 주세요')&&$('hpPills').querySelectorAll('em').length===3`));
   is('줄마다 그 화면의 작은 그림',await ev(`return $('hpRows').querySelectorAll('canvas').length>=2`));
   if(SHOT)await shot('헬퍼-3-확인.png',S);
   await ev(`[...$('hpRows').querySelectorAll('.more button')][0].click();await W(100);return 1`);
   const rows2=await ev(`return [...$('hpRows').children].map(li=>li.className+'|'+li.textContent)`);
-  is('펼치면 초록: PPT·말씀(개역한글·갓피아)·표지·설교',rows2.some(r=>r.startsWith('g|주 은혜 놀라워')&&r.includes('PPT'))&&rows2.some(r=>r.startsWith('g|에베소서 2장 8-10절')&&r.includes('개역한글')&&r.includes('갓피아'))&&rows2.filter(r=>r.startsWith('g|')).length>=4);
+  is('펼치면 초록: PPT·표지·설교',rows2.some(r=>r.startsWith('g|주 은혜 놀라워')&&r.includes('PPT'))&&rows2.filter(r=>r.startsWith('g|')).length>=3);
   is('갓피아 링크는 그 본문 새번역으로 (vol=eph&chap=2&sec=8)',await ev(`const a=[...$('hpRows').querySelectorAll('a')].find(x=>x.textContent.includes('갓피아'));return !!a&&a.href==='https://www.godpia.com/read/reading.asp?ver=saenew&vol=eph&chap=2&sec=8&goSec=saenew_eph_2_8'&&a.target==='_blank'`));
   // 고치기
   await ev(`[...$('hpRows').querySelectorAll('button')].find(b=>b.textContent==='맞아요').click();await W(100);return 1`);
