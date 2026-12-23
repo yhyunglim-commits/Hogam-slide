@@ -94,12 +94,9 @@ try{
   await ev(`R.church_info_get=null;openChurch();await new Promise(r=>setTimeout(r,300))`);
   is('초기 교회(정보 없음)는 "채우기"',await ev(`return $('chInfoEdit').textContent==='채우기'&&$('chInfoV').textContent.includes('아직 적지 않았어요')`));
   await shot('3-church.png');
-  // 5) 교회 창에서 새 교회 만들기: 주소 필수
-  await ev(`R.create_church={ok:false,error:'(시험) 멈춤'};openMake();$('chName').value='둘째교회';$('chNewGo').click();await new Promise(r=>setTimeout(r,200))`);
-  is('새 교회: 주소를 안 고르면 막음',await ev(`return $('chErr').textContent.includes('주소')&&!CALLS.some(c=>c[0]==='create_church')`));
-  await ev(`$('chAddr').querySelector('[data-road]').click();await new Promise(r=>setTimeout(r,100));$('fakePick').click();$('chNewGo').click();await new Promise(r=>setTimeout(r,400))`);
-  is('고르면 검색 칸을 비움 (다른 주소 칸과 안 섞임)',await ev(`return !document.querySelector('#chInfoAddr #fakePick')&&$('chAddr').querySelector('[data-embed]').innerHTML===''`));
-  is('주소 칸을 눌러도 검색이 열리고, 고르면 교회 정보와 함께 만들기',await ev(`const c=CALLS.find(c=>c[0]==='create_church');return c&&c[1].p_church==='둘째교회'&&c[1].p_info.road==='서울 성동구 무학로 1'&&$('chErr').textContent==='(시험) 멈춤'`));
+  // 5) 교회 창에서 새 교회 만들기: 이름만 (12-24 가입 줄이기, 주소는 교회 정보에서)
+  await ev(`R.create_church={ok:false,error:'(시험) 멈춤'};openMake();$('chName').value='둘째교회';CALLS.length=0;$('chNewGo').click();await new Promise(r=>setTimeout(r,400))`);
+  is('새 교회: 주소 칸 없이 이름만으로 만들기',await ev(`const c=CALLS.find(c=>c[0]==='create_church');return !$('chAddr')&&c&&c[1].p_church==='둘째교회'&&JSON.stringify(c[1].p_info)==='{}'&&$('chErr').textContent==='(시험) 멈춤'`));
   is('같은 주소 안내 문구',await ev(`return madeMsg({church:'둘째교회',free:false}).includes('처음 무료 AI 50번은 없어요')&&madeMsg({church:'둘째교회',free:true}).includes('팀원 초대')`));
   await ev(`$('chDlg').close();sessionStorage.setItem('hogam_note','새 교회를 만들었어요: 시험. 같은 주소의 교회가 이미 있어서 처음 무료 AI 50번은 없어요')`);
   await load();await z(1000);
@@ -156,9 +153,9 @@ try{
   await fake();await ev(`openPay();await new Promise(r=>setTimeout(r,200))`);
   is('휴대폰 폭: 신청 창이 화면 안',await ev(`const r=$('payDlg').getBoundingClientRect();return $('payDlg').open&&r.left>=0&&r.right<=innerWidth&&$('payDlg').scrollWidth<=$('payDlg').clientWidth+1`));
   await shot('7-phone-pay.png');
-  await ev(`$('payClose').click();showGate('free');$('gfAddr').querySelector('[data-find]').click();await new Promise(r=>setTimeout(r,200))`);
-  is('휴대폰 폭: 첫 화면 주소 칸이 안 넘침',await ev(`return document.documentElement.scrollWidth<=innerWidth&&$('gfAddr').getBoundingClientRect().right<=innerWidth`));
-  await shot('8-phone-free-addr.png');
+  await ev(`$('payClose').click();showGate('free');await new Promise(r=>setTimeout(r,200))`);
+  is('휴대폰 폭: 첫 화면 무료 시작 칸이 안 넘침',await ev(`return document.documentElement.scrollWidth<=innerWidth&&$('gfChurch').getBoundingClientRect().right<=innerWidth`));
+  await shot('8-phone-free.png');
   is('우편번호 스크립트는 새 주소 (t1.daumcdn.net은 2026-11-30에 끝남)',(()=>{const h=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');return h.includes('https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js')&&!h.includes('daumcdn')})());
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.message);}

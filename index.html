@@ -2381,7 +2381,7 @@ body:not(.viewonly) .toast{bottom:max(24px,calc(var(--barsH,0px) + 10px))}
 @media (min-width:1101px){#v-home .pbar{padding-bottom:calc(28px + var(--barsH,0px))}}
 @media (max-width:560px){.viewbar{left:10px;right:10px;transform:none;max-width:none;width:auto;flex-wrap:nowrap;justify-content:space-between;font-size:12.5px;padding:6px 6px 6px 12px}.viewbar>i,.viewbar .vlong{display:none}.viewbar>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.viewonly .toast{bottom:64px}}
 body.viewonly #rgLive,body.viewonly #dlLive,body.viewonly #convertBtn,body.viewonly [data-read],body.viewonly .aimore,body.viewonly .aileft,body.viewonly #railUse,body.viewonly #invite,body.viewonly #setChInfo,body.viewonly #wAi,body.viewonly #iAi{display:none!important}
-/* 교회 주소 (17단계): 첫 화면 · 새 교회 · 교회 정보 고치기 */
+/* 교회 주소 (17단계): 교회 정보 고치기에서만 (12-24: 가입·새 교회에선 안 받음) */
 .addrbox{display:flex;flex-direction:column;min-width:0}.chdlg .addrbox{gap:12px}
 .addrf>span{display:block}.chdlg .addrf>span{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px}
 .addrbox small{font-weight:400;opacity:.8}
@@ -2390,7 +2390,7 @@ body.viewonly #rgLive,body.viewonly #dlLive,body.viewonly #convertBtn,body.viewo
 #gate .addrfind{border-radius:14px;padding:0 18px;font-size:15px;border:1.5px solid var(--line);background:var(--fill);color:var(--ink)}
 #gate .addrpick{background:#16151C;border-color:var(--line)}#gate .addrbar{color:var(--sub);border-color:var(--line)}#gate .addrbar button{color:var(--sub)}
 #gate .addropt{border-color:var(--line)}#gate .addropt summary{color:var(--sub)}
-.addrtaken{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:var(--warn-soft);color:var(--warn-ink);font-size:13px;line-height:1.5}#gate .addrtaken{background:#3A2A10;color:#FFD08A}
+
 .addrpick{margin-top:8px;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--surface)}
 .addrbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 12px;font-size:13px;color:var(--text2);border-bottom:1px solid var(--line)}
 .addrbar button{border:0;background:none;color:var(--text2);font-weight:600;font-size:13px;padding:6px 8px;cursor:pointer}
@@ -3841,11 +3841,9 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
       </div>
       <div id="gFree" class="hidden">
         <h2 class="gjt">우리 교회 시작하기 <em class="gfree">FREE</em></h2>
-        <p class="gsub">교회 이름과 주소를 적으면 바로 시작해요.</p>
+        <p class="gsub">교회 이름만 적으면 바로 시작해요.</p>
         <label class="gl"><span>교회 이름</span><input id="gfChurch" type="text" maxlength="20" autocomplete="off" placeholder="예) 호감교회"></label>
-        <div class="addrbox" id="gfAddr"></div>
-        <label class="gl"><span>교회에서 쓸 내 이름</span><input id="gfName" type="text" maxlength="10" autocomplete="off" placeholder="예) 김목자"></label>
-        <label class="gl" id="gfRefL"><span>추천한 교회 코드 <small>(있으면)</small></span><input id="gfRef" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="예) AB12CD34"></label>
+        <label class="gl" id="gfNameL" hidden><span>교회에서 쓸 내 이름</span><input id="gfName" type="text" maxlength="10" autocomplete="off" placeholder="예) 김목자"></label>
         <fieldset class="gagree" id="gfAgree"></fieldset>
         <p class="gerr" id="gfErr" role="alert"></p>
         <button class="gpri" id="gfGo" type="button">무료로 시작하기</button>
@@ -4152,9 +4150,8 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <button type="submit" class="btn pri" id="chJoinGo">들어가기</button></div></form>
   <form id="chNewF"><div id="chNew" hidden>
     <label><span>교회 이름</span><input type="text" id="chName" maxlength="20" autocomplete="off" placeholder="예) 호감교회"></label>
-    <div class="addrbox" id="chAddr"></div>
     <label><span>교회에서 쓸 이름</span><input type="text" id="chName2" maxlength="10" autocomplete="off" placeholder="예) 김목자"></label>
-    <p class="hint2">교회는 한 사람이 한 곳만 만들 수 있어요. 같은 주소의 교회가 이미 있으면 처음 무료 AI 50번은 없어요.</p>
+    <p class="hint2">교회는 한 사람이 한 곳만 만들 수 있어요.</p>
     <button type="submit" class="btn pri" id="chNewGo">만들기</button></div></form>
 </dialog>
 <dialog class="evdlg" id="refDlg" aria-labelledby="refT">
@@ -10680,7 +10677,7 @@ async function afterLogin(u){
 }
 // 교회에 아직 안 들어간 사람: 초대 링크로 왔으면 코드 넣기, 아니면 '무료로 시작 / 초대 코드' 고르기
 function showJoin(u){const md=u.user_metadata||{},nick=String(md.name||md.full_name||md.nickname||md.preferred_username||'').trim().slice(0,10);
-  $('jCode').value=store.get('joinCode',null)||'';if(!$('jName').value)$('jName').value=nick;if(!$('gfName').value)$('gfName').value=nick;$('gfRefL').hidden=!refLive();if(sb&&!REF_ST)sb.rpc('ref_state').then(({data,error})=>{if(!error&&data){REF_ST=data;$('gfRefL').hidden=!data.open;}}).catch(()=>{});if(!$('gfRef').value)$('gfRef').value=refCodeNow();
+  $('jCode').value=store.get('joinCode',null)||'';if(!$('jName').value)$('jName').value=nick;if(!$('gfName').value)$('gfName').value=nick;$('gfNameL').hidden=normName($('gfName').value).length>=2;if(sb&&!REF_ST)sb.rpc('ref_state').then(({data,error})=>{if(!error&&data)REF_ST=data;}).catch(()=>{});
   $('jErr').textContent=$('gfErr').textContent=$('pkErr').textContent='';showGate($('jCode').value?'join':'pick');
   $('jGo').onclick=async()=>{const code=$('jCode').value.trim(),name=normName($('jName').value),err=$('jErr');err.textContent='';
     if(!code)return err.textContent='초대 코드를 넣어 주세요';if(name.length<2)return err.textContent='이름을 2글자 이상 적어 주세요';
@@ -10690,9 +10687,9 @@ function showJoin(u){const md=u.user_metadata||{},nick=String(md.name||md.full_n
       if(error)throw new Error('서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요');if(!data.ok)throw new Error(data.error);
       store.set('joinCode',null);toast(`${data.church}에 들어왔어요`);await afterLogin(u);}
     catch(x){err.textContent=x.message||String(x);}finally{go.disabled=false;}};
-  $('gfGo').onclick=async()=>{const church=normName($('gfChurch').value),name=normName($('gfName').value),info=addrVal('gfAddr'),err=$('gfErr');err.textContent='';
-    const rc=$('gfRef').value.trim().toUpperCase();if(rc&&refLive()){if(!/^[A-Z0-9]{8}$/.test(rc))return err.textContent='추천 코드는 영어·숫자 8글자예요. 모르면 비워 두세요';info.ref=rc;}
-    if(church.length<2)return err.textContent='교회 이름을 2글자 이상 적어 주세요';const ae=addrErr(info);if(ae)return err.textContent=ae;if(name.length<2)return err.textContent='이름을 2글자 이상 적어 주세요';
+  $('gfGo').onclick=async()=>{const church=normName($('gfChurch').value),name=normName($('gfName').value),info={},err=$('gfErr');err.textContent='';
+    if(refCodeNow())info.ref=refCodeNow(); // 추천 링크로 왔으면 저절로 (칸은 없앰, 12-24)
+    if(church.length<2)return err.textContent='교회 이름을 2글자 이상 적어 주세요';if(name.length<2){$('gfNameL').hidden=false;$('gfName').focus();return err.textContent='이름을 2글자 이상 적어 주세요';}
     if(!agreedIn('gfAgree'))return err.textContent='이용약관과 개인정보 처리방침에 동의해 주세요';
     const go=$('gfGo');go.disabled=true;
     try{await agreeNow();const {data,error}=await sb.rpc('create_church',{p_church:church,p_name:name,p_info:info});
@@ -10860,29 +10857,26 @@ const myName=()=>me?.name||$('jName').value||'';
 const madeMsg=d=>`새 교회를 만들었어요: ${d.church}. `+(d.free===false?'같은 주소의 교회가 이미 있어서 처음 무료 AI 50번은 없어요. 필요하면 충전해서 써 주세요':'팀원 초대로 팀원을 불러 주세요');
 // 교회 주소 칸 (17단계): 카카오(다음) 우편번호 검색을 칸 아래에 열어요. 무료 · 키 없음
 const addrHTML=()=>`<div class="gl addrf"><span>교회 주소</span><div class="addrrow"><input type="text" data-road readonly placeholder="주소 찾기를 눌러 골라 주세요" aria-label="교회 주소"><button type="button" class="addrfind" data-find>주소 찾기</button></div>
-  <div class="addrpick" data-pick hidden><div class="addrbar"><span>도로명이나 건물 이름으로 찾아 골라 주세요</span><button type="button" data-close>닫기</button></div><div class="addrembed" data-embed></div></div><p class="addrtaken" data-taken hidden>이 주소에 이미 호감슬라이드를 쓰는 교회가 있어요. 같은 교회라면 그 교회 팀원에게 초대 링크를 받아 들어가 주세요. 다른 교회라면 그대로 만들어도 돼요(처음 무료 AI 50번은 없어요).</p></div>
+  <div class="addrpick" data-pick hidden><div class="addrbar"><span>도로명이나 건물 이름으로 찾아 골라 주세요</span><button type="button" data-close>닫기</button></div><div class="addrembed" data-embed></div></div></div>
   <label class="gl"><span>상세 주소 <small>(선택 · 층, 호)</small></span><input type="text" data-detail maxlength="100" autocomplete="off" placeholder="예) 2층"></label>
   <details class="addropt"><summary>교단 · 대표 전화 (선택)</summary><label class="gl"><span>교단</span><input type="text" data-denom maxlength="30" autocomplete="off" placeholder="예) 대한예수교장로회"></label><label class="gl"><span>대표 전화</span><input type="tel" data-phone maxlength="20" autocomplete="off" placeholder="예) 02-1234-5678"></label></details>`;
 let pcP=null;
 const loadPostcode=()=>window.daum?.Postcode?Promise.resolve():pcP||(pcP=new Promise((res,rej)=>{const x=document.createElement('script');x.src='https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';x.onload=res;x.onerror=()=>{pcP=null;x.remove();rej();};document.head.appendChild(x);}));
 const addrQ=(id,k)=>$(id).querySelector(`[data-${k}]`);
 function addrVal(id){const b=$(id),v=k=>normName(addrQ(id,k).value);return{road:v('road'),detail:v('detail'),zip:b.dataset.zip||'',denom:v('denom'),phone:v('phone')};}
-// 새 교회 만들 때만: 같은 주소 교회가 있으면 미리 알려요 (24단계). 서버에 함수가 없거나 실패하면 그냥 안 보여요
-async function addrTaken(id){const t=addrQ(id,'taken'),road=addrQ(id,'road').value;t.hidden=true;if(id==='chInfoAddr'||!road||!sb)return;
-  try{const {data,error}=await sb.rpc('road_taken',{p_road:road});if(!error&&data===true&&addrQ(id,'road').value===road)t.hidden=false;}catch(e){}}
-function addrSet(id,c){const b=$(id);addrQ(id,'taken').hidden=true;addrQ(id,'road').value=c?.road||'';addrQ(id,'detail').value=c?.detail||'';addrQ(id,'denom').value=c?.denom||'';addrQ(id,'phone').value=c?.phone||'';b.dataset.zip=c?.zip||'';
+function addrSet(id,c){const b=$(id);addrQ(id,'road').value=c?.road||'';addrQ(id,'detail').value=c?.detail||'';addrQ(id,'denom').value=c?.denom||'';addrQ(id,'phone').value=c?.phone||'';b.dataset.zip=c?.zip||'';
   addrQ(id,'pick').hidden=true;addrQ(id,'embed').innerHTML='';b.querySelector('details').open=!!(c?.denom||c?.phone);}
 const addrErr=v=>!v.road?'교회 주소를 찾아 골라 주세요':!/^[0-9 ()+-]*$/.test(v.phone)?'전화번호는 숫자와 -만 적어 주세요':'';
-async function addrFind(id){const pick=addrQ(id,'pick'),em=addrQ(id,'embed'),err=$(id).closest('#gate')?$('gfErr'):$('chErr');err.textContent='';
+async function addrFind(id){const pick=addrQ(id,'pick'),em=addrQ(id,'embed'),err=$('chErr');err.textContent='';
   try{await loadPostcode();}catch(e){err.textContent='주소 찾기를 불러오지 못했어요. 인터넷 연결을 확인해 주세요';return;}
   em.innerHTML='';pick.hidden=false;
-  new daum.Postcode({width:'100%',height:'100%',oncomplete:d=>{addrQ(id,'road').value=d.roadAddress||d.autoRoadAddress||d.address||'';$(id).dataset.zip=d.zonecode||'';pick.hidden=true;em.innerHTML='';addrQ(id,'detail').focus();addrTaken(id);}}).embed(em,{autoClose:false});
+  new daum.Postcode({width:'100%',height:'100%',oncomplete:d=>{addrQ(id,'road').value=d.roadAddress||d.autoRoadAddress||d.address||'';$(id).dataset.zip=d.zonecode||'';pick.hidden=true;em.innerHTML='';addrQ(id,'detail').focus();}}).embed(em,{autoClose:false});
   pick.scrollIntoView({block:'nearest'});}
-['gfAddr','chAddr','chInfoAddr'].forEach(id=>{$(id).innerHTML=addrHTML();addrQ(id,'find').onclick=addrQ(id,'road').onclick=()=>addrFind(id);
+['chInfoAddr'].forEach(id=>{$(id).innerHTML=addrHTML();addrQ(id,'find').onclick=addrQ(id,'road').onclick=()=>addrFind(id);
   addrQ(id,'close').onclick=()=>{addrQ(id,'pick').hidden=true;addrQ(id,'embed').innerHTML='';addrQ(id,'find').focus();};});
 setTimeout(()=>{try{const m=sessionStorage.getItem('hogam_note');if(m){sessionStorage.removeItem('hogam_note');toast(m,7000);}}catch(e){}},1500);
 function openJoin(code=''){closeSet();closeRail();$('chCode').value=code;$('chName1').value=myName();chMode('join');}
-function openMake(){closeSet();closeRail();$('chName').value='';addrSet('chAddr',null);$('chName2').value=myName();chMode('new');}
+function openMake(){closeSet();closeRail();$('chName').value='';$('chName2').value=myName();chMode('new');}
 function openInvite(code){const k=String(code).replace(/[^A-Za-z0-9]/g,'').toUpperCase(),c=CHURCHES.find(x=>x.invite_code===k);store.set('joinCode',null);
   if(c){if(c.id===me.church)toast(`이미 ${c.name}에 들어와 있어요`);else{closeConti();openChurch();$('chErr').textContent=`이미 ${c.name}에 들어와 있어요. 아래에서 고르면 바꿔요`;}return;}
   closeConti();openJoin(k);}
@@ -10898,8 +10892,8 @@ async function chSend(btn,fn,args){const err=$('chErr');err.textContent='';btn.d
 $('chJoinF').onsubmit=e=>{e.preventDefault();const code=$('chCode').value.trim(),name=normName($('chName1').value);
   if(!code)return $('chErr').textContent='초대 코드를 넣어 주세요';if(name.length<2)return $('chErr').textContent='이름을 2글자 이상 적어 주세요';
   chSend($('chJoinGo'),'join_church',{p_code:code,p_name:name});};
-$('chNewF').onsubmit=e=>{e.preventDefault();const church=normName($('chName').value),name=normName($('chName2').value),info=addrVal('chAddr');
-  if(church.length<2)return $('chErr').textContent='교회 이름을 2글자 이상 적어 주세요';const ae=addrErr(info);if(ae)return $('chErr').textContent=ae;if(name.length<2)return $('chErr').textContent='이름을 2글자 이상 적어 주세요';
+$('chNewF').onsubmit=e=>{e.preventDefault();const church=normName($('chName').value),name=normName($('chName2').value),info={};
+  if(church.length<2)return $('chErr').textContent='교회 이름을 2글자 이상 적어 주세요';if(name.length<2)return $('chErr').textContent='이름을 2글자 이상 적어 주세요';
   if(refCodeNow())info.ref=refCodeNow();chSend($('chNewGo'),'create_church',{p_church:church,p_name:name,p_info:info});};
 $('setChInfo').onclick=()=>{closeSet();openChurch();};
 // 옆 메뉴를 접어 두었을 때 연필을 누르면 펼쳐지며 예배 이름을 바로 고쳐요

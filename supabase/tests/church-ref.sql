@@ -26,8 +26,8 @@ begin
     (1,ca,'select public.my_ref()->>''code'' = ''{s}''','true','다시 열어도 같은 코드'),
     (1,ca,'select public.my_ref()->>''n''','0','아직 추천 0곳'),
     -- 추천 링크로 새 교회
-    (3,'','select create_church(''추천새교회'',''새사람'',''{"road":"서울 새주소로 3","ref":"{s}"}'')->>''ref''','true','새 주소 + 코드 → 추천 적힘'),
-    (4,'','select create_church(''같은주소교회'',''새사람'',''{"road":"서울 중구 같은주소로 1","ref":"{s}"}'')->>''ref''','false','이미 있는 주소면 안 침'),
+    (3,'','select create_church(''추천새교회'',''새사람'',''{"ref":"{s}"}'')->>''ref''','true','주소 없이 코드만 → 추천 적힘 (29단계)'),
+    (4,'','select create_church(''같은주소교회'',''새사람'',''{"road":"서울 중구 같은주소로 1"}'')->>''free''','true','같은 주소여도 무료 50번 (29단계)'),
     (5,'','select create_church(''A팀원교회'',''새사람'',''{"road":"서울 새주소로 5","ref":"{s}"}'')->>''ref''','false','추천한 교회 팀원이 만든 교회는 안 침'),
     (6,'','select create_church(''틀린코드교회'',''새사람'',''{"road":"서울 새주소로 6","ref":"ZZZZ2222"}'')->>''ok''','true','틀린 코드여도 교회는 만들어짐'),
     (0,'','select count(*) from public.referrals where church_id = (select id from churches where name=''틀린코드교회'')','0','틀린 코드는 추천 없음'),

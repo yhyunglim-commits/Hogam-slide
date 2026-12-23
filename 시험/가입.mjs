@@ -27,9 +27,8 @@ const shot=async f=>{if(SHOT)fs.writeFileSync(path.join(SHOT,f),Buffer.from((awa
 const fake=(o={})=>ev(`window.CALLS=[];window.MS=${JSON.stringify(o.ms||[])};window.AGREED=${JSON.stringify(o.agreed??false)};window.OUT=0;
   const q=d=>{const x={select:()=>x,eq:()=>x,order:()=>x,then:r=>r({data:d,error:null})};return x;};
   sb.from=t=>q(t==='members'?MS:t==='churches'?[{id:'c1',name:'옛교회'}]:[]);
-  window.TAKEN=false;window.ROADQ=[];
   sb.rpc=async(f,a)=>{if(f==='is_super')return {data:false,error:null};if(f==='ref_state')return {data:null,error:null};
-    if(f==='road_taken'){ROADQ.push(a.p_road);return TAKEN==='missing'?{data:null,error:{code:'PGRST202'}}:{data:TAKEN,error:null};}CALLS.push([f,a]);
+    CALLS.push([f,a]);
     if(f==='agreed')return AGREED==='missing'?{data:null,error:{code:'PGRST202'}}:{data:AGREED,error:null};
     if(f==='agree_terms')return {data:{ok:a.p_ver===1},error:null};
     if(f==='create_church'||f==='join_church')return {data:{ok:false,error:'(시험) 멈춤'},error:null};
@@ -60,25 +59,9 @@ try{
    const before=await ev(`return Date.now()<Date.parse('2026-12-30T00:00:00+09:00')`);
    is('2판 예고 띠: 시행일 전엔 뜨고 2판 두 문서로 이어짐',await ev(`const b=$('termsBar'),a=[...b.querySelectorAll('a')].map(x=>x.getAttribute('href'));return b.hidden===!${before}&&a.join()==='terms2.html,privacy2.html'&&b.textContent.includes('12월 30일')`));
    is('2판 예고 띠: 닫으면 사라지고 이 기기에선 다시 안 뜸',await ev(`$('termsBarX').click();return $('termsBar').hidden&&localStorage.getItem('hogam_terms2Seen')==='1'`));}
+  // 가입 줄이기 (12-24 호감): 교회 이름 + 약관 동의만. 주소·추천 코드 칸 없음, 내 이름은 카카오 닉네임
+  is('무료 시작: 교회 이름·약관만 (주소·추천 칸 없음 · 이름 칸은 닉네임이 있으면 숨김)',await ev(`return !$('gfAddr')&&!$('gfRef')&&$('gfNameL').hidden&&${vis('gfChurch')}&&$('gFree').querySelector('.gsub').textContent==='교회 이름만 적으면 바로 시작해요.'`));
   await ev(`$('gfChurch').value='호감교회';$('gfGo').click();await new Promise(r=>setTimeout(r,300))`);
-  is('주소를 안 고르면 막고 서버를 안 부름',await ev(`return $('gfErr').textContent.includes('주소')`)&&(await calls())==='');
-  is('주소 칸은 처음엔 단추만 (검색 칸 닫힘)',await ev(`return !$('gfAddr').querySelector('[data-pick]').getClientRects().length&&$('gfAddr').querySelector('[data-find]').textContent==='주소 찾기'`));
-  await ev(`$('gfAddr').querySelector('[data-find]').click();await new Promise(r=>setTimeout(r,200))`);
-  is('주소 찾기 → 우편번호 검색이 칸 아래에 열림',await ev(`return !!$('gfAddr').querySelector('[data-pick]').getClientRects().length&&!!$('fakePick')`));
-  await shot('2a-addr.png');
-  await ev(`$('fakePick').click();await new Promise(r=>setTimeout(r,100))`);
-  is('고르면 도로명 주소·우편번호가 들어가고 검색 칸이 닫히고 상세 주소로',await ev(`const b=$('gfAddr');return b.querySelector('[data-road]').value==='서울 성동구 한림말5길 33-9'&&b.dataset.zip==='04700'&&b.querySelector('[data-pick]').hidden&&document.activeElement===b.querySelector('[data-detail]')`));
-  const taken=`$('gfAddr').querySelector('[data-taken]')`;
-  is('처음 주소면 같은 주소 안내 없음 (서버에 고른 주소로 물어봄)',await ev(`await new Promise(r=>setTimeout(r,100));return ${taken}.hidden&&ROADQ.join()==='서울 성동구 한림말5길 33-9'`));
-  await ev(`TAKEN=true;$('gfAddr').querySelector('[data-find]').click();await new Promise(r=>setTimeout(r,200));$('fakePick').click();await new Promise(r=>setTimeout(r,200))`);
-  is('같은 주소 교회가 있으면 주소 아래 안내 (초대 링크 · 무료 50번 없음, 교회 이름은 안 보임)',await ev(`const t=${taken};return !t.hidden&&t.getClientRects().length>0&&t.textContent.includes('초대 링크')&&t.textContent.includes('50번')&&!t.textContent.includes('옛교회')`));
-  await shot('2b-taken.png');
-  await ev(`TAKEN='missing';$('gfAddr').querySelector('[data-find]').click();await new Promise(r=>setTimeout(r,200));$('fakePick').click();await new Promise(r=>setTimeout(r,200))`);
-  is('서버에 함수가 아직 없으면 안내 없이 그대로 만들 수 있음',await ev(`return ${taken}.hidden`));
-  await ev(`TAKEN=false`);
-  await ev(`const b=$('gfAddr');b.querySelector('[data-detail]').value=' 2층 ';b.querySelector('details').open=true;b.querySelector('[data-phone]').value='02-가나';$('gfGo').click();await new Promise(r=>setTimeout(r,200))`);
-  is('전화번호가 이상하면 막음',await ev(`return $('gfErr').textContent.includes('전화번호')`)&&(await calls())==='');
-  await ev(`$('gfAddr').querySelector('[data-phone]').value='02-1234-5678';$('gfGo').click();await new Promise(r=>setTimeout(r,300))`);
   is('동의 안 하면 막고 서버를 안 부름',await ev(`return $('gfErr').textContent.includes('동의')`)&&(await calls())==='');
   is('모두 동의를 누르면 둘 다 체크',await ev(`const b=$('gfAgree'),all=b.querySelector('[data-all]');all.click();return [...b.querySelectorAll('[data-one]')].every(x=>x.checked)`));
   is('하나를 끄면 모두 동의도 꺼짐',await ev(`const b=$('gfAgree');b.querySelectorAll('[data-one]')[1].click();return !b.querySelector('[data-all]').checked`));
@@ -88,8 +71,10 @@ try{
   await shot('2-free.png');
   await ev(`$('gfChurch').value='호감교회';$('gfGo').click();await new Promise(r=>setTimeout(r,500))`);
   is('동의를 먼저 남기고 교회를 만듦',(await calls())==='agree_terms,create_church'&&await ev(`return CALLS[0][1].p_ver===1&&CALLS[1][1].p_church==='호감교회'&&CALLS[1][1].p_name==='카카오닉'`));
-  is('교회 정보를 같이 보냄 (도로명·상세·우편번호·전화)',await ev(`const i=CALLS[1][1].p_info;return i.road==='서울 성동구 한림말5길 33-9'&&i.detail==='2층'&&i.zip==='04700'&&i.phone==='02-1234-5678'&&i.denom===''`));
+  is('주소 없이 만듦 (교회 정보 빈 채로)',await ev(`return JSON.stringify(CALLS[1][1].p_info)==='{}'`));
   is('서버 답(오류)을 그대로 보여 줌',await ev(`return $('gfErr').textContent==='(시험) 멈춤'`));
+  await ev(`CALLS.length=0;$('gfName').value='';$('gfGo').click();await new Promise(r=>setTimeout(r,300))`);
+  is('카카오 닉네임이 없으면 그때만 이름 칸이 열리고 막음',await ev(`return ${vis('gfNameL')}&&document.activeElement===$('gfName')&&$('gfErr').textContent.includes('이름')`)&&(await calls())==='');
   // 3) 다시 고르기 · 초대 코드
   await ev(`document.querySelector('#gFree [data-gback]').click()`);is('다시 고르기',await ev(`return ${vis('gPick')}`));
   await ev(`$('pkCode').click();await new Promise(r=>setTimeout(r,200))`);is('초대 코드 카드 → 교회에 들어가기',await ev(`return ${vis('gJoin')}&&document.activeElement===$('jCode')`));

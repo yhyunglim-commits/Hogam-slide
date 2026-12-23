@@ -2242,3 +2242,61 @@ begin
 end $$;
 revoke execute on function public.clear_orphan_scores() from public, anon, authenticated;
 select cron.schedule('hogam-clear-scores', '55 18 * * *', 'select public.clear_orphan_scores()');
+
+-- ───────────── 29단계 (2026-12-24 호감): 가입 줄이기 — 교회 이름만으로 새 교회 ─────────────
+-- 주소는 가입 때 안 받아요(교회 정보에서 나중에 채워요). 처음 무료 AI 50번은 새 교회마다 드리고,
+-- 여러 번 받기는 '카카오 계정 하나에 교회 하나'(churches.created_by 하나)로만 막아요. 같은 주소 검사는 없앰.
+-- 주소를 같이 보내면(옛 화면) 전처럼 검사하고 교회 정보에 넣어요.
+create or replace function public.create_church(p_church text, p_name text, p_info jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_uid    uuid := auth.uid();
+  v_ch     public.churches;
+  v_church text := regexp_replace(btrim(coalesce(p_church, '')), '\s+', ' ', 'g');
+  v_name   text := regexp_replace(btrim(coalesce(p_name, '')), '\s+', ' ', 'g');
+  v_road   text := regexp_replace(btrim(coalesce(p_info->>'road', '')), '\s+', ' ', 'g');
+  v_err    text;
+  v_ref    uuid;
+  v_refd   boolean := false;
+begin
+  if v_uid is null then raise exception '먼저 로그인해 주세요'; end if;
+  if not public.agreed() then return jsonb_build_object('ok', false, 'error', '이용약관과 개인정보 처리방침에 먼저 동의해 주세요'); end if;
+  if char_length(v_church) < 2 or char_length(v_church) > 20 then
+    return jsonb_build_object('ok', false, 'error', '교회 이름은 2~20글자로 적어 주세요');
+  end if;
+  if char_length(v_name) < 2 or char_length(v_name) > 10 then
+    return jsonb_build_object('ok', false, 'error', '이름은 2~10글자로 적어 주세요');
+  end if;
+  if v_road <> '' then
+    v_err := public.info_error(p_info);
+    if v_err is not null then return jsonb_build_object('ok', false, 'error', v_err); end if;
+  end if;
+  insert into public.churches (name, created_by, free_pts) values (v_church, v_uid, 250)
+    on conflict (created_by) do nothing returning * into v_ch;
+  if v_ch.id is null then
+    return jsonb_build_object('ok', false, 'error', '교회는 한 사람이 한 곳만 만들 수 있어요');
+  end if;
+  if v_road <> '' then
+    insert into public.church_info (church_id, road, road_key, detail, zip, denom, phone)
+      values (v_ch.id, v_road, public.road_key(v_road), btrim(coalesce(p_info->>'detail', '')), coalesce(p_info->>'zip', ''),
+              btrim(coalesce(p_info->>'denom', '')), btrim(coalesce(p_info->>'phone', '')));
+  end if;
+  insert into public.members (user_id, name, church_id, role) values (v_uid, v_name, v_ch.id, 'admin');
+  insert into public.edit_log (church_id, user_id, name, action, target_type, target_id, summary)
+    values (v_ch.id, v_uid, v_name, 'join', 'member', v_name, v_name);
+  if public.ref_open() and coalesce(p_info->>'ref', '') <> '' then
+    select id into v_ref from public.churches where ref_code = upper(btrim(p_info->>'ref'));
+    if v_ref is not null and v_ref <> v_ch.id and not public.ref_out(v_ref)
+       and not exists (select 1 from public.members where church_id = v_ref and user_id = v_uid) then
+      insert into public.referrals (church_id, referrer) values (v_ch.id, v_ref);
+      v_refd := true;
+    end if;
+  end if;
+  return jsonb_build_object('ok', true, 'church', v_ch.name, 'church_id', v_ch.id, 'free', true, 'ref', v_refd);
+end $$;
+-- 옛 화면이 부르는 주소 없는 만들기도 같은 규칙으로
+create or replace function public.create_church(p_church text, p_name text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  return public.create_church(p_church, p_name, '{}'::jsonb);
+end $$;

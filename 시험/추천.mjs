@@ -46,16 +46,13 @@ try{
   await send('Page.navigate',{url:base+'?ref=ab12cd34'},S);await until(`document.readyState==='complete'&&typeof afterLogin==='function'`);await z(1200);
   is('추천 링크 코드를 대문자로 기억하고 주소창에서 지움',await ev(`return store.get('refCode',null)==='AB12CD34'&&!location.search.includes('ref')`));
   await fake();await ev(`await afterLogin(U);$('pkFree').click();${W(200)}`);
-  is(OPEN?'무료 시작 화면에 추천 코드 칸 · 미리 채워짐':'이벤트가 끝나면 추천 코드 칸 숨김',await ev(`const l=$('gfRefL');return ${OPEN}?(!l.hidden&&l.getClientRects().length>0&&$('gfRef').value==='AB12CD34'):l.hidden`));
+  // 12-24 가입 줄이기: 추천 코드 칸은 없애고, 링크로 온 코드만 저절로 보내요
+  is('무료 시작 화면에 추천 코드 칸 없음',await ev(`return !$('gfRef')&&!$('gfRefL')`));
   await shot('1-free.png');
-  await ev(`$('gfChurch').value='새빛교회';$('gfAddr').querySelector('[data-find]').click();${W(200)}$('fakePick').click();${W(200)}$('gfAgree').querySelector('[data-all]').click();$('gfRef').value='ab1';CALLS=[];$('gfGo').click();${W(300)}`);
-  if(OPEN)is('추천 코드 모양이 틀리면 막고 서버를 안 부름',await ev(`return $('gfErr').textContent.includes('추천 코드')&&!CALLS.some(c=>c[0]==='create_church')`));
-  await ev(`$('gfRef').value='ab12cd34';CALLS=[];$('gfGo').click();${W(400)}`);
-  is(OPEN?'교회를 만들 때 추천 코드를 같이 보냄':'끝나면 추천 코드 안 보냄',await ev(`const c=CALLS.find(c=>c[0]==='create_church');return !!c&&(${OPEN}?c[1].p_info.ref==='AB12CD34':!('ref' in c[1].p_info))&&c[1].p_info.road==='서울 성동구 한림말5길 33-9'`));
-  await ev(`$('gfRef').value='';CALLS=[];$('gfGo').click();${W(400)}`);
-  is('코드 칸을 비우면 추천 없이 만듦',await ev(`const c=CALLS.find(c=>c[0]==='create_church');return !!c&&!('ref' in c[1].p_info)`));
-  await ev(`REF_ST=null;RST={open:false};showJoin(U);${W(300)}`);
-  is('서버 설정이 꺼짐이면 추천 코드 칸 숨김 · 코드도 안 씀',await ev(`return $('gfRefL').hidden&&refCodeNow()===''`));
+  await ev(`$('gfChurch').value='새빛교회';$('gfAgree').querySelector('[data-all]').click();CALLS=[];$('gfGo').click();${W(400)}`);
+  is(OPEN?'교회를 만들 때 링크의 추천 코드를 저절로 보냄 (주소 없이)':'끝나면 추천 코드 안 보냄',await ev(`const c=CALLS.find(c=>c[0]==='create_church');return !!c&&(${OPEN}?c[1].p_info.ref==='AB12CD34':!('ref' in c[1].p_info))&&!('road' in c[1].p_info)`));
+  await ev(`REF_ST=null;RST={open:false};showJoin(U);${W(300)}CALLS=[];$('gfGo').click();${W(400)}`);
+  is('서버 설정이 꺼짐이면 추천 코드를 안 씀',await ev(`const c=CALLS.find(c=>c[0]==='create_church');return refCodeNow()===''&&!!c&&!('ref' in c[1].p_info)`));
   await ev(`REF_ST=null;RST=null`);
   // 2) 설정: 교회 추천 이벤트
   await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof openSet==='function'`);await z(1200);await fake();
