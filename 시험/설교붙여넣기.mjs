@@ -102,6 +102,23 @@ try{
   is('본문이 이미 있으면 바꿀지 먼저 물음',await ev(`${paste('wEd','설교 제목: 다른 설교\n본문: 시 23:1-3')}await W(300);return JSON.stringify({h:$('wAsk').hidden,t:$('wAskT').textContent,toast:$('toast').textContent,ed:$('wEd').offsetParent!==null})`)
   .then(v=>{const o=JSON.parse(v);if(o.h)console.log('  ',v);return !o.h&&/시편 23/.test(o.t);}));
   is('보통 성경 글(절 번호) 붙여 넣기는 그대로',await ev(`$('wAsk').hidden=true;return sermonInfo('16 하나님이 세상을 이처럼 사랑하사\\n17 하나님이 그 아들을')===null`));
+  // ── 12-23 호감: 참고 구절 칸에 설교문 → 멈춤 없이 · AI로 만들지 물음 · 말씀/광고 탭 AI 단추는 지금 예배에 더해요
+  {const LONG=('여러분, 오늘 우리가 함께 나눌 말씀은 요한복음 4장의 사마리아 여인 이야기입니다. 예수님께서 우물가에 앉으셨을 때 한 여인이 물을 길으러 왔습니다.\n1. 첫째, 예수님은 먼저 찾아오십니다.\n\n').repeat(120);
+   is('2만 자 글 자막 나누기 1초 안 (예전 13초)',await ev(`const t=performance.now();verseResult(${JSON.stringify(LONG)},'',24,'quote');return performance.now()-t<1000`));
+   const A=JSON.parse(await ev(`setPage('word');await W(200);document.querySelector('[data-wadd=q]').click();await W(200);const e=$('wEd');e.focus();const t=performance.now();${paste('wEd',LONG)}const ms=performance.now()-t;await W(200);
+     return JSON.stringify({ms,ask:!$('wAsk').hidden&&/설교문 같아요/.test($('wAskT').textContent),q:$('quoteText').value})`));
+   is('참고 구절 칸에 설교문 → 바로 넣지 않고 ‘AI로 만들까요?’',A.ask&&A.q===''&&A.ms<500);
+   is('‘그냥 자막으로 넣기’ → 참고 구절로 들어감',await ev(`$('wAskN').click();await W(300);return $('quoteText').value.length>1000`));
+   is('‘AI로 만들기’ → 헬퍼에 첨부 · 지금 예배에 더하기',await ev(`document.querySelector('[data-wadd=q]').click();await W(200);const e=$('wEd');e.focus();${paste('wEd',LONG)}await W(200);$('wAskY').click();await W(300);const r=$('contibox').classList.contains('on')&&HP.here==='word'&&HP.items.some(i=>i.kind==='text')&&/지금 예배에 더하기/.test($('hpGo').textContent);closeConti();HP.items=[];return r`));
+   const H=JSON.parse(await ev(`setPage('word');await W(200);const sid=curSess,n0=SESS.length;const w0=wordChunks().length,s0=INFO.filter(o=>o.k==='sermon').length;FAKE={services:[{name:'수요예배',items:[{t:'sermon',title:'새 제목',who:''},{t:'point',title:'먼저 찾아오시는 예수님',body:''},{t:'notice',title:'광고',text:'성탄 예배 안내'}]}]};
+     $('wAi').click();await W(200);$('hpPasteIn').value='설교문';$('hpPasteIn').dispatchEvent(new Event('input'));$('hpPasteOk').click();$('hpGo').click();for(let i=0;i<80&&HP.busy;i++)await W(100);
+     return JSON.stringify({same:curSess===sid,n:SESS.length-n0,s0,sermons:INFO.filter(o=>o.k==='sermon').length,point:INFO.some(o=>o.k==='point'&&/먼저 찾아오시는/.test(o.title)),w:wordChunks().length===w0,go:$('hpGo').textContent.trim()})`));
+   is('말씀 탭 ‘AI로 설교문 넣기’ → 새 예배 없이 지금 예배에 요점 · 있던 설교 제목은 그대로',H.same&&H.n===0&&H.s0>0&&H.sermons===H.s0&&H.point&&H.w&&H.go.startsWith('예배 만들기'));if(!(H.same&&H.point&&H.sermons===H.s0))console.log('  ',JSON.stringify(H));
+   await ev(`closeConti();return 1`);
+   is('순서·광고 탭 ‘광고 글 붙여 넣기’ → 헬퍼 붙여 넣기 상자 · 광고 안내',await ev(`setPage('info');await W(200);$('iAi').click();await W(200);const r=!$('hpPasteBox').hidden&&HP.here==='ad'&&/광고 글/.test($('hpPasteIn').placeholder);closeConti();return r`));
+   is('요일 따라 영어 띠: 수요예배 → WEDNESDAY · 손으로 고친 띠는 그대로',await ev(`const t=$('docTitle');t.value='12월 24일 수요예배';t.dispatchEvent(new Event('change'));const a=newInfo('cover').band,b=LOOK.info.tag2,c=LOOK.info.tag1;
+     const x=newInfo('cover');x.band='우리 교회 띠';INFO.push(x);t.value='12월 28일 주일예배';t.dispatchEvent(new Event('change'));const r=a==='WEDNESDAY WORSHIP SERVICE'&&b===a&&c==='수요예배'&&LOOK.info.tag2==='SUNDAY WORSHIP SERVICE'&&LOOK.info.tag1==='주일예배'&&x.band==='우리 교회 띠';INFO.splice(INFO.indexOf(x),1);return r`));
+   is('기본값: 말씀·표지 프리텐다드 · 광고 내용 30pt · 글꼴만 고른 옛 예배는 옛 굵기 · 테마 광고 18pt→30pt',await ev(`const d=rawLook({});return d.word.font==='Pretendard Variable'&&lookW(d.word)===600&&d.quote.font==='Pretendard Variable'&&KL(d.info,'cover').font==='Pretendard Variable'&&Math.round(KL(d.info,'ad').bSize*9.6)===30&&rawLook({word:{font:'Nanum Myeongjo'}}).word.weight===800&&rawLook({info:{k_ad_bSize:1.9}}).info.k_ad_bSize===3.125&&rawLook({info:{k_ad_bSize:1.9,lv:2}}).info.k_ad_bSize===1.9&&lookDiff(rawLook({})).info.lv===2`));}
   is('스크립트 오류 없음',!errs.length);if(errs.length)console.log(errs.slice(0,3));
 }catch(e){bad++;console.log('멈춤',e.stack);await z(3000);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

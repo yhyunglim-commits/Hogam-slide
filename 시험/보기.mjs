@@ -55,7 +55,7 @@ try{
   is('보기 띠는 화면 아래라 위쪽 탭을 안 가림',await ev(`const r=$('viewBar').getBoundingClientRect(),t=document.querySelector('.tabs, nav, header')?.getBoundingClientRect();return r.top>innerHeight/2`));
   is('보기 중엔 약관 예고 띠를 안 띄움 (아래 보기 띠와 안 겹치게)',await ev(`return $('termsBar').hidden`));
   is('그 교회 예배가 열림',await ev(`return $('docTitle').value==='주일예배(보기)'&&me.role==='viewer'&&!$('gate').classList.contains('on')&&$('adm').hidden`));
-  is('송출 · AI 읽기 · 초대 · 교회 바꾸기 단추가 숨음',await ev(`const h=id=>{const e=$(id);return !e||!e.getClientRects().length};return document.body.classList.contains('viewonly')&&['dlLive','convertBtn','invite','churchBtn'].every(h)&&[...document.querySelectorAll('[data-read]')].every(e=>!e.getClientRects().length)`));
+  is('송출 · AI 읽기 · 초대 · 교회 바꾸기 단추가 숨음',await ev(`const h=id=>{const e=$(id);return !e||!e.getClientRects().length};return document.body.classList.contains('viewonly')&&['dlLive','convertBtn','invite','setChInfo','wAi','iAi'].every(h)&&[...document.querySelectorAll('[data-read]')].every(e=>!e.getClientRects().length)`));
   is('팀원 접속 방에 안 들어가고 남은 AI도 안 물음',await ev(`return !pres&&!CALLS.some(c=>c[0]==='ai_left')`));
   await shot('2-view.png');
   is('송출을 열려고 해도 막힘',await ev(`return liveOpen()===false&&$('toast').textContent.includes('송출할 수 없어요')`));

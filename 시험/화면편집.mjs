@@ -71,7 +71,7 @@ try{
   is('설교: 설교자 크기를 바꿔도 구절 자리는 그대로',await ev(`const g=()=>JSON.stringify(edOf(bigCv).lay.regions.find(r=>r.k==='inote'));const a=g();LOOK.info.k_sermon_tmSize=6;drawSlide();await W(200);const b=g(),w=edOf(bigCv).lay.texts.find(t=>t.kind==='itime').size;delete LOOK.info.k_sermon_tmSize;drawSlide();await W(200);return a===b&&Math.abs(w-bigCv.width*.06)<1`));
   is('설교: 설교자 블록 지정이 그 글자에 먹음',await ev(`const sc=edOf(bigCv).sc,ov=SLIDE_OV[sc.ovKey]||(SLIDE_OV[sc.ovKey]={});ov.runs=JSON.stringify([{k:'itime',t:'목사',n:0,s:{size:1.5,color:'#ff0000'}}]);drawSlide();await W(200);const t=edOf(bigCv).lay.texts.find(t=>t.kind==='itime'),seg=t.rl&&t.rl[0]&&t.rl[0][0];delete ov.runs;drawSlide();await W(200);return !!seg&&seg[0]===4&&seg[1]===6&&seg[2].color==='#ff0000'`));
   is('설교: 이름과 "목사"는 한 항목',await ev(`return edOf(bigCv).lay.regions.filter(r=>r.k==='itime').length===1`));
-  is('설교: 기본값은 설교에만 (Pretendard 아주 굵게 · 8.2) · 표지 크기는 그대로 · 표지 글꼴은 나눔명조(12-03)',await ev(`return lv(LOOK.info,'k_sermon_size','info')===8.2&&lv(LOOK.info,'k_sermon_weight','info')===800&&lv(LOOK.info,'k_cover_size','info')===lv(LOOK.info,'size','info')&&KL(LOOK.info,'cover').font==='Nanum Myeongjo'`));
+  is('설교: 기본값은 설교에만 (Pretendard 아주 굵게 · 8.2) · 표지 크기는 그대로 · 표지 글꼴은 프리텐다드(12-23)',await ev(`return lv(LOOK.info,'k_sermon_size','info')===8.2&&lv(LOOK.info,'k_sermon_weight','info')===800&&lv(LOOK.info,'k_cover_size','info')===lv(LOOK.info,'size','info')&&KL(LOOK.info,'cover').font==='Pretendard Variable'`));
   is('설교: 제목 색은 배경에서 뽑은 연한 색 (정하면 그 색)',await ev(`const t=edOf(bigCv).lay.texts.find(x=>x.kind==='ititle');const a=/^hsl\\(/.test(t.color);LOOK.info.k_sermon_color='#ff0000';drawSlide();await W(200);const b=edOf(bigCv).lay.texts.find(x=>x.kind==='ititle').color==='#ff0000';delete LOOK.info.k_sermon_color;drawSlide();await W(200);return a&&b`));
   is('설교: 항목 이름이 설교에 맞게 (날짜·설교자·성경 구절·날짜 띠)',await ev(`const sc=edOf(bigCv).sc,l=edOf(bigCv).lay;return ['iband','itime','inote','bandr'].map(k=>edName(l.regions.find(r=>r.k===k),sc)).join()==='날짜,설교자,성경 구절,날짜 띠 (도형)'`));
   is('설교: 날짜·구절을 슬라이드에서 고치면 그 칸에 저장',await ev(`const sc=edOf(bigCv).sc;return editTextOf('iband',sc)==='2026.1.25'&&editTextOf('inote',sc)==='창세기 12:1-9'&&editTextOf('itime',sc)==='최기순 목사'&&infoField(sc.item,'iband')==='date'&&infoField(sc.item,'inote')==='ref'`));
@@ -370,12 +370,12 @@ try{
      &&o.el.band==='title,band,time,note,cbox,cbox2'&&o.el.plate==='title,band,time,cbox,cbox2'&&o.el.text==='title,band,time,note,cbox2'
      &&o.btn==='띠 두 줄/이름표/글만'&&o.saved==='plate'&&o.selCap==='ctitle,iband,itime'&&o.selFull==='ititle,iband,inote'&&o.point===true;
    if(!ok)console.log('  ',r);is('찬양 제목 카드: 방송 자막이면 띠 두 줄·이름표·글만 중 고른 모양 · 단추 저장 · 입력칸 고르기 · 설교 요점도 방송 자막 (12-16 호감 4번)',ok);}
-  // 표지 글 기본 글꼴 나눔명조 (2026-12-03 호감 4번): 새 모양·다시 열기는 나눔명조, 예전에 저장한 모양은 그때 글꼴 그대로
+  // 표지 글 기본 글꼴 프리텐다드 (12-23 호감, 전체 교회): 새 모양·다시 열기·예전 기본값(나눔명조)은 프리텐다드, 12-03 전 저장 모양은 그때 글꼴, 새로 고른 나눔명조는 그대로
   {const r=await ev(`if(window.rs)await rs();const f=v=>mkLook(v).info.k_cover_font,cv=document.createElement('canvas');cv.width=960;cv.height=540;
      const sc=allShots().find(s=>s.ik==='cover'),t=(drawScreen(cv,sc,0,{}).texts||[]).find(t=>t.kind==='ititle');
-     return JSON.stringify({새:f({}),다시:f(lookDiff(mkLook({}))),옛차이:f({info:{footer:'x'}}),옛글꼴:f({info:{font:'Gowun Batang'}}),정함:f({info:{font:'Gowun Batang',k_cover_font:'Noto Serif KR'}}),그림:t&&t.family})`);
-   const o=JSON.parse(r),ok=o.새==='Nanum Myeongjo'&&o.다시==='Nanum Myeongjo'&&o.옛차이==='Noto Sans KR'&&o.옛글꼴==='Gowun Batang'&&o.정함==='Noto Serif KR'&&o.그림==='Nanum Myeongjo';if(!ok)console.log('  ',r);
-   is('표지 글꼴: 새 모양·저장 뒤 다시 열기는 나눔명조 · 예전 저장 모양은 그때 글꼴',ok);}
+     return JSON.stringify({새:f({}),다시:f(lookDiff(mkLook({}))),옛차이:f({info:{footer:'x'}}),옛글꼴:f({info:{font:'Gowun Batang'}}),정함:f({info:{font:'Gowun Batang',k_cover_font:'Noto Serif KR'}}),옛나눔:f({info:{k_cover_font:'Nanum Myeongjo'}}),새나눔:f({info:{k_cover_font:'Nanum Myeongjo',lv:2}}),그림:t&&t.family})`);
+   const o=JSON.parse(r),ok=o.새==='Pretendard Variable'&&o.다시==='Pretendard Variable'&&o.옛나눔==='Pretendard Variable'&&o.새나눔==='Nanum Myeongjo'&&o.옛차이==='Noto Sans KR'&&o.옛글꼴==='Gowun Batang'&&o.정함==='Noto Serif KR'&&o.그림==='Pretendard Variable';if(!ok)console.log('  ',r);
+   is('표지 글꼴: 새 모양·다시 열기·예전 기본값은 프리텐다드 · 12-03 전 모양은 그때 글꼴 · 새로 고른 나눔명조는 그대로',ok);}
   // 고른 글자 꾸밈 (2026-12-03 호감 8번): 장마다 같은 제목은 같은 항목 모든 장에 · 장마다 다른 본문은 그 장만
   {const r=await ev(`if(window.rs)await rs();INFO.push({id:'tx9',k:'text',title:'사도신경 APOSTLE CREED',body:'전능하사 천지를 만드신\\n\\n하나님 아버지를 내가 믿사오며'});renderInfoList();renderShots();await W(500);
      const ss=allShots().filter(s=>s.iid==='tx9');if(ss.length<2)return '장 '+ss.length;openSlide(allShots().findIndex(s=>s.ovKey===ss[0].ovKey));await W(500);

@@ -2368,17 +2368,12 @@ body[data-wmode=w] #wordPanel .qstyle{display:none!important}
 .rail .railtitle .pen{flex:none}
 .rail #meBox+.railmail{margin-top:8px}
 .rfrow{display:flex;align-items:center;gap:4px;padding:8px 12px 12px}
-.railch{display:flex;align-items:center;gap:4px;min-width:0}.railch .churchbtn{flex:1 1 auto}.railch .pin{position:static;flex:none;margin-left:auto}
+.railch{display:flex;align-items:center;gap:4px;min-width:0}.railch .railtitle{flex:1 1 auto}.railtitle>.ricon{cursor:pointer}.railch .pin{position:static;flex:none;margin-left:auto}
 .rail #meBox{margin:auto 12px 0!important;position:static;cursor:pointer}
 @media (min-width:1101px){body:not(.railpinned) .rail:not(:hover):not(:focus-within) .rfrow{padding:8px 0 12px;justify-content:center}
   body:not(.railpinned) .rail:not(:hover):not(:focus-within) .railfoot .rfrow .railmail{flex:none}}
 @media (max-width:1100px){.railch .pin{display:none}}
 /* 교회 */
-.churchbtn .ci{flex:none;width:28px;height:28px;display:grid;place-items:center;font-size:18px;color:var(--text2)}
-.churchbtn b{flex:1 1 auto;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.churchbtn .cc{flex:none;color:var(--text3)}.churchbtn{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 6px;border:0;border-radius:10px;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}.churchbtn:hover{background:var(--sunken)}
-@media (min-width:1101px){body:not(.railpinned) .rail:not(:hover):not(:focus-within) .churchbtn>:not(.ci){display:none}
-  body:not(.railpinned) .rail:not(:hover):not(:focus-within) .churchbtn{width:40px;padding:4px 6px;justify-content:center}}
 .chdlg{z-index:99}.chhead{display:flex;align-items:center;justify-content:space-between}.chhead h2{margin:0}
 .cherr{margin:6px 0 10px;font-size:14px;color:#C5321F}.cherr:empty{margin:0 0 10px}
 :root[data-theme=dark] .cherr{color:#FF8A7A}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cherr{color:#FF8A7A}}
@@ -2400,7 +2395,7 @@ body:not(.viewonly) .toast{bottom:max(24px,calc(var(--barsH,0px) + 10px))}
 .pvstatus{bottom:var(--barsH,0px)}
 @media (min-width:1101px){#v-home .pbar{padding-bottom:calc(28px + var(--barsH,0px))}}
 @media (max-width:560px){.viewbar{left:10px;right:10px;transform:none;max-width:none;width:auto;flex-wrap:nowrap;justify-content:space-between;font-size:12.5px;padding:6px 6px 6px 12px}.viewbar>i,.viewbar .vlong{display:none}.viewbar>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.viewonly .toast{bottom:64px}}
-body.viewonly #rgLive,body.viewonly #dlLive,body.viewonly #convertBtn,body.viewonly [data-read],body.viewonly .aimore,body.viewonly .aileft,body.viewonly #railUse,body.viewonly #invite,body.viewonly #churchBtn{display:none!important}
+body.viewonly #rgLive,body.viewonly #dlLive,body.viewonly #convertBtn,body.viewonly [data-read],body.viewonly .aimore,body.viewonly .aileft,body.viewonly #railUse,body.viewonly #invite,body.viewonly #setChInfo,body.viewonly #wAi,body.viewonly #iAi{display:none!important}
 /* 교회 주소 (17단계): 첫 화면 · 새 교회 · 교회 정보 고치기 */
 .addrbox{display:flex;flex-direction:column;min-width:0}.chdlg .addrbox{gap:12px}
 .addrf>span{display:block}.chdlg .addrf>span{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px}
@@ -2679,13 +2674,14 @@ button.stile:hover{border-color:var(--pri)}
   body:not(.railpinned) .rail:not(:hover):not(:focus-within) .railtitle>:not(.ricon),
   body:not(.railpinned) .rail:not(:hover):not(:focus-within) .railnew .newsess span{display:none!important}
   body:not(.railpinned) .rail:not(:hover):not(:focus-within) .railtop{padding:14px 0 10px;display:flex;flex-direction:column;align-items:center} /* 교회·새 예배·연필을 아래 아이콘들과 같은 세로줄 가운데로 (2026-11-28) */
-  body:not(.railpinned) .rail:not(:hover):not(:focus-within) .railch .churchbtn{flex:none}
+  body:not(.railpinned) .rail:not(:hover):not(:focus-within) .railch{align-self:stretch;justify-content:center}
+  body:not(.railpinned) .rail:not(:hover):not(:focus-within) .railch .railtitle{flex:1 1 auto;justify-content:center;gap:0}
   body:not(.railpinned) .rail:not(:hover):not(:focus-within) .railnew .newsess{width:40px;height:40px;padding:0;border-radius:12px}
   body:not(.railpinned) .rail:not(:hover):not(:focus-within) .railnew .newsess.conti{border-color:transparent;box-shadow:none;background:transparent} /* 고른 것처럼 보이지 않게 (점검 C-2) */
   .rail{top:var(--barH)!important;height:calc(100vh - var(--barH))!important;display:flex;flex-direction:column}
   /* 접힌 사이드바 아이콘 밑에 짧은 이름 (점검 C-1) */
-  body:not(.railpinned) .rail:not(:hover):not(:focus-within) :is(#churchBtn,#newSess,#contiOpen,.railtitle>.ricon,.railsec>.ricon)[data-l]{position:relative;margin-bottom:16px!important;overflow:visible}
-  body:not(.railpinned) .rail:not(:hover):not(:focus-within) :is(#churchBtn,#newSess,#contiOpen,.railtitle>.ricon,.railsec>.ricon)[data-l]::after{content:attr(data-l);position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);white-space:nowrap;font:500 12px/1.2 var(--sans);color:var(--text2);pointer-events:none}
+  body:not(.railpinned) .rail:not(:hover):not(:focus-within) :is(#newSess,#contiOpen,.railtitle>.ricon,.railsec>.ricon)[data-l]{position:relative;margin-bottom:16px!important;overflow:visible}
+  body:not(.railpinned) .rail:not(:hover):not(:focus-within) :is(#newSess,#contiOpen,.railtitle>.ricon,.railsec>.ricon)[data-l]::after{content:attr(data-l);position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);white-space:nowrap;font:500 12px/1.2 var(--sans);color:var(--text2);pointer-events:none}
 }
 @media (max-width:860px){.ptabs .saved{display:none}}
 /* 창을 닫아도 '저장됨' 왼쪽에 만드는 중 막대 (12-06 호감) */
@@ -2985,6 +2981,7 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 .hpcard{padding:14px 16px;border-radius:14px;background:var(--glass);margin-top:10px}.hpcard h4{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:6px}.hpcard p{margin:0;font-size:13px;color:var(--text2);line-height:1.55}.hpqr{display:flex;gap:14px;align-items:center}.hpqr .qr{width:96px;height:96px;flex:none;background:#fff;border-radius:8px;padding:5px}.hpqr .qr:empty{display:none}
 .hpbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hpbtns.end{justify-content:flex-end;margin-top:14px}.tag.rd{background:color-mix(in srgb,#34c759 18%,transparent);color:#34c759}.cwk .rd{display:inline-block;margin-right:6px;font-style:normal;font-weight:700;color:#34c759}
 #slidebox.hp{z-index:70}.wkrv{width:auto!important;padding:0 10px;font-size:12px;font-weight:600}
+#wAi,#iAi{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}@container (max-width:480px){#wAi>span{display:none}}#wAi i,#iAi i{font-size:15px}
 @media (max-width:760px){.hprun,.hpdone{grid-template-columns:1fr}.hprows>li{grid-template-columns:12px 80px minmax(0,1fr)}.hprows .ac{grid-column:2/-1;justify-content:flex-start}.hprows canvas,.hprows .nos{width:80px}}
 /* 폰으로 찍어 보내기 (폰 쪽) */.sdbox{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;gap:14px;padding:18px 18px calc(18px + env(safe-area-inset-bottom));background:#000;color:#fff;overflow:auto}.sdbox.on{display:flex}body.sdonly>*:not(#sdbox):not(#toast){display:none!important}
 .sdtop{display:flex;align-items:center;justify-content:space-between;font-size:20px}.sdto{margin:0;font-size:15px;color:#aeaeb2}.sdto.ok{color:#34c759}
@@ -3449,9 +3446,8 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
   <aside class="rail" id="rail">
     <div class="brand"><div class="mk" aria-hidden="true"><img src="brand/logo.svg" alt=""></div><div><b class="brandtx">호감슬라이드</b></div></div>
     <div class="railtop" id="railTop">
-      <div class="railch"><button type="button" class="churchbtn" id="churchBtn" data-l="교회" hidden><span class="ci" aria-hidden="true"><i class="ph ph-church"></i></span><b></b><i class="ph ph-caret-right cc" aria-hidden="true"></i></button><button class="pin" id="railPin" type="button" aria-pressed="false" aria-label="옆 메뉴 늘 펼쳐 두기" title="늘 펼쳐 두기"><i class="ph ph-push-pin" aria-hidden="true"></i></button></div>
+      <div class="railch"><div class="railtitle"><span class="ricon" aria-hidden="true" data-l="예배 이름"><i class="ph ph-pencil-simple" aria-hidden="true"></i></span><input class="title" id="docTitle" aria-label="예배 이름"><button class="pen" id="titlePen" type="button" aria-label="예배 이름 고치기" title="예배 이름 고치기"><i class="ph ph-pencil-simple" aria-hidden="true"></i></button></div><button class="pin" id="railPin" type="button" aria-pressed="false" aria-label="옆 메뉴 늘 펼쳐 두기" title="늘 펼쳐 두기"><i class="ph ph-push-pin" aria-hidden="true"></i></button></div>
       <div class="railnew" id="railNew"></div>
-      <div class="railtitle" hidden><span class="ricon" aria-hidden="true"><i class="ph ph-pencil-simple" aria-hidden="true"></i></span><input class="title" id="docTitle" aria-label="예배 이름"><button class="pen" id="titlePen" type="button" aria-label="예배 이름 고치기" title="예배 이름 고치기"><i class="ph ph-pencil-simple" aria-hidden="true"></i></button></div>
     </div>
     <div class="railsec" data-sec="hist"><span class="ricon" aria-hidden="true" data-l="예배 보관함"><i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i></span><h4><button class="rfold" type="button" aria-expanded="true"><i class="ph ph-caret-down" aria-hidden="true"></i>예배 보관함</button> <span class="row" style="gap:6px"><span id="svCount"></span><button type="button" class="libopen" id="svOpen">전체 보기</button></span></h4><ul class="rlist" id="histList"></ul></div>
     <div class="szr szh" id="railSz" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="예배 보관함과 찬양 보관함 높이 조절" title="끌어서 높이 조절 · 두 번 누르면 원래대로"></div>
@@ -3553,7 +3549,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <div class="page tri" id="pgWord">
       <section class="panel" id="wordPanel">
       <div class="ph2"><span class="pico c2 wpico" aria-hidden="true"><i class="ph-fill ph-book-open-text" aria-hidden="true"></i></span><h2 id="wPanT">설교 본문</h2><span class="meta" id="wordCount"></span>
-        <span class="acts tools rbtools"><button type="button" class="tbtn wkrv" id="wKrv" hidden title="저작권이 끝난 개역한글판(대한성서공회) 본문을 넣어요"><span>개역한글<span class="krvv"> 넣기</span></span></button><a class="tlink" id="wGp" data-tip="갓피아성경" href="https://www.godpia.com/read/reading.asp?ver=saenew" target="_blank" rel="noopener" aria-label="갓피아성경 열기"><img src="brand/godpia.png" width="16" height="16" alt=""><span>갓피아성경</span></a><button class="tbtn" id="wordCopy" data-tip="복사" aria-label="말씀 자막 복사"><i class="ph ph-copy" aria-hidden="true"></i></button><button class="tbtn danger" id="wordClear" data-tip="비우기" aria-label="비우기"><i class="ph ph-trash" aria-hidden="true"></i></button></span></div>
+        <span class="acts tools rbtools"><button type="button" class="tbtn wkrv" id="wAi" aria-label="AI로 설교문 넣기" title="설교문을 붙여 넣으면 AI가 설교 제목·요점·참고 구절 화면을 지금 예배에 더해요"><i class="ph ph-magic-wand" aria-hidden="true"></i><span>AI로 설교문 넣기</span></button><button type="button" class="tbtn wkrv" id="wKrv" hidden title="저작권이 끝난 개역한글판(대한성서공회) 본문을 넣어요"><span>개역한글<span class="krvv"> 넣기</span></span></button><a class="tlink" id="wGp" data-tip="갓피아성경" href="https://www.godpia.com/read/reading.asp?ver=saenew" target="_blank" rel="noopener" aria-label="갓피아성경 열기"><img src="brand/godpia.png" width="16" height="16" alt=""><span>갓피아성경</span></a><button class="tbtn" id="wordCopy" data-tip="복사" aria-label="말씀 자막 복사"><i class="ph ph-copy" aria-hidden="true"></i></button><button class="tbtn danger" id="wordClear" data-tip="비우기" aria-label="비우기"><i class="ph ph-trash" aria-hidden="true"></i></button></span></div>
       <div class="foldbody" id="wordBody">
       <div class="songcopy" id="wTabs" role="group" aria-label="본문과 참고 구절"></div>
       <div class="wname">
@@ -3598,7 +3594,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 
     <div class="page tri" id="pgInfo">
       <section class="panel" id="colInfo">
-        <div class="ph2"><span class="pico c2" aria-hidden="true"><i class="ph-fill ph-list-checks" aria-hidden="true"></i></span><h2>순서·광고</h2><span class="meta" id="infoMeta"></span></div>
+        <div class="ph2"><span class="pico c2" aria-hidden="true"><i class="ph-fill ph-list-checks" aria-hidden="true"></i></span><h2>순서·광고</h2><span class="meta" id="infoMeta"></span><span class="acts tools rbtools"><button type="button" class="tbtn wkrv" id="iAi" title="주보 광고 글을 통째로 붙여 넣으면 AI가 광고 화면으로 나눠 지금 예배에 더해요"><i class="ph ph-magic-wand" aria-hidden="true"></i><span>광고 글 붙여 넣기</span></button></span></div>
         <div class="pb">
           <button type="button" class="btn sm iatog" id="iaTog" aria-expanded="false" aria-controls="infoAdd"><i class="ph ph-plus" aria-hidden="true"></i>화면 넣기</button>
           <div class="iadd" id="infoAdd">
@@ -4012,6 +4008,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
     <div class="sgrid">
       <div class="stile wide"><span class="sic"><i class="ph ph-sun" aria-hidden="true"></i></span><b>화면 밝기</b><div class="seg2 settheme" role="radiogroup" aria-label="화면 밝기"><button type="button" role="radio" data-th="auto">자동</button><button type="button" role="radio" data-th="light">밝게</button><button type="button" role="radio" data-th="dark">어둡게</button></div></div>
       <h3 class="ssec">우리 교회 · <span id="setChurch"></span></h3>
+      <button type="button" class="stile" id="setChInfo" hidden><span class="sic"><i class="ph ph-church" aria-hidden="true"></i></span><b>교회 정보</b><span>주소·연락처 · 신청 내역 · 교회 바꾸기</span></button>
       <button type="button" class="stile" id="invite"><span class="sic"><i class="ph ph-user-plus" aria-hidden="true"></i></span><b>팀원 초대</b><span>7일 동안 쓰는 링크를 보내요</span></button>
       <button type="button" class="stile" id="setUse"><span class="sic"><i class="ph ph-chart-bar" aria-hidden="true"></i></span><b>사용량</b><span>AI 횟수 · 팀원 수 · 용량</span></button>
       <button type="button" class="stile" id="openRef" hidden><span class="sic"><i class="ph ph-gift" aria-hidden="true"></i></span><b>교회 추천 이벤트</b><span id="refTileS">12월 31일까지 · 한 곳에 AI 10번</span></button>
@@ -4452,13 +4449,16 @@ function breakCost(a,b){let c=0;if(/[,.!?]$/.test(a))c-=8;else if(GOOD_END.test(
 function splitLine(text,max){
   const words=text.trim().split(/\s+/).filter(Boolean),total=width(text),n=words.length;
   if(total<=max||n<2)return[text.trim()];
-  const W=(i,j)=>width(words.slice(i,j).join(' '));let best=null;const kMin=Math.max(2,Math.ceil(total/max));
+  // 설교문처럼 아주 긴 글은 문장 끝에서 먼저 끊어서 나눠요 (한 번에 고르면 몇십 초 멈춰요 · 12-23)
+  if(total>max*10){const parts=[];let cur=[],cw=0;for(const w of words){cur.push(w);cw+=width(w);if(cw>=max*5&&/[.?!…"”’]$/.test(w)||cw>=max*8){parts.push(cur.join(' '));cur=[];cw=0;}}if(cur.length)parts.push(cur.join(' '));if(parts.length>1)return parts.flatMap(p=>splitLine(p,max));}
+  const pre=[0];for(const w of words)pre.push(pre[pre.length-1]+width(w));const W=(i,j)=>Math.round((pre[j]-pre[i])*100)/100; // width는 띄어쓰기를 안 세니 단어 너비의 합과 같아요
+  let best=null;const kMin=Math.max(2,Math.ceil(total/max));
   for(let k=kMin;k<=Math.min(n,kMin+1);k++){
     const tg=total/k,INF=1e9,dp=[...Array(k+1)].map(()=>Array(n+1).fill(INF)),fr=[...Array(k+1)].map(()=>Array(n+1).fill(-1));dp[0][0]=0;
-    for(let l=1;l<=k;l++)for(let i=1;i<=n;i++)for(let j=l-1;j<i;j++){
-      if(dp[l-1][j]>=INF)continue;const w=W(j,i);if(w>max&&i-j>1)continue;if(i===n&&l<k)continue;
+    for(let l=1;l<=k;l++)for(let i=1;i<=n;i++){let j0=i-1;while(j0>l-1&&W(j0-1,i)<=max)j0--;for(let j=j0;j<i;j++){
+      if(dp[l-1][j]>=INF)continue;const w=W(j,i);if(i===n&&l<k)continue;
       const c=dp[l-1][j]+(w-tg)**2*.9+(w>max?40:0)+(i<n?breakCost(words[i-1],words[i]):0);
-      if(c<dp[l][i]){dp[l][i]=c;fr[l][i]=j;}}
+      if(c<dp[l][i]){dp[l][i]=c;fr[l][i]=j;}}}
     if(dp[k][n]>=INF)continue;const cost=dp[k][n]+(k-kMin)*8;
     if(!best||cost<best.cost){const ls=[];let i=n;for(let l=k;l>0;l--){const j=fr[l][i];ls.unshift(words.slice(j,i).join(' '));i=j;}best={cost,lines:ls};}
   }
@@ -5607,7 +5607,7 @@ function textOv(t){for(const l of String(t||'').split('\n'))if(l.startsWith(IMAR
     return{v:newFontsAll(v),a};}catch(e){}return null;}
 // 이 예배의 모양·곡 색 ('〔순서〕' 한 줄, 옛 화면은 모르고 지나가요). m: 교회 기본 배경 사진을 씀(예전 예배에서 옮겨 온 것)
 // 기본값(LOOK_DEF)과 다른 것만 적어요. info 아래 문구·quote 칸은 늘 적어야 mkLook이 똑같이 되살려요 (footer·quote←word 규칙)
-const lookDiff=L=>{const o={};for(const g of['song','word','quote','info']){const d={};for(const p in L[g])if(JSON.stringify(L[g][p])!==JSON.stringify(LOOK_DEF[g][p]))d[p]=L[g][p];o[g]=d;}o.info.footer=L.info.footer;for(const k in LOOK_NEW)o.info[k]=L.info[k];return o;};
+const lookDiff=L=>{const o={};for(const g of['song','word','quote','info']){const d={};for(const p in L[g])if(JSON.stringify(L[g][p])!==JSON.stringify(LOOK_DEF[g][p]))d[p]=L[g][p];o[g]=d;}o.info.footer=L.info.footer;for(const k in LOOK_NEW)o.info[k]=L.info[k];o.info.lv=2;return o;};
 const lookLine=()=>SL.own?[IMARK+JSON.stringify({k:'look',v:lookDiff(LOOK),c:songColors,...(SL.m?{m:1}:{})})]:[];
 function textLook(t){for(const l of String(t||'').split('\n'))if(l.startsWith(IMARK+'{"k":"look"'))try{const o=JSON.parse(l.slice(IMARK.length));if(o.v&&typeof o.v==='object')return{v:o.v,c:o.c&&typeof o.c==='object'?o.c:{},m:!!o.m};}catch(e){}return null;}
 // 새 예배의 아래 문구: 가장 최근 예배 것을 글·모양·자리·켜고 끔까지 그대로 (2026-12-01 호감). 지난 예배가 없으면 교회 모양의 글만
@@ -6087,11 +6087,11 @@ const fontW=f=>(FONTS.find(x=>x.f===f)||FONTS[0]).w;
 const lookW=L=>+L.weight||fontW(L.font);
 const LOOK_DEF={
   song:{font:'Noto Sans KR',bgDim:15,logoPos:'off',logoSize:6,size:5,spacing:-6,lineH:1.22,posY:61,title:true,titleSize:1.6,titleGap:7,footer:'',footerOn:true,color:'#ffffff',shadowOn:true,shadowAmt:18,strokeOn:false,strokeColor:'#000000',strokeW:4},
-  word:{font:'Nanum Myeongjo',refSpacing:-5,bgDim:25,logoPos:'off',logoSize:6,size:3,spacing:-5,lineH:1.42,maxLines:4,linesAuto:true,box:88,verseGap:false,oneVerse:false,head:'성경봉독',sub:'BIBLE READING',footer:'',footerOn:true,quoteStyle:'body',capMain:'#C25E1D',capLight:'#E8DECB',capRight:'',capHex:'#0E6874',capAlpha:84,capSize:2.5,capBottom:3,capLineH:1.6,capColor:'#ffffff',color:'#1d1d1d',shadowOn:false,shadowAmt:18,strokeOn:false,strokeColor:'#ffffff',strokeW:4}
+  word:{font:'Pretendard Variable',weight:600,refSpacing:-5,bgDim:25,logoPos:'off',logoSize:6,size:3,spacing:-5,lineH:1.42,maxLines:4,linesAuto:true,box:88,verseGap:false,oneVerse:false,head:'성경봉독',sub:'BIBLE READING',footer:'',footerOn:true,quoteStyle:'body',capMain:'#C25E1D',capLight:'#E8DECB',capRight:'',capHex:'#0E6874',capAlpha:84,capSize:2.5,capBottom:3,capLineH:1.6,capColor:'#ffffff',color:'#1d1d1d',shadowOn:false,shadowAmt:18,strokeOn:false,strokeColor:'#ffffff',strokeW:4}
 };
 LOOK_DEF.quote={...LOOK_DEF.word};
 // 순서·광고 화면 (표지·안내·광고·고백문)
-LOOK_DEF.info={k_cover_font:'Nanum Myeongjo',k_notice_nStack:true,k_sermon_sLay:'b',k_ad_tOut:true,font:'Noto Sans KR',weight:800,font2:'Gowun Batang',size:8.5,nSize:3.6,bSize:2.5,spacing:-4,lineH:1.6,maxLines:6,align:'center',color:'#ffffff',boxText:'#1d1d1d',box:90,bandColor:'#22455F',band2Color:'#4D7D86',tag1:'주일예배',tag2:'SUNDAY WORSHIP SERVICE',style:'full',capMain:'#C25E1D',capLight:'#E8DECB',cSize:1.7,capLines:4,noteSp:0,noteLh:1.9,bgDim:15,logoPos:'off',logoSize:6,footer:'',footerOn:true,shadowOn:true,shadowAmt:18,strokeOn:false,strokeColor:'#000000',strokeW:4};
+LOOK_DEF.info={k_cover_font:'Pretendard Variable',k_notice_nStack:true,k_sermon_sLay:'b',k_ad_tOut:true,k_ad_bSize:3.125,font:'Noto Sans KR',weight:800,font2:'Gowun Batang',size:8.5,nSize:3.6,bSize:2.5,spacing:-4,lineH:1.6,maxLines:6,align:'center',color:'#ffffff',boxText:'#1d1d1d',box:90,bandColor:'#22455F',band2Color:'#4D7D86',tag1:'주일예배',tag2:'SUNDAY WORSHIP SERVICE',style:'full',capMain:'#C25E1D',capLight:'#E8DECB',cSize:1.7,capLines:4,noteSp:0,noteLh:1.9,bgDim:15,logoPos:'off',logoSize:6,footer:'',footerOn:true,shadowOn:true,shadowAmt:18,strokeOn:false,strokeColor:'#000000',strokeW:4};
 // 인용 화면은 말씀 화면과 따로 설정 (예전 저장값엔 없으니 말씀 화면 값으로 시작)
 // 예전엔 안 정한 글자가 옆 글자 값을 빌려 써서 같이 바뀌었어요 → 지금 보이는 값으로 굳혀 글자마다 따로 둬요
 const LINK_W={rFont:L=>L.font,rWeight:L=>lookW(L)},LINK_Q={...LINK_W,crSize:L=>+((L.capSize||2.5)*.8).toFixed(4),cgSize:L=>+((L.capSize||2.5)*.8).toFixed(4)};
@@ -6115,7 +6115,9 @@ function footSync(){const o=LOOK,prev=FSNAP.get(o);if(prev==null){footOne(o);ret
 const mkLook=v=>footOne(freeLook(rawLook(v)));
 // 새 기본값(표지 글꼴 나눔명조·안내 쌓기, 2026-12-03 호감 4·11번): 예전에 저장한 모양(info는 있는데 그 칸이 없음)은 그때 모습 그대로. 그래서 lookDiff는 LOOK_NEW 칸을 늘 적어요
 const LOOK_NEW={k_cover_font:i=>i.font||'Noto Sans KR',k_notice_nStack:()=>false,k_sermon_sLay:()=>'',k_ad_tOut:()=>false}; // 새로 바꾼 기본값: 예전 저장 모양에 없으면 그때 모습으로
-function rawLook(v){v=newFontsAll(v)||{};const I={};if(v.info)for(const k in LOOK_NEW)if(unset(v.info[k]))I[k]=LOOK_NEW[k](v.info);return{song:{...LOOK_DEF.song,...(v.song||{})},word:{...LOOK_DEF.word,...(v.word||{})},quote:{...LOOK_DEF.quote,...(v.quote||v.word||{})},info:{...LOOK_DEF.info,footer:(v.song&&v.song.footer)||LOOK_DEF.song.footer,...(v.info||{}),...I}};}
+// 12-23 호감: 말씀 기본 글꼴 프리텐다드 600 · 광고 내용 30pt(3.125). 글꼴만 따로 고른 예배는 예전 굵기 그대로, 테마 광고의 예전 18pt(1.9)는 30pt로
+const keepW=g=>g&&g.font&&unset(g.weight)?{weight:fontW(g.font)}:{};
+function rawLook(v){v=newFontsAll(v)||{};const I={};if(v.info)for(const k in LOOK_NEW)if(unset(v.info[k]))I[k]=LOOK_NEW[k](v.info);if(v.info&&unset(v.info.lv)){if(v.info.k_ad_bSize===1.9)I.k_ad_bSize=3.125;if(v.info.k_cover_font==='Nanum Myeongjo')I.k_cover_font='Pretendard Variable';}return{song:{...LOOK_DEF.song,...(v.song||{})},word:{...LOOK_DEF.word,...keepW(v.word),...(v.word||{})},quote:{...LOOK_DEF.quote,...keepW(v.quote||v.word),...(v.quote||v.word||{})},info:{...LOOK_DEF.info,footer:(v.song&&v.song.footer)||LOOK_DEF.song.footer,...(v.info||{}),...I}};}
 // 배경 사진·로고 (이 브라우저에 저장)
 // 예배마다 모양 따로 (2026-11-30 호감): 교회 설정(CH_*)은 예전 예배를 열 때만 써요. 새 예배는 처음 기본 모양 · 곡 색 순서대로 · 교회 기본 배경 사진 없이 시작해요
 const CH_MEDIA=store.get('media',{song:null,word:null,logo:null});let MNO=false; // MNO: 이 예배는 교회 기본 배경 사진을 안 써요 (로고는 교회 것 그대로)
@@ -6977,7 +6979,7 @@ function thLook(base,t,o){const L=JSON.parse(JSON.stringify(base)),B=t.bold;
     k_ad_lay:o.ad,k_text_lay:o.text};
   for(const k in KS){const m=k.match(/^k_([a-z]+)_/);if(m&&has(m[1]))SP[k]=KS[k];}
   Object.assign(I,SP,{thm:t.id,thOpt:JSON.stringify(o),thMap:JSON.stringify(M)});
-  const AD={k_ad_ibW:47,k_ad_hdSize:4.4,k_ad_weight:B?900:800,k_ad_bSize:1.9,k_ad_lineH:1.65,k_ad_boxText:t.sub,k_ad_boxTitle:t.ink,k_ad_weight2:500,k_ad_bnColor:t.acc,k_ad_bnFont:t.f1,k_ad_bnWeight:700,k_ad_bnSize:1.3,k_ad_bnSpacing:38};
+  const AD={k_ad_ibW:47,k_ad_hdSize:4.4,k_ad_weight:B?900:800,k_ad_bSize:3.125,k_ad_lineH:1.65,k_ad_boxText:t.sub,k_ad_boxTitle:t.ink,k_ad_weight2:500,k_ad_bnColor:t.acc,k_ad_bnFont:t.f1,k_ad_bnWeight:700,k_ad_bnSize:1.3,k_ad_bnSpacing:38};
   const TX={k_text_ibW:82,k_text_bSize:2.25,k_text_lineH:1.75,k_text_boxText:t.ink,k_text_font2:t.fb,k_text_weight2:500,k_text_hdSize:1.9,k_text_weight:800,k_text_spacing:31,k_text_tmColor:t.acc,k_text_tmFont:t.f1,k_text_tmWeight:700,k_text_tmSize:1.6,k_text_tagr_c:t.band};
   if(has('ad')){if(o.ad==='photo')Object.assign(I,AD);else for(const k in AD)delete I[k];}
   if(has('text')){if(o.text==='tab')Object.assign(I,TX);else for(const k in TX)delete I[k];}
@@ -6987,7 +6989,7 @@ function layWord(g,v,L=LOOK[g]){const t=thOf(g),W={box:{size:3,lineH:1.42,bxW:71
   Object.assign(L,W,{wLay:v});const ink=t?t.ink:'#ffffff';L.color=v==='box'?(t?inkOn(t.panelA>50?t.panel:t.bg):'#1d1d1d'):ink;L.rColor=v==='band'?(t?t.bandInk:'#ffffff'):v==='bi'?ink:(t?t.acc:'#ffffff');
   if(v==='band'){L.hColor=t?t.bandInk:'#ffffff';if(!L.wBand)L.wBand=t?t.band:'#2C5A86';}if(v==='bi'&&!L.enColor)L.enColor=t?t.acc:'#9FD3FF';for(const k of Object.keys(L))if(/^o[xy]_/.test(k))delete L[k];}
 function layInfo(ik,v,I=LOOK.info){const t=thOf(ik),p='k_'+ik+'_';
-  const AD={ibW:47,hdSize:4.4,bSize:1.9,lineH:1.65,boxText:t?t.sub:'#E8E8E8',boxTitle:t?t.ink:'#ffffff',bnColor:t?t.acc:'#9FD3FF',bnWeight:700,bnSize:1.3,bnSpacing:38},TX={ibW:82,bSize:2.25,lineH:1.75,boxText:t?t.ink:'#ffffff',hdSize:1.9,weight:800,spacing:31,tmColor:t?t.acc:'#9FD3FF',tmWeight:700,tmSize:1.6},X=ik==='ad'?AD:TX,on=v!=='box';
+  const AD={ibW:47,hdSize:4.4,bSize:3.125,lineH:1.65,boxText:t?t.sub:'#E8E8E8',boxTitle:t?t.ink:'#ffffff',bnColor:t?t.acc:'#9FD3FF',bnWeight:700,bnSize:1.3,bnSpacing:38},TX={ibW:82,bSize:2.25,lineH:1.75,boxText:t?t.ink:'#ffffff',hdSize:1.9,weight:800,spacing:31,tmColor:t?t.acc:'#9FD3FF',tmWeight:700,tmSize:1.6},X=ik==='ad'?AD:TX,on=v!=='box';
   I[p+'lay']=v;for(const k in X){if(on)I[p+k]=X[k];else delete I[p+k];}if(!on){I[p+'boxText']=t?t.ink:'#1d1d1d';I[p+'boxTitle']=t?t.ink:'#1d1d1d';}}
 const fontsOf=t=>[...new Set([t.f1,t.f2,t.fb])];
 function thFonts(t,then){Promise.all(fontsOf(t).flatMap(f=>[400,500,600,700,800,900].map(w=>document.fonts.load(`${w} 40px "${f}"`,'가나다라 주 하나님 감사 POINT 0123').catch(()=>{})))).then(then);}
@@ -7650,8 +7652,8 @@ function wSrcUI(){const x=wCur(),raw=wRawOf(x),open=!$('wSrc').hidden;
   $('wUndo').disabled=!wHist.length;}
 $('wSrcBtn').onclick=()=>{$('wSrc').hidden=!$('wSrc').hidden;wRawDraft=null;wSrcUI();};
 $('wRaw').addEventListener('input',()=>{wRawDraft=$('wRaw').value;});
-function wAsk(msg,fn){$('wAskT').textContent=msg;wAskFn=fn;$('wAsk').hidden=false;$('wAsk').scrollIntoView({block:'nearest'});}
-$('wAskY').onclick=()=>{$('wAsk').hidden=true;const f=wAskFn;wAskFn=null;f&&f();};$('wAskN').onclick=()=>{$('wAsk').hidden=true;wAskFn=null;renderWCharCtl();};
+function wAsk(msg,fn,yes,no,noFn){$('wAskT').textContent=msg;wAskFn=fn;wAskNo=noFn||null;$('wAskY').textContent=yes||'다시 정리';$('wAskN').textContent=no||'그대로 두기';$('wAsk').hidden=false;$('wAsk').scrollIntoView({block:'nearest'});}
+let wAskNo=null;$('wAskY').onclick=()=>{$('wAsk').hidden=true;const f=wAskFn;wAskFn=wAskNo=null;f&&f();};$('wAskN').onclick=()=>{$('wAsk').hidden=true;const f=wAskNo;wAskFn=wAskNo=null;f?f():renderWCharCtl();};
 // 원문을 자막으로
 function wTidyRaw(raw){const x=wCur(),k=wTab.k,key=x?x.c.split('\n')[0].trim():'';let title=($('wRef').value.trim()||(x?wParts(x.c).h:wPend[k].title)).trim();
   const make=()=>verseResult(raw,title,maxFor(x?key:title)||BSET.max,wEdOf(k)).text;let r=make();if(!r)return false;
@@ -7667,9 +7669,13 @@ $('wTidy').onclick=()=>{const raw=$('wRaw').value,x=wCur();if(!raw.trim()){toast
 function pasteVerse(e,ta,max,ed){const raw=(e.clipboardData&&e.clipboardData.getData('text'))||'';if(!cleanVerses(raw).some(v=>v.n!=null))return false;let r=verseResult(raw,'',max,ed).text;if(!r)return false;e.preventDefault();
   const a=ta.value.slice(0,ta.selectionStart),b=ta.value.slice(ta.selectionEnd);if(a&&!a.endsWith('\n'))r='\n'+r;if(b&&!b.startsWith('\n'))r+='\n';document.execCommand('insertText',false,r);return true;}
 // 말씀 탭 어디든 설교 정보 한 묶음을 붙여 넣으면: 본문(개역한글) · 설교 제목 화면 · 결단 찬송까지 한 번에 (12-23 호감)
-$('pgWord').addEventListener('paste',e=>{const t=(e.clipboardData&&e.clipboardData.getData('text'))||'',S=sermonInfo(t);if(!S||VIEW)return;e.preventDefault();e.stopImmediatePropagation();wPasteSermon(S);},{capture:true});
+$('pgWord').addEventListener('paste',e=>{const t=(e.clipboardData&&e.clipboardData.getData('text'))||'';if(VIEW)return;
+  if(isSermonText(t)){e.preventDefault();e.stopImmediatePropagation();const tg=e.target,k=wTab.k,i=wTab.i;
+    wAsk('설교문 같아요. AI로 설교 제목·요점·참고 구절 화면을 만들까요?',()=>hpHere('word',t),'AI로 만들기','그냥 자막으로 넣기',()=>{
+      if(tg===$('wEd')){wTab={k,i};if(!tg.value.trim()){wTidyRaw(t);return;}}if(tg&&'value' in tg){tg.focus();document.execCommand('insertText',false,t);}});return;}
+  const S=sermonInfo(t);if(!S)return;e.preventDefault();e.stopImmediatePropagation();wPasteSermon(S);},{capture:true});
 function wPasteSermon(S){const rest=contiMk(S.items.filter(o=>o.t!=='word')),parts=[];
-  if([sundayName(),''].includes($('docTitle').value.trim())&&/^(월|화|수|목|금|토)요/.test(S.name)){$('docTitle').value=svcDay(S.name);fitTitle();}
+  if([sundayName(),''].includes($('docTitle').value.trim())&&/^(월|화|수|목|금|토)요/.test(S.name)){$('docTitle').value=svcDay(S.name);fitTitle();syncDay();}
   let miss=[];if(rest.length){miss=contiPut(rest).miss;saveSession();}
   if(rest.some(o=>o.t==='sermon'))parts.push('설교 제목');const ns=rest.filter(o=>o.t==='song').length;
   const fin=krv=>{saveSession();if(krv)parts.unshift('본문');
@@ -7680,6 +7686,8 @@ function wPasteSermon(S){const rest=contiMk(S.items.filter(o=>o.t!=='word')),par
     const r=S.ref,bk=$('bBook');bk.value=r.book;bk.onchange();if(r.ch){$('bChap').value=String(r.ch);$('bChap').onchange();}if(r.v1){$('bV1').value=String(r.v1);$('bV1').onchange();}if(r.v2&&+r.v2>+r.v1){$('bV2').value=String(r.v2);$('bV2').onchange();}
     $('wRef').value=refOf(r);wGpUI();fin(!!raw&&!!wTidyRaw(raw));};
   if(chunksOf('w').some(c=>wParts(c).ls.some(l=>l.trim())))wAsk(`지금 설교 본문을 ${refOf(S.ref)} (개역한글)로 바꿀까요?`,go);else go();}
+// 절 번호 없는 긴 글(설교문)을 붙여 넣으면 AI로 화면을 만들지 먼저 물어요 (12-23 호감: 참고 구절 칸에 설교문을 넣고 멈춘 줄 앎)
+const isSermonText=t=>{const ls=String(t||'').split('\n').map(l=>l.trim()).filter(Boolean);return t.length>1500&&ls.filter(l=>/^\d{1,3}\s*[가-힣"“‘(]/.test(l)).length<ls.length*.3;};
 $('wEd').addEventListener('paste',e=>{const ta=$('wEd'),raw=(e.clipboardData&&e.clipboardData.getData('text'))||'';
   if(!ta.value.trim()||!(ta.value.slice(0,ta.selectionStart)+ta.value.slice(ta.selectionEnd)).trim()&&cleanVerses(raw).some(v=>v.n!=null)){if(raw.trim()&&wTidyRaw(raw)){e.preventDefault();ta.focus();ta.setSelectionRange(0,0);}return;}
   const h=curWHead();pasteVerse(e,ta,h?maxFor(h):BSET.max,wEdOf(wTab.k));});
@@ -7820,7 +7828,7 @@ async function mediaDrop(mid,np,keepIn=''){if(!MID.test(mid)||keepIn.includes(mi
   for(let p=0;p<(np||1);p++){delete MIMG[mid+'.'+p];mediaKv('readwrite',s=>s.delete('p:'+mid+'.'+p)).catch(()=>{});if(sb&&me)sb.from('team_settings').delete().eq('key','media.slide.'+mid+'.'+p).then(()=>{});}
   mediaKv('readwrite',s=>s.delete('v:'+mid)).catch(()=>{});}
 function newInfo(k){const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  if(k==='cover')return{id,k,title:'주일예배',band:'SUNDAY WORSHIP SERVICE',time:'',note:''};
+  if(k==='cover')return{id,k,title:'주일예배',band:dayBand(),time:'',note:''};
   if(k==='sermon')return{id,k,title:'',sub:'',ref:'',who:''};
   if(k==='notice')return{id,k,body:INFO_PRESET[0][1],note:''};
   if(k==='ad')return{id,k,title:'교회 소식',body:'',fbOn:1};
@@ -8370,11 +8378,11 @@ var startMode=false;
 // '오늘 하루 안 보기': 이 기기에서 밤 12시까지 새로고침해도 저절로 안 떠요 (새 예배 자막 만들기를 누르면 떠요)
 const startOff=()=>store.get('startOff','')===new Date().toLocaleDateString('sv');
 $('contiOff').onchange=e=>store.set('startOff',e.target.checked?new Date().toLocaleDateString('sv'):'');
-function openStart(){openConti();$('hpTry').hidden=Object.keys(LIB).length>0;$('hpNoB').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&hasWork(x));startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start','hpon');$('contiTitle').textContent='예배 준비 AI 헬퍼';$('hpDrop').hidden=false;hpStage(HP.busy?'run':'home');$('hpSample').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&inHist(x));renderHpLast();if(!HP.busy)hpGreet();hpTray();if(HP.busy)hpRunUI();hpMiniUI();
+function openStart(){HP.here=false;hpHereUI();openConti();$('hpTry').hidden=Object.keys(LIB).length>0;$('hpNoB').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&hasWork(x));startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start','hpon');$('contiTitle').textContent='예배 준비 AI 헬퍼';$('hpDrop').hidden=false;hpStage(HP.busy?'run':'home');$('hpSample').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&inHist(x));renderHpLast();if(!HP.busy)hpGreet();hpTray();if(HP.busy)hpRunUI();hpMiniUI();
   $('contiStartTop').hidden=$('contiHist').hidden=$('contiBlank').hidden=$('contiOffL').hidden=false;$('contiOff').checked=startOff();$('contiNewL').hidden=true;$('contiSvcTitle').value=sundayName();$('contiHistQ').value='';renderStartHist();}
 $('contiHistQ').oninput=renderStartHist;
 // 새 예배로 시작: 지금 예배가 비어 있으면 그걸 쓰고, 아니면 새로 만들어요
-function startNew(){if(combinedText().trim()||songs.length)newSessClick();$('docTitle').value=$('contiSvcTitle').value.trim()||sundayName();fitTitle();saveSession();}
+function startNew(){if(combinedText().trim()||songs.length)newSessClick();$('docTitle').value=$('contiSvcTitle').value.trim()||sundayName();fitTitle();syncDay();saveSession();}
 // 저절로 만들어진 빈 예배는 기록에 안 보여요 (이름을 바꿨으면 보여요)
 const inHist=c=>hasWork(c)||c.name!==sundayName();
 // 빈 예배는 지워도 휴지통 목록에 안 보여요
@@ -8494,7 +8502,7 @@ function applyConti(){const pick=CONTI.filter(o=>o.on);if(!pick.length){toast('�
   if(CSVC.length&&CSVI<0){applyContiAll(pick);return;}
   const fresh=startMode||$('contiNew').checked&&!$('contiNewL').hidden;
   if(startMode)startNew();else if(fresh)newSessClick();
-  if(fresh&&CSVC.length){$('docTitle').value=svcTitle($('docTitle').value.trim()||sundayName(),CSVC[CSVI].name);fitTitle();}
+  if(fresh&&CSVC.length){$('docTitle').value=svcTitle($('docTitle').value.trim()||sundayName(),CSVC[CSVI].name);fitTitle();syncDay();}
   const{miss,extra}=contiPut(pick);closeConti();fillQuotes(pick);
   toast(`콘티를 넣었어요`+(miss.length?` · 보관함에 없는 ${miss.length}곡은 가사나 악보를 넣어 주세요`:'')+(extra>0?` · 본문은 첫 번째만 넣었어요`:''));
   setPage(miss.length?'song':'slides');}
@@ -8503,7 +8511,7 @@ async function applyContiAll(pick){const base=(startMode&&$('contiSvcTitle').val
   if(startMode)startNew();else if(combinedText().trim()||songs.length)newSessClick();
   for(const[k,x]of CSVC.entries()){const items=pick.filter(o=>o._s===k);if(!items.length)continue;
     if(n++){saveSession();await new Promise(r=>setTimeout(r,5));newSessClick();} // 예배 번호가 시각(ms)으로 만들어져서 겹치지 않게
-    $('docTitle').value=svcTitle(base,x.name);fitTitle();miss+=contiPut(items).miss.length;saveSession();if(!first)first=curSess;}
+    $('docTitle').value=svcTitle(base,x.name);fitTitle();syncDay();miss+=contiPut(items).miss.length;saveSession();if(!first)first=curSess;}
   closeConti();if(first&&first!==curSess)loadSession(first);
   toast(`예배 ${n}개를 만들었어요 · 왼쪽 예배 목록에서 바꿔 열어요`+(miss?` · 보관함에 없는 곡은 가사나 악보를 넣어 주세요`:''));setPage(miss?'song':'slides');}
 function contiPut(pick){
@@ -8572,6 +8580,13 @@ $('hpPasteB').onclick=()=>{if(!$('hpPasteBox').hidden){hpPasteClose();return;}$(
 $('hpPasteIn').oninput=()=>{$('hpPasteOk').disabled=!$('hpPasteIn').value.trim();};
 $('hpPasteIn').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!e.isComposing){e.preventDefault();$('hpPasteOk').click();}};
 $('hpPasteX').onclick=hpPasteClose;
+// 말씀·순서광고 탭에서 연 헬퍼: 새 예배를 만들지 않고 지금 예배에 더해요 (12-23 호감)
+const HP_PH=$('hpPasteIn').placeholder;
+function hpHereUI(){const k=HP.here;$('hpPasteIn').placeholder=k==='word'?'설교문을 붙여 넣어 주세요.\n첨부한 뒤 ‘지금 예배에 더하기’를 누르면 설교 제목·요점·참고 구절 화면이 생겨요.':k==='ad'?'주보 광고 글을 통째로 붙여 넣어 주세요.\n첨부한 뒤 ‘지금 예배에 더하기’를 누르면 광고마다 화면이 생겨요.':HP_PH;
+  $('hpGo').firstChild.textContent=k?'지금 예배에 더하기 ':'예배 만들기 ';}
+function hpHere(kind,text){if(VIEW)return;openStart();HP.here=kind;hpHereUI();$('hpPasteBox').hidden=false;$('hpPasteB').setAttribute('aria-expanded','true');
+  if(text){$('hpPasteIn').value=text;$('hpPasteOk').disabled=false;$('hpPasteOk').click();}else $('hpPasteIn').focus();}
+$('wAi').onclick=()=>hpHere('word');$('iAi').onclick=()=>hpHere('ad');
 $('hpPasteOk').onclick=()=>{const t=$('hpPasteIn').value.trim();if(!t)return;hpText(t);hpPasteClose();toast('글을 첨부했어요 · 사진을 더 넣거나 ‘예배 만들기’를 눌러요');$('hpGo').focus();};
 function hpTray(){const ul=$('hpTray');ul.innerHTML='';
   for(const it of HP.items){const li=document.createElement('li'),[n,ic]=HPK[it.kind],sw=!!it.pages;
@@ -8629,7 +8644,7 @@ function hpMatch(items,ups,extra){const free=[...ups],out=items.map(o=>({...o}))
     out.splice(at+1,0,...free.map(u=>({t:'song',title:u.result?.title||u.title||'',_song:u,_extra:!!items.length,on:true})));}
   return out;}
 async function hpBuild(){if(VIEW){toast('읽기 전용으로 보는 중에는 AI를 쓸 수 없어요');return;}if(HP.busy||!HP.items.length)return;
-  HP.busy=true;HP.base=$('contiSvcTitle').value.trim()||sundayName();HP.res=null;HP.showG=false;const items=HP.items;HP.items=[];hpTray();
+  HP.busy=true;HP.hereRun=HP.here;HP.here=false;HP.base=$('contiSvcTitle').value.trim()||sundayName();HP.res=null;HP.showG=false;const items=HP.items;HP.items=[];hpTray();
   const jubo=items.filter(x=>x.kind==='jubo'),txt=items.filter(x=>x.kind==='text'),sc=items.filter(x=>x.kind==='score'),pp=items.filter(x=>x.kind==='ppt');
   const T=[],task=l=>{const t={label:l,st:'wait',sub:''};T.push(t);return t;};
   const tJ=jubo.length||txt.length?task(jubo.length?`주보 읽기 (${jubo.reduce((n,x)=>n+x.pages.length,0)}쪽)`:'붙여 넣은 글 읽기'):null;
@@ -8686,12 +8701,13 @@ function hpPickSvc(svcs){return new Promise(res=>{if(!$('contibox').classList.co
   b.innerHTML=`<span>주보에서 예배 ${svcs.length}개를 찾았어요. 어떤 예배를 만들까요?</span>`+svcs.map((x,i)=>`<button type="button" class="chip2" data-sv="${i}">${esc(x.name)} <em>${x.items.length}</em></button>`).join('')+`<button type="button" class="chip2" data-sv="-1">모두 · 예배 ${svcs.length}개</button>`;b.hidden=false;
   const done=k=>{HP.svcRes=null;b.hidden=true;b.innerHTML='';res(k);};HP.svcRes=done;b.querySelectorAll('[data-sv]').forEach(x=>x.onclick=()=>done(+x.dataset.sv));b.querySelector('button').focus();});}
 // 예배 만들기: 뒤 예배부터 만들어서, 다 만들고 나면 첫 예배가 열려 있어요 (예배 목록 맨 위)
-async function hpApply(list,ups,multi,krvOk){const L=list.filter(x=>x.items.length||ups.length);let first=null,more=-1;const names=[];
+async function hpApply(list,ups,multi,krvOk){let L=list.filter(x=>x.items.length||ups.length);let first=null,more=-1;const names=[],here=!!HP.hereRun;HP.hereRun=false;hpHereUI();if(here)L=L.slice(0,1);
   for(let k=L.length-1;k>=0;k--){const x=L[k];let items=hpMatch(x.items.filter(o=>o.on!==false),ups,k===0);
     if(k>0)items=items.map(o=>o._song?{...o,_song:o._song.status==='done'?newSong({mode:'lib',title:o._song.result.title,result:JSON.parse(JSON.stringify(o._song.result)),thumb:o._song.thumb,status:'done'}):null}:o);
     if(!items.length)continue;
-    if(++more){saveSession();await new Promise(r=>setTimeout(r,5));newSessClick();}else startNew();
-    $('docTitle').value=multi?svcTitle(HP.base,x.name):HP.base===sundayName()&&/^(월|화|수|목|금|토)요/.test(x.name||'')?svcDay(x.name):HP.base;fitTitle();SREADY=null;
+    if(here){more=0;items=items.filter(o=>!(o.t==='word'&&wordChunks().length||o.t==='sermon'&&INFO.some(i=>i.k==='sermon')||o.t==='cover'&&INFO.some(i=>i.k==='cover')));} // 이미 있는 본문·설교 제목·표지는 그대로
+    else{if(++more){saveSession();await new Promise(r=>setTimeout(r,5));newSessClick();}else startNew();
+    $('docTitle').value=multi?svcTitle(HP.base,x.name):HP.base===sundayName()&&/^(월|화|수|목|금|토)요/.test(x.name||'')?svcDay(x.name):HP.base;fitTitle();syncDay();}SREADY=null;
     contiPut(items);const w=items.find(o=>o._w);if(w&&krvOk)w._krv=await hpKrv(w);if(krvOk)await fillQuotes(items);
     saveSession();first=items;names.unshift($('docTitle').value.trim());}
   return{sid:curSess,items:first||[],more:Math.max(0,more),names};}
@@ -10164,7 +10180,7 @@ function renderSvDetail(){
 function svNewName(c){const m=String(c.name).match(/^(\d{1,2})월 (\d{1,2})일(.*)$/);if(!m)return c.name+' (복사)';
   const y=new Date(c.created||c.updated).getFullYear();let src=new Date(y,+m[1]-1,+m[2]);if(src.getTime()-(c.updated||0)>200*864e5)src=new Date(y-1,+m[1]-1,+m[2]);
   const t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()+((src.getDay()-t.getDay()+7)%7));return`${t.getMonth()+1}월 ${t.getDate()}일${m[3]}`;}
-function svRename(c,v){if(c.id===curSess){$('docTitle').value=v;fitTitle();saveSession();}else{if(!SESS.some(x=>x.id===c.id)){SESS.push(c);SV_OLD=SV_OLD.filter(x=>x.id!==c.id);}c.name=v;c.updated=Date.now();store.set('sessions',SESS);pushSession(c);renderHist();}toast(`이름을 ‘${v}’(으)로 바꿨어요`);}
+function svRename(c,v){if(c.id===curSess){$('docTitle').value=v;fitTitle();syncDay();saveSession();}else{if(!SESS.some(x=>x.id===c.id)){SESS.push(c);SV_OLD=SV_OLD.filter(x=>x.id!==c.id);}c.name=v;c.updated=Date.now();store.set('sessions',SESS);pushSession(c);renderHist();}toast(`이름을 ‘${v}’(으)로 바꿨어요`);}
 function svOpenSess(c){if(!SESS.some(x=>x.id===c.id)){SESS.unshift(c);SV_OLD=SV_OLD.filter(x=>x.id!==c.id);}if(c.id!==curSess){saveSession();loadSession(c.id);}}
 // 찬양·말씀을 빼면: 순서·광고·배경·양식·꾸밈 줄만 남겨요. 장마다 꾸민 것(ov)은 장 글을 따라가서 찬양이 바뀌면 안 맞으니 빼요
 function svStrip(text){const t=String(text||''),fm=t.match(FMRE),parts=t.replace(FMRE,'').split(gapRe()).filter(x=>x.trim());
@@ -10759,7 +10775,15 @@ $('logout').onclick=async()=>{const old=!$('linkKakao').hidden;if(!confirm(old?'
 function fitTitle(){const el=$('docTitle');if(!el)return;const m=fitTitle.m||(fitTitle.m=Object.assign(document.createElement('span'),{style:'position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0'}));
   if(!m.isConnected)document.body.appendChild(m);const cs=getComputedStyle(el);['fontFamily','fontSize','fontWeight','fontStyle'].forEach(k=>m.style[k]=cs[k]);m.style.letterSpacing=cs.letterSpacing;m.textContent=el.value||el.placeholder||' ';
   el.style.width=Math.ceil(m.getBoundingClientRect().width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+'px';}
-$('docTitle').addEventListener('input',fitTitle);addEventListener('resize',fitTitle);document.fonts?.ready?.then(fitTitle);
+$('docTitle').addEventListener('input',fitTitle);$('docTitle').addEventListener('change',()=>syncDay());
+// 예배 이름의 요일을 따라 표지 띠·광고 머리표를 바꿔요: 수요예배 → WEDNESDAY WORSHIP SERVICE (12-23 호감). 손으로 고친 글은 그대로
+const DAY_EN=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'],DAY_RE=/^(SUN|MON|TUES|WEDNES|THURS|FRI|SATUR)DAY WORSHIP SERVICE$/i,DAY_KO=/^(주일|[월화수목금토]요)예배$/;
+function dayOfTitle(t){t=String(t||'');if(/주일|일요/.test(t))return 0;const m=t.match(/([월화수목금토])요/);return m?'일월화수목금토'.indexOf(m[1]):-1;}
+const dayBand=()=>DAY_EN[Math.max(0,dayOfTitle($('docTitle').value))]+' WORSHIP SERVICE';
+function syncDay(){const d=dayOfTitle($('docTitle').value);if(d<0)return;const en=DAY_EN[d]+' WORSHIP SERVICE',ko=d?'일월화수목금토'[d]+'요예배':'주일예배',I=LOOK.info;let ch=false,lk=false;
+  INFO.forEach(o=>{if(o.k==='cover'&&DAY_RE.test(String(o.band||'').trim())&&o.band!==en){o.band=en;ch=true;}});
+  if(DAY_RE.test(String(I.tag2||'').trim())&&I.tag2!==en){I.tag2=en;lk=true;}if(DAY_KO.test(String(I.tag1||'').trim())&&I.tag1!==ko){I.tag1=ko;lk=true;}
+  if(lk)saveLook();if(ch)saveInfo();}addEventListener('resize',fitTitle);document.fonts?.ready?.then(fitTitle);
 // 지금 접속 중인 팀원 (Supabase Realtime presence)
 let pres=null;const TAB=Math.random().toString(36).slice(2,8);
 function startPresence(){if(pres||!sb||!me||VIEW)return;
@@ -10789,8 +10813,8 @@ function renderOnline(){
 }
 // ---- 교회 고르기 · 다른 교회 들어가기 · 새 교회 만들기 ----
 let CHURCHES=[],canMake=true;
-function renderChurch(){const c=CHURCHES.find(x=>x.id===me?.church),b=$('churchBtn'),many=CHURCHES.length>1;
-  b.hidden=!c;if(!c)return;b.querySelector('b').textContent=c.name||'우리 교회';b.title='교회 정보 보기';$('chPickT').hidden=$('chList').hidden=!many;$('setChurch').textContent=c.name||'';$('chMake').hidden=$('chMake2').hidden=!canMake;$('openTeam').hidden=me.role!=='admin';
+function renderChurch(){const c=CHURCHES.find(x=>x.id===me?.church),many=CHURCHES.length>1;
+  $('setChInfo').hidden=!c;if(!c)return;$('chPickT').hidden=$('chList').hidden=!many;$('setChurch').textContent=c.name||'';$('chMake').hidden=$('chMake2').hidden=!canMake;$('openTeam').hidden=me.role!=='admin';
   $('chList').innerHTML='';CHURCHES.forEach(x=>{const li=document.createElement('li'),bt=document.createElement('button'),on=x.id===me.church;bt.type='button';
     bt.innerHTML=`<span class="tt"><b></b><small></small></span>${on?'<i class="ph ph-check" aria-label="지금 교회"></i>':''}`;bt.querySelector('b').textContent=x.name;bt.querySelector('small').textContent=x.my+(x.suspended_at?' · 쉬고 있어요':'');
     bt.disabled=!!x.suspended_at;bt.onclick=()=>on?$('chDlg').close():goChurch(x.id,bt);li.appendChild(bt);$('chList').appendChild(li);});}
@@ -10859,7 +10883,9 @@ $('chJoinF').onsubmit=e=>{e.preventDefault();const code=$('chCode').value.trim()
 $('chNewF').onsubmit=e=>{e.preventDefault();const church=normName($('chName').value),name=normName($('chName2').value),info=addrVal('chAddr');
   if(church.length<2)return $('chErr').textContent='교회 이름을 2글자 이상 적어 주세요';const ae=addrErr(info);if(ae)return $('chErr').textContent=ae;if(name.length<2)return $('chErr').textContent='이름을 2글자 이상 적어 주세요';
   if(refCodeNow())info.ref=refCodeNow();chSend($('chNewGo'),'create_church',{p_church:church,p_name:name,p_info:info});};
-$('churchBtn').onclick=()=>openChurch();
+$('setChInfo').onclick=()=>{closeSet();openChurch();};
+// 옆 메뉴를 접어 두었을 때 연필을 누르면 펼쳐지며 예배 이름을 바로 고쳐요
+document.querySelector('.railtitle>.ricon').onclick=()=>{const t=$('docTitle');t.focus();t.select();};
 document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>b.dataset.ch==='join'?openJoin():openMake());
 $('chClose').onclick=()=>$('chDlg').close();$('chDlg').addEventListener('click',e=>{if(e.target.id==='chDlg')$('chDlg').close();});
 
