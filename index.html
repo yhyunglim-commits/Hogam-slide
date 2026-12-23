@@ -2939,27 +2939,31 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 /* 이번 주 예배 홈 (헬퍼를 닫으면, 시안 12-23) */
 body.homeon #v-home>:not(header.doc):not(#wkHome):not(#hpPet),body.homeon #lkTog{display:none!important} /* 홈에서도 위 줄(로고·탭·메뉴)은 그대로 */
 .wkhome{max-width:1240px;margin:0 auto;padding:clamp(20px,4vh,44px) clamp(16px,4vw,48px) 120px}
-.wkhome h2{font-size:20px;font-weight:700;letter-spacing:-.03em;margin:44px 0 14px}
-.whweek{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px 44px;align-items:center}
-.whpic canvas,.whpic img{display:block;width:100%;aspect-ratio:16/9;border-radius:18px;box-shadow:0 30px 56px -30px rgb(20 40 80/.45);background:#0E1626}
-.whblank{aspect-ratio:16/9;border-radius:18px;background:linear-gradient(160deg,#0A3F9C,#1B7BEF 70%,#7DBDFF);display:grid;place-content:center;justify-items:center;gap:16px;color:#fff;font-size:17px;font-weight:600;text-align:center;padding:16px}
-.whblank .hpglow{width:72px;height:72px;--gw:72px}
-.whinf{display:grid;gap:12px}#whT:focus{outline:0!important;box-shadow:none!important}.whinf h1{font-size:clamp(24px,3vw,34px);line-height:1.2;letter-spacing:-.035em;font-weight:750;margin:0;outline:0;word-break:keep-all}.whinf p{color:var(--text2);font-size:16px;margin:8px 0 6px}
-.whinf .btn{min-height:54px;font-size:17px;border-radius:14px;justify-content:center}
+.wkhome h1,.wkhome h2{font-size:20px;font-weight:700;letter-spacing:-.03em;margin:44px 0 14px;outline:0}.wkhome h1{font-size:24px;margin-top:0}#whH:focus{outline:0!important;box-shadow:none!important}
+.wkhome.rise{animation:whRise .32s cubic-bezier(.2,.8,.3,1)}@keyframes whRise{from{opacity:0;transform:translateY(10px)}}
+.brand .mk.tap{animation:brTap .28s cubic-bezier(.3,.7,.4,1.4)}@keyframes brTap{35%{transform:scale(.84)}70%{transform:scale(1.06)}} /* 로고 딸깍 → 홈 (12-24 호감) */
+/* 예배 줄: 이번 주 카드가 맨 앞에 조금 크게, 그 옆에 지난 예배 (12-24 호감) */
+.whlist{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:20px;align-items:start}.whlist .whold{display:contents}
+.whpic canvas,.whpic img{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#0E1626}
+.whblank{aspect-ratio:16/9;border-radius:12px;background:linear-gradient(160deg,#0A3F9C,#1B7BEF 70%,#7DBDFF);display:grid;place-content:center;justify-items:center;gap:10px;color:#fff;font-size:15px;font-weight:600;text-align:center;padding:12px}
+.whblank .hpglow{width:48px;height:48px;--gw:48px}
+.whinf{display:grid;gap:4px;margin-top:10px}.whinf h3{font-size:17px;line-height:1.3;letter-spacing:-.03em;font-weight:700;margin:0;word-break:keep-all}.whinf p{color:var(--text2);font-size:14px;margin:0 0 6px}
+.whbtns{display:flex;flex-wrap:wrap;gap:8px}.whbtns .btn{flex:1 1 auto;min-height:44px;font-size:15px;border-radius:12px;justify-content:center}
 .whparts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.whparts .whai{background:#006FE8;color:#fff}.whparts .whai:hover{background:#0062CE}.whparts .whai small{color:rgb(255 255 255/.85)}.whparts .whai .hpglow{width:30px;height:30px;--gw:30px;flex:none}
 .whparts button{min-height:74px;border:0;border-radius:16px;background:var(--glass);color:var(--text);display:flex;align-items:center;gap:12px;padding:12px 18px;text-align:left;font:inherit;cursor:pointer}
 .whparts button:hover{background:var(--pri-soft)}.whparts i{font-size:24px;color:var(--pri-ink)}.whparts b{display:block;font-size:16px}.whparts small{display:block;color:var(--text2);font-size:13px}
-.whold{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.whold{list-style:none;margin:0;padding:0}.whold:empty{display:none!important}
 .whold .whcard{display:block;width:100%;border:0;padding:0;background:none;text-align:left;font:inherit;color:var(--text);cursor:pointer}
 .whold .whth{display:grid;place-items:center;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--glass);font-size:34px;font-weight:700;color:var(--text3)}.whold .whth img{width:100%;height:100%;object-fit:cover}
 .whold b{display:block;margin-top:10px;font-size:15px}.whold .lnk{border:0;background:none;padding:6px 0;min-height:40px;color:var(--pri-ink);font:inherit;font-weight:600;cursor:pointer}
 .hppet{position:fixed;right:24px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 22px 8px 14px;border-radius:32px;border:2px solid #8CC8FF;background:var(--surface);color:var(--text);font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 18px 40px -12px rgb(0 60 160/.6)}
 .hppet .hpglow{width:40px;height:40px}
 @media (max-width:820px){body:has(#termsBar:not([hidden])) .hppet,body:has(#noticeBar:not([hidden])) .hppet{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
-body.viewonly .hppet,body.viewonly #whA{display:none!important}
+body.viewonly .hppet,body.viewonly #whA,body.viewonly .whai{display:none!important}
 body.starting #hpPet{display:none}body.starting .wkhome .hpglow img,body.starting .wkhome .hpglow::before{animation-play-state:paused} /* 헬퍼가 떠 있으면 뒤 홈은 멈춰요 */
-@media (max-width:820px){.whweek{grid-template-columns:minmax(0,1fr)}.whparts{grid-template-columns:1fr 1fr;gap:10px}.wkhome h2{margin-top:32px}}
-@media (max-width:560px){.whold{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:0 16px 6px}.whold li{flex:0 0 72%;scroll-snap-align:start}.hppet.idle{padding:9px}.hppet.idle #hpPetT{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:820px){.whlist{grid-template-columns:repeat(2,minmax(0,1fr))}.whlist .whweek{grid-column:1/-1}.whparts{grid-template-columns:1fr 1fr;gap:10px}.wkhome h2{margin-top:32px}}
+@media (max-width:560px){.whlist{display:block}.whlist .whold{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:20px -16px 0;padding:0 16px 6px}.whold li{flex:0 0 72%;scroll-snap-align:start}.hppet.idle{padding:9px}.hppet.idle #hpPetT{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .hpways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:12px}
 .hpway{border:0;border-radius:18px;padding:16px 10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:176px;font:inherit;text-align:center;cursor:pointer;color:#10243F;transition:transform .18s,box-shadow .18s}
@@ -3501,10 +3505,10 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
         <button type="button" class="btn sm lktog" id="lkTog" aria-controls="pbar" aria-pressed="true"><i class="ph ph-paint-brush" aria-hidden="true"></i><span>편집</span></button>
       </div>
     </header>
-  <section class="wkhome" id="wkHome" hidden aria-labelledby="whT">
-    <div class="whweek"><div class="whpic" id="whPic"></div><div class="whinf"><div><h1 id="whT" tabindex="-1"></h1><p id="whP"></p></div><button type="button" class="btn pri" id="whA"></button><button type="button" class="btn" id="whB"></button></div></div>
-    <h2>하나만 따로 만들기</h2><div class="whparts" id="whParts"></div>
-    <div id="whOldS"><h2>지난 예배에서 다시 쓰기</h2><ul class="whold" id="whOld"></ul></div>
+  <section class="wkhome" id="wkHome" hidden aria-labelledby="whH">
+    <h1 id="whH" tabindex="-1">슬라이드 만들기</h1><div class="whparts" id="whParts"></div>
+    <h2>예배</h2>
+    <div class="whlist"><div class="whweek"><div class="whpic" id="whPic"></div><div class="whinf"><h3 id="whT"></h3><p id="whP"></p><div class="whbtns"><button type="button" class="btn pri" id="whA"></button><button type="button" class="btn" id="whB"></button></div></div></div><ul class="whold" id="whOld" aria-label="지난 예배"></ul></div>
   </section>
   <button type="button" class="hppet" id="hpPet" hidden><span class="hpglow" aria-hidden="true"><img src="brand/mark.svg" alt=""></span><span id="hpPetT">AI 헬퍼 열기</span></button>
     <div class="banner clash hidden" id="clashBanner" role="alert">
@@ -8398,27 +8402,27 @@ function closeConti(){$('contibox').classList.remove('on','hpon');setTimeout(()=
 const homeOn=()=>document.body.classList.contains('homeon');
 function hpShut(){const was=startMode;closeConti();if(was&&!VIEW)showHome();}
 function homeOrHelper(){if(hasWork(curS())&&!VIEW)showHome();else openStart();}
-function showHome(){closeRail();document.body.classList.add('homeon');document.querySelectorAll('#ptabs [role=tab]').forEach(b=>b.setAttribute('aria-selected','false'));$('wkHome').hidden=false;renderHome();scrollTo(0,0);setTimeout(()=>$('whT').focus({preventScroll:true}),30);}
+function showHome(){closeRail();document.body.classList.add('homeon');document.querySelectorAll('#ptabs [role=tab]').forEach(b=>b.setAttribute('aria-selected','false'));$('wkHome').hidden=false;renderHome();scrollTo(0,0);setTimeout(()=>$('whH').focus({preventScroll:true}),30);}
 function hideHome(){document.body.classList.remove('homeon');$('wkHome').hidden=true;$('hpPet').hidden=true;document.querySelectorAll('#ptabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pg===curPage));dispatchEvent(new Event('resize'));}
 const homePend=()=>{const R=HP.res;return R&&R.sid===curSess?hpRowsOf(R.items).filter(r=>r.c!=='g').length:0;};
 function homeState(){const c=curS(),busy=!!HP.busy,n=busy?0:homePend(),has=hasWork(c),shots=has?allShots().length:0,pc=busy?hpPct():null;
   $('whT').textContent=$('docTitle').value||c.name;
   const rd=textReady(combinedText());$('whP').textContent=(rd&&!busy?`준비됨 · ${rd.by}님 · `:'')+(busy?`AI가 슬라이드를 만들고 있어요 · ${pc.p}%`:n?`${shots}장이 나왔어요. ${n}곳만 봐 주세요.`:has?`슬라이드 ${shots}장이 준비됐어요.`:'아직 비어 있어요. 주보나 악보만 주시면 AI가 만들어요.');
   const A=$('whA'),B=$('whB'),form=(CFD.learned||!!CFD.week)&&CF.length>0;
-  A.textContent=busy?'만드는 장면 보기':n?`${n}곳 확인하기`:has?'예배 화면 띄우기':'AI 헬퍼로 만들기';
+  A.textContent=busy?'만드는 장면 보기':n?`${n}곳 확인하기`:has?'송출':'AI 헬퍼로 만들기';
   A.onclick=()=>busy?openStart():n?hpReopen():has?$('dlLive').click():openStart();
   B.hidden=busy||(!has&&!form);B.textContent=has?'슬라이드 모두 보기':'지난주 순서로 채우기';B.onclick=()=>{if(has)setPage('slides');else{openStart();setContiMode('form');}};
   const P=$('whPic');if(busy||!shots){if(!P.querySelector('.whblank'))P.innerHTML='<div class="whblank"><span class="hpglow" aria-hidden="true"><img src="brand/mark.svg" alt=""></span><span></span></div>';P.querySelector('.whblank span:last-child').textContent=busy?'만들고 있어요':'아직 비어 있어요';P.querySelector('.whblank .hpglow').classList.toggle('busy',busy);}
   else if(!P.querySelector('canvas')||P.dataset.k!==curSess+':'+shots){P.dataset.k=curSess+':'+shots;const cv=document.createElement('canvas');cv.width=1280;cv.height=720;try{drawScreen(cv,allShots()[0],0,{});}catch(e){}cv.setAttribute('role','img');cv.setAttribute('aria-label','첫 장 미리보기');P.replaceChildren(cv);}
   const pet=$('hpPet');pet.hidden=!!VIEW;$('hpPetT').textContent=busy?`만드는 중 ${pc.p}%`:n?'다 만들었어요':'AI 헬퍼 열기';pet.classList.toggle('idle',!busy&&!n);pet.querySelector('.hpglow').classList.toggle('busy',busy);}
 function renderHome(){homeState();
-  const P=$('whParts');if(!P.children.length){P.innerHTML=[['song','ph-music-notes','찬양','가사 넣고 고치기'],['word','ph-book-open-text','말씀','장과 절로 찾기'],['info','ph-megaphone-simple','광고·순서','글로 쓰기'],['slides','ph-presentation','슬라이드','모두 보고 꾸미기']].map(x=>`<button type="button" data-p="${x[0]}"><i class="ph ${x[1]}" aria-hidden="true"></i><span><b>${x[2]}</b><small>${x[3]}</small></span></button>`).join('');P.onclick=e=>{const b=e.target.closest('[data-p]');if(b)setPage(b.dataset.p);};}
-  const old=SESS.filter(c=>c.id!==curSess&&hasWork(c)).sort((a,b)=>b.updated-a.updated).slice(0,3),ul=$('whOld');$('whOldS').hidden=!old.length;ul.innerHTML='';
-  old.forEach(c=>{const li=document.createElement('li'),u=safeImg(STHUMB[c.id]);li.innerHTML=`<button type="button" class="whcard"><span class="whth" aria-hidden="true">${u?`<img src="${u}" alt="">`:thChar(c.name,1)}</span><b></b></button>${VIEW?'':'<button type="button" class="lnk">이 순서로 시작</button>'}`;
+  const P=$('whParts');if(!P.children.length){P.innerHTML='<button type="button" class="whai" data-ai><span class="hpglow" aria-hidden="true"><img src="brand/mark.svg" alt=""></span><span><b>AI로 한 번에</b><small>주보·악보만 넣으면 돼요</small></span></button>'+[['song','ph-music-notes','찬양','가사 넣고 고치기'],['word','ph-book-open-text','말씀','장과 절로 찾기'],['info','ph-megaphone-simple','광고·순서','글로 쓰기']].map(x=>`<button type="button" data-p="${x[0]}"><i class="ph ${x[1]}" aria-hidden="true"></i><span><b>${x[2]}</b><small>${x[3]}</small></span></button>`).join('');P.onclick=e=>{const b=e.target.closest('[data-p],[data-ai]');if(!b)return;if(b.dataset.p)setPage(b.dataset.p);else $('hpPet').onclick();};}
+  const old=SESS.filter(c=>c.id!==curSess&&hasWork(c)).sort((a,b)=>b.updated-a.updated).slice(0,3),ul=$('whOld');ul.innerHTML='';
+  old.forEach(c=>{const li=document.createElement('li'),u=safeImg(STHUMB[c.id]);li.innerHTML=`<button type="button" class="whcard"><span class="whth" aria-hidden="true">${u?`<img src="${u}" alt="">`:thChar(c.name,1)}</span><b></b></button>${VIEW?'':'<button type="button" class="lnk">이대로 새로 만들기</button>'}`;
     li.querySelector('b').textContent=c.name;li.querySelector('.whcard').onclick=()=>{saveSession();loadSession(c.id);renderHome();toast(`‘${c.name}’을 열었어요`);};
-    const l=li.querySelector('.lnk');if(l){l.setAttribute('aria-label',`‘${c.name}’ 순서로 새 예배 시작`);l.onclick=()=>{svCopyAll=false;svCopy(c);renderHome();};}ul.appendChild(li);});}
+    const l=li.querySelector('.lnk');if(l){l.setAttribute('aria-label',`‘${c.name}’ 이대로 새로 만들기`);l.onclick=()=>{svCopyAll=false;svCopy(c);renderHome();};}ul.appendChild(li);});}
 $('hpPet').onclick=()=>{if(HP.busy)openStart();else if(homePend())hpReopen();else openStart();};
-$('brandHome').onclick=()=>{if(!VIEW)showHome();};$('brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('brandHome').click();}};
+$('brandHome').onclick=()=>{if(VIEW)return;const k=$('brandHome').querySelector('.mk'),h=$('wkHome');k.classList.remove('tap');void k.offsetWidth;k.classList.add('tap');showHome();h.classList.remove('rise');void h.offsetWidth;h.classList.add('rise');};$('brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('brandHome').click();}};
 // 첫 화면(AI 헬퍼): 예배 제목을 적고 주보·악보·글을 넣어요. 지난 예배는 홈·예배 보관함에서 (12-24 호감)
 var startMode=false;
 function openStart(){HP.here=false;hpHereUI();openConti();$('hpTry').hidden=Object.keys(LIB).length>0;$('hpNoB').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&hasWork(x));startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start','hpon');$('contiTitle').textContent='예배 준비 AI 헬퍼';$('hpDrop').hidden=false;hpStage(HP.busy?'run':'home');$('hpSample').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&inHist(x));renderHpLast();if(!HP.busy)hpGreet();hpTray();if(HP.busy)hpRunUI();hpMiniUI();

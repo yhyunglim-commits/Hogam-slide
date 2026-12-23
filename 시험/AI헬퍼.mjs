@@ -224,18 +224,20 @@ try{
      R.닫으면홈=homeOn()&&!$('wkHome').hidden&&getComputedStyle($('pgSong')).display==='none'&&!!$('ptabs').offsetParent&&!$('contibox').classList.contains('on');
      R.빈예배=$('whA').textContent==='AI 헬퍼로 만들기'&&$('whP').textContent.startsWith('아직 비어')&&!!$('whPic').querySelector('.whblank');
      R.구석헬퍼=!$('hpPet').hidden&&$('hpPetT').textContent==='AI 헬퍼 열기';
-     R.이름=$('whT').textContent===$('docTitle').value&&$('wkHome').querySelector('h2').textContent==='하나만 따로 만들기';
+     R.이름=$('whT').textContent===$('docTitle').value&&$('whH').textContent==='슬라이드 만들기'&&$('wkHome').firstElementChild===$('whH');
+     R.위는만들기=[...$('whParts').children].map(b=>b.dataset.p||'ai').join()==='ai,song,word,info'&&$('whPic').closest('.whlist')===$('whOld').parentElement; /* 띄우기·모두 보기는 아래 예배 줄 (12-24 호감) */
+     $('whParts').querySelector('[data-ai]').click();await W(150);R.AI칸은헬퍼=$('contibox').classList.contains('on')&&startMode;$('contiClose').click();await W(200);
      $('hpPet').click();await W(150);R.구석누르면헬퍼=$('contibox').classList.contains('on')&&startMode;
      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await W(200);R.Esc도홈=homeOn()&&!$('contibox').classList.contains('on');
      $('whParts').querySelector('[data-p=word]').click();await W(200);R.따로넣기=!homeOn()&&$('wkHome').hidden&&$('hpPet').hidden&&curPage==='word';
      setTxt('만복의 근원 하나님\\n온 백성 찬송 드리고');await W(300);
-     $('brandHome').click();await W(300);R.로고는홈=homeOn();
-     R.만든예배=$('whA').textContent==='예배 화면 띄우기'&&$('whB').textContent==='슬라이드 모두 보기'&&!!$('whPic').querySelector('canvas');
+     $('brandHome').click();R.로고딸깍=$('brandHome').querySelector('.mk').classList.contains('tap')&&$('wkHome').classList.contains('rise');await W(300);R.로고는홈=homeOn();
+     R.만든예배=$('whA').textContent==='송출'&&$('whB').textContent==='슬라이드 모두 보기'&&!!$('whPic').querySelector('canvas');
      $('whB').click();await W(200);R.모두보기=!homeOn()&&curPage==='slides';
      homeOrHelper();await W(150);R.로그인_있으면홈=homeOn()&&!$('contibox').classList.contains('on');hideHome();
      setTxt('');homeOrHelper();await W(150);R.로그인_비면헬퍼=$('contibox').classList.contains('on')&&!homeOn();closeConti();setTxt(t0);HP.res=res0;
      return JSON.stringify(R)`);
-   const o=JSON.parse(r),ok=Object.keys(o).length===12&&Object.values(o).every(v=>v===true);if(!ok)console.log('  ',r);is('홈: 닫으면 홈 · 빈 예배/만든 예배 단추 · 구석 헬퍼 · Esc · 따로 넣기 · 로고 · 로그인 갈래',ok);}
+   const o=JSON.parse(r),ok=Object.keys(o).length===15&&Object.values(o).every(v=>v===true);if(!ok)console.log('  ',r);is('홈: 닫으면 홈 · 위는 슬라이드 만들기(AI·찬양·말씀·광고) · 아래 예배 줄 · 빈/만든 예배 단추 · 구석 헬퍼 · Esc · 로고 딸깍 · 로그인 갈래',ok);}
   // 횟수는 다 썼을 때만 (12-23 호감) · 교회 정보 창 사용량은 그대로
   {const r=await ev(`const k=AIQ;AIQ={left:42,limit:0,month:0,free:12,paid:30};aiDraw();await W(30);const R={};const v=e=>!e.hidden;
      R.남았으면숨김=$('meAi').hidden&&[...document.querySelectorAll('.aileft')].every(e=>e.hidden);
