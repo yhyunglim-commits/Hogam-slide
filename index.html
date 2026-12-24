@@ -5482,6 +5482,9 @@ const LY_END=/(네|다|라|요|니|리|고|며|서|죠|오|세|소서|구나|지
 const LY_HANG=/^(결코|오직|항상|늘|다시|이제|정말|영원히|언제나|날마다|때론|비록|모두|함께|또|더|참|아직|이미|진정|정녕)$/,LY_PRT=/..(가|이|은|는|을|를|의|에|께서|와|과)$/;
 const LY_SUBJ=/^(내가|나는|나를|날|내|나의|우리|우린|우리가|너는|너를|주가|주는|주를|주의)$/,lyHang=w=>LY_HANG.test(w)||LY_SUBJ.test(w)||LY_PRT.test(w);
 const lyEnd=w=>w.length>=2&&LY_END.test(w)&&!lyHang(w);
+// 줄 끝 '주님'은 부르는 말일 수도(사랑해요 주님) 다음 소절의 주어일 수도(연약해져도 주님 날 도우시니): 앞말이 이어 주는 말끝(~어도·~고·~니…)일 때만 주어로 봐요
+const LY_LINK=/(고|며|서|니|면|지만|는데|어도|아도|여도|져도|해도|라도|와도|워도)$/,LY_VOC=/^(주님|주여|주|예수님|하나님|아버지)$/;
+const lyHangEnd=w=>{const z=w[w.length-1];return lyHang(z)||LY_VOC.test(z)&&w.length>1&&LY_LINK.test(w[w.length-2]);};
 function carryTails(sections,f){const max=f.maxChars||99,n=f.lines||2,cw=ws=>ws.join('').length;
   return sections.map(sec=>{const L=sec.slides.flatMap(sl=>sl.map(l=>l.split(/\s+/).filter(Boolean)));let ch=false;
     for(let i=0;i<L.length-1;i++){const w=L[i];if(!w.length||lyEnd(w[w.length-1]))continue;
@@ -5494,8 +5497,10 @@ function carryTails(sections,f){const max=f.maxChars||99,n=f.lines||2,cw=ws=>ws.
         for(let j=0;j<x.length-1;j++)if(lyEnd(x[j])){const a=cw(x.slice(0,j+1)),c=cw(x.slice(j+1));if(a>=5&&c>=5&&Math.abs(a-c)<bd){bd=Math.abs(a-c);b=j;}}
         if(b<0){r.push(x);continue;}r.push(x.slice(0,b+1),x.slice(b+1));sp=true;}q=r;if(!sp)break;}
       if(q.length>1){ch=true;q.forEach(x=>x.cut=1);}out.push(...q);} // ③ 긴 줄은 말끝에서
-    for(let i=0;i<out.length-1;i++){const a=out[i],b=out[i+1];if(lyEnd(a[a.length-1])||!b.cut)continue; // ④ 말끝 없이 끝난 줄 + 잘려 나온 다음 줄: 다음 줄 첫 말끝까지 당겨 와요 ('…연약해져도 주님' + '날 도우시니')
-      const j=b.findIndex(lyEnd);if(j<0||cw(a)+cw(b.slice(0,j+1))>max)continue;const h=b.splice(0,j+1);a.push(...h);ch=true;if(!b.length){out.splice(i+1,1);}}
+    // ④ 뒤가 이어지는 말로 끝난 줄(…결코 · …연약해져도 주님), 또는 말끝 없이 끝났는데 다음 줄이 잘려 나온 조각이면: 다음 줄 첫 말끝까지 당겨 와요. 한 줄에 안 들어가면 매달린 마지막 말만 다음 줄로
+    for(let i=0;i<out.length-1;i++){const a=out[i],b=out[i+1],z=a[a.length-1],hg=a.length&&lyHangEnd(a);if(!a.length||!b.length||!(hg||!lyEnd(z)&&b.cut))continue;
+      const j=b.findIndex(lyEnd);if(j>=0&&cw(a)+cw(b.slice(0,j+1))<=max){a.push(...b.splice(0,j+1));ch=true;if(!b.length)out.splice(i+1,1);continue;}
+      if(hg&&a.length>1){b.unshift(a.pop());ch=true;}}
     if(!ch)return sec;const ls=out.filter(w=>w.length).map(w=>w.join(' ')),slides=[];for(let i=0;i<ls.length;i+=n)slides.push(ls.slice(i,i+n));return{...sec,slides};});}
 function tidyParts(sections,max){return sections.map(x=>({label:partName(x.label),slides:x.slides.flatMap(sl=>{if(sl.length<=max)return[sl];const n=Math.ceil(sl.length/max),out=[];let k=0;for(let i=0;i<n;i++){const c=Math.ceil((sl.length-k)/(n-i));out.push(sl.slice(k,k+c));k+=c;}return out;})}));}
 function localConvert(s,f){
