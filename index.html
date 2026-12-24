@@ -5442,6 +5442,13 @@ ${s.mode==='score'?`- 악보에 적힌 파트 표시를 먼저 따릅니다: Ver
 [2. 파트 안에서 화면을 나눕니다]
 - 한 화면은 반드시 한 파트 안에서만 만듭니다. 파트가 바뀌는 곳에서는 줄이 모자라도 화면을 넘깁니다.
 - 한 화면에 가사 ${f.lines}줄. 각 줄은 하나의 음악적 프레이즈(보통 2~4마디)이자 의미 단위입니다.
+${s.mode==='score'?`- [가장 중요] 줄은 오선 줄(악보의 한 줄)을 따르지 않습니다. 오선이 바뀌는 곳은 줄바꿈 기준이 아닙니다. 소절이 다음 오선까지 이어지면 한 줄로 잇습니다.
+- 새 소절은 쉼표(8분쉼표·4분쉼표 등)나 길게 끄는 음 뒤에서 시작합니다. 오선 맨 끝에서 쉼표 뒤에 오는 한두 음의 가사(못갖춘마디·여린내기, 예: '내가', '오직', '결코', '나를')는 앞 줄의 끝이 아니라 다음 줄의 맨 앞입니다.
+  예) 오선1 "…주의 사랑 크시네 (쉼표) 내가" · 오선2 "주를 따라가리라 (쉼표) 언제나" · 오선3 "주와 함께 걸으리"
+  → 틀림: "주의 사랑 크시네 내가" / "주를 따라가리라 언제나" / "주와 함께 걸으리"
+  → 맞음: "주의 사랑 크시네" / "내가 주를 따라가리라" / "언제나 주와 함께 걸으리"`:''}
+- 줄은 말끝(~네, ~라, ~고, ~니, ~며, ~리, ~요, ~다)에서 끝납니다. 다음 소절의 주어·부사(내가, 오직, 결코, 주님)가 줄 끝에 매달리거나, 한두 낱말만 따로 한 줄이 되면 안 됩니다.
+- 다 나눈 뒤 줄마다 확인합니다: 소리 내어 부를 때 한 호흡인가? 줄 끝에 다음 소절의 첫 말이 붙어 있지 않은가? 틀렸으면 고쳐서 냅니다.
 - 한 줄은 띄어쓰기 빼고 ${f.maxChars}자 이하. 넘으면 의미가 끊기는 자리에서 나눕니다. ‘할 수 있다’, ‘주님의 사랑’처럼 붙어 있어야 하는 말은 떼지 않습니다.
 - 한 화면의 줄들은 이어지는 한 호흡/한 문장이 되게 묶습니다. 파트의 마지막 화면만 줄이 모자라도 됩니다.
 - ${expand?'실제 부르는 순서대로 펼칩니다: 1절 → 프리코러스 → 후렴 → 2절 … 도돌이표, 1·2번 괄호, D.S., D.C., Coda도 펼치고, 반복되는 파트는 반복될 때마다 다시 넣습니다.':'반복 기호는 펼치지 않고 각 파트를 한 번씩만 씁니다.'}
@@ -5469,6 +5476,27 @@ function amenOnce(sections){const A=/(?:^|\s)아\s*멘[\s.!~]*$/,ends=sections.m
   if(ends.filter(Boolean).length<2)return sections;const last=ends.lastIndexOf(true);
   return sections.map((x,i)=>{if(!ends[i]||i===last)return x;const slides=x.slides.map(sl=>sl.slice()),sl=slides[slides.length-1],t=sl[sl.length-1].replace(A,'').trim();
     if(t)sl[sl.length-1]=t;else sl.pop();if(!sl.length)slides.pop();return{...x,slides};}).filter(x=>x.slides.length);}
+// 소절 바로잡기 (12-24 호감 '하나님의 부르심': AI가 오선 한 줄을 한 줄로 읽어 "…없네 내가" / "…부르심이라 하나님의 부르심에는 결코"처럼 다음 소절 첫 말이 앞줄에 매달림)
+// ① 줄 끝에 매달린 다음 소절의 첫 말(쉼표 뒤 못갖춘마디: 내가·결코·~는·~를처럼 뒤가 이어지는 말)은 다음 줄 맨 앞으로 ② 그런 말 한두 낱말만 남은 줄은 다음 줄에 붙이고 ③ 너무 긴 줄은 말끝에서 나눠요. 고친 파트만 화면을 다시 묶어요. 파트는 안 넘어요
+const LY_END=/(네|다|라|요|니|리|고|며|서|죠|오|세|소서|구나|지만|는데|해|래|여|아멘|어도|아도|여도|져도|해도|라도|와도|워도)[,.!?~]*$/;
+const LY_HANG=/^(결코|오직|항상|늘|다시|이제|정말|영원히|언제나|날마다|때론|비록|모두|함께|또|더|참|아직|이미|진정|정녕)$/,LY_PRT=/..(가|이|은|는|을|를|의|에|께서|와|과)$/;
+const LY_SUBJ=/^(내가|나는|나를|날|내|나의|우리|우린|우리가|너는|너를|주가|주는|주를|주의)$/,lyHang=w=>LY_HANG.test(w)||LY_SUBJ.test(w)||LY_PRT.test(w);
+const lyEnd=w=>w.length>=2&&LY_END.test(w)&&!lyHang(w);
+function carryTails(sections,f){const max=f.maxChars||99,n=f.lines||2,cw=ws=>ws.join('').length;
+  return sections.map(sec=>{const L=sec.slides.flatMap(sl=>sl.map(l=>l.split(/\s+/).filter(Boolean)));let ch=false;
+    for(let i=0;i<L.length-1;i++){const w=L[i];if(!w.length||lyEnd(w[w.length-1]))continue;
+      if(w.length<=2&&cw(w)<=5&&lyHang(w[w.length-1])){L[i+1]=[...w,...L[i+1]];L[i]=[];ch=true;continue;} // ② 혼자 남은 '내가'
+      let k=-1;for(let j=w.length-2;j>=0;j--)if(lyEnd(w[j])){k=j;break;}if(k<0)continue;
+      const t=w.slice(k+1),last=t[t.length-1];
+      if(lyHang(last)){L[i]=w.slice(0,k+1);L[i+1]=[...t,...L[i+1]];ch=true;}} // ① 매달린 말
+    const out=[];for(const w of L){if(!w.length)continue;let q=[w];
+      for(let g=0;g<4;g++){const r=[];let sp=false;for(const x of q){if(cw(x)<=max){r.push(x);continue;}let b=-1,bd=1e9;
+        for(let j=0;j<x.length-1;j++)if(lyEnd(x[j])){const a=cw(x.slice(0,j+1)),c=cw(x.slice(j+1));if(a>=5&&c>=5&&Math.abs(a-c)<bd){bd=Math.abs(a-c);b=j;}}
+        if(b<0){r.push(x);continue;}r.push(x.slice(0,b+1),x.slice(b+1));sp=true;}q=r;if(!sp)break;}
+      if(q.length>1){ch=true;q.forEach(x=>x.cut=1);}out.push(...q);} // ③ 긴 줄은 말끝에서
+    for(let i=0;i<out.length-1;i++){const a=out[i],b=out[i+1];if(lyEnd(a[a.length-1])||!b.cut)continue; // ④ 말끝 없이 끝난 줄 + 잘려 나온 다음 줄: 다음 줄 첫 말끝까지 당겨 와요 ('…연약해져도 주님' + '날 도우시니')
+      const j=b.findIndex(lyEnd);if(j<0||cw(a)+cw(b.slice(0,j+1))>max)continue;const h=b.splice(0,j+1);a.push(...h);ch=true;if(!b.length){out.splice(i+1,1);}}
+    if(!ch)return sec;const ls=out.filter(w=>w.length).map(w=>w.join(' ')),slides=[];for(let i=0;i<ls.length;i+=n)slides.push(ls.slice(i,i+n));return{...sec,slides};});}
 function tidyParts(sections,max){return sections.map(x=>({label:partName(x.label),slides:x.slides.flatMap(sl=>{if(sl.length<=max)return[sl];const n=Math.ceil(sl.length/max),out=[];let k=0;for(let i=0;i<n;i++){const c=Math.ceil((sl.length-k)/(n-i));out.push(sl.slice(k,k+c));k+=c;}return out;})}));}
 function localConvert(s,f){
   const lines=s.text.split('\n').map(x=>x.replace(/\s+/g,' ').trim());
@@ -5517,7 +5545,7 @@ async function convertOne(s,f,expand){
       if(lastErr)throw lastErr;
       res={title:(s.title.trim()||v.title||'').trim(),linesUsed:f.lines,charsUsed:f.maxChars,
         sections:v.sections.map(x=>({label:String(x.label||''),slides:(x.slides||[]).map(sl=>(Array.isArray(sl)?sl:[sl]).map(String).map(t=>t.trim()).filter(Boolean)).filter(sl=>sl.length)})).filter(x=>x.slides.length)};
-      res.sections=tidyParts(amenOnce(res.sections),f.lines);
+      res.sections=tidyParts(amenOnce(carryTails(res.sections,f)),f.lines);
       if(!res.sections.length)throw{message:'악보에서 가사를 찾지 못했어요.'};
       s.notes=(Array.isArray(v.notes)?v.notes:String(v.notes||'').split(/\n|(?<=[.。])\s+|;\s*/)).map(x=>String(x).trim()).filter(x=>x&&x.length>1).slice(0,5);
       if(s.mode==='score'&&Array.isArray(v.staves)&&v.staves.length){try{const m=await scoreMake(s.pages.map(p=>p.blob),v.staves);if(m.ok)res.score={...m.score,off:1};else s.notes=[...s.notes,'하단 악보: '+m.why].slice(0,5);}catch(e){console.warn('하단 악보를 만들지 못했어요',e);}}

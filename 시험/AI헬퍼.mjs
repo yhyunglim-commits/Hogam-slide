@@ -216,7 +216,29 @@ try{
      return {labels:s.result.sections.map(x=>x.label),slides:s.result.sections.map(x=>x.slides.map(sl=>sl.join('')).join('|')),P}`);
    is('파트 이름을 한 가지로: Verse 1·Pre-Chorus·CHORUS·Bridge·V2·Outro → 1절·프리코러스·후렴·브릿지·2절·엔딩',r.labels.join(',')==='1절,프리코러스,후렴,브릿지,2절,엔딩');
    is('한 화면 줄 수를 넘으면 같은 파트 안에서 고르게 나눔 (5줄→2·2·1, 3줄→2·1) · 파트끼리는 안 섞음',r.slides.join('/')==='ab|cd|e/fg/hi|j/k/lm/n');
-   is('AI 요청에 구조 찾기 · 한 화면은 한 파트 안 · 파트 이름 목록',['먼저 곡의 구조','한 화면은 반드시 한 파트 안','Pre-Chorus','"프리코러스"','같은 멜로디·같은 가사'].every(k=>r.P.includes(k)));}
+   is('AI 요청에 구조 찾기 · 한 화면은 한 파트 안 · 파트 이름 목록',['먼저 곡의 구조','한 화면은 반드시 한 파트 안','Pre-Chorus','"프리코러스"','같은 멜로디·같은 가사'].every(k=>r.P.includes(k)));
+   is('지시문: 오선 줄을 따르지 않음 · 쉼표 뒤 첫 가사(못갖춘마디)는 다음 줄 맨 앞 · 줄 끝에 매달리지 않게 · 스스로 확인',/오선 줄\(악보의 한 줄\)을 따르지 않습니다/.test(r.P)&&/쉼표/.test(r.P)&&/다음 줄의 맨 앞/.test(r.P)&&/줄마다 확인/.test(r.P));}
+  // 소절 바로잡기 (12-24 호감 '하나님의 부르심': "…없네 내가" / "…이라 하나님의 부르심에는 결코"처럼 다음 소절 첫 말이 앞줄에 매달려 '내가'만 남던 것). 가사는 만든 예시
+  {const r=JSON.parse(await ev(`const f={lines:2,maxChars:18},T=(sl,lb='1절')=>carryTails([{label:lb,slides:sl}],f)[0].slides.map(x=>x.join(' / ')).join(' | ');
+    const keep=askJSON;askJSON=async()=>({title:'곡',sections:[{label:'1절',slides:[['주님의 사랑은 변함이 없네 내가','이 길을 걷는 것도 주의 은혜라 주님의 사랑은 결코'],['변치 않네 나를 지으신 주님의 신실하심 믿네']]}]});
+    const s={mode:'score',pages:[{blob:STAFF}],title:'',status:'',notes:[]};await convertOne(s,{...FMT,lines:2,maxChars:18},false);askJSON=keep;
+    return JSON.stringify({
+      a:s.result.sections[0].slides.map(x=>x.join(' / ')).join(' | '),
+      b:T([['작은 나를 부르신 뜻을 알 수 없지만 오직'],['감사와 순종으로 주의 길을 가리라']]),
+      d:T([['오직 믿음으로 주의 길을 가리라 때론 지쳐 쓰러져도 주님'],['날 붙드시니 주의 크신 그 손을 나는 믿으며 살리']]),
+      c:T([['우리 노래 그치지 않네','내가']]).concat(' # ',T([['주를 따르리']])),
+      k1:T([['넓고 넓은 바다 같은','주의 사랑 크시네'],['할렐루야','할렐루야 아멘']]),
+      k2:T([['내 맘 다해 사랑해요 주님','주님만 바라보네']]),
+      k3:JSON.stringify(carryTails([{label:'1절',slides:[['주의 사랑 크시네 내가']]},{label:'후렴',slides:[['주를 따르리']]}],f).map(x=>x.slides))})`));
+  const okA=r.a==='주님의 사랑은 변함이 없네 / 내가 이 길을 걷는 것도 주의 은혜라 | 주님의 사랑은 결코 변치 않네 / 나를 지으신 주님의 신실하심 믿네';
+  const okB=r.b==='작은 나를 부르신 뜻을 알 수 없지만 / 오직 감사와 순종으로 주의 길을 가리라';
+  const okC=r.c==='우리 노래 그치지 않네 / 내가 # 주를 따르리'; // 파트 마지막 줄의 '내가'는 옮길 곳이 없어 그대로
+  const okK=r.k1==='넓고 넓은 바다 같은 / 주의 사랑 크시네 | 할렐루야 / 할렐루야 아멘'&&r.k2==='내 맘 다해 사랑해요 주님 / 주님만 바라보네'&&r.k3==='[[["주의 사랑 크시네 내가"]],[["주를 따르리"]]]';
+  if(!(okA&&okB&&okC&&okK))console.log('  ',JSON.stringify(r));
+  is('AI가 오선 줄대로 읽어 "…없네 내가" / "…이라 …결코"로 줘도 → "…없네" / "내가 …이라" / "…결코 …않네"로 바로잡음 (화면도 다시 묶음)',okA);
+  is('매달린 "오직"은 다음 화면 첫 줄 맨 앞으로',okB);
+  is('오선 끝에서 잘린 "…쓰러져도 주님" + "날 붙드시니 …" → "…쓰러져도 주님 날 붙드시니" 한 줄로',r.d==='오직 믿음으로 주의 길을 가리라 / 때론 지쳐 쓰러져도 주님 날 붙드시니 | 주의 크신 그 손을 나는 믿으며 살리');
+  is('바꾸면 안 되는 것은 그대로: "바다 같은" · "할렐루야" 한 줄 · "사랑해요 주님" · 파트 끝 · 파트 넘어 안 옮김',okC&&okK);}
   // 헬퍼가 첫 화면이자 홈 (12-24 호감 · 클로드 홈처럼): 최근 예배 카드 · 닫으면 미리보기/찬양 · 로고는 헬퍼 · 복제·휴지통
   {const r=await ev(`hpCh=null;/* 앞 '폰으로 찍어 보내기' 시험이 넣은 가짜 연결 */closeConti();if(HP.busy)return '{}';const R={},c=curS(),res0=HP.res;HP.res=null;
      const setTxt=t=>{$('outText').value=t;$('outText').dispatchEvent(new Event('input'));c.results=[];c.verseIn='';saveSession();},t0=$('outText').value;setTxt('');
