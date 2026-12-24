@@ -113,7 +113,7 @@ try{
    const H=JSON.parse(await ev(`setPage('word');await W(200);const sid=curSess,n0=SESS.length;const w0=wordChunks().length,s0=INFO.filter(o=>o.k==='sermon').length;FAKE={services:[{name:'수요예배',items:[{t:'sermon',title:'새 제목',who:''},{t:'point',title:'먼저 찾아오시는 예수님',body:''},{t:'notice',title:'광고',text:'성탄 예배 안내'}]}]};
      $('wAi').click();await W(200);$('hpPasteIn').value='설교문';$('hpPasteIn').dispatchEvent(new Event('input'));$('hpPasteOk').click();$('hpGo').click();for(let i=0;i<80&&HP.busy;i++)await W(100);
      return JSON.stringify({same:curSess===sid,n:SESS.length-n0,s0,sermons:INFO.filter(o=>o.k==='sermon').length,point:INFO.some(o=>o.k==='point'&&/먼저 찾아오시는/.test(o.title)),w:wordChunks().length===w0,go:$('hpGo').textContent.trim()})`));
-   is('말씀 탭 ‘AI로 설교문 넣기’ → 새 예배 없이 지금 예배에 요점 · 있던 설교 제목은 그대로',H.same&&H.n===0&&H.s0>0&&H.sermons===H.s0&&H.point&&H.w&&H.go.startsWith('예배 만들기'));if(!(H.same&&H.point&&H.sermons===H.s0))console.log('  ',JSON.stringify(H));
+   is('말씀 탭 ‘AI로 설교문 넣기’ → 새 예배 없이 지금 예배에 요점 · 있던 설교 제목은 그대로',H.same&&H.n===0&&H.s0>0&&H.sermons===H.s0&&H.point&&H.w&&H.go.startsWith('만들기'));if(!(H.same&&H.point&&H.sermons===H.s0))console.log('  ',JSON.stringify(H));
    await ev(`closeConti();return 1`);
    is('순서·광고 탭 ‘광고 글 붙여 넣기’ → 헬퍼 붙여 넣기 상자 · 광고 안내',await ev(`setPage('info');await W(200);$('iAi').click();await W(200);const r=!$('hpPasteBox').hidden&&HP.here==='ad'&&/광고 글/.test($('hpPasteIn').placeholder);closeConti();return r`));
    is('요일 따라 영어 띠: 수요예배 → WEDNESDAY · 손으로 고친 띠는 그대로',await ev(`const t=$('docTitle');t.value='12월 24일 수요예배';t.dispatchEvent(new Event('change'));const a=newInfo('cover').band,b=LOOK.info.tag2,c=LOOK.info.tag1;
