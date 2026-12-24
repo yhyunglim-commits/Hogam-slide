@@ -73,7 +73,7 @@ try{
     {await ev(`setPage('slides');await W(600);const sc=document.scrollingElement;sc.scrollTop=1500;dispatchEvent(new Event('scroll'));await W(400);sc.scrollTop=0;dispatchEvent(new Event('scroll'));await W(400);return 1`);
      const r=await ev(`${scan}`);for(const l of r){if(Object.keys(OK).some(k=>l.includes(k)))continue;(found[l]=found[l]||[]).push('slides 내렸다올림 '+w);}}}
   // 창으로 뜨는 화면들 (12-06 호감: 넘침 전부 검사) — 창마다 새로 열고 띄운 뒤 같은 검사
-  {const DLG=[['이번 주 홈','closeConti();showHome()'],['AI 헬퍼','openStart()'],['AI 헬퍼 폰 QR',"openStart();await W(300);$('hpPhoneB').click()"],['예배 보관함','openSv()'],['찬양 보관함','openLib()'],['설정','openSet()'],['매뉴얼','openMan()'],['테마 모두 보기',"setPage('slides');await W(500);thOpen()"],['내보내기 메뉴',"setPage('slides');await W(500);$('expBtn').click()"],['로그인','openLog()']];
+  {const DLG=[['AI 헬퍼','openStart()'],['AI 헬퍼 폰 QR',"openStart();await W(300);$('hpPhoneB').click()"],['예배 보관함','openSv()'],['찬양 보관함','openLib()'],['설정','openSet()'],['매뉴얼','openMan()'],['테마 모두 보기',"setPage('slides');await W(500);thOpen()"],['내보내기 메뉴',"setPage('slides');await W(500);$('expBtn').click()"],['로그인','openLog()']];
    const skip=[];
    for(const [w,h] of [[1360,710],[1024,768],[390,844]]){await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<500},S);
      for(const [nm,js] of DLG){await open();await seed();
