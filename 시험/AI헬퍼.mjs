@@ -243,6 +243,17 @@ try{
      AIQ={left:0,limit:0,month:0,free:0,paid:0};aiDraw();await W(30);R.다쓰면보임=!$('meAi').hidden&&$('meAi').textContent==='AI를 다 썼어요'&&[...document.querySelectorAll('.aimore')].some(v);
      AIQ=k;aiDraw();return JSON.stringify(R)`);
    const o=JSON.parse(r),ok=o.남았으면숨김&&o.다쓰면보임;if(!ok)console.log('  ',r);is('AI 남은 횟수는 다 썼을 때만 보임',ok);}
+  // 슬라이드가 한 장씩 쌓임: 악보만 넣으면 곡이 끝나자마자 마지막 단계가 다시 그려도, 장들이 한꺼번에 뜨지 않고 차례로 (12-24 호감 "한장씩 안 쌓이는데?")
+  {const r=JSON.parse(await ev(`closeConti();openStart();await W(300);HP.items=[];hpTray();const keep=askJSON;
+    askJSON=async()=>{await W(400);return{title:'차례 시험곡',sections:[{label:'1절',slides:[['가','나'],['다','라']]},{label:'후렴',slides:[['마','바'],['사','아']]},{label:'2절',slides:[['자','차']]}]};};
+    await hpAdd([FL(STAFF,'차례.jpg')],undefined,'score');hpBuild();const t0=Date.now();let first=null;
+    const op=()=>[...$('hpSeq').querySelectorAll('canvas')].map(c=>+getComputedStyle(c.closest('.sl')).opacity);
+    while(Date.now()-t0<8000){const o=op();if(o.length>=5){first=o;break;}await W(20);}
+    await W(120);const mid=op();let n=0;while(HP.stage!=='chk'&&n++<200)await W(50);askJSON=keep;
+    return JSON.stringify({first,mid,chk:HP.stage==='chk'})`));
+  const hid=a=>(a||[]).filter(x=>x<.5).length;
+  if(!(r.first&&hid(r.first)>=3&&hid(r.mid)>=1&&r.chk))console.log('  ',JSON.stringify(r));
+  is('악보만 넣어도 곡 슬라이드가 한 장씩 차례로 생김 (한꺼번에 아님) · 다 나오면 확인 화면',!!r.first&&hid(r.first)>=3&&hid(r.mid)>=1&&r.chk);}
   is('스크립트 오류 없음',!errs.length);if(errs.length)console.log(errs.slice(0,3));
 }catch(e){bad++;console.log('멈춤',e.stack);await z(3000);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

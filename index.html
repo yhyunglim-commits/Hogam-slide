@@ -2984,7 +2984,7 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 .hpray{position:absolute;inset:0;overflow:hidden;pointer-events:none}.hpray::after{content:"";position:absolute;top:0;bottom:0;left:-34%;width:34%;background:linear-gradient(90deg,transparent,rgb(0 122 255/.24));border-right:2px solid #007AFF;animation:hpRay 1.25s cubic-bezier(.45,.1,.55,.9) infinite}
 @keyframes hpRay{to{left:100%}}@keyframes hpLay{from{opacity:0;transform:translateY(12px)}}
 .hpgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px}
-.hpgrid li{min-width:0}.hpgrid .sl{position:relative;display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden}.hpgrid .void{border:1.5px dashed var(--line)}
+.hpgrid li{min-width:0;position:relative}.hpgrid li.pop::before{content:"";position:absolute;left:0;right:0;top:0;aspect-ratio:16/9;border:1.5px dashed var(--line);border-radius:8px}.hpgrid .sl{position:relative;display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden}.hpgrid .void{border:1.5px dashed var(--line)}
 .hpgrid .run .void{border-color:var(--blue)}.hpgrid .run .void::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgb(0 122 255/.16) 50%,transparent 70%);animation:hpWash 1.4s ease-in-out infinite}
 .hpgrid .err .void{border-color:#ff453a}.hpgrid .pl{background:var(--glass)}.hpgrid canvas{display:block;width:100%;height:100%;background:#111}
 .hpgrid small{display:block;margin-top:5px;font-size:11px;line-height:1.35;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hpgrid small b{color:var(--text);font-weight:600}
@@ -8690,17 +8690,18 @@ function hpGridUI(R){if(R.rev)return;const used=new Set(),fn=v=>String(v.fileNam
 const hpSongShots=r=>{try{return parseText(songText(r,FMT,0),'song',0).map(sc=>({...sc,songKey:r.title}));}catch(e){return[];}};
 const hpKey=(t,title,j)=>t+':'+String(title||'').replace(/^\d+\.\s*/,'')+':'+j;
 // 슬라이드 칸 그리기: 처음 보는 장만 한 장씩 차례로 톡 (12-24 호감: 슬라이드가 하나씩 아래 만들어지는 모습)
-function hpCards(R,cards){const sig=cards.map(c=>c.key||c.st+(c.cap||[]).join('')).join('|');if(sig===R.gSig)return 0;R.gSig=sig;
-  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,fresh=cards.filter(c=>c.key&&!R.shown.has(c.key)),step=calm?0:Math.min(140,2400/Math.max(1,fresh.length));let k=0;
+function hpCards(R,cards){const sig=cards.map(c=>c.key||c.st+(c.cap||[]).join('')).join('|');if(sig===R.gSig)return;R.gSig=sig;
+  // 장마다 나올 시각을 정해 두고 줄을 세워요. 다시 그려도 아직 차례가 안 온 장은 그 시각까지 기다려요 (12-24: 마지막 곡이 끝나자마자 다시 그려 한꺼번에 뜨던 것)
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,now=performance.now(),at=R.at||(R.at={}),fresh=cards.filter(c=>c.key&&!(c.key in at)),step=calm?0:Math.min(300,3000/Math.max(1,fresh.length));
+  let q=Math.max(now,R.qEnd||0);for(const c of fresh){at[c.key]=q;q+=step;}R.qEnd=q;
   const cap=c=>c.cap?`<small>${c.cap[0]?`<b>${esc(c.cap[0])}</b> `:''}${esc(c.cap[1]||'')}</small>`:'<small>&nbsp;</small>';
-  const ol=$('hpSeq');ol.innerHTML=cards.map(c=>c.key?`<li${R.shown.has(c.key)?'':` class="pop" style="--d:${Math.round(k++*step)}ms"`}><span class="sl"><canvas width="320" height="180"></canvas></span>${cap(c)}</li>`:`<li class="${c.st}"><span class="sl ${c.st==='pl'?'pl':'void'}"></span>${cap(c)}</li>`).join('');
-  let last=null;cards.forEach((c,i)=>{if(!c.key)return;const li=ol.children[i];if(!R.shown.has(c.key))last=li;R.shown.add(c.key);try{drawScreen(li.querySelector('canvas'),c.sc,c.si||0);}catch(e){}});
-  const t=Math.round((k-1)*step);if(last)setTimeout(()=>{if(last.isConnected&&HP.stage==='run')last.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});},Math.max(0,t));
-  return k?t+600:0;}
+  const ol=$('hpSeq');ol.innerHTML=cards.map(c=>c.key?`<li${at[c.key]>now-60?` class="pop" style="--d:${Math.round(Math.max(0,at[c.key]-now))}ms"`:''}><span class="sl"><canvas width="320" height="180"></canvas></span>${cap(c)}</li>`:`<li class="${c.st}"><span class="sl ${c.st==='pl'?'pl':'void'}"></span>${cap(c)}</li>`).join('');
+  let last=null,lt=0;cards.forEach((c,i)=>{if(!c.key)return;const li=ol.children[i];if(at[c.key]>=lt){lt=at[c.key];last=li;}try{drawScreen(li.querySelector('canvas'),c.sc,c.si||0);}catch(e){}});
+  if(last&&lt>now-60)setTimeout(()=>{if(last.isConnected&&HP.stage==='run')last.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});},Math.max(0,lt-now));}
 // 다 만들고 나면: 실제 예배 슬라이드로 칸을 다시 깔아요. 이미 보인 곡 장은 그대로, 표지·말씀·설교·광고 같은 새 장만 차례로 톡
 async function hpReveal(R){const G=songGroups(),cards=[];R.rev=true;
   for(const g of G){const lab=g.type==='song'?'찬양':g.type==='word'?'말씀':'';g.items.forEach((sc,j)=>cards.push({key:g.type==='song'?hpKey('song',g.title,j):hpKey(g.type,g.type==='info'?sc.iid:g.title,j),sc,si:g.songIdx||0,cap:j?null:[lab,g.title]}));}
-  R.revN=cards.length;hpRunUI();const t=hpCards(R,cards);if(t)await new Promise(r=>setTimeout(r,t+400));}
+  R.revN=cards.length;hpRunUI();hpCards(R,cards);const w=(R.qEnd||0)-performance.now();await new Promise(r=>setTimeout(r,Math.max(300,w+900)));}
 const hpLab=o=>o.t==='quote'?'참고 구절 · '+(o.bad?`${o.book||''} ${o.ch||''}`:refOf(o)):o.t==='point'?'설교 요점 · '+String(o.title||''):o.t==='song'?'찬양 · '+(o.title||'')+(o.hymn?` (${o.hymn}장)`:''):o.t==='word'?'말씀 · '+(o.bad?`${o.book||''} ${o.ch||''}`:refOf(o)):`${CTAG[o.t]?.[1]||'순서'} · `+String(o.title||o.text||'').split('\n')[0];
 // 주보 곡 ↔ 넣은 악보: 제목이 같으면 2, 한쪽이 다른 쪽을 품으면 1 (노란 줄로 물어봐요)
 const hpSame=(a,b)=>{a=normT(a);b=normT(b);if(!a||!b)return 0;if(a===b)return 2;return a.length>1&&b.length>1&&(a.includes(b)||b.includes(a))?1:0;};
@@ -8718,7 +8719,7 @@ async function hpBuild(){if(VIEW){toast('읽기 전용으로 보는 중에는 AI
   const tJ=jubo.length||txt.length?task(jubo.length?`주보 읽기 (${jubo.reduce((n,x)=>n+x.pages.length,0)}쪽)`:'붙여 넣은 글 읽기'):null;
   const ups=[...sc.map(x=>newSong({pages:x.pages,fileName:x.name})),...pp.map(x=>x.song)];
   const tS=ups.length?task(`찬양 ${ups.length}곡 가사 만들기`):null,tW=tJ?task('말씀 본문 넣기 (개역한글)'):null,tM=task('순서대로 예배 화면 만들기');
-  HP.run={T,tJ,tS,tW,tM,t0:Date.now(),ns:sc.length,sd:0,w:{J:tJ?15:0,S:sc.length*10,E:3},seq:ups.map(u=>({t:'찬양 · '+(u.result?.title||u.title||String(u.fileName||'').replace(/\.[^.]+$/,'')||'악보'),u})),ups,cur:[],shown:new Set(),jp:jubo.flatMap(x=>x.pages),jt:txt.map(x=>x.text).join('\n')};$('hpDesk').hidden=true;$('hpDesk').innerHTML='';clearInterval(HP.tick);HP.tick=setInterval(()=>{if(HP.busy)hpRunUI();else clearInterval(HP.tick);},1000);
+  HP.run={T,tJ,tS,tW,tM,t0:Date.now(),ns:sc.length,sd:0,w:{J:tJ?15:0,S:sc.length*10,E:3},seq:ups.map(u=>({t:'찬양 · '+(u.result?.title||u.title||String(u.fileName||'').replace(/\.[^.]+$/,'')||'악보'),u})),ups,cur:[],jp:jubo.flatMap(x=>x.pages),jt:txt.map(x=>x.text).join('\n')};$('hpDesk').hidden=true;$('hpDesk').innerHTML='';clearInterval(HP.tick);HP.tick=setInterval(()=>{if(HP.busy)hpRunUI();else clearInterval(HP.tick);},1000);
   if($('contibox').classList.contains('on')&&startMode)hpStage('run');$('hpRunT').textContent='예배를 만들고 있어요';hpRunUI();
   try{
     // 악보는 주보를 읽는 동안 같이 읽어요 (두 곡씩). 주보 읽기 1번은 남겨 둬요
