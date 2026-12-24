@@ -2972,9 +2972,25 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 .hptray .x{flex:none;border:0;background:none;color:var(--text3);font-size:16px;cursor:pointer;padding:4px}
 .hpphone{display:flex;gap:16px;align-items:center;margin-top:12px;padding:14px;border-radius:12px;background:var(--glass)}.hpphone .qr{width:120px;height:120px;flex:none;background:#fff;border-radius:8px;padding:6px}.hpphone .qr svg,.hpqr .qr svg{width:100%;height:100%;display:block}.hpphone p{margin:0 0 4px;font-size:13px;color:var(--text2);line-height:1.55}.hpphone b{font-size:15px}.hpphone code{font-size:12px;word-break:break-all}
 .hpfoot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}.hpfoot:not(:has(:not([hidden]):not(:empty))){display:none}.hpfoot .btn{font-size:13.5px;color:var(--text2)}.hpai{font-size:12.5px;color:var(--text3)}
-.hprun,.hpdone{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}.hpl h3{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}.hppct{margin:14px 0 0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}.hppct span{font-weight:400;color:var(--text2)}.hppct+.hpbar{margin-top:8px}.hpbar{height:8px;border-radius:99px;background:var(--glass);overflow:hidden;margin:14px 0 18px}.hpbar i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .4s}
+.hpl h3,.hpsay h3{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}.hppct{margin:14px 0 0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}.hppct span{font-weight:400;color:var(--text2)}.hppct+.hpbar{margin-top:8px}.hpbar{height:8px;border-radius:99px;background:var(--glass);overflow:hidden;margin:14px 0 18px}.hpbar i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .4s}
 .hptasks{list-style:none;margin:0;padding:0;display:grid;gap:10px}.hptasks li{display:flex;gap:10px;align-items:flex-start;font-size:15px}.hptasks li>i{font-size:19px;flex:none;margin-top:1px;color:var(--text3)}.hptasks li.ok>i{color:#34c759}.hptasks li.run>i{color:var(--blue);animation:hpspin 1s linear infinite}.hptasks li.err>i{color:#ff453a}.hptasks small{display:block;font-size:13px;color:var(--text2)}@keyframes hpspin{to{transform:rotate(360deg)}}
-#hpSvc{margin-top:14px}.hpside{padding:16px;border-radius:14px;background:var(--glass)}.hpside h4{margin:0 0 10px;font-size:14px}.hpside ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}.hpside li{font-size:13px;padding:7px 10px;border-radius:8px;background:var(--surface)}.hpside li.dim{opacity:.5}
+#hpSvc{margin:0 0 14px}.hprun .hptasks{margin-top:22px;gap:6px}.hprun .hptasks li{font-size:13px;color:var(--text2)}.hprun .hptasks li>i{font-size:16px}
+/* 만들어지는 장면 (12-24 호감 3묶음): 읽는 자료 위로 빛줄기가 지나가고, 곡이 끝날 때마다 빈 칸이 슬라이드로 채워져요 */
+.hpsay{display:flex;align-items:center;gap:14px;margin-bottom:16px}.hpsay .hpmark{width:46px;height:46px;margin:0;flex:none}.hpmark.busy img{animation:hpLook 2.4s ease-in-out infinite}
+.hpdesk{position:relative;height:210px;border-radius:16px;background:var(--glass);display:grid;place-items:center;padding:16px;overflow:hidden;margin-bottom:16px}
+.hpdesk .sheet{position:relative;max-width:100%;max-height:100%;display:flex;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgb(0 0 0/.1),0 18px 34px -18px rgb(0 0 0/.5);animation:hpLay .4s ease-out}
+.hpdesk img{display:block;max-width:100%;max-height:178px;object-fit:contain;background:#fff}
+.hpdesk .txt{width:260px;max-width:100%;padding:14px 16px;background:#fff;color:#333;font-size:11px;line-height:1.6;white-space:pre-line;max-height:178px;overflow:hidden}
+.hpray{position:absolute;inset:0;overflow:hidden;pointer-events:none}.hpray::after{content:"";position:absolute;top:0;bottom:0;left:-34%;width:34%;background:linear-gradient(90deg,transparent,rgb(0 122 255/.24));border-right:2px solid #007AFF;animation:hpRay 1.25s cubic-bezier(.45,.1,.55,.9) infinite}
+@keyframes hpRay{to{left:100%}}@keyframes hpLay{from{opacity:0;transform:translateY(12px)}}
+.hpgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px}
+.hpgrid li{min-width:0}.hpgrid .sl{position:relative;display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden}.hpgrid .void{border:1.5px dashed var(--line)}
+.hpgrid .run .void{border-color:var(--blue)}.hpgrid .run .void::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgb(0 122 255/.16) 50%,transparent 70%);animation:hpWash 1.4s ease-in-out infinite}
+.hpgrid .err .void{border-color:#ff453a}.hpgrid .pl{background:var(--glass)}.hpgrid canvas{display:block;width:100%;height:100%;background:#111}
+.hpgrid small{display:block;margin-top:6px;font-size:12px;line-height:1.35;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hpgrid small b{color:var(--text);font-weight:600}
+.hpgrid .pop .sl{animation:hpPopIn .5s cubic-bezier(.2,.9,.3,1.12) both}.hpgrid .pop .sl::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgb(255 255 255/.6) 50%,transparent 70%);transform:translateX(100%);animation:hpWash .8s ease-out}
+@keyframes hpWash{from{transform:translateX(-100%)}to{transform:translateX(100%)}}@keyframes hpPopIn{from{opacity:.2;transform:scale(.86)}}
+@media (prefers-reduced-motion:reduce){.hpray::after,.hpgrid .run .void::after,.hpgrid .pop .sl,.hpgrid .pop .sl::after,.hpdesk .sheet,.hpmark.busy img{animation:none}.hpray::after{left:auto;right:0}}
 .hpsum{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}.hpsum b{font-size:21px;letter-spacing:-.02em;margin-right:auto}.hppills{display:flex;gap:6px}.hppills em{font-style:normal;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px}.hppills .g{background:color-mix(in srgb,#34c759 18%,transparent);color:#34c759}.hppills .y{background:color-mix(in srgb,#ffcc00 20%,transparent);color:#d9a400}.hppills .r{background:color-mix(in srgb,#ff453a 18%,transparent);color:#ff6961}
 .hprows{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:52vh;overflow:auto}.hprows>li{display:grid;grid-template-columns:14px 112px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--glass);border:1px solid transparent}
 .hprows>li.y{border-color:color-mix(in srgb,#ffcc00 45%,transparent)}.hprows>li.r{border-color:color-mix(in srgb,#ff453a 50%,transparent)}.hprows .dot{width:10px;height:10px;border-radius:99px;background:#34c759}.hprows li.y .dot{background:#ffcc00}.hprows li.r .dot{background:#ff453a}.hprows li.w .dot{background:var(--blue)}
@@ -2982,12 +2998,18 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 .hprows .wh{min-width:0}.hprows .wh b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hprows .wh span{font-size:12.5px;color:var(--text2)}.hprows li.y .wh span{color:#d9a400}.hprows li.r .wh span{color:#ff6961}
 .hprows .ac{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.hprows.ord>li{grid-template-columns:22px 14px 112px minmax(0,1fr)}.hprows .grip{width:22px;height:36px;border:0;background:none;color:var(--text3);cursor:grab;padding:0;font-size:18px;touch-action:none}.hprows .grip:focus-visible{color:var(--blue)}.hprows li.drag{opacity:.75;outline:2px solid var(--blue)}.hprows .ordnote{display:block;grid-template-columns:none;background:none;font-size:12.5px;color:var(--text2);text-align:center}
 .hprows .more{display:block;text-align:center;grid-template-columns:none;background:none}.hprows .more button{font:inherit;font-size:13px;color:var(--text2);background:none;border:0;text-decoration:underline;cursor:pointer}
+.hpdh{display:flex;align-items:center;gap:14px;margin-bottom:18px}.hpdh .hpck{margin:0;flex:none}.hpdh h3{margin:0 0 2px;font-size:22px;letter-spacing:-.02em}.hpdh p{margin:0}
+.hpstat{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:12px}.hpstat li{padding:14px 16px;border-radius:14px;background:var(--glass)}.hpstat b{display:block;font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}.hpstat span{font-size:13px;color:var(--text2)}.hpstat li:first-child b{color:#34c759}
+.hpbento{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px}.hpbento .hpcard,.hptri .hpcard{margin:0}
+.hpcard.hpfirst{position:relative;display:block;width:100%;padding:0;overflow:hidden;border:0;cursor:pointer;text-align:left;color:inherit;font:inherit}.hpfirst canvas{display:block;width:100%;aspect-ratio:16/9;height:auto;background:#111}.hpfirst span{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:rgb(0 0 0/.6);color:#fff;font-size:13px;font-weight:600;opacity:.92;transition:opacity .2s}.hpfirst:hover span,.hpfirst:focus-visible span{opacity:1}.hpfirst:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.hpbento .hpqr{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}.hpbento .hpqr .qr{margin-bottom:8px}
+.hptri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
 .hpck{width:52px;height:52px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:28px;background:color-mix(in srgb,#34c759 18%,transparent);color:#34c759;margin-bottom:10px}
 .hpcard{padding:14px 16px;border-radius:14px;background:var(--glass);margin-top:10px}.hpcard h4{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:6px}.hpcard p{margin:0;font-size:13px;color:var(--text2);line-height:1.55}.hpqr{display:flex;gap:14px;align-items:center}.hpqr .qr{width:96px;height:96px;flex:none;background:#fff;border-radius:8px;padding:5px}.hpqr .qr:empty{display:none}
 .hpbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hpbtns.end{justify-content:flex-end;margin-top:14px}.tag.rd{background:color-mix(in srgb,#34c759 18%,transparent);color:#34c759}
 #slidebox.hp{z-index:70}.wkrv{width:auto!important;padding:0 10px;font-size:12px;font-weight:600}
 #wAi,#iAi{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}@container (max-width:480px){#wAi>span{display:none}}#wAi i,#iAi i{font-size:15px}
-@media (max-width:760px){.hprun,.hpdone{grid-template-columns:1fr}.hprows>li{grid-template-columns:12px 80px minmax(0,1fr)}.hprows .ac{grid-column:2/-1;justify-content:flex-start}.hprows canvas,.hprows .nos{width:80px}}
+@media (max-width:760px){.hpfirst span{left:8px;bottom:8px;padding:4px 10px;font-size:12px}.hpstat{gap:6px}.hpstat li{padding:10px 8px;border-radius:12px;text-align:center}.hpstat b{font-size:19px}.hpstat span{font-size:11px;white-space:nowrap}.hpbento,.hptri{grid-template-columns:1fr}.hpbento .hpqr{display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;align-content:center}.hpbento .hpqr .qr{grid-row:1/3;margin:0}.hpbento .hpqr h4{align-self:end}.hpdesk{height:150px}.hpdesk img,.hpdesk .txt{max-height:118px}.hpgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}.hprows>li{grid-template-columns:12px 80px minmax(0,1fr)}.hprows .ac{grid-column:2/-1;justify-content:flex-start}.hprows canvas,.hprows .nos{width:80px}}
 /* 폰으로 찍어 보내기 (폰 쪽) */.sdbox{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;gap:14px;padding:18px 18px calc(18px + env(safe-area-inset-bottom));background:#000;color:#fff;overflow:auto}.sdbox.on{display:flex}body.sdonly>*:not(#sdbox):not(#toast){display:none!important}
 .sdtop{display:flex;align-items:center;justify-content:space-between;font-size:20px}.sdto{margin:0;font-size:15px;color:#aeaeb2}.sdto.ok{color:#34c759}
 .sdbig{display:flex;align-items:center;justify-content:center;gap:10px;height:76px;border-radius:16px;background:#0a84ff;font-size:19px;cursor:pointer}.sdbig.sec{background:#2c2c2e}.sdbig i{font-size:26px}
@@ -4084,15 +4106,17 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
       <ol class="clist" id="contiList"></ol>
       <div class="cfoot"><button type="button" class="btn ghost" id="contiBack"><i class="ph ph-arrow-left" aria-hidden="true"></i> 뒤로</button><label class="ck" id="contiNewL"><input type="checkbox" id="contiNew"><span>새 예배 자막으로 시작</span></label><button type="button" class="btn pri" id="contiApply">넣기</button></div>
     </div>
-    <div class="cbody hprun" id="hpRun" hidden><div class="hpl"><h3 id="hpRunT">예배를 만들고 있어요</h3><p class="hint2" id="hpRunS">창을 닫아도 계속 만들어요</p><p class="hppct" id="hpPct" aria-live="polite"></p><div class="hpbar" aria-hidden="true"><i id="hpBar"></i></div><ul class="hptasks" id="hpTasks" role="status"></ul><div class="csvc" id="hpSvc" role="group" aria-label="주보에서 찾은 예배" hidden></div></div><div class="hpside"><h4>만들어지는 순서</h4><ol id="hpSeq"></ol></div></div>
+    <div class="cbody hprun" id="hpRun" hidden><div class="hpsay"><span class="hpmark busy" aria-hidden="true"><img src="brand/mark.svg" alt=""><i></i></span><div><h3 id="hpRunT">예배를 만들고 있어요</h3><p class="hint2" id="hpRunS">창을 닫아도 계속 만들어요</p></div></div><div class="hpdesk" id="hpDesk" aria-hidden="true" hidden></div><p class="hppct" id="hpPct" aria-live="polite"></p><div class="hpbar" aria-hidden="true"><i id="hpBar"></i></div><div class="csvc" id="hpSvc" role="group" aria-label="주보에서 찾은 예배" hidden></div><ol class="hpgrid" id="hpSeq" aria-label="만들어지는 슬라이드"></ol><ul class="hptasks" id="hpTasks" role="status"></ul></div>
     <div class="cbody hpchk" id="hpChk" hidden><div class="hpsum"><b id="hpSumT"></b><span class="hppills" id="hpPills"></span><button type="button" class="btn sm" id="hpOrd" aria-pressed="false"><i class="ph ph-arrows-down-up" aria-hidden="true"></i> 순서 바꾸기</button></div><ol class="hprows" id="hpRows"></ol><input type="file" id="hpFix" accept="image/*,application/pdf,.pdf,.pptx" hidden>
       <div class="cfoot"><button type="button" class="btn" id="hpPlay"><i class="ph ph-play" aria-hidden="true"></i> 처음부터 넘겨 보기</button><span class="hint2" id="hpChkH"></span><button type="button" class="btn pri" id="hpReady">준비 끝</button></div></div>
-    <div class="cbody hpdone" id="hpDone" hidden><div class="hpl"><div class="hpck" aria-hidden="true"><i class="ph ph-check"></i></div><h3 id="hpDoneT"></h3><p class="hint2" id="hpDoneS"></p>
-      <div class="hpcard"><h4><i class="ph ph-users" aria-hidden="true"></i>팀에 알렸어요</h4><p>팀원 앱에 ‘준비됨’으로 보여요</p></div></div>
-      <div class="hpr"><div class="hpcard hpqr"><div class="qr" id="hpRmQr"></div><div><h4><i class="ph ph-device-mobile" aria-hidden="true"></i>폰 리모컨</h4><p>송출 담당 폰으로 찍어 두세요</p></div></div>
-        <div class="hpcard"><h4><i class="ph ph-monitor" aria-hidden="true"></i>무대 화면 · 로비 화면</h4><div class="hpbtns"><button type="button" class="btn sm" id="hpStage">무대 화면 주소 복사</button><button type="button" class="btn sm" id="hpLobby">로비 화면 열기</button></div></div>
-        <div class="hpcard"><h4><i class="ph ph-broadcast" aria-hidden="true"></i>주일 아침엔</h4><p>앱을 열고 <b>송출</b>만 누르세요</p></div>
-        <div class="hpbtns end"><button type="button" class="btn" id="hpBackChk">확인 화면으로</button><button type="button" class="btn pri" id="hpEnd">닫기</button></div></div></div>
+    <div class="cbody hpdone" id="hpDone" hidden><div class="hpdh"><div class="hpck" aria-hidden="true"><i class="ph ph-check"></i></div><div><h3 id="hpDoneT"></h3><p class="hint2" id="hpDoneS"></p></div></div>
+      <ul class="hpstat" id="hpStat" aria-label="이번 예배"></ul>
+      <div class="hpbento"><button type="button" class="hpcard hpfirst" id="hpFirst" title="눌러서 첫 장부터 넘겨 보기"><canvas width="640" height="360" aria-hidden="true"></canvas><span><i class="ph ph-play" aria-hidden="true"></i>첫 장부터 넘겨 보기</span></button>
+        <div class="hpcard hpqr"><div class="qr" id="hpRmQr"></div><h4><i class="ph ph-device-mobile" aria-hidden="true"></i>폰 리모컨</h4><p>송출 담당 폰으로 찍어 두세요</p></div></div>
+      <div class="hptri"><div class="hpcard"><h4><i class="ph ph-users" aria-hidden="true"></i>팀에 알렸어요</h4><p>팀원 앱에 ‘준비됨’으로 보여요</p></div>
+        <div class="hpcard"><h4><i class="ph ph-monitor" aria-hidden="true"></i>무대 · 로비 화면</h4><div class="hpbtns"><button type="button" class="btn sm" id="hpStage">무대 주소 복사</button><button type="button" class="btn sm" id="hpLobby">로비 열기</button></div></div>
+        <div class="hpcard"><h4><i class="ph ph-broadcast" aria-hidden="true"></i>주일 아침엔</h4><p>앱을 열고 <b>송출</b>만 누르세요</p></div></div>
+      <div class="hpbtns end"><button type="button" class="btn" id="hpBackChk">확인 화면으로</button><button type="button" class="btn pri" id="hpEnd">닫기</button></div></div>
     </div>
     </div>
   </div>
@@ -8642,7 +8666,25 @@ $('hpMini').onclick=()=>{if(HP.busy)openStart();};$('hpMini').onkeydown=e=>{if(e
 function hpRunUI(){const R=HP.run;if(!R)return;const ic={wait:'ph-circle',run:'ph-circle-notch',ok:'ph-check-circle',err:'ph-warning-circle'};
   $('hpTasks').innerHTML=R.T.map(t=>`<li class="${t.st}"><i class="ph ${ic[t.st]}" aria-hidden="true"></i><span>${esc(t.label)}${t.sub&&t.st!=='ok'?`<small>${esc(t.sub)}</small>`:''}</span></li>`).join('');
   const pc=hpPct();$('hpBar').style.width=pc.p+'%';hpMiniUI(pc);$('hpPct').innerHTML=`${pc.p}%${pc.t?` <span>· ${pc.t}</span>`:''}`;
-  $('hpSeq').innerHTML=R.seq.map(x=>`<li${x.dim?' class="dim"':''}>${esc(x.t)}</li>`).join('')||'<li class="dim">주보를 읽으면 순서가 여기 보여요</li>';}
+  const run=t=>t&&t.st==='run';
+  if(!R.fail){const h=run(R.tJ)&&run(R.tS)&&R.cur.length?'주보와 악보를 읽고 있어요':run(R.tJ)?(R.jp.length?'주보를 읽고 있어요':'붙여 넣은 글을 읽고 있어요'):run(R.tS)?'악보에서 가사를 옮기고 있어요':run(R.tW)?'성경 말씀을 찾고 있어요':run(R.tM)?'예배 화면을 만들고 있어요':'예배를 만들고 있어요';if($('hpRunT').textContent!==h)$('hpRunT').textContent=h;}
+  hpDeskUI(R,run);hpGridUI(R);}
+// 책상: 지금 읽는 주보·악보 한 쪽 위로 빛줄기 (여러 쪽이면 2.5초마다 넘겨요). 읽는 게 없으면 빛줄기만 거둬요
+function hpDeskUI(R,run){const d=$('hpDesk'),now=Date.now(),pg=(ps,t0)=>ps[Math.floor((now-(t0||now))/2500)%ps.length];let k='',v='';
+  if(run(R.tJ)&&R.jp.length){const p=pg(R.jp,R.jAt);k='j'+R.jp.indexOf(p);v=`<img src="${p.url}" alt="">`;}
+  else if(R.cur.length&&R.cur.at(-1).pages.length){const u=R.cur.at(-1),p=pg(u.pages,u._hpAt);k='s'+u.id+':'+u.pages.indexOf(p);v=`<img src="${p.url}" alt="">`;}
+  else if(run(R.tJ)&&R.jt){k='t';v=`<div class="txt">${esc(R.jt.slice(0,400))}</div>`;}
+  if(k){if(R.dk!==k){R.dk=k;d.innerHTML=`<div class="sheet">${v}<span class="hpray"></span></div>`;}d.hidden=false;}
+  else{R.dk='';d.querySelector('.hpray')?.remove();}}
+// 슬라이드 칸: 주보 순서(없으면 넣은 악보)마다 빈 칸 하나. 곡이 끝나면 그 곡 첫 장으로 채워요
+function hpGridUI(R){const used=new Set(),fn=v=>String(v.fileName||'').replace(/\.[^.]+$/,'');
+  const cs=R.seq.map(x=>{let u=x.u;if(!u&&x.o&&x.o.t==='song')u=R.ups.find(v=>!used.has(v)&&Math.max(hpSame(x.o.title,v.result?.title||v.title),hpSame(x.o.title,fn(v))));if(u)used.add(u);return{x,u};});
+  for(const c of cs)if(!c.u&&c.x.o&&c.x.o.t==='song'){c.u=R.ups.find(v=>!used.has(v)&&!v.result);if(c.u)used.add(c.u);} // 아직 안 읽은 악보는 주보 곡에 차례로 (읽고 나면 제목으로 다시 짝지어요)
+  if(R.seq.some(x=>x.o))cs.push(...R.ups.filter(u=>!used.has(u)).map(u=>({x:{t:'찬양 · '+(u.title||fn(u)||'악보')},u})));
+  for(const c of cs){const u=c.u;c.st=!u?'':u.status==='done'&&u.result?'ok':R.cur.includes(u)?'run':u.status==='err'?'err':'';const i=c.x.t.indexOf(' · ');c.k=i<0?'':c.x.t.slice(0,i);c.n=c.st==='ok'?u.result.title:i<0?c.x.t:c.x.t.slice(i+3);}
+  const sig=cs.map(c=>c.st+c.k+c.n).join('|');if(sig===R.gSig)return;R.gSig=sig;
+  const ol=$('hpSeq');ol.innerHTML=cs.map(c=>{const nw=c.st==='ok'&&!R.shown.has(c.u);return`<li class="${c.st}${nw?' pop':''}">${c.st==='ok'?'<span class="sl"><canvas width="320" height="180"></canvas></span>':`<span class="sl ${c.u||!c.x.o?'void':'pl'}"></span>`}<small>${c.k?`<b>${esc(c.k)}</b> `:''}${esc(c.st==='err'?'다시 넣어 주세요':c.n)}</small></li>`;}).join('');
+  cs.forEach((c,i)=>{if(c.st!=='ok')return;R.shown.add(c.u);try{const sc=parseText(songText(c.u.result,FMT,0),'song',0)[0];if(sc)drawScreen(ol.children[i].querySelector('canvas'),{...sc,songKey:c.u.result.title},i);}catch(e){}});}
 const hpLab=o=>o.t==='quote'?'참고 구절 · '+(o.bad?`${o.book||''} ${o.ch||''}`:refOf(o)):o.t==='point'?'설교 요점 · '+String(o.title||''):o.t==='song'?'찬양 · '+(o.title||'')+(o.hymn?` (${o.hymn}장)`:''):o.t==='word'?'말씀 · '+(o.bad?`${o.book||''} ${o.ch||''}`:refOf(o)):`${CTAG[o.t]?.[1]||'순서'} · `+String(o.title||o.text||'').split('\n')[0];
 // 주보 곡 ↔ 넣은 악보: 제목이 같으면 2, 한쪽이 다른 쪽을 품으면 1 (노란 줄로 물어봐요)
 const hpSame=(a,b)=>{a=normT(a);b=normT(b);if(!a||!b)return 0;if(a===b)return 2;return a.length>1&&b.length>1&&(a.includes(b)||b.includes(a))?1:0;};
@@ -8660,7 +8702,7 @@ async function hpBuild(){if(VIEW){toast('읽기 전용으로 보는 중에는 AI
   const tJ=jubo.length||txt.length?task(jubo.length?`주보 읽기 (${jubo.reduce((n,x)=>n+x.pages.length,0)}쪽)`:'붙여 넣은 글 읽기'):null;
   const ups=[...sc.map(x=>newSong({pages:x.pages,fileName:x.name})),...pp.map(x=>x.song)];
   const tS=ups.length?task(`찬양 ${ups.length}곡 가사 만들기`):null,tW=tJ?task('말씀 본문 넣기 (개역한글)'):null,tM=task('순서대로 예배 화면 만들기');
-  HP.run={T,tJ,tW,t0:Date.now(),ns:sc.length,sd:0,w:{J:tJ?15:0,S:sc.length*10,E:3},seq:ups.map(u=>({t:'찬양 · '+(u.title||u.fileName||'악보'),dim:true}))};clearInterval(HP.tick);HP.tick=setInterval(()=>{if(HP.busy)hpRunUI();else clearInterval(HP.tick);},1000);
+  HP.run={T,tJ,tS,tW,tM,t0:Date.now(),ns:sc.length,sd:0,w:{J:tJ?15:0,S:sc.length*10,E:3},seq:ups.map(u=>({t:'찬양 · '+(u.result?.title||u.title||String(u.fileName||'').replace(/\.[^.]+$/,'')||'악보'),u})),ups,cur:[],shown:new Set(),jp:jubo.flatMap(x=>x.pages),jt:txt.map(x=>x.text).join('\n')};$('hpDesk').hidden=true;$('hpDesk').innerHTML='';clearInterval(HP.tick);HP.tick=setInterval(()=>{if(HP.busy)hpRunUI();else clearInterval(HP.tick);},1000);
   if($('contibox').classList.contains('on')&&startMode)hpStage('run');$('hpRunT').textContent='예배를 만들고 있어요';hpRunUI();
   try{
     // 악보는 주보를 읽는 동안 같이 읽어요 (두 곡씩). 주보 읽기 1번은 남겨 둬요
@@ -8668,19 +8710,18 @@ async function hpBuild(){if(VIEW){toast('읽기 전용으로 보는 중에는 AI
       await aiLeft(true);let left=AIQ?Math.floor(AIQ.left)-(tJ?1:0):todo.length;
       const q=todo.filter(u=>left-->0||(u.status='err',u.msg='이번 달 AI 횟수를 다 써서 못 읽었어요',false));
       const upd=()=>{tS.sub=`${ups.length}곡 중 ${n}곡`;HP.run.sd=n-(ups.length-sc.length);hpRunUI();};upd();
-      const worker=async()=>{while(q.length){const u=q.shift();await convertOne(u,FMT,$('optExpand').checked);n++;if(u.status==='done')saveToLib(u,{auto:true});
-        const sq=HP.run.seq[ups.indexOf(u)];if(sq&&sq.dim&&u.result)sq.t='찬양 · '+u.result.title;upd();}};
+      const R=HP.run,worker=async()=>{while(q.length){const u=q.shift();u._hpAt=Date.now();R.cur.push(u);hpRunUI();try{await convertOne(u,FMT,$('optExpand').checked);}finally{R.cur=R.cur.filter(v=>v!==u);}n++;if(u.status==='done')saveToLib(u,{auto:true});upd();}};
       await Promise.all([worker(),worker()]);
       const bad=ups.filter(u=>u.status!=='done').length;tS.st=bad?'err':'ok';tS.sub=bad?`${ups.length-bad}곡 완료 · ${bad}곡은 확인 화면에서 다시 넣어 주세요`:`${ups.length}곡 다 만들었어요`;hpRunUI();})();
     let svcs=[];const loc=!jubo.length&&txt.length?sermonInfo(txt.map(x=>x.text).join('\n')):null;
-    if(tJ&&loc&&loc.all){svcs=[{name:loc.name,items:contiMk(loc.items)}];tJ.st='ok';tJ.sub=`바로 읽었어요 (AI 안 씀) · 순서 ${svcs[0].items.length}개`;HP.run.seq=svcs[0].items.map(o=>({t:hpLab(o)}));hpRunUI();}
+    if(tJ&&loc&&loc.all){svcs=[{name:loc.name,items:contiMk(loc.items)}];tJ.st='ok';tJ.sub=`바로 읽었어요 (AI 안 씀) · 순서 ${svcs[0].items.length}개`;HP.run.seq=svcs[0].items.map(o=>({t:hpLab(o),o}));hpRunUI();}
     else if(tJ){tJ.st='run';HP.run.jAt=Date.now();hpRunUI();
       try{if(await aiOut())throw{code:'quota'};
         const imgs=jubo.flatMap(x=>x.pages.map(p=>p.blob)).slice(0,CPG_MAX),raw=txt.map(x=>x.text).join('\n\n'),job=aiJob('bulletin');
         svcs=contiSvcs(await askJSON(contiPrompt(raw,imgs.length),imgs.length?{job,images:imgs,imgMax:2200}:{job,modelTier:'simple'}));
         if(!svcs.length)throw{message:'주보에서 순서를 찾지 못했어요'};
         tJ.st='ok';tJ.sub=svcs.length>1?`예배 ${svcs.length}개 · ${svcs.map(x=>x.name).join(' · ')}`:`순서 ${svcs[0].items.length}개를 찾았어요`;
-        HP.run.seq=svcs[0].items.map(o=>({t:hpLab(o)}));}
+        HP.run.seq=svcs[0].items.map(o=>({t:hpLab(o),o}));}
       catch(e){tJ.st='err';tJ.sub=(e&&e.code==='quota'?'이번 달 AI 횟수를 다 썼어요':aiErr(e))+(ups.length?' · 악보만으로 만들어요':'');}
       hpRunUI();}
     let list=svcs.length?svcs:[{name:'',items:[]}];
@@ -8697,7 +8738,7 @@ async function hpBuild(){if(VIEW){toast('읽기 전용으로 보는 중에는 AI
     HP.busy=false;hpTray();
     if($('contibox').classList.contains('on')&&startMode){HP.ord=false;hpStage('chk');hpChkUI();}
     else hpDoneAway();
-  }catch(e){HP.busy=false;tM.st='err';tM.sub=e&&e.message||'예배를 만들지 못했어요';$('hpRunT').textContent='만들지 못했어요';hpRunUI();hpTray();
+  }catch(e){HP.busy=false;HP.run.fail=true;tM.st='err';tM.sub=e&&e.message||'예배를 만들지 못했어요';$('hpRunT').textContent='만들지 못했어요';hpRunUI();hpTray();
     if(!$('contibox').classList.contains('on'))toast(tM.sub);
     HP.items=items;hpTray();$('hpRunS').textContent='넣은 것은 그대로 있어요. 닫고 다시 열어 고쳐 주세요';}}
 $('hpGo').onclick=()=>{const t=$('hpBarIn').value.trim();if(t){hpText(t);$('hpBarIn').value='';hpBarFit();}hpBuild();};
@@ -8813,9 +8854,12 @@ $('hpPlay').onclick=()=>hpPlay(0);
 $('hpReady').onclick=()=>{const min=Math.max(1,Math.round((Date.now()-(HP.t0||Date.now()))/60000));SREADY={by:me?.name||'',at:Date.now(),min};saveSession();HP.t0=0;hpStage('done');hpDoneUI(min);};
 function hpDoneUI(min){const G=songGroups(),n=k=>G.filter(g=>g.type===k).length,sl=G.reduce((a,g)=>a+g.items.length,0);
   $('hpDoneT').textContent=`${min}분 만에 준비 끝!`;
-  $('hpDoneS').textContent=`‘${$('docTitle').value.trim()||sundayName()}’ · 찬양 ${n('song')}곡`+(n('word')?' · 말씀':'')+(n('info')?` · 순서 ${n('info')}개`:'')+` · 화면 ${sl}장`;
-  hpQr($('hpRmQr'),location.origin+location.pathname+'#remote');$('hpEnd').focus();}
-$('hpBackChk').onclick=()=>{hpStage('chk');hpChkUI();};$('hpEnd').onclick=closeConti;
+  $('hpDoneS').textContent=`‘${$('docTitle').value.trim()||sundayName()}’`;
+  // 대시보드 (12-24 호감): 숫자 타일 · 첫 장 · 리모컨 · 나머지 셋
+  $('hpStat').innerHTML=[[min+'분','걸린 시간'],[n('song')+'곡','찬양'],...(n('word')?[[n('word')+'곳','말씀']]:[]),...(n('info')?[[n('info')+'개','순서']]:[]),[sl+'장','화면']].map(([v,k])=>`<li><b>${v}</b><span>${k}</span></li>`).join('');
+  const f=$('hpFirst');f.hidden=!G.length;if(G.length)try{drawScreen(f.querySelector('canvas'),G[0].items[0],G[0].songIdx||0);}catch(e){}
+  hpQr($('hpRmQr'),location.origin+location.pathname+'#remote');$('hpEnd').focus({preventScroll:true});}
+$('hpBackChk').onclick=()=>{hpStage('chk');hpChkUI();};$('hpFirst').onclick=()=>hpPlay(0);$('hpEnd').onclick=closeConti;
 $('hpStage').onclick=()=>$('lvStage').onclick();$('hpLobby').onclick=()=>lbOpen();
 // QR: 작은 도구(qrcode-generator, 20KB)를 쓸 때만 받아요. 못 받으면 주소 글자만 보여요
 const QR_JS=['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js','https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'];

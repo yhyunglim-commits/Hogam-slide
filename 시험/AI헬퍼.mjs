@@ -139,7 +139,7 @@ try{
   is('"다 했어요" → 평소 확인 줄로',await ev(`return !$('hpRows').classList.contains('ord')&&!$('hpRows').querySelector('li[data-i]')`));
   // 준비 끝
   await ev(`HP.t0=Date.now()-7*60000;$('hpReady').click();await W(200);return 1`);
-  is('준비 끝 → "7분 만에 준비 끝!"',await ev(`return !$('hpDone').hidden&&$('hpDoneT').textContent==='7분 만에 준비 끝!'&&$('hpDoneS').textContent.includes('찬양 3곡')`));
+  is('준비 끝 → "7분 만에 준비 끝!" · 숫자 타일(걸린 시간·찬양…) · 첫 장 그림',await ev(`return !$('hpDone').hidden&&$('hpDoneT').textContent==='7분 만에 준비 끝!'&&[...$('hpStat').children].map(l=>l.textContent).join('|').includes('3곡찬양')&&$('hpStat').firstChild.textContent==='7분걸린 시간'&&!$('hpFirst').hidden`));
   is('작은 창: 휠로 내려서 완성 화면 "닫기"를 누를 수 있음',await wheelTo('hpEnd'));
   is('완성 화면 카드 설명은 한 줄씩 (30자 안)',await ev(`return [...$('hpDone').querySelectorAll('.hpcard p')].every(p=>p.textContent.length<=30)`));
   is('끝난 일 밑엔 설명 줄 없음 (문제 생긴 일만)',await ev(`return ![...$('hpTasks').querySelectorAll('li.ok small')].length`));
