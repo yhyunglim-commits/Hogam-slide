@@ -2983,14 +2983,14 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 .hpdesk .txt{width:260px;max-width:100%;padding:14px 16px;background:#fff;color:#333;font-size:11px;line-height:1.6;white-space:pre-line;max-height:178px;overflow:hidden}
 .hpray{position:absolute;inset:0;overflow:hidden;pointer-events:none}.hpray::after{content:"";position:absolute;top:0;bottom:0;left:-34%;width:34%;background:linear-gradient(90deg,transparent,rgb(0 122 255/.24));border-right:2px solid #007AFF;animation:hpRay 1.25s cubic-bezier(.45,.1,.55,.9) infinite}
 @keyframes hpRay{to{left:100%}}@keyframes hpLay{from{opacity:0;transform:translateY(12px)}}
-.hpgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px}
+.hpgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px}
 .hpgrid li{min-width:0}.hpgrid .sl{position:relative;display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden}.hpgrid .void{border:1.5px dashed var(--line)}
 .hpgrid .run .void{border-color:var(--blue)}.hpgrid .run .void::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgb(0 122 255/.16) 50%,transparent 70%);animation:hpWash 1.4s ease-in-out infinite}
 .hpgrid .err .void{border-color:#ff453a}.hpgrid .pl{background:var(--glass)}.hpgrid canvas{display:block;width:100%;height:100%;background:#111}
-.hpgrid small{display:block;margin-top:6px;font-size:12px;line-height:1.35;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hpgrid small b{color:var(--text);font-weight:600}
-.hpgrid .pop .sl{animation:hpPopIn .5s cubic-bezier(.2,.9,.3,1.12) both}.hpgrid .pop .sl::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgb(255 255 255/.6) 50%,transparent 70%);transform:translateX(100%);animation:hpWash .8s ease-out}
-@keyframes hpWash{from{transform:translateX(-100%)}to{transform:translateX(100%)}}@keyframes hpPopIn{from{opacity:.2;transform:scale(.86)}}
-@media (prefers-reduced-motion:reduce){.hpray::after,.hpgrid .run .void::after,.hpgrid .pop .sl,.hpgrid .pop .sl::after,.hpdesk .sheet,.hpmark.busy img{animation:none}.hpray::after{left:auto;right:0}}
+.hpgrid small{display:block;margin-top:5px;font-size:11px;line-height:1.35;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hpgrid small b{color:var(--text);font-weight:600}
+.hpgrid .pop .sl{animation:hpPopIn .5s cubic-bezier(.2,.9,.3,1.12) var(--d,0ms) both}.hpgrid .pop small{animation:hpFade .3s var(--d,0ms) both}@keyframes hpFade{from{opacity:0}}.hpgrid .pop .sl::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgb(255 255 255/.6) 50%,transparent 70%);transform:translateX(100%);animation:hpWash .8s ease-out var(--d,0ms) both}
+@keyframes hpWash{from{transform:translateX(-100%)}to{transform:translateX(100%)}}@keyframes hpPopIn{from{opacity:0;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){.hpray::after,.hpgrid .run .void::after,.hpgrid .pop .sl,.hpgrid .pop .sl::after,.hpgrid .pop small,.hpdesk .sheet,.hpmark.busy img{animation:none}.hpray::after{left:auto;right:0}}
 .hpsum{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}.hpsum b{font-size:21px;letter-spacing:-.02em;margin-right:auto}.hppills{display:flex;gap:6px}.hppills em{font-style:normal;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px}.hppills .g{background:color-mix(in srgb,#34c759 18%,transparent);color:#34c759}.hppills .y{background:color-mix(in srgb,#ffcc00 20%,transparent);color:#d9a400}.hppills .r{background:color-mix(in srgb,#ff453a 18%,transparent);color:#ff6961}
 .hprows{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:52vh;overflow:auto}.hprows>li{display:grid;grid-template-columns:14px 112px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--glass);border:1px solid transparent}
 .hprows>li.y{border-color:color-mix(in srgb,#ffcc00 45%,transparent)}.hprows>li.r{border-color:color-mix(in srgb,#ff453a 50%,transparent)}.hprows .dot{width:10px;height:10px;border-radius:99px;background:#34c759}.hprows li.y .dot{background:#ffcc00}.hprows li.r .dot{background:#ff453a}.hprows li.w .dot{background:var(--blue)}
@@ -3009,7 +3009,7 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 .hpbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hpbtns.end{justify-content:flex-end;margin-top:14px}.tag.rd{background:color-mix(in srgb,#34c759 18%,transparent);color:#34c759}
 #slidebox.hp{z-index:70}.wkrv{width:auto!important;padding:0 10px;font-size:12px;font-weight:600}
 #wAi,#iAi{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}@container (max-width:480px){#wAi>span{display:none}}#wAi i,#iAi i{font-size:15px}
-@media (max-width:760px){.hpfirst span{left:8px;bottom:8px;padding:4px 10px;font-size:12px}.hpstat{gap:6px}.hpstat li{padding:10px 8px;border-radius:12px;text-align:center}.hpstat b{font-size:19px}.hpstat span{font-size:11px;white-space:nowrap}.hpbento,.hptri{grid-template-columns:1fr}.hpbento .hpqr{display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;align-content:center}.hpbento .hpqr .qr{grid-row:1/3;margin:0}.hpbento .hpqr h4{align-self:end}.hpdesk{height:150px}.hpdesk img,.hpdesk .txt{max-height:118px}.hpgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}.hprows>li{grid-template-columns:12px 80px minmax(0,1fr)}.hprows .ac{grid-column:2/-1;justify-content:flex-start}.hprows canvas,.hprows .nos{width:80px}}
+@media (max-width:760px){.hpfirst span{left:8px;bottom:8px;padding:4px 10px;font-size:12px}.hpstat{gap:6px}.hpstat li{padding:10px 8px;border-radius:12px;text-align:center}.hpstat b{font-size:19px}.hpstat span{font-size:11px;white-space:nowrap}.hpbento,.hptri{grid-template-columns:1fr}.hpbento .hpqr{display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;align-content:center}.hpbento .hpqr .qr{grid-row:1/3;margin:0}.hpbento .hpqr h4{align-self:end}.hpdesk{height:150px}.hpdesk img,.hpdesk .txt{max-height:118px}.hpgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}.hprows>li{grid-template-columns:12px 80px minmax(0,1fr)}.hprows .ac{grid-column:2/-1;justify-content:flex-start}.hprows canvas,.hprows .nos{width:80px}}
 /* 폰으로 찍어 보내기 (폰 쪽) */.sdbox{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;gap:14px;padding:18px 18px calc(18px + env(safe-area-inset-bottom));background:#000;color:#fff;overflow:auto}.sdbox.on{display:flex}body.sdonly>*:not(#sdbox):not(#toast){display:none!important}
 .sdtop{display:flex;align-items:center;justify-content:space-between;font-size:20px}.sdto{margin:0;font-size:15px;color:#aeaeb2}.sdto.ok{color:#34c759}
 .sdbig{display:flex;align-items:center;justify-content:center;gap:10px;height:76px;border-radius:16px;background:#0a84ff;font-size:19px;cursor:pointer}.sdbig.sec{background:#2c2c2e}.sdbig i{font-size:26px}
@@ -8667,7 +8667,7 @@ function hpRunUI(){const R=HP.run;if(!R)return;const ic={wait:'ph-circle',run:'p
   $('hpTasks').innerHTML=R.T.map(t=>`<li class="${t.st}"><i class="ph ${ic[t.st]}" aria-hidden="true"></i><span>${esc(t.label)}${t.sub&&t.st!=='ok'?`<small>${esc(t.sub)}</small>`:''}</span></li>`).join('');
   const pc=hpPct();$('hpBar').style.width=pc.p+'%';hpMiniUI(pc);$('hpPct').innerHTML=`${pc.p}%${pc.t?` <span>· ${pc.t}</span>`:''}`;
   const run=t=>t&&t.st==='run';
-  if(!R.fail){const h=run(R.tJ)&&run(R.tS)&&R.cur.length?'주보와 악보를 읽고 있어요':run(R.tJ)?(R.jp.length?'주보를 읽고 있어요':'붙여 넣은 글을 읽고 있어요'):run(R.tS)?'악보에서 가사를 옮기고 있어요':run(R.tW)?'성경 말씀을 찾고 있어요':run(R.tM)?'예배 화면을 만들고 있어요':'예배를 만들고 있어요';if($('hpRunT').textContent!==h)$('hpRunT').textContent=h;}
+  if(!R.fail){const h=R.rev?`슬라이드 ${R.revN}장이 나왔어요`:run(R.tJ)&&run(R.tS)&&R.cur.length?'주보와 악보를 읽고 있어요':run(R.tJ)?(R.jp.length?'주보를 읽고 있어요':'붙여 넣은 글을 읽고 있어요'):run(R.tS)?'악보에서 가사를 옮기고 있어요':run(R.tW)?'성경 말씀을 찾고 있어요':run(R.tM)?'예배 화면을 만들고 있어요':'예배를 만들고 있어요';if($('hpRunT').textContent!==h)$('hpRunT').textContent=h;}
   hpDeskUI(R,run);hpGridUI(R);}
 // 책상: 지금 읽는 주보·악보 한 쪽 위로 빛줄기 (여러 쪽이면 2.5초마다 넘겨요). 읽는 게 없으면 빛줄기만 거둬요
 function hpDeskUI(R,run){const d=$('hpDesk'),now=Date.now(),pg=(ps,t0)=>ps[Math.floor((now-(t0||now))/2500)%ps.length];let k='',v='';
@@ -8677,14 +8677,30 @@ function hpDeskUI(R,run){const d=$('hpDesk'),now=Date.now(),pg=(ps,t0)=>ps[Math.
   if(k){if(R.dk!==k){R.dk=k;d.innerHTML=`<div class="sheet">${v}<span class="hpray"></span></div>`;}d.hidden=false;}
   else{R.dk='';d.querySelector('.hpray')?.remove();}}
 // 슬라이드 칸: 주보 순서(없으면 넣은 악보)마다 빈 칸 하나. 곡이 끝나면 그 곡 첫 장으로 채워요
-function hpGridUI(R){const used=new Set(),fn=v=>String(v.fileName||'').replace(/\.[^.]+$/,'');
+function hpGridUI(R){if(R.rev)return;const used=new Set(),fn=v=>String(v.fileName||'').replace(/\.[^.]+$/,'');
   const cs=R.seq.map(x=>{let u=x.u;if(!u&&x.o&&x.o.t==='song')u=R.ups.find(v=>!used.has(v)&&Math.max(hpSame(x.o.title,v.result?.title||v.title),hpSame(x.o.title,fn(v))));if(u)used.add(u);return{x,u};});
   for(const c of cs)if(!c.u&&c.x.o&&c.x.o.t==='song'){c.u=R.ups.find(v=>!used.has(v)&&!v.result);if(c.u)used.add(c.u);} // 아직 안 읽은 악보는 주보 곡에 차례로 (읽고 나면 제목으로 다시 짝지어요)
   if(R.seq.some(x=>x.o))cs.push(...R.ups.filter(u=>!used.has(u)).map(u=>({x:{t:'찬양 · '+(u.title||fn(u)||'악보')},u})));
-  for(const c of cs){const u=c.u;c.st=!u?'':u.status==='done'&&u.result?'ok':R.cur.includes(u)?'run':u.status==='err'?'err':'';const i=c.x.t.indexOf(' · ');c.k=i<0?'':c.x.t.slice(0,i);c.n=c.st==='ok'?u.result.title:i<0?c.x.t:c.x.t.slice(i+3);}
-  const sig=cs.map(c=>c.st+c.k+c.n).join('|');if(sig===R.gSig)return;R.gSig=sig;
-  const ol=$('hpSeq');ol.innerHTML=cs.map(c=>{const nw=c.st==='ok'&&!R.shown.has(c.u);return`<li class="${c.st}${nw?' pop':''}">${c.st==='ok'?'<span class="sl"><canvas width="320" height="180"></canvas></span>':`<span class="sl ${c.u||!c.x.o?'void':'pl'}"></span>`}<small>${c.k?`<b>${esc(c.k)}</b> `:''}${esc(c.st==='err'?'다시 넣어 주세요':c.n)}</small></li>`;}).join('');
-  cs.forEach((c,i)=>{if(c.st!=='ok')return;R.shown.add(c.u);try{const sc=parseText(songText(c.u.result,FMT,0),'song',0)[0];if(sc)drawScreen(ol.children[i].querySelector('canvas'),{...sc,songKey:c.u.result.title},i);}catch(e){}});}
+  const cards=[];let si=0;
+  for(const c of cs){const u=c.u,i=c.x.t.indexOf(' · '),k=i<0?'':c.x.t.slice(0,i),n=i<0?c.x.t:c.x.t.slice(i+3),song=!!u||c.x.o?.t==='song',idx=song?si++:0;
+    if(u&&u.status==='done'&&u.result){const ss=hpSongShots(u.result);if(ss.length){ss.forEach((sc,j)=>cards.push({key:hpKey('song',sc.title,j),sc,si:idx,cap:j?null:['찬양',u.result.title]}));continue;}}
+    cards.push({st:!song?'pl':R.cur.includes(u)?'run':u&&u.status==='err'?'err':'',cap:[k,u&&u.status==='err'?'다시 넣어 주세요':n]});}
+  hpCards(R,cards);}
+// 곡 하나의 슬라이드 전부 (만드는 중 미리 그리기용: 예배에 넣을 때와 같은 글로 잘라요)
+const hpSongShots=r=>{try{return parseText(songText(r,FMT,0),'song',0).map(sc=>({...sc,songKey:r.title}));}catch(e){return[];}};
+const hpKey=(t,title,j)=>t+':'+String(title||'').replace(/^\d+\.\s*/,'')+':'+j;
+// 슬라이드 칸 그리기: 처음 보는 장만 한 장씩 차례로 톡 (12-24 호감: 슬라이드가 하나씩 아래 만들어지는 모습)
+function hpCards(R,cards){const sig=cards.map(c=>c.key||c.st+(c.cap||[]).join('')).join('|');if(sig===R.gSig)return 0;R.gSig=sig;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,fresh=cards.filter(c=>c.key&&!R.shown.has(c.key)),step=calm?0:Math.min(140,2400/Math.max(1,fresh.length));let k=0;
+  const cap=c=>c.cap?`<small>${c.cap[0]?`<b>${esc(c.cap[0])}</b> `:''}${esc(c.cap[1]||'')}</small>`:'<small>&nbsp;</small>';
+  const ol=$('hpSeq');ol.innerHTML=cards.map(c=>c.key?`<li${R.shown.has(c.key)?'':` class="pop" style="--d:${Math.round(k++*step)}ms"`}><span class="sl"><canvas width="320" height="180"></canvas></span>${cap(c)}</li>`:`<li class="${c.st}"><span class="sl ${c.st==='pl'?'pl':'void'}"></span>${cap(c)}</li>`).join('');
+  let last=null;cards.forEach((c,i)=>{if(!c.key)return;const li=ol.children[i];if(!R.shown.has(c.key))last=li;R.shown.add(c.key);try{drawScreen(li.querySelector('canvas'),c.sc,c.si||0);}catch(e){}});
+  const t=Math.round((k-1)*step);if(last)setTimeout(()=>{if(last.isConnected&&HP.stage==='run')last.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});},Math.max(0,t));
+  return k?t+600:0;}
+// 다 만들고 나면: 실제 예배 슬라이드로 칸을 다시 깔아요. 이미 보인 곡 장은 그대로, 표지·말씀·설교·광고 같은 새 장만 차례로 톡
+async function hpReveal(R){const G=songGroups(),cards=[];R.rev=true;
+  for(const g of G){const lab=g.type==='song'?'찬양':g.type==='word'?'말씀':'';g.items.forEach((sc,j)=>cards.push({key:g.type==='song'?hpKey('song',g.title,j):hpKey(g.type,g.type==='info'?sc.iid:g.title,j),sc,si:g.songIdx||0,cap:j?null:[lab,g.title]}));}
+  R.revN=cards.length;hpRunUI();const t=hpCards(R,cards);if(t)await new Promise(r=>setTimeout(r,t+400));}
 const hpLab=o=>o.t==='quote'?'참고 구절 · '+(o.bad?`${o.book||''} ${o.ch||''}`:refOf(o)):o.t==='point'?'설교 요점 · '+String(o.title||''):o.t==='song'?'찬양 · '+(o.title||'')+(o.hymn?` (${o.hymn}장)`:''):o.t==='word'?'말씀 · '+(o.bad?`${o.book||''} ${o.ch||''}`:refOf(o)):`${CTAG[o.t]?.[1]||'순서'} · `+String(o.title||o.text||'').split('\n')[0];
 // 주보 곡 ↔ 넣은 악보: 제목이 같으면 2, 한쪽이 다른 쪽을 품으면 1 (노란 줄로 물어봐요)
 const hpSame=(a,b)=>{a=normT(a);b=normT(b);if(!a||!b)return 0;if(a===b)return 2;return a.length>1&&b.length>1&&(a.includes(b)||b.includes(a))?1:0;};
@@ -8735,6 +8751,7 @@ async function hpBuild(){if(VIEW){toast('읽기 전용으로 보는 중에는 AI
     HP.res=await hpApply(list,ups,svcs.length>1,krvOk);
     if(tW&&tW.st==='run'){const w=HP.res.items.find(o=>o._w);tW.st=w&&!w._krv?'err':'ok';tW.sub=w?(w._krv?`${refOf(w)} · 성경전서 개역한글판 (대한성서공회)`:'본문을 못 찾았어요 · 확인 화면에서 넣어 주세요'):'';}
     tM.st='ok';tM.sub=HP.res.more?`예배 ${HP.res.more+1}개를 만들었어요`:'';hpRunUI();
+    if($('contibox').classList.contains('on')&&startMode&&HP.stage==='run')await hpReveal(HP.run);
     HP.busy=false;hpTray();
     if($('contibox').classList.contains('on')&&startMode){HP.ord=false;hpStage('chk');hpChkUI();}
     else hpDoneAway();
