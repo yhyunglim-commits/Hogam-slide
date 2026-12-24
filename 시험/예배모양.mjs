@@ -107,6 +107,11 @@ try{
    is('새 예배: 아래 문구 모양·자리가 모든 묶음에 같게',r.song&&r.word&&r.quote&&r.info);
    is('새 예배: 아래 문구 말고 다른 모양은 처음 기본',r.rest);
    is('지난 예배에서 아래 문구를 꺼 두면 새 예배도 꺼짐',r.off);}
+  // 12-24: 고른 표지 나눔명조·광고 1.9를 되돌리기·테마 빼기가 '예전 모양'으로 잘못 보고 바꾸지 않기
+  await ev(`newSessClick();await W(300);LOOK.info.k_cover_font='Nanum Myeongjo';LOOK.info.k_ad_bSize=1.9;saveLookStep();await W(700);LOOK.song[NK]+=1;saveLookStep();await W(700);undoLook();await W(300);return 1`);
+  is('되돌리기해도 고른 표지 글꼴·광고 글자 크기 그대로',await ev(`return LOOK.info.k_cover_font==='Nanum Myeongjo'&&LOOK.info.k_ad_bSize===1.9`));
+  await ev(`thApply('dark',{});await W(600);thOff();await W(600);return 1`);
+  is('테마를 뺐을 때도 고른 표지 글꼴·광고 글자 크기 그대로',await ev(`return LOOK.info.k_cover_font==='Nanum Myeongjo'&&LOOK.info.k_ad_bSize===1.9`));
   is('스크립트 오류 없음',!errs.length);if(errs.length)console.log(errs.slice(0,3));
 }catch(e){bad++;console.log('멈춤',e.stack);await z(3000);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);
