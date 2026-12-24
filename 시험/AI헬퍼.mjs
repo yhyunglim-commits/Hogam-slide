@@ -104,7 +104,7 @@ try{
   is('표지·설교·광고 순서도 들어감',await ev(`return ['cover','sermon','ad'].every(k=>INFO.some(x=>x.k===k))`));
   const rows=await ev(`return [...$('hpRows').children].map(li=>li.className+'|'+li.querySelector('.wh b')?.textContent+'|'+li.textContent)`);
   is('빨강: 악보도 보관함도 없는 곡 + "악보·PPT 넣기"',rows.some(r=>r.startsWith('r|아무도 모르는 곡')&&r.includes('악보·PPT 넣기')));
-  is('노랑: 이름이 조금 다른 곡 "같은 곡인가요?" [맞아요][다른 곡이에요]',rows.some(r=>r.startsWith('y|나의 영혼이 잠잠히')&&r.includes('같은 곡인가요')&&r.includes('맞아요')&&r.includes('다른 곡이에요')));
+  is('노랑: 이름이 조금 다른 곡 "같은 곡인가요?" [맞음][다른 곡]',rows.some(r=>r.startsWith('y|나의 영혼이 잠잠히')&&r.includes('같은 곡인가요')&&r.includes('맞음')&&r.includes('다른 곡')));
   is('노랑: 내용이 빈 광고',rows.some(r=>r.startsWith('y|광고')&&r.includes('비어 있어요')));
   is('초록은 접혀 있고 "잘된 것 N개 보기"',!rows.some(r=>r.startsWith('g|'))&&rows.some(r=>r.startsWith('more|')&&r.includes('잘된 것')));
   is('노랑: 개역한글로 넣은 본문은 번역본 확인 안내 + 갓피아 (12-23 호감)',rows.some(r=>r.startsWith('y|에베소서 2장 8-10절')&&r.includes('번역본이 맞는지 확인해 주세요')&&r.includes('갓피아')));
@@ -116,8 +116,8 @@ try{
   is('펼치면 초록: PPT·표지·설교',rows2.some(r=>r.startsWith('g|주 은혜 놀라워')&&r.includes('PPT'))&&rows2.filter(r=>r.startsWith('g|')).length>=3);
   is('갓피아 링크는 그 본문 새번역으로 (vol=eph&chap=2&sec=8)',await ev(`const a=[...$('hpRows').querySelectorAll('a')].find(x=>x.textContent.includes('갓피아'));return !!a&&a.href==='https://www.godpia.com/read/reading.asp?ver=saenew&vol=eph&chap=2&sec=8&goSec=saenew_eph_2_8'&&a.target==='_blank'`));
   // 고치기
-  await ev(`[...$('hpRows').querySelectorAll('button')].find(b=>b.textContent==='맞아요').click();await W(100);return 1`);
-  is('[맞아요] → 그 줄이 초록으로',await ev(`return ![...$('hpRows').children].some(li=>li.className==='y'&&li.textContent.includes('같은 곡인가요'))`));
+  await ev(`[...$('hpRows').querySelectorAll('button')].find(b=>b.textContent==='맞음').click();await W(100);return 1`);
+  is('[맞음] → 그 줄이 초록으로',await ev(`return ![...$('hpRows').children].some(li=>li.className==='y'&&li.textContent.includes('같은 곡인가요'))`));
   await ev(`const o=HP.res.items.find(o=>o.title==='아무도 모르는 곡');hpFixO=o;const d=new DataTransfer();d.items.add(PF('${GOOD}','새 곡.pptx'));$('hpFix').files=d.files;await $('hpFix').onchange();await W(200);return 1`);
   is('빨간 곡에 PPT를 넣으면 바로 가사가 생김 (주보 곡 이름 그대로)',await ev(`const s=songs[2];return s.status==='done'&&s.result.title==='아무도 모르는 곡'&&![...$('hpRows').children].some(li=>li.className==='r')`));
   is('찬양 자막에도 들어감',await ev(`return $('outText').value.includes('아무도 모르는 곡')`));
@@ -137,20 +137,18 @@ try{
   if(SHOT)await shot('헬퍼-3b-순서.png',S);
   await ev(`$('hpOrd').click();await W(150);return 1`);
   is('"다 했어요" → 평소 확인 줄로',await ev(`return !$('hpRows').classList.contains('ord')&&!$('hpRows').querySelector('li[data-i]')`));
-  // 준비 끝
-  await ev(`HP.t0=Date.now()-7*60000;$('hpReady').click();await W(200);return 1`);
-  is('준비 끝 → "7분 만에 준비 끝!" · 숫자 타일(걸린 시간·찬양…) · 첫 장 그림',await ev(`return !$('hpDone').hidden&&$('hpDoneT').textContent==='7분 만에 준비 끝!'&&[...$('hpStat').children].map(l=>l.textContent).join('|').includes('3곡찬양')&&$('hpStat').firstChild.textContent==='7분걸린 시간'&&!$('hpFirst').hidden`));
-  is('작은 창: 휠로 내려서 완성 화면 "닫기"를 누를 수 있음',await wheelTo('hpEnd'));
-  is('완성 화면 카드 설명은 한 줄씩 (30자 안)',await ev(`return [...$('hpDone').querySelectorAll('.hpcard p')].every(p=>p.textContent.length<=30)`));
+  // 완료 (12-24 호감 4번): 완성 화면 없이 창을 닫고 바로 슬라이드 미리보기, 송출은 그 탭에서만
+  is('단추 말이 짧음: 완료 · 확인',await ev(`return $('hpReady').textContent.trim()==='완료'&&HPACT.okay[0]==='확인'&&!document.getElementById('hpDone')`));
+  await ev(`HP.t0=Date.now()-7*60000;$('hpReady').click();await W(300);return 1`);
+  is('완료 → 헬퍼 창이 닫히고 슬라이드 미리보기 · "완료 · 7분"',await ev(`return !$('contibox').classList.contains('on')&&curPage==='slides'&&$('toast').textContent.includes('완료 · 7분')`));
   is('끝난 일 밑엔 설명 줄 없음 (문제 생긴 일만)',await ev(`return ![...$('hpTasks').querySelectorAll('li.ok small')].length`));
-  is('준비 끝 표시가 예배에 저장됨',await ev(`const r=textReady(curS().text);return !!r&&r.min===7&&combinedText().includes('"k":"ready"')`));
-  if(SHOT){await z(800);await shot('헬퍼-4-준비끝.png',S);}
-  await ev(`closeConti();openStart();await W(200);return 1`);
+  is('완료(준비됨) 표시가 예배에 저장됨',await ev(`const r=textReady(curS().text);return !!r&&r.min===7&&combinedText().includes('"k":"ready"')`));
+    await ev(`closeConti();openStart();await W(200);return 1`);
   is('팀원: 최근 예배 첫 카드에 "준비됨" (12-24: 헬퍼가 홈)',await ev(`closeConti();openStart();await W(200);const f=$('hpRecL').querySelector('li'),r=!!f&&f.textContent.includes('준비됨');closeConti();return r`));
   await ev(`const id=curSess;newSessClick();await W(100);loadSession(id);await W(100);return 1`);
   is('다시 열어도 준비 끝 그대로 · 다른 예배엔 없음',await ev(`return !!SREADY&&!textReady(SESS[0].id===curSess?'':SESS[0].text)`));
   is('복사본에는 준비 끝이 안 따라감',await ev(`return !svStrip(curS().text).includes('"ready"')&&!noReady(curS().text).includes('"ready"')&&noReady(curS().text).includes('주 은혜')`));
-  is('팀원이 준비 끝을 누르면 켜 둔 화면에 알림 코드',await ev(`return /준비 끝 · \\$\\{rd\\.by\\}님/.test(document.documentElement.innerHTML)||[...document.scripts].some(s=>s.textContent.includes("준비 끝 · \${rd.by}님"))`));
+  is('팀원이 완료를 누르면 켜 둔 화면에 알림 코드',await ev(`return [...document.scripts].some(s=>s.textContent.includes("완료 · \${rd.by}님"))`));
   // 말씀 탭: 개역한글 넣기 · 갓피아
   await ev(`closeConti();newSessClick();setPage('word');await W(300);$('bBook').value='요한복음';$('bBook').onchange();$('bChap').value='3';$('bChap').onchange();$('bV1').value='16';$('bV1').onchange();await W(200);return 1`);
   is('말씀 탭: 본문을 고르면 "개역한글 넣기" · 갓피아 링크가 그 본문으로',await ev(`return !$('wKrv').hidden&&$('wGp').href.includes('vol=jhn&chap=3&sec=16')`));

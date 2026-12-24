@@ -62,6 +62,17 @@ try{
   is('한국어 줄을 고치면 그 줄만 다시 받을 곡으로 셈',await ev(`LOOK.song.enOn=true;saveLook();const ta=$('outText');ta.value=ta.value.replace('광명을 얻었네','광명을 다시 얻었네');ta.dispatchEvent(new Event('input',{bubbles:true}));await W(300);const m=enMissing();return m.length===1&&m[0].miss===1`));
   is('읽기 전용 보기에서는 AI를 안 부름',await ev(`VIEW={id:'x'};const n=CALLS.length;await enFetch(document.createElement('button'));VIEW=null;return CALLS.length===n`));
   if(SHOT){await ev(`await enFetch(document.createElement('button'));setPage('slides');await W(900);return 1`);await shot('한영찬양.png',S);}
+  // 12-24 호감 1·2번: 방송 자막 곡 제목도 눌러서 고르고 고침 · 방송 자막 영어 크기·자간 · 이름 '영어 가사'
+  const cp=await ev(`LOOK.song.style='cap';LOOK.song.enOn=true;LOOK.song.title=true;saveLook();setPage('song');await W(500);const cv=[...document.querySelectorAll('.shotw canvas')].find(c=>c.offsetParent&&c._sc&&c._sc.type==='song');const c=edOf(cv),r=c.lay.regions.find(q=>q.k==='captitle'),e=c.lay.regions.find(q=>q.k==='en');
+    const el=textElems('song').find(x=>x.id==='en'),es0=c.lay.texts.find(t=>t.kind==='en').size;LOOK.song.capEnSize=3;cv._draw();const es1=edOf(cv).lay.texts.find(t=>t.kind==='en').size;delete LOOK.song.capEnSize;
+    return {r:!!r&&r.w>20,edit:EDITABLE.includes('captitle'),name:e&&edName(e,c.sc),size:el&&el.size,big:es1>es0,old:Math.abs(es0-cv.width*(LOOK.song.capSize||2.5)*.72/100)<.5}`);
+  is(`방송 자막 곡 제목을 누를 수 있고 고칠 수 있음 (${JSON.stringify(cp)})`,cp.r&&cp.edit);
+  is('방송 자막 영어 가사 크기를 바꿀 수 있음 · 기본은 예전 크기 그대로',cp.size==='capEnSize'&&cp.big&&cp.old);
+  is('슬라이드의 영어 줄 이름은 "영어 가사" (영어 본문 아님)',cp.name==='영어 가사');
+  const ts=await ev(`const cv=[...document.querySelectorAll('.shotw canvas')].find(c=>c.offsetParent&&c._sc&&c._sc.type==='song');const t0=edOf(cv).lay.texts.find(t=>t.kind==='captitle');const el=edElem(cv._sc,'captitle');LOOK.song.capTColor='#ff0000';LOOK.song.capTSize=2.4;cv._draw();const t1=edOf(cv).lay.texts.find(t=>t.kind==='captitle');delete LOOK.song.capTColor;delete LOOK.song.capTSize;cv._draw();return {el:el&&el.n,w0:t0.weight,c1:t1.color,big:t1.size>t0.size}`);
+  is(`방송 자막 곡 제목을 고르면 글자 설정(색·크기)이 열리고 먹힘 · 기본 굵기 300 그대로 (${JSON.stringify(ts)})`,ts.el==='곡 제목'&&ts.w0===300&&ts.c1==='#ff0000'&&ts.big);
+  const rn=await ev(`const sc=parseScreens().find(s=>s.type==='song');inC={sc,big:false,cv:null};saveTextEdit('captitle','나 같은 죄인 살리신 주');await W(300);return $('outText').value.split('\\n')[0]`);
+  is(`방송 자막 곡 제목을 고치면 곡 제목이 바뀜 (${rn})`,/나 같은 죄인 살리신 주$/.test(rn));
   is('스크립트 오류 없음',!errs.length);if(errs.length)console.log(errs.slice(0,3));
 }catch(e){bad++;console.log('멈춤',e.stack);await z(3000);}
 console.log(`통과 ${ok} · 실패 ${bad}`);ch.kill();srv.close();await z(500);fs.rmSync(tmp,{recursive:true,force:true});process.exit(bad?1:0);

@@ -63,10 +63,10 @@ try{
   is(`찬양 모양은 범위를 따르니 '이 장만'이어도 따로 표시 없음 (${tg})`,tg==='#0');
   // 6번
   const ct=await ev(`LOOK.song.style='cap';const g=songGroups().find(g=>g.type==='song'),c=document.createElement('canvas');c.width=1920;c.height=1080;const lay=drawScreen(c,g.items[0],0),t=lay.texts.find(t=>t.kind==='captitle'),box=(lay.regions||[]).find(r=>r.k==='capbox');
-    LOOK.song.capTitle=false;const lay2=drawScreen(c,g.items[0],0);LOOK.song.capTitle=true;buildLookUI();await W(50);const sw=[...document.querySelectorAll('#lookCtl .lksw span')].some(s=>s.textContent.startsWith('자막 위 곡 제목'));LOOK.song.style='full';
+    LOOK.song.title=false;const lay2=drawScreen(c,g.items[0],0);LOOK.song.title=true;lookTab='song';lookScope='all';buildLookUI();await W(50);const sp=[...document.querySelectorAll('#lookCtl .lksw span')].map(s=>s.textContent),sw=sp.filter(t=>t.startsWith('곡 제목 보이기')).length===1&&!sp.some(t=>t.startsWith('자막 위 곡 제목'));LOOK.song.style='full';
     return {t:t&&t.lines[0],w:t&&t.weight,f:t&&t.family===LOOK.song.font,above:t&&box?t.y0+t.lh<=box.y+2&&Math.abs(t.ax-box.x)<20:'상자 없음 '+(lay.regions||[]).map(r=>r.k),off:!lay2.texts.some(t=>t.kind==='captitle'),sw}`);
   is(`찬양 방송 자막 상자 왼쪽 위에 곡 제목 (${ct.t} · 굵기 ${ct.w})`,ct.t==='첫 곡'&&ct.w===300&&ct.f&&ct.above===true);
-  is('곡 제목 스위치로 끌 수 있음',ct.off&&ct.sw);
+  is('곡 제목 스위치 하나(배치의 곡 제목 보이기)로 전체 화면·방송 자막 같이 끔 (12-24 호감 3번)',ct.off&&ct.sw);
   is('콘솔 오류 없음',!errs.length);if(errs.length)console.log(errs.join(' | '));
 }catch(e){bad++;console.log('실패 (멈춤)',e.message);}
 finally{console.log(`\n통과 ${ok} · 실패 ${bad}`);ws.close();ch.kill();srv.close();await z(500);try{fs.rmSync(tmp,{recursive:true,force:true});}catch(e){}process.exit(bad?1:0);}
