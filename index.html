@@ -10666,7 +10666,7 @@ function hideGate(){$('gate').classList.remove('on');}
 {
   const box=$('gvl'),im=[...box.querySelectorAll('.gvw-shots img')],dots=box.querySelector('.gvw-dots'),cap=box.querySelector('.gvw-cap');
   const open=()=>$('gate').classList.contains('on'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const INFO=[['AI 헬퍼','주보·악보 사진만 넣으면 예배를 통째로 만들어요'],['찬양','악보가 1절·후렴대로 나뉜 가사 슬라이드로'],['말씀','책·장·절만 고르면 개역한글 본문이 자막으로'],['송출','지금·다음 슬라이드를 보며 예배당 화면에 띄워요']];
+  const INFO=[['예배 AI 헬퍼','주보·악보 사진만 넣으면 예배를 통째로 만들어요'],['찬양','악보가 1절·후렴대로 나뉜 가사 슬라이드로'],['말씀','책·장·절만 고르면 개역한글 본문이 자막으로'],['송출','지금·다음 슬라이드를 보며 예배당 화면에 띄워요']];
   let i=0,t=0;
   const go=n=>{i=(n+im.length)%im.length;im.forEach((m,k)=>m.classList.toggle('is-on',k===i));[...dots.children].forEach((d,k)=>d.setAttribute('aria-current',k===i));cap.innerHTML=`<b>${INFO[i][0]}</b>${INFO[i][1]}`;};
   const run=()=>{clearInterval(t);if(!still)t=setInterval(()=>{if(open()&&!document.hidden)go(i+1)},5000);};
