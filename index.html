@@ -2928,14 +2928,15 @@ header.doc>.rglive.intop{position:absolute;left:auto;right:calc(var(--lkw,292px)
 /* PPT 안내 (12-06) */.pptdlg h2{margin:0 0 8px;font-size:19px}.pptdlg .lead{margin:0 0 12px;font-size:14px;line-height:1.55;color:var(--text2)}.pptsteps{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.pptsteps li{display:grid;gap:3px;padding:10px 12px;border-radius:10px;background:var(--glass)}.pptsteps b{font-size:13px}.pptsteps span{font-size:13px;color:var(--text2)}.pptdlg .hint{margin:0 0 16px;line-height:1.55}.pptrow{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.pptrow #pptLyr{margin-right:auto}
 /* 예배 준비 AI 헬퍼 (12-06) */#contibox.hpon #contiDrop0{display:none}
 /* 창이 작아도 휠로 내려 맨 아래 단추까지 (12-06 호감: 스크롤 안 됨) */#contibox.hpon .contic .cbody{overflow-y:auto;overscroll-behavior:contain}#contibox.hpon .contic .cbody>.cpane{flex:none}#contibox.hpstage #contiStartTop{display:none!important}
-.hpcomp{border:1px solid var(--line);border-radius:18px;background:var(--sunken);transition:border-color .15s,box-shadow .15s,background .15s}.hpcomp:hover{border-color:var(--line2)}.hpcomp.over{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 16%,transparent)}.hpcomp.over{background:color-mix(in srgb,var(--blue) 7%,var(--sunken))}/* AI가 말을 거는 대화 모양 (12-07 호감 B안: 글자를 치듯 나타남) */
-.hpmsg{display:flex;gap:12px;align-items:flex-start;padding:22px 22px 0}
-.hpav{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#4f8cff,#8b5cf6 60%,#ec6fcf);box-shadow:0 4px 18px -4px rgba(139,92,246,.7)}.hpav svg{width:19px;height:19px;fill:#fff}
-.hpbub{display:grid;gap:8px;justify-items:start;min-width:0}.hpbub p{margin:0;padding:11px 15px;border-radius:4px 16px 16px 16px;background:var(--glass2);font-size:15px;line-height:1.5;max-width:600px}.hpbub p+p{font-size:13.5px;color:var(--text2);background:var(--glass)}
-.hpbub p.typing::after{content:'';display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:currentColor;animation:hpCaret .8s steps(1) infinite}@keyframes hpCaret{50%{opacity:0}}
-.hpdots{display:inline-flex;gap:4px;padding:15px 16px;border-radius:4px 16px 16px 16px;background:var(--glass2)}.hpdots i{width:6px;height:6px;border-radius:50%;background:var(--text2);animation:hpDot 1s infinite}.hpdots i:nth-child(2){animation-delay:.15s}.hpdots i:nth-child(3){animation-delay:.3s}@keyframes hpDot{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.hpcomp{border-radius:28px} /* 입력창 하나 (12-24 호감): 겉 틀 없이 칸만 */
 /* 넣는 칸 (12-15 호감 1번): 점선 큰 칸 하나 · 끌어오면 칸 전체가 파랗게 · 넣은 것은 칸 안에 작은 카드로 */
-.hpzone{margin:16px 22px 0 68px;border:2px dashed transparent;border-radius:20px;background:var(--field);transition:border-color .15s,background .15s}.hpzone:hover,.hpcomp.over .hpzone{border-color:var(--blue)}.hpcomp.over .hpzone{background:color-mix(in srgb,var(--blue) 12%,var(--field))}
+.hpzone{position:relative;display:flex;flex-direction:column;border:1px solid transparent;border-radius:28px;background:var(--field);transition:border-color .15s,background .15s}.hpzone:focus-within{border-color:var(--line)}.hpcomp.over .hpzone{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--field))}.hpzone .hptray:not(:empty){order:-1;padding:12px 12px 0}
+.hpin{display:flex;align-items:flex-end;gap:6px;padding:8px}
+.hpplus{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--text);display:grid;place-items:center;cursor:pointer;transition:background .15s}.hpplus:hover{background:var(--glass)}.hpplus[aria-expanded=true]{background:var(--glass2)}.hpplus i{font-size:26px;transition:transform .2s}.hpplus[aria-expanded=true] i{transform:rotate(45deg)}
+#hpBarIn{flex:1;width:auto;min-width:0;height:44px;min-height:44px;max-height:200px;resize:none;border:0;outline:0;box-shadow:none;background:none;color:var(--text);font:inherit;font-size:16px;line-height:1.5;padding:10px 4px}#hpBarIn::placeholder{color:var(--text3)}#hpBarIn:focus{outline:0!important;box-shadow:none!important}
+#hpGo{flex:none;min-height:44px;border-radius:22px;padding:0 14px 0 18px;font-size:15px;gap:6px}#hpGo:disabled{background:var(--glass2);color:var(--text3);opacity:1}
+.hpmenu{position:absolute;left:8px;top:calc(100% + 8px);z-index:5;min-width:250px;padding:8px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:0 24px 48px -16px rgb(0 0 0/.45);transform-origin:20px 0;animation:hpPop .16s ease-out}@keyframes hpPop{from{opacity:0;transform:scale(.96) translateY(-4px)}}
+.hpmenu button{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}.hpmenu button:hover,.hpmenu button:focus-visible{background:var(--glass);outline:0}.hpmenu i{color:var(--text2);font-size:21px}.hpmenu small{margin-left:auto;padding-left:12px;color:var(--text3);font-size:12.5px}.hpmenu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
 /* 이번 주 예배 홈 (헬퍼를 닫으면, 시안 12-23) */
 body.homeon #v-home>:not(header.doc):not(#wkHome):not(#hpPet),body.homeon #lkTog{display:none!important} /* 홈에서도 위 줄(로고·탭·메뉴)은 그대로 */
 .wkhome{max-width:1240px;margin:0 auto;padding:clamp(20px,4vh,44px) clamp(16px,4vw,48px) 120px}
@@ -2966,34 +2967,32 @@ body.starting #hpPet{display:none}body.starting .wkhome .hpglow img,body.startin
 @media (max-width:820px){.whlist{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:32px}.whlist .whweek{grid-column:1/-1}.whparts{grid-template-columns:1fr 1fr;gap:10px}.wkhome h2{margin-top:32px}}
 @media (max-width:560px){.whlist{display:block}.whlist .whold{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:20px -16px 0;padding:0 16px 6px}.whold li{flex:0 0 72%;scroll-snap-align:start}.hppet.idle{padding:9px}.hppet.idle #hpPetT{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.hpways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:12px}
-.hpway{border:0;border-radius:18px;padding:16px 10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:176px;font:inherit;text-align:center;cursor:pointer;color:#10243F;transition:transform .18s,box-shadow .18s}
-.hpway svg{width:96px;height:88px;margin-bottom:auto;flex:none}.hpway b{display:block;font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.3}.hpway small{display:block;font-size:13px;line-height:1.4;opacity:.86}
-.hpway.w1{background:#006FE8;color:#fff}.hpway.w2{background:#CFE4FF}.hpway.w3{background:#FFEBB5}.hpway.w4{background:#D7F2E0}
-.hpway:hover{transform:translateY(-3px);box-shadow:0 16px 28px -16px rgb(0 60 150/.55)}.hpway:active{transform:scale(.98)}.hpway[aria-expanded=true]{box-shadow:0 0 0 3px var(--blue)}
-.hpzone{display:flex;flex-direction:column}.hpzone .hptray:not(:empty){order:-1;padding-top:10px}
-.hpzone:has(.hptray:not(:empty)) .hpways{gap:8px;padding:0 10px 10px}.hpzone:has(.hptray:not(:empty)) .hpway{min-height:52px;flex-direction:row;justify-content:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--glass);color:var(--text)}.hpzone:has(.hptray:not(:empty)) .hpway svg{width:32px;height:30px;margin:0}.hpzone:has(.hptray:not(:empty)) .hpway b{font-size:15px}.hpzone:has(.hptray:not(:empty)) .hpway small{display:none}
-@media (max-width:600px){.hpways{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px}.hpway{min-height:140px;padding:12px 6px}.hpway svg{width:62px;height:58px}.hpway b{font-size:15px}.hpway small{font-size:12px}
- .hpway.w2{grid-column:1/-1;order:-1;flex-direction:row;justify-content:flex-start;min-height:110px;gap:14px;padding:12px 18px;text-align:left;background:#006FE8;color:#fff}.hpway.w2 svg{margin:0;width:80px;height:76px}.hpway.w1{background:#CFE4FF;color:#10243F}
- .hpzone:has(.hptray:not(:empty)) .hpways{grid-template-columns:1fr 1fr}.hpzone:has(.hptray:not(:empty)) .hpway{flex-direction:row;justify-content:flex-start;gap:8px;min-height:48px;padding:6px 10px;grid-column:auto;order:0;background:var(--glass);color:var(--text);text-align:left}.hpzone:has(.hptray:not(:empty)) .hpway b{font-size:13.5px}.hpzone:has(.hptray:not(:empty)) .hpway svg{width:26px;height:24px}}
 /* 헬퍼 얼굴: 로고 가운데 빛이 숨 쉬어요 (시안 12-23) */
+#contibox.start{padding:0}#contibox.start .contic{width:100%;max-width:none;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;background:var(--canvas) radial-gradient(60% 55% at 50% 45%,color-mix(in srgb,var(--blue) 16%,transparent),transparent 70%)}
+#contibox.start .contic .cwrap{width:min(760px,100%);margin:0 auto}#contibox.start .lhead{position:relative;z-index:2}#contibox.start .lhead h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#contibox.start:not(.hpstage):not(.cmnot) .contic .cmain{justify-content:center}#contibox.start:not(.hpstage):not(.cmnot) .contic .cbody{flex:none;overflow:visible}
+.hphero{display:flex;flex-direction:column;align-items:center;padding:0 20px}#contibox.hpstage .hphero,#contibox.cmnot .hphero{display:none}
+.hpmark{position:relative;width:84px;height:84px;margin-bottom:24px;animation:hpFloat 4.2s ease-in-out infinite}.hpmark img{position:relative;width:100%;height:100%;display:block;animation:hpLook 9s ease-in-out infinite}
+.hpmark::before{content:"";position:absolute;inset:-85%;border-radius:50%;background:radial-gradient(closest-side,rgb(110 175 255/.55),rgb(53 134 247/.28) 40%,rgb(40 90 220/.1) 70%,transparent);filter:blur(6px);animation:hpBreathe 4.2s ease-in-out infinite}
+.hpmark i{position:absolute;inset:0;-webkit-mask:url(brand/mark.svg) center/100% no-repeat;mask:url(brand/mark.svg) center/100% no-repeat;background:linear-gradient(115deg,transparent 35%,rgb(255 255 255/.7) 50%,transparent 65%) -150% 0/250% 100% no-repeat;animation:hpShine 7s ease-in-out infinite}
+.hpmark.perk{animation:hpFloat 4.2s ease-in-out infinite,hpPerk .5s cubic-bezier(.3,.7,.4,1.5)}
+@keyframes hpLook{0%,40%,100%{transform:none}46%,54%{transform:rotate(-6deg)}60%{transform:rotate(4deg)}66%{transform:none}}@keyframes hpShine{0%,62%{background-position:-150% 0}82%,100%{background-position:150% 0}}@keyframes hpPerk{40%{transform:translateY(-14px) scale(1.08)}}
+.hphi{margin:0 0 6px;font-size:clamp(23px,3.2vw,32px);font-weight:500;letter-spacing:-.035em;line-height:1.3;text-align:center;word-break:keep-all;color:var(--text)}
+#contibox.start .contic .cstart{justify-content:center;padding:0 20px 22px}#contibox.start .contic .cstart input:not(:focus):not(:hover){box-shadow:none;border-color:transparent;background:transparent}#contibox.start .contic .cstart input{flex:0 1 360px;height:34px;font-size:15px;font-weight:600;text-align:center;color:var(--text2)}
+@media (max-width:600px){.hpmark{width:64px;height:64px;margin-bottom:18px}#hpGo{width:44px;padding:0;justify-content:center;font-size:0;gap:0}#hpGo i{font-size:20px}} /* 폰은 화살표만 (글자는 화면 읽기용으로 남아요) */
 .hpglow{position:relative;display:inline-grid;place-items:center}.hpglow img{position:relative;width:100%;height:100%;animation:hpFloat 3.6s ease-in-out infinite}
-.hpglow::before{content:"";position:absolute;inset:8%;border-radius:50%;box-shadow:0 0 calc(var(--gw,40px)*.5) calc(var(--gw,40px)*.25) rgb(90 170 255/.5);animation:hpBreathe 3.6s ease-in-out infinite} /* 그림자라 칸 넓이(넘침)에 안 들어가요 */
+.hpglow::before{content:"";position:absolute;inset:-45%;border-radius:50%;background:radial-gradient(closest-side,rgb(110 175 255/.5),rgb(53 134 247/.22) 45%,transparent);animation:hpBreathe 3.6s ease-in-out infinite} /* 속이 찬 빛번짐 (12-24 호감: 고리 그림자는 가운데가 비어 동그라미로 보였어요) */
 .hpglow.busy img{animation-duration:1.3s}.hpglow.busy::before{animation-duration:1.1s}
 @keyframes hpFloat{50%{transform:translateY(-6%)}}@keyframes hpBreathe{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}
-.hpav.hpglow{background:none;box-shadow:none;width:40px;height:40px}
-@media (prefers-reduced-motion:reduce){.hpglow img,.hpglow::before{animation:none}}
-.hpsug{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;padding:8px 22px 12px 68px}.hppaste{display:flex;flex-direction:column;gap:8px;margin:0 22px 12px 68px}.hppaste textarea{width:100%;min-height:150px;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:14px;line-height:1.55}.hppf{display:flex;justify-content:flex-end;gap:8px}.hpsug button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--text2);border-radius:8px;padding:7px 9px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}.hpsug button:hover,.hpsug button[aria-expanded=true]{background:var(--glass);color:var(--text)}.hpsug i{font-size:16px}
-.hpchat .hpsug>*,.hpchat .hpzone{transition:opacity .3s,transform .3s}.hpchat.wait .hpsug>*,.hpchat.wait .hpzone{opacity:0;transform:translateY(6px);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.hpglow img,.hpglow::before,.hpmark,.hpmark img,.hpmark::before,.hpmark i{animation:none}}
+.hpsug{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;padding:10px 0 0}.hppaste{display:flex;flex-direction:column;gap:8px;margin:12px 0 0}.hppaste textarea{width:100%;min-height:150px;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:14px;line-height:1.55}.hppf{display:flex;justify-content:flex-end;gap:8px}.hpsug button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--text2);border-radius:8px;padding:7px 9px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}.hpsug button:hover{background:var(--glass);color:var(--text)}.hpsug i{font-size:16px}
 .hpnob{padding-top:0;align-items:center}.hpnob>span{color:var(--text3);font-size:13px;margin-right:2px}
-.hpchat .hpzone{transition-delay:.06s}.hpchat .hpsug>:nth-child(1){transition-delay:.18s}.hpchat .hpsug>:nth-child(2){transition-delay:.24s}.hpchat .hpsug>:nth-child(3){transition-delay:.3s}
-@media (max-width:600px){.hpmsg{padding:18px 16px 0}.hpzone{margin:14px 16px 0}.hpsug{padding:6px 16px 10px}.hppaste{margin:0 16px 10px}}
 .hptray{list-style:none;margin:0;padding:0 10px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.hptray:empty{display:none}
 .hptray li{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:var(--glass);min-width:0}.hptray .th{width:42px;height:42px;flex:none;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--surface);font-size:18px;color:var(--text2)}.hptray .th img{width:100%;height:100%;object-fit:cover}
 .hptray .nm{flex:1;min-width:0;display:grid;gap:3px}.hptray .nm b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hptray .kd{justify-self:start;font:inherit;font-size:12px;font-weight:700;border:0;border-radius:6px;padding:1px 7px;cursor:pointer;background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue)}.hptray .kd.score,.hptray .kd.ppt{background:color-mix(in srgb,#34c759 18%,transparent);color:#34c759}.hptray .kd.text{background:color-mix(in srgb,#af52de 18%,transparent);color:#bf7aef}.hptray .kd:disabled{cursor:default}
 .hptray .x{flex:none;border:0;background:none;color:var(--text3);font-size:16px;cursor:pointer;padding:4px}
 .hpphone{display:flex;gap:16px;align-items:center;margin-top:12px;padding:14px;border-radius:12px;background:var(--glass)}.hpphone .qr{width:120px;height:120px;flex:none;background:#fff;border-radius:8px;padding:6px}.hpphone .qr svg,.hpqr .qr svg{width:100%;height:100%;display:block}.hpphone p{margin:0 0 4px;font-size:13px;color:var(--text2);line-height:1.55}.hpphone b{font-size:15px}.hpphone code{font-size:12px;word-break:break-all}
-.hpfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px 10px;border-top:1px solid var(--line)}.hplinks{display:flex;flex-wrap:wrap;gap:4px;margin-right:auto}.hpai{font-size:12px;color:var(--text3)}@media (max-width:600px){.hpfoot .hplinks{width:100%}.hpfoot .hpai{flex:1}.hpfoot #hpGo{margin-left:auto}}
+.hpfoot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}.hpfoot:not(:has(:not([hidden]):not(:empty))){display:none}.hpfoot .btn{font-size:13.5px;color:var(--text2)}.hpai{font-size:12.5px;color:var(--text3)}
 .hprun,.hpdone{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}.hpl h3{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}.hppct{margin:14px 0 0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}.hppct span{font-weight:400;color:var(--text2)}.hppct+.hpbar{margin-top:8px}.hpbar{height:8px;border-radius:99px;background:var(--glass);overflow:hidden;margin:14px 0 18px}.hpbar i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .4s}
 .hptasks{list-style:none;margin:0;padding:0;display:grid;gap:10px}.hptasks li{display:flex;gap:10px;align-items:flex-start;font-size:15px}.hptasks li>i{font-size:19px;flex:none;margin-top:1px;color:var(--text3)}.hptasks li.ok>i{color:#34c759}.hptasks li.run>i{color:var(--blue);animation:hpspin 1s linear infinite}.hptasks li.err>i{color:#ff453a}.hptasks small{display:block;font-size:13px;color:var(--text2)}@keyframes hpspin{to{transform:rotate(360deg)}}
 #hpSvc{margin-top:14px}.hpside{padding:16px;border-radius:14px;background:var(--glass)}.hpside h4{margin:0 0 10px;font-size:14px}.hpside ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}.hpside li{font-size:13px;padding:7px 10px;border-radius:8px;background:var(--surface)}.hpside li.dim{opacity:.5}
@@ -4057,22 +4056,24 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
   </div></div>
 </div>
 <div class="logbox" id="contibox" role="dialog" aria-modal="true" aria-labelledby="contiTitle">
-  <div class="lcard contic"><div class="lhead"><h2 id="contiTitle">지금 예배에 순서 넣기</h2><span class="meta" id="contiMeta"></span><button class="btn ghost ibtn" id="contiClose" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i><span class="cclt">헬퍼 닫기</span></button></div>
+  <div class="lcard contic"><div class="lhead"><h2 id="contiTitle">지금 예배에 순서 넣기</h2><span class="meta" id="contiMeta"></span><button class="btn ghost ibtn" id="contiClose" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i><span class="cclt">닫기</span></button></div>
     <div class="cwrap">
     <div class="cmain">
+    <div class="hphero" id="hpHero" hidden><span class="hpmark" id="hpMark" aria-hidden="true"><img src="brand/mark.svg" alt=""><i></i></span><p class="hphi" id="hpHi"></p></div>
     <div class="cstart" id="contiStartTop" hidden><label for="contiSvcTitle">예배 제목</label><input type="text" id="contiSvcTitle" name="svc-title" autocomplete="off" data-form-type="other" placeholder="예) 11월 23일 주일예배"></div>
     <div class="cbody" id="contiStep1">
       <div class="cpane" id="contiHomeP" tabindex="-1">
       <div class="hpdrop" id="hpDrop" hidden>
-        <div class="hpcomp hpchat" id="hpComp">
-        <div class="hpmsg"><span class="hpav hpglow" aria-hidden="true"><img src="brand/mark.svg" alt=""></span><div class="hpbub" aria-live="polite"><p id="hpB1">안녕하세요! 이번 주 <b>주보나 악보</b>를 주시면 예배 슬라이드를 만들어 드릴게요.</p><p id="hpB2">사진 한 장이면 충분해요. 순서·말씀·찬양 가사·광고까지 알아서 나눠 드려요.</p><span class="hpdots" id="hpDots" hidden aria-label="입력 중"><i></i><i></i><i></i></span></div></div>
+        <div class="hpcomp" id="hpComp">
         <div class="cwk hplast" id="hpLast" hidden></div>
-        <div class="hpzone"><div class="hpways" id="hpZone"><input type="file" id="hpPick" class="vh" multiple accept="image/*,application/pdf,.pdf,.pptx,.ppt,.key" aria-label="주보·악보·PPT 넣기"><input type="file" id="hpCam" class="vh" accept="image/*" capture="environment" aria-label="주보 찍기"><button type="button" class="hpway w1" id="hpWayImg"><svg viewBox="0 0 112 104" aria-hidden="true"><g transform="rotate(-7 50 56)"><rect x="18" y="20" width="62" height="74" rx="6" fill="#9CC8FF"/></g><g transform="rotate(5 60 52)"><rect x="30" y="14" width="64" height="78" rx="6" fill="#fff"/><path d="M39 32h46M39 37h46M39 42h46M39 60h46M39 65h46M39 70h46" stroke="#9DB2CC" stroke-width="1.6"/><g fill="#0B2E66"><ellipse cx="47" cy="42" rx="4.4" ry="3.2"/><ellipse cx="62" cy="37" rx="4.4" ry="3.2"/><ellipse cx="77" cy="40" rx="4.4" ry="3.2"/><ellipse cx="50" cy="68" rx="4.4" ry="3.2"/><ellipse cx="70" cy="64" rx="4.4" ry="3.2"/></g><path d="M51 41V26M66 36V23M81 39V25M54 67V53M74 63V50" stroke="#0B2E66" stroke-width="2"/></g></svg><span><b>사진 넣기</b><small>앨범에 있는 악보, 주보</small></span></button><button type="button" class="hpway w2" id="hpPhoneB" aria-expanded="false"><svg viewBox="0 0 112 104" aria-hidden="true"><rect x="30" y="4" width="54" height="96" rx="11" fill="#10243F"/><rect x="35" y="10" width="44" height="74" rx="5" fill="#EAF3FF"/><rect x="43" y="20" width="28" height="44" rx="2" fill="#fff" stroke="#B7C9E0"/><path d="M48 28h18M48 35h18M48 42h13M48 49h18" stroke="#7D93B0" stroke-width="2.4" stroke-linecap="round"/><path d="M39 24v-8h8M75 24v-8h-8M39 60v8h8M75 60v8h-8" fill="none" stroke="#FFB300" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57" cy="92" r="5" fill="#fff"/></svg><span><b>폰으로 찍기</b><small>주보를 찍으면 바로 들어와요</small></span></button><button type="button" class="hpway w3" id="hpWayFile"><svg viewBox="0 0 112 104" aria-hidden="true"><path d="M20 24h28l8 9h34a5 5 0 0 1 5 5v50a6 6 0 0 1-6 6H21a6 6 0 0 1-6-6V29a5 5 0 0 1 5-5z" fill="#E0A100"/><g transform="rotate(-5 46 40)"><rect x="26" y="12" width="36" height="48" rx="4" fill="#fff"/><rect x="31" y="22" width="26" height="12" rx="3" fill="#D93A2B"/><text x="44" y="31.6" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="sans-serif">PDF</text></g><g transform="rotate(6 70 40)"><rect x="54" y="16" width="36" height="46" rx="4" fill="#fff"/><rect x="59" y="26" width="26" height="12" rx="3" fill="#C2561A"/><text x="72" y="35.6" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="sans-serif">PPT</text></g><path d="M12 50h88a5 5 0 0 1 5 6l-6 33a6 6 0 0 1-6 5H19a6 6 0 0 1-6-5L7 56a5 5 0 0 1 5-6z" fill="#FFC93D"/></svg><span><b>파일 첨부</b><small>PDF, 찬양 PPT</small></span></button><button type="button" class="hpway w4" id="hpPasteB" aria-expanded="false" aria-controls="hpPasteBox"><svg viewBox="0 0 112 104" aria-hidden="true"><rect x="24" y="12" width="64" height="88" rx="9" fill="#2E9E5B"/><rect x="31" y="22" width="50" height="70" rx="4" fill="#fff"/><rect x="42" y="5" width="28" height="15" rx="5" fill="#10243F"/><path d="M39 36h34M39 45h34M39 54h24M39 67h34M39 76h20" stroke="#8FB9A0" stroke-width="2.8" stroke-linecap="round"/></svg><span><b>글 붙여 넣기</b><small>찬양, 광고, 설교문 등</small></span></button></div>
+        <div class="hpzone"><div class="hpways" id="hpZone" hidden><input type="file" id="hpPick" class="vh" multiple accept="image/*,application/pdf,.pdf,.pptx,.ppt,.key" aria-label="주보·악보·PPT 넣기"><input type="file" id="hpCam" class="vh" accept="image/*" capture="environment" aria-label="주보 찍기"><button type="button" id="hpWayImg">사진 고르기</button><button type="button" id="hpPhoneB" aria-expanded="false">폰으로 찍기</button><button type="button" id="hpWayFile">파일</button><button type="button" id="hpPasteB" aria-expanded="false">글 붙여 넣기</button></div>
+        <div class="hpin"><button type="button" class="hpplus" id="hpPlus" aria-label="자료 넣기" aria-haspopup="menu" aria-expanded="false" aria-controls="hpMenu"><i class="ph ph-plus" aria-hidden="true"></i></button><textarea id="hpBarIn" rows="1" aria-label="글 붙여 넣기" placeholder="주보·악보를 끌어 놓거나 글을 붙여 넣으세요"></textarea><button type="button" class="btn pri" id="hpGo" disabled>만들기 <i class="ph ph-arrow-up" aria-hidden="true"></i></button></div>
+        <div class="hpmenu" id="hpMenu" role="menu" hidden><button type="button" role="menuitem" data-hm="img"><i class="ph ph-image" aria-hidden="true"></i>사진 고르기<small>악보·주보</small></button><button type="button" role="menuitem" data-hm="phone"><i class="ph ph-camera" aria-hidden="true"></i>폰으로 찍기</button><button type="button" role="menuitem" data-hm="file"><i class="ph ph-file-text" aria-hidden="true"></i>파일<small>PDF·PPT</small></button><button type="button" role="menuitem" data-hm="paste"><i class="ph ph-clipboard-text" aria-hidden="true"></i>글 붙여 넣기</button><hr><button type="button" role="menuitem" data-hm="form" id="hpMForm"><i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i><span>양식으로 쓰기</span></button><button type="button" role="menuitem" data-hm="blank"><i class="ph ph-plus-square" aria-hidden="true"></i>빈 화면으로 시작</button></div>
         <ul class="hptray" id="hpTray" aria-label="넣은 것"></ul></div>
-        <div class="hpsug" id="hpSug"><button type="button" id="hpTry" hidden><i class="ph ph-magic-wand" aria-hidden="true"></i>예시 악보로 해 보기</button></div>
-        <div class="hppaste" id="hpPasteBox" hidden><textarea id="hpPasteIn" rows="7" aria-label="붙여 넣을 글" placeholder="찬양콘티, 예배순서, 설교 정보나 설교문을 붙여 넣어 주세요.&#10;첨부한 뒤 주보·악보 사진을 더 넣고 ‘예배 만들기’를 누르면 한꺼번에 읽어요."></textarea><div class="hppf"><button type="button" class="btn ghost" id="hpPasteX">취소</button><button type="button" class="btn pri" id="hpPasteOk" disabled><i class="ph ph-paperclip" aria-hidden="true"></i> 첨부하기</button></div></div>
+        <div class="hpsug" id="hpSug"><button type="button" id="hpTry" hidden>예시 악보로 해 보기</button></div>
+        <div class="hppaste" id="hpPasteBox" hidden><textarea id="hpPasteIn" rows="7" aria-label="붙여 넣을 글" placeholder="찬양콘티, 예배순서, 설교 정보나 설교문을 붙여 넣어 주세요.&#10;첨부한 뒤 주보·악보 사진을 더 넣고 ‘만들기’를 누르면 한꺼번에 읽어요."></textarea><div class="hppf"><button type="button" class="btn ghost" id="hpPasteX">취소</button><button type="button" class="btn pri" id="hpPasteOk" disabled><i class="ph ph-paperclip" aria-hidden="true"></i> 첨부하기</button></div></div>
         <div class="hpsug hpnob" id="hpNoB" hidden><span>주보가 아직 없으세요?</span><button type="button" id="hpNoWord"><i class="ph ph-book-open-text" aria-hidden="true"></i>이번 주 본문 넣기</button><button type="button" id="hpNoSong"><i class="ph ph-clipboard-text" aria-hidden="true"></i>찬양 가사 붙여 넣기</button></div>
-        <div class="hpfoot"><span class="hplinks"><button type="button" class="btn ghost" data-cm="form">양식으로 쓰기</button><button type="button" class="btn ghost" id="hpSample" hidden><i class="ph ph-presentation" aria-hidden="true"></i> 샘플 예배 보기</button></span><span class="hpai" id="hpAi"></span><button type="button" class="btn pri" id="hpGo" disabled>예배 만들기 <i class="ph ph-arrow-right" aria-hidden="true"></i></button></div>
+        <div class="hpfoot"><button type="button" class="btn ghost" id="hpSample" hidden>샘플 예배 보기</button><span class="hpai" id="hpAi"></span></div>
         </div>
         <div class="hpphone" id="hpPhone" hidden></div>
       </div>
@@ -8322,6 +8323,7 @@ function renderHpLast(){const b=$('hpLast');if(!b)return;const on=startMode&&!VI
   const wk=SESS.some(c=>c.name===sundayName()&&hasWork(c));
   b.innerHTML=`<span class="sic" aria-hidden="true"><i class="ph ph-list-checks"></i></span><div><b>우리 교회 예배 양식<em class="free">AI 안 씀</em></b><small>${CFD.learned?'주보에서 배운':'지난번에 쓴'} ${CF.length}줄 · 찬양·본문·설교 제목 ${n}칸만 새로 쓰면 돼요</small></div><button type="button" class="btn${wk?'':' pri'}">지난주 순서로 채우기</button>`;
   b.querySelector('button').onclick=()=>setContiMode('form');}
+function hpFormLabel(){const on=(CFD.learned||!!CFD.week)&&CF.length>0;$('hpMForm').querySelector('span').textContent=on?'지난주 순서로 채우기':'양식으로 쓰기';}
 function renderCF(){const box=$('cfList');
   {const h=$('cfHint'),pv=CF.some(o=>o.pv!=null||o.pw!=null);h.hidden=!pv&&!CFD.learned;
     h.innerHTML=pv?'지난주 값으로 채워 뒀어요. <b>흐린 글씨</b>는 지난주 것이라 새로 쓰고, <b>점선 칸</b>은 바뀌었으면 고쳐 주세요.':'주보에서 배운 우리 교회 순서예요. 줄을 끌어 옮기거나 빼도 다음 주에 그대로 나와요.';}
@@ -8352,7 +8354,7 @@ $('cfAdd').innerHTML='<option value="">+ 줄 더하기</option>'+Object.entries(
 $('cfAdd').onchange=()=>{const[t,l]=$('cfAdd').value.split(':');$('cfAdd').value='';if(t)cfAdd(t,l);};
 $('cfReset').onclick=()=>{const old=CF,od={...CFD};CF=CF_DEF.map(o=>({...o}));CFD={rows:CF,week:'',learned:false,at:0};cfKeep();renderCF();renderHpLast();toastUndo('기본 양식으로 돌렸어요',()=>{CF=old;CFD=od;cfKeep();renderCF();renderHpLast();});};
 const CPANE={home:'contiHomeP',image:'contiImgP',paste:'contiPasteP',form:'contiFormP'};
-function setContiMode(m){contiMode=m;for(const k in CPANE)$(CPANE[k]).hidden=k!==m;contiReady();
+function setContiMode(m){contiMode=m;$('contibox').classList.toggle('cmnot',m!=='home');for(const k in CPANE)$(CPANE[k]).hidden=k!==m;contiReady();
   ({home:$('contiHomeP'),image:$('contiPick'),paste:$('contiIn'),form:$('cfList').querySelector('input')})[m]?.focus();}
 document.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>setContiMode(b.dataset.cm));
 /* 설교 정보 한 묶음 (12-23 호감): 「설교자: · 설교 제목: · 성경 본문: · 결단 찬송:」을 AI 없이 바로 읽어요
@@ -8397,7 +8399,7 @@ function openConti(){closeRail();hideTip();$('contibox').classList.add('on');$('
   const has=!!(combinedText().trim()||songs.length);$('contiNew').checked=has;$('contiNewL').hidden=!has;setTimeout(()=>$('contiHomeP').focus(),30);}
 // 창이 떠 있는 동안 뒤(위 표시줄·왼쪽 목록)는 흐리고 눌리지 않아요
 function contiInert(on){document.querySelectorAll('#v-home,#rail').forEach(e=>e.inert=on);}
-function closeConti(){$('contibox').classList.remove('on','hpon');setTimeout(()=>hpMiniUI(),0);contiInert(false);hpStage('home');$('hpDrop').hidden=true;$('hpPhone').hidden=true;hpPasteClose();$('hpPhoneB').setAttribute('aria-expanded','false');hpListen(false);if(HP.svcRes){const r=HP.svcRes;HP.svcRes=null;r(-1);}if(startMode){startMode=false;document.body.classList.remove('starting');$('contibox').classList.remove('start');$('contiStartTop').hidden=true;$('contiTitle').innerHTML='지금 예배에 순서 넣기';}}
+function closeConti(){$('contibox').classList.remove('on','hpon');setTimeout(()=>hpMiniUI(),0);contiInert(false);hpStage('home');$('hpDrop').hidden=true;$('hpPhone').hidden=true;hpPasteClose();hpMenuSet(false);$('hpHero').hidden=true;$('hpPhoneB').setAttribute('aria-expanded','false');hpListen(false);if(HP.svcRes){const r=HP.svcRes;HP.svcRes=null;r(-1);}if(startMode){startMode=false;document.body.classList.remove('starting');$('contibox').classList.remove('start');$('contiStartTop').hidden=true;$('contiTitle').innerHTML='지금 예배에 순서 넣기';}}
 // 이번 주 예배 홈 (12-23 시안): 헬퍼를 닫으면 나와요. 구석 헬퍼로 언제든 다시 불러요
 const homeOn=()=>document.body.classList.contains('homeon');
 function hpShut(){const was=startMode;closeConti();if(was&&!VIEW)showHome();}
@@ -8429,8 +8431,9 @@ $('hpPet').onclick=()=>{if(HP.busy)openStart();else if(homePend())hpReopen();els
 $('brandHome').onclick=()=>{if(VIEW)return;const k=$('brandHome').querySelector('.mk'),h=$('wkHome');k.classList.remove('tap');void k.offsetWidth;k.classList.add('tap');showHome();h.classList.remove('rise');void h.offsetWidth;h.classList.add('rise');};$('brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('brandHome').click();}};
 // 첫 화면(AI 헬퍼): 예배 제목을 적고 주보·악보·글을 넣어요. 지난 예배는 홈·예배 보관함에서 (12-24 호감)
 var startMode=false;
-function openStart(){HP.here=false;hpHereUI();openConti();$('hpTry').hidden=Object.keys(LIB).length>0;$('hpNoB').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&hasWork(x));startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start','hpon');$('contiTitle').textContent='예배 준비 AI 헬퍼';$('hpDrop').hidden=false;hpStage(HP.busy?'run':'home');$('hpSample').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&inHist(x));renderHpLast();if(!HP.busy)hpGreet();hpTray();if(HP.busy)hpRunUI();hpMiniUI();
-  $('contiStartTop').hidden=false;$('contiNewL').hidden=true;$('contiSvcTitle').value=sundayName();}
+function openStart(){HP.here=false;hpHereUI();openConti();$('hpTry').hidden=Object.keys(LIB).length>0;$('hpNoB').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&hasWork(x));startMode=true;document.body.classList.add('starting');$('contibox').classList.add('start','hpon');$('contiTitle').textContent='슬라이드 만들기';$('hpDrop').hidden=false;$('hpHero').hidden=false;hpStage(HP.busy?'run':'home');$('hpSample').hidden=SESS.some(x=>x.name!==SAMPLE_NAME&&inHist(x));renderHpLast();hpFormLabel();if(!HP.busy)hpGreet();hpTray();if(HP.busy)hpRunUI();hpMiniUI();
+  $('contiStartTop').hidden=false;$('contiNewL').hidden=true;$('contiSvcTitle').value=sundayName();$('hpBarIn').placeholder=matchMedia('(max-width:600px)').matches?'주보·악보나 글을 넣어 주세요':'주보·악보를 끌어 놓거나 글을 붙여 넣으세요';hpBarFit();
+  if(!HP.busy&&!HP.here&&$('hpNoB').hidden===false&&!store.get('hpMenuSeen',false))setTimeout(()=>{if(hpHomeOpen()&&contiMode==='home')hpMenuSet(true,true);},500);} // 처음 쓰는 교회는 + 메뉴가 한 번 저절로 열려요 (12-24 호감)
 // 새 예배로 시작: 지금 예배가 비어 있으면 그걸 쓰고, 아니면 새로 만들어요
 function startNew(){if(combinedText().trim()||songs.length)newSessClick();$('docTitle').value=$('contiSvcTitle').value.trim()||sundayName();fitTitle();syncDay();saveSession();}
 // 저절로 만들어진 빈 예배는 기록에 안 보여요 (이름을 바꿨으면 보여요)
@@ -8463,7 +8466,7 @@ for(const el of[$('contiDrop'),$('contiDrop0')]){
 $('contiIn').oninput=contiReady;
 // 박스가 열려 있을 때 붙여 넣으면 사진은 박스로, 글은 글 칸으로
 addEventListener('paste',ev=>{if(!$('contibox').classList.contains('on')||$('contiStep1').hidden||contiMode==='form')return;
-  if(startMode&&contiMode==='home'){const f=[...(ev.clipboardData?.files||[])];if(f.length){ev.preventDefault();hpAdd(f);return;}if(['contiSvcTitle','hpPasteIn'].includes(ev.target.id))return;
+  if(startMode&&contiMode==='home'){const f=[...(ev.clipboardData?.files||[])];if(f.length){ev.preventDefault();hpAdd(f);return;}if(['contiSvcTitle','hpPasteIn','hpBarIn'].includes(ev.target.id))return;
     const t=(ev.clipboardData?.getData('text')||'').trim();if(t){ev.preventDefault();hpText(t);}return;}
   const f=[...(ev.clipboardData?.files||[])];if(f.length){ev.preventDefault();addContiFiles(f);return;}
   if(['contiIn','contiSvcTitle'].includes(ev.target.id))return;
@@ -8603,18 +8606,18 @@ $('hpPasteX').onclick=hpPasteClose;
 // 말씀·순서광고 탭에서 연 헬퍼: 새 예배를 만들지 않고 지금 예배에 더해요 (12-23 호감)
 const HP_PH=$('hpPasteIn').placeholder;
 function hpHereUI(){const k=HP.here;$('hpPasteIn').placeholder=k==='word'?'설교문을 붙여 넣어 주세요.\n첨부한 뒤 ‘지금 예배에 더하기’를 누르면 설교 제목·요점·참고 구절 화면이 생겨요.':k==='ad'?'주보 광고 글을 통째로 붙여 넣어 주세요.\n첨부한 뒤 ‘지금 예배에 더하기’를 누르면 광고마다 화면이 생겨요.':HP_PH;
-  $('hpGo').firstChild.textContent=k?'지금 예배에 더하기 ':'예배 만들기 ';}
+  $('hpGo').firstChild.textContent=k?'지금 예배에 더하기 ':'만들기 ';}
 function hpHere(kind,text){if(VIEW)return;openStart();HP.here=kind;hpHereUI();$('hpPasteBox').hidden=false;$('hpPasteB').setAttribute('aria-expanded','true');
   if(text){$('hpPasteIn').value=text;$('hpPasteOk').disabled=false;$('hpPasteOk').click();}else $('hpPasteIn').focus();}
 $('wAi').onclick=()=>hpHere('word');$('iAi').onclick=()=>hpHere('ad');
-$('hpPasteOk').onclick=()=>{const t=$('hpPasteIn').value.trim();if(!t)return;hpText(t);hpPasteClose();toast('글을 첨부했어요 · 사진을 더 넣거나 ‘예배 만들기’를 눌러요');$('hpGo').focus();};
+$('hpPasteOk').onclick=()=>{const t=$('hpPasteIn').value.trim();if(!t)return;hpText(t);hpPasteClose();toast('글을 첨부했어요 · 사진을 더 넣거나 ‘만들기’를 눌러요');$('hpGo').focus();};
 function hpTray(){const ul=$('hpTray');ul.innerHTML='';
   for(const it of HP.items){const li=document.createElement('li'),[n,ic]=HPK[it.kind],sw=!!it.pages;
     li.innerHTML=`<span class="th">${sw?`<img src="${it.pages[0].url}" alt="">`:`<i class="ph ${ic}" aria-hidden="true"></i>`}</span><span class="nm"><b></b><button type="button" class="kd ${it.kind}"${sw?` title="잘못 나눴으면 눌러서 ${it.kind==='jubo'?'악보':'주보'}로 바꿔요"`:' disabled'}>${n}${it.from==='phone'?' · 폰':''}</button></span><button type="button" class="x" aria-label="빼기" title="빼기">×</button>`;
     li.querySelector('b').textContent=it.kind==='ppt'?it.song.title:it.kind==='text'?it.text.split('\n')[0].slice(0,40):it.name;
     if(sw)li.querySelector('.kd').onclick=()=>{it.kind=it.kind==='jubo'?'score':'jubo';hpTray();};
     li.querySelector('.x').onclick=()=>{HP.items=HP.items.filter(x=>x!==it);it.pages?.forEach(p=>URL.revokeObjectURL(p.url));hpTray();};ul.appendChild(li);}
-  $('hpGo').disabled=!HP.items.length||HP.busy;
+  hpGoSync();if(HP.items.length>(hpTray.n||0))hpPerk();hpTray.n=HP.items.length;
   const tx=HP.items.filter(x=>x.kind==='text').map(x=>x.text).join('\n'),ai=HP.items.filter(x=>x.kind==='score').length+(HP.items.some(x=>x.kind==='jubo')||tx&&!sermonInfo(tx)?.all?1:0);
   $('hpAi').textContent=ai&&AIQ&&AIQ.left<1?'AI를 다 썼어요':'';} // 남은 횟수는 다 썼을 때만 (12-23 호감)
 const hz=$('hpComp');
@@ -8629,18 +8632,36 @@ $('hpCam').onchange=()=>{const p=$('hpCam');hpAdd([...p.files]);p.value='';};
 // 폰·태블릿에서 열었으면 QR 대신 바로 카메라 (12-23 시안)
 const hpOnPhone=()=>matchMedia('(hover:none) and (pointer:coarse)').matches;
 // 예시 악보 (12-14): 찬양 보관함이 빈 교회(아직 곡을 안 만든 곳)에만 보여요. 넣고 나면 평소처럼 '예배 만들기'로 진짜 AI가 읽어요
-$('hpTry').onclick=async()=>{try{const b=await (await fetch('brand/demo/manbok.png')).blob();await hpAdd([new File([b],'만복의 근원 하나님 (예시 악보).png',{type:'image/png'})],undefined,'score');toast('예시 악보를 넣었어요. ‘예배 만들기’를 누르면 AI가 읽어요',4000);}catch(e){toast('예시 악보를 불러오지 못했어요');}};
-// 첫 화면 인사: 입력 중 점 → 한 글자씩 → 단추가 떠오름. 누르거나 끌어오면 바로 다 보여요
-function hpGreet(){const m=$('hpComp'),ps=[$('hpB1'),$('hpB2')],dots=$('hpDots'),g=hpGreet.n=(hpGreet.n||0)+1;
-  ps.forEach(p=>{if(!p._tn)p._tn=[];if(!p._tn.length){const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))p._tn.push([n,n.data]);}});
-  const fin=()=>{ps.forEach(p=>{p.hidden=false;p.classList.remove('typing');p._tn.forEach(([n,t])=>n.data=t);});dots.hidden=true;m.classList.remove('wait');};
-  hpGreet.fin=()=>{hpGreet.n++;fin();};
-  if(HP.items.length||matchMedia('(prefers-reduced-motion: reduce)').matches){fin();return;}
-  const live=()=>g===hpGreet.n,nap=ms=>new Promise(r=>setTimeout(r,ms));
-  const type=async p=>{p._tn.forEach(([n])=>n.data='');p.hidden=false;p.classList.add('typing');for(const [n,t] of p._tn)for(let i=0;i<t.length;i+=2){if(!live())return;n.data=t.slice(0,i+2);await nap(16);}p.classList.remove('typing');};
-  m.classList.add('wait');ps.forEach(p=>p.hidden=true);dots.hidden=false;
-  (async()=>{await nap(650);if(!live())return;dots.hidden=true;await type(ps[0]);if(!live())return;dots.hidden=false;await nap(380);if(!live())return;dots.hidden=true;await type(ps[1]);if(!live())return;m.classList.remove('wait');})();}
-['pointerdown','keydown','dragenter'].forEach(t=>$('hpComp').addEventListener(t,()=>{if($('hpComp').classList.contains('wait')&&hpGreet.fin)hpGreet.fin();},true));
+$('hpTry').onclick=async()=>{try{const b=await (await fetch('brand/demo/manbok.png')).blob();await hpAdd([new File([b],'만복의 근원 하나님 (예시 악보).png',{type:'image/png'})],undefined,'score');toast('예시 악보를 넣었어요. ‘만들기’를 누르면 읽어요',4000);}catch(e){toast('예시 악보를 불러오지 못했어요');}};
+// 첫 화면 인사 (12-24 호감): 특별한 날 > 요일·때 > 하루 중 때 > 요일. 열 때마다 바뀌어요. 'AI'라는 말은 안 써요
+function hpHiPool(d,h,md){const P=[],tod=h<4?'밤':h<6?'새벽':h<11?'아침':h<14?'점심':h<18?'오후':h<22?'저녁':'밤';
+  const sp={'12-24':['성탄 전야예요. 성탄 예배를 준비할까요?','내일은 성탄절이에요. 기쁜 소식, 화면에 담아 볼까요?'],'12-25':['메리 크리스마스! 성탄 예배를 준비할까요?','성탄을 축하해요. 오늘 예배도 함께 준비해요'],
+    '12-31':['송구영신 예배를 준비하시나요?','올 한 해도 수고 많으셨어요. 마지막 예배를 준비해요'],'1-1':['새해 복 많이 받으세요. 새해 첫 예배를 준비할까요?','새해 첫날이에요. 올해도 예배 준비, 함께해요']}[md];
+  if(sp)return sp;
+  if(d===0)P.push(...(h<12?['주일 아침이에요. 예배 전에 빠르게 끝내 볼까요?','주일이에요. 오늘 예배, 지금 바로 준비해요']:['예배 잘 드리셨어요? 다음 주 것도 미리 해 둘까요?','주일 오후예요. 오후 예배를 준비하시나요?']));
+  if(d===6)P.push(...(h>=18?['내일이 주일이에요. 오늘 밤에 끝내 두면 마음이 편해요','토요일 밤이에요. 내일 예배, 같이 마무리해요']:['내일이 주일이에요. 미리 준비해 둘까요?']));
+  if(d===1)P.push('한 주의 시작이에요. 이번 주 예배를 미리 준비해 볼까요?');if(d===3)P.push('수요일이에요. 수요예배를 준비하시나요?');
+  if(d===5)P.push(h>=17?'금요기도회 준비하시나요?':'금요일이에요. 주일 준비, 오늘 미리 해 둘까요?');
+  P.push(...{새벽:['새벽부터 준비하시네요. 오늘은 어떤 예배를 준비할까요?','이른 새벽이에요. 새벽예배를 준비하시나요?'],아침:['좋은 아침이에요. 오늘은 어떤 예배를 준비할까요?','커피 한 잔 하셨어요? 주보부터 넣어 볼까요?','상쾌한 아침이에요. 무엇부터 준비할까요?'],
+    점심:['점심은 드셨어요? 이번 주 예배, 같이 준비해요','오늘도 반가워요. 어떤 예배를 준비할까요?'],오후:['오후에 잠깐 짬이 나셨네요. 슬라이드는 금방이에요','나른한 오후예요. 예배 준비는 가볍게 끝내요'],
+    저녁:['오늘 하루도 수고 많으셨어요. 어떤 예배를 준비할까요?','저녁 시간이에요. 금방 끝내고 쉬세요'],밤:['늦은 밤까지 고생 많으세요. 빨리 끝내고 쉬세요','밤이 깊었어요. 주보 한 장이면 금방이에요']}[tod]);
+  return P;}
+function hpHiText(now=new Date()){const P=hpHiPool(now.getDay(),now.getHours(),`${now.getMonth()+1}-${now.getDate()}`),Q=P.length>1?P.filter(t=>t!==hpHiText.last):P;return hpHiText.last=Q[Math.floor(Math.random()*Q.length)];}
+function hpGreet(){$('hpHi').textContent=hpHiText();}hpGreet.fin=()=>{}; // 예전 타자 효과의 이름은 시험이 불러서 남겨요
+const hpPerk=()=>{const m=$('hpMark');m.classList.remove('perk');void m.offsetWidth;m.classList.add('perk');};
+// 입력창 하나 + '+' 메뉴 (12-24 호감 · Gemini처럼). 글은 칸에 바로 붙여 넣고, '만들기'를 누르면 넣은 것에 붙여 한꺼번에 읽어요
+function hpBarFit(){const t=$('hpBarIn');t.style.height='';if(t.value&&t.scrollHeight)t.style.height=Math.min(t.scrollHeight,200)+'px';} // 빈 칸은 CSS 높이 그대로 (창이 뜨기 전엔 잴 수 없어요)
+const hpGoSync=()=>{$('hpGo').disabled=!(HP.items.length||$('hpBarIn').value.trim())||HP.busy;};
+$('hpBarIn').oninput=()=>{hpBarFit();hpGoSync();};$('hpBarIn').onfocus=hpPerk;
+$('hpBarIn').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!e.isComposing){e.preventDefault();if(!$('hpGo').disabled)$('hpGo').click();}};
+function hpMenuSet(on,auto){const m=$('hpMenu');if(!m)return;m.hidden=!on;$('hpPlus').setAttribute('aria-expanded',on);if(on){store.set('hpMenuSeen',true);hpPerk();if(!auto)m.querySelector('button').focus();}}
+$('hpPlus').onclick=e=>{e.stopPropagation();hpMenuSet($('hpMenu').hidden);};
+document.addEventListener('click',e=>{const m=$('hpMenu');if(!m.hidden&&!m.contains(e.target)&&e.target!==$('hpPlus'))hpMenuSet(false);});
+$('hpMenu').onclick=e=>{const b=e.target.closest('[data-hm]');if(!b)return;hpMenuSet(false);const k=b.dataset.hm;
+  if(k==='img')$('hpWayImg').click();else if(k==='phone')$('hpPhoneB').click();else if(k==='file')$('hpWayFile').click();else if(k==='paste')$('hpBarIn').focus();
+  else if(k==='form')setContiMode('form');else if(k==='blank')hpBlank();};
+// 빈 화면으로 시작: AI 없이 빈 예배를 열고 찬양 탭부터 직접 (12-24 호감)
+function hpBlank(){startNew();closeConti();setPage('song');}
 // 만드는 중 % · 남은 시간 (12-06 호감): 주보 1번 약 15초, 악보 한 곡 약 20초(두 곡씩)로 셈을 시작하고[추정], 5초가 지나면 실제 빠르기로 고쳐요
 function hpPct(){const R=HP.run,now=Date.now(),fin=t=>t&&(t.st==='ok'||t.st==='err');if(!R||!R.w)return{p:0,t:''};
   if(fin(R.T[R.T.length-1]))return{p:100,t:''};const w=R.w,tot=w.J+w.S+w.E;let d=0;
@@ -8714,7 +8735,7 @@ async function hpBuild(){if(VIEW){toast('읽기 전용으로 보는 중에는 AI
   }catch(e){HP.busy=false;tM.st='err';tM.sub=e&&e.message||'예배를 만들지 못했어요';$('hpRunT').textContent='만들지 못했어요';hpRunUI();hpTray();
     if(!$('contibox').classList.contains('on'))toast(tM.sub);
     HP.items=items;hpTray();$('hpRunS').textContent='넣은 것은 그대로 있어요. 닫고 다시 열어 고쳐 주세요';}}
-$('hpGo').onclick=hpBuild;
+$('hpGo').onclick=()=>{const t=$('hpBarIn').value.trim();if(t){hpText(t);$('hpBarIn').value='';hpBarFit();}hpBuild();};
 // 창을 닫아 둔 채 다 만들면: 'N월 N일 … 예배가 완성되었어요' 알리고 슬라이드 미리보기로 (12-06 호감)
 const josaIGa=w=>{const c=String(w).trim().slice(-1).charCodeAt(0);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'이':'가';};
 function hpDoneMsg(names){const ns=(names||[]).filter(Boolean);if(!ns.length)return'예배가 완성되었어요';const w=ns.length>1?ns.join(' · '):ns[0];return`${w}${josaIGa(w)} 완성되었어요`;}
@@ -8931,7 +8952,7 @@ async function sdAck(p){if(!p||p.to!==TAB)return;const it=sdQ.find(x=>x.id===p.i
 
 $('contiBack').onclick=()=>{$('contiStep1').hidden=false;$('contiStep2').hidden=true;};
 $('contibox').addEventListener('click',e=>{if(e.target.id==='contibox')hpShut();});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('contibox').classList.contains('on'))hpShut();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('contibox').classList.contains('on')){if(!$('hpMenu').hidden){hpMenuSet(false);$('hpPlus').focus();return;}hpShut();}});
 
 /* ======================== 자막 탭 · 예배 순서 · 작은 미리보기 ======================== */
 // 곡/본문마다 첫 줄 번호 (이름표를 누르면 그리로 가요)

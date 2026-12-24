@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 · 헬퍼를 입력창 하나로 (12-24)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&icon_names=add,arrow_upward,close,content_paste,description,edit_note,history,image,note_add,photo_camera&display=block">
+<style>
+:root{--sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;--bg:#131316;--field:#232327;--line:#34343a;--text:#f2f2f4;--text2:#a4a4ad;--blue:#3586F7}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:500 15px/1.5 var(--sans);overflow:hidden}
+.ms{font-family:"Material Symbols Rounded";font-weight:400;font-size:22px;line-height:1;font-style:normal;display:inline-block;-webkit-font-smoothing:antialiased}
+/* 뒤 배경: 가운데만 아주 옅게 파랗게 */
+.glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 50% 52%,rgb(30 80 190/.32),transparent 70%)}
+/* 시안 조절 줄 (앱에는 없어요) */
+.demo{position:fixed;left:12px;bottom:12px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-radius:12px;background:#1c1c20;border:1px dashed #44444c;font-size:12.5px;color:var(--text2);max-width:calc(100% - 24px)}
+.demo b{color:#ddd;font-weight:700;margin-right:2px}
+.demo select,.demo button{font:inherit;font-size:12.5px;color:#ddd;background:#2a2a30;border:1px solid #3a3a42;border-radius:8px;padding:4px 8px;cursor:pointer}
+/* 창 */
+.wrap{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding:20px 20px 90px}
+.close{position:absolute;right:18px;top:16px;display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--text2);font:inherit;font-size:14px;cursor:pointer;padding:8px 10px;border-radius:10px}.close:hover{background:var(--field);color:var(--text)}
+.mid{flex:1;width:100%;max-width:720px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+/* 살아 있는 로고 */
+.mark{position:relative;width:88px;height:88px;margin-bottom:26px;animation:float 4.2s ease-in-out infinite}
+.mark img{position:relative;width:100%;height:100%;display:block;animation:look 9s ease-in-out infinite}
+.mark::before{content:"";position:absolute;inset:-85%;border-radius:50%;background:radial-gradient(closest-side,rgb(110 175 255/.55),rgb(53 134 247/.28) 40%,rgb(40 90 220/.1) 70%,transparent);filter:blur(6px);animation:breathe 4.2s ease-in-out infinite} /* 속이 찬 빛번짐 위에 로고만 (그림자 고리는 가운데가 비어 동그라미처럼 보였어요) */
+.mark .shine{position:absolute;inset:0;-webkit-mask:url(../brand/mark.svg) center/100% no-repeat;mask:url(../brand/mark.svg) center/100% no-repeat;background:linear-gradient(115deg,transparent 35%,rgb(255 255 255/.7) 50%,transparent 65%) -150% 0/250% 100% no-repeat;animation:shine 7s ease-in-out infinite}
+.mark.perk{animation:float 4.2s ease-in-out infinite,perk .5s cubic-bezier(.3,.7,.4,1.5)}
+.mark.busy img{animation:look 9s ease-in-out infinite,bob .9s ease-in-out infinite}.mark.busy::before{animation-duration:1.2s}
+@keyframes float{50%{transform:translateY(-7px)}}
+@keyframes breathe{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes shine{0%,62%{background-position:-150% 0}82%,100%{background-position:150% 0}}
+@keyframes look{0%,40%,100%{transform:none}46%{transform:rotate(-6deg)}54%{transform:rotate(-6deg)}60%{transform:rotate(4deg)}66%{transform:none}}
+@keyframes perk{40%{transform:translateY(-14px) scale(1.08)}}
+@keyframes bob{50%{transform:scale(.94)}}
+/* 인사 */
+h1{margin:0 0 8px;font-size:clamp(24px,3.4vw,34px);font-weight:500;letter-spacing:-.035em;line-height:1.3;text-align:center;word-break:keep-all;transition:opacity .35s}
+h1.out{opacity:0}
+.sub{margin:0 0 28px;color:var(--text2);font-size:15px;text-align:center}
+/* 입력창 */
+.box{position:relative;width:100%;border-radius:28px;background:var(--field);border:1px solid transparent;transition:border-color .15s,background .15s}
+.box:focus-within{border-color:var(--line)}
+.box.over{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--field))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 0}.chips:empty{display:none}
+.chip{display:flex;align-items:center;gap:8px;max-width:240px;padding:6px 8px 6px 6px;border-radius:12px;background:#2e2e34;font-size:13px}
+.chip .th{width:34px;height:34px;flex:none;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:#3a3a42;color:var(--text2)}.chip .th img{width:100%;height:100%;object-fit:cover}
+.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip button{border:0;background:none;color:var(--text2);cursor:pointer;padding:2px;display:grid}
+.row{display:flex;align-items:flex-end;gap:6px;padding:8px}
+.ib{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--text);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .2s}
+.ib:hover{background:#303036}.ib[aria-expanded=true]{background:#34343a}.ib[aria-expanded=true] .ms{transform:rotate(45deg)}.ib .ms{transition:transform .2s;font-size:26px}
+textarea{flex:1;min-width:0;min-height:44px;max-height:180px;resize:none;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:16px;line-height:1.5;padding:10px 4px}
+textarea::placeholder{color:#8a8a93}
+.go{flex:none;height:44px;padding:0 16px 0 18px;border-radius:22px;border:0;background:#3a3a40;color:#8a8a93;font:inherit;font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;cursor:default;transition:background .15s,color .15s}
+.go.on{background:#006FE8;color:#fff;cursor:pointer}.go.on:hover{background:#0062CE}.go .ms{font-size:20px}
+/* + 메뉴 */
+.menu{position:absolute;left:8px;top:calc(100% + 8px);z-index:3;min-width:250px;padding:8px;border-radius:18px;background:#1e1e22;border:1px solid #303036;box-shadow:0 24px 48px -16px rgb(0 0 0/.7);transform-origin:20px 0;animation:pop .16s ease-out}
+.menu[hidden]{display:none}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(-4px)}}
+.menu button{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:#2c2c32;outline:0}.menu .ms{color:var(--text2);font-size:21px}.menu small{margin-left:auto;color:#77777f;font-size:12.5px}
+.menu hr{border:0;border-top:1px solid #303036;margin:6px 4px}
+.toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:9;padding:10px 16px;border-radius:12px;background:#2c2c32;color:#fff;font-size:14px;box-shadow:0 12px 30px -10px #000;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+@media (max-width:600px){.mark{width:68px;height:68px;margin-bottom:20px}.wrap{padding-bottom:120px}.go span{display:none}.go{padding:0 12px}.sub{margin-bottom:20px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<div class="wrap">
+  <button type="button" class="close" id="close"><span class="ms" aria-hidden="true">close</span>닫기</button>
+  <div class="mid">
+    <div class="mark" id="mark" aria-hidden="true"><img src="../brand/mark.svg" alt=""><i class="shine"></i></div>
+    <h1 id="hi"></h1>
+    <p class="sub" id="sub">12월 27일 주일예배</p>
+    <div class="box" id="box">
+      <div class="chips" id="chips"></div>
+      <div class="row">
+        <button type="button" class="ib" id="plus" aria-label="자료 넣기" aria-haspopup="menu" aria-expanded="false"><span class="ms" aria-hidden="true">add</span></button>
+        <textarea id="txt" rows="1" placeholder="주보·악보를 끌어 놓거나 글을 붙여 넣으세요" aria-label="글 붙여 넣기"></textarea>
+        <button type="button" class="go" id="go" disabled><span>만들기</span><i class="ms" aria-hidden="true">arrow_upward</i></button>
+      </div>
+      <div class="menu" id="menu" role="menu" hidden>
+        <button type="button" role="menuitem" data-a="photo"><span class="ms" aria-hidden="true">image</span>사진 고르기<small>악보·주보</small></button>
+        <button type="button" role="menuitem" data-a="phone"><span class="ms" aria-hidden="true">photo_camera</span>폰으로 찍기</button>
+        <button type="button" role="menuitem" data-a="file"><span class="ms" aria-hidden="true">description</span>파일<small>PDF·PPT</small></button>
+        <button type="button" role="menuitem" data-a="paste"><span class="ms" aria-hidden="true">content_paste</span>글 붙여 넣기</button>
+        <hr>
+        <button type="button" role="menuitem" data-a="form"><span class="ms" aria-hidden="true">history</span>지난주 순서로 채우기</button>
+        <button type="button" role="menuitem" data-a="blank"><span class="ms" aria-hidden="true">note_add</span>빈 화면으로 시작</button>
+      </div>
+    </div>
+  </div>
+</div>
+<input type="file" id="fPhoto" accept="image/*" multiple hidden><input type="file" id="fFile" accept=".pdf,.ppt,.pptx,image/*" multiple hidden>
+<div class="demo" aria-label="시안 조절 (앱에는 없어요)"><b>시안 조절</b>
+  <select id="dDay" aria-label="요일"><option value="">오늘 요일</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+  <select id="dHour" aria-label="시각"><option value="">지금 시각</option></select>
+  <select id="dDate" aria-label="특별한 날"><option value="">오늘 날짜</option><option value="12-24">성탄 전야</option><option value="12-25">성탄절</option><option value="12-31">송구영신</option><option value="1-1">새해 첫날</option><option value="3-1">평범한 날</option></select>
+  <button type="button" id="dNext">다른 인사</button><button type="button" id="dFirst">처음 쓰는 분으로</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const DAYS=['일','월','화','수','목','금','토'];
+document.querySelectorAll('#dDay option').forEach(o=>{if(o.value)o.textContent=DAYS[o.value]+'요일';});
+for(let h=0;h<24;h++)$('dHour').insertAdjacentHTML('beforeend',`<option value="${h}">${h}시</option>`);
+// 인사 고르기: 특별한 날 > 요일·시간 한 쌍 > 때 > 요일. 같은 조건 안에서 매번 바뀌어요
+function pool(d,h,md){
+  const P=[],at=(...a)=>P.push(...a);
+  const tod=h<4?'밤':h<6?'새벽':h<11?'아침':h<14?'점심':h<18?'오후':h<22?'저녁':'밤';
+  const sp={'12-24':['성탄 전야예요. 성탄 예배를 준비할까요?','내일은 성탄절이에요. 기쁜 소식, 화면에 담아 볼까요?'],
+    '12-25':['메리 크리스마스! 성탄 예배를 준비할까요?','성탄을 축하해요. 오늘 예배도 함께 준비해요'],
+    '12-31':['송구영신 예배를 준비하시나요?','올 한 해도 수고 많으셨어요. 마지막 예배를 준비해요'],
+    '1-1':['새해 복 많이 받으세요. 새해 첫 예배를 준비할까요?','새해 첫날이에요. 올해도 예배 준비, 함께해요']}[md];
+  if(sp)return sp;
+  if(d===0&&h<12)at('주일 아침이에요. 예배 전에 빠르게 끝내 볼까요?','주일이에요. 오늘 예배, 지금 바로 준비해요');
+  if(d===0&&h>=12)at('예배 잘 드리셨어요? 다음 주 것도 미리 해 둘까요?','주일 오후예요. 오후 예배를 준비하시나요?');
+  if(d===6&&h>=18)at('내일이 주일이에요. 오늘 밤에 끝내 두면 마음이 편해요','토요일 밤이에요. 내일 예배, 같이 마무리해요');
+  if(d===6&&h<18)at('내일이 주일이에요. 미리 준비해 둘까요?');
+  if(d===1)at('한 주의 시작이에요. 이번 주 예배를 미리 준비해 볼까요?');
+  if(d===3)at('수요일이에요. 수요예배를 준비하시나요?');
+  if(d===5)at(h>=17?'금요기도회 준비하시나요?':'금요일이에요. 주일 준비, 오늘 미리 해 둘까요?');
+  ({새벽:['새벽부터 준비하시네요. 오늘은 어떤 예배를 준비할까요?','이른 새벽이에요. 새벽예배를 준비하시나요?'],
+    아침:['좋은 아침이에요. 오늘은 어떤 예배를 준비할까요?','커피 한 잔 하셨어요? 주보부터 넣어 볼까요?','상쾌한 아침이에요. 무엇부터 준비할까요?'],
+    점심:['점심은 드셨어요? 이번 주 예배, 같이 준비해요','오늘도 반가워요. 어떤 예배를 준비할까요?'],
+    오후:['오후에 잠깐 짬이 나셨네요. 슬라이드는 금방이에요','나른한 오후예요. 예배 준비는 가볍게 끝내요'],
+    저녁:['오늘 하루도 수고 많으셨어요. 어떤 예배를 준비할까요?','저녁 시간이에요. 금방 끝내고 쉬세요'],
+    밤:['늦은 밤까지 고생 많으세요. 빨리 끝내고 쉬세요','밤이 깊었어요. 주보 한 장이면 금방이에요']})[tod].forEach(t=>at(t));
+  return P;}
+let last='';
+function greet(anim){
+  const now=new Date(),d=$('dDay').value===''?now.getDay():+$('dDay').value,h=$('dHour').value===''?now.getHours():+$('dHour').value,md=$('dDate').value||`${now.getMonth()+1}-${now.getDate()}`;
+  const P=pool(d,h,md).filter(t=>t!==last||pool(d,h,md).length===1),t=P[Math.floor(Math.random()*P.length)];last=t;
+  const H=$('hi');if(!anim){H.textContent=t;return;}H.classList.add('out');setTimeout(()=>{H.textContent=t;H.classList.remove('out');},300);}
+['dDay','dHour','dDate'].forEach(id=>$(id).onchange=()=>greet(true));$('dNext').onclick=()=>greet(true);
+greet(false);
+// 로고가 반응해요
+const perk=()=>{const m=$('mark');m.classList.remove('perk');void m.offsetWidth;m.classList.add('perk');};
+// + 메뉴
+const menu=$('menu'),plus=$('plus');
+function setMenu(on){menu.hidden=!on;plus.setAttribute('aria-expanded',on);}
+plus.onclick=e=>{e.stopPropagation();setMenu(menu.hidden);if(!menu.hidden){perk();menu.querySelector('button').focus();}};
+document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))setMenu(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setMenu(false);plus.focus();}});
+const toast=(t)=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200);};
+menu.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;setMenu(false);const a=b.dataset.a;
+  if(a==='photo')$('fPhoto').click();else if(a==='file')$('fFile').click();else if(a==='paste')$('txt').focus();
+  else toast({phone:'앱에서는: 컴퓨터는 QR, 폰은 바로 카메라가 열려요',form:'앱에서는: 지난주 순서 양식이 열려요',blank:'앱에서는: 빈 예배로 찬양 탭이 열려요'}[a]);};
+// 넣은 자료
+const items=[];
+function draw(){const C=$('chips');C.innerHTML='';items.forEach((f,i)=>{const c=document.createElement('div');c.className='chip';
+  c.innerHTML=`<span class="th">${f.url?`<img src="${f.url}" alt="">`:'<i class="ms" aria-hidden="true">description</i>'}</span><span></span><button type="button" aria-label="빼기"><i class="ms" aria-hidden="true">close</i></button>`;
+  c.querySelector('span:nth-child(2)').textContent=f.name;c.querySelector('button').onclick=()=>{items.splice(i,1);draw();};C.appendChild(c);});ready();}
+function add(files){for(const f of files)items.push({name:f.name,url:f.type.startsWith('image/')?URL.createObjectURL(f):''});if(files.length)perk();draw();}
+$('fPhoto').onchange=e=>{add(e.target.files);e.target.value='';};$('fFile').onchange=e=>{add(e.target.files);e.target.value='';};
+// 끌어 놓기: 창 어디에 놓아도 돼요
+let dragN=0;addEventListener('dragenter',e=>{e.preventDefault();dragN++;$('box').classList.add('over');});addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('box').classList.remove('over');}});
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dragN=0;$('box').classList.remove('over');add(e.dataTransfer.files);});
+// 글 칸: 줄 수만큼 커져요
+const T=$('txt');if(matchMedia('(max-width:600px)').matches)T.placeholder='주보·악보나 글을 넣어 주세요'; /* 폰엔 끌어 놓기가 없어요 */
+T.oninput=()=>{T.style.height='auto';T.style.height=Math.min(T.scrollHeight,180)+'px';ready();};T.onfocus=()=>perk();
+function ready(){const on=items.length>0||T.value.trim().length>0;$('go').disabled=!on;$('go').classList.toggle('on',on);}
+$('go').onclick=()=>{$('mark').classList.add('busy');toast('앱에서는: 여기서 슬라이드를 만들기 시작해요 (만드는 장면은 3묶음)');setTimeout(()=>$('mark').classList.remove('busy'),3000);};
+T.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!$('go').disabled)$('go').click();};
+// 처음 쓰는 분: + 메뉴가 한 번 열려 있어요
+$('dFirst').onclick=e=>{e.stopPropagation();setTimeout(()=>{setMenu(true);},400);};
+$('close').onclick=()=>toast('앱에서는: 홈으로 가요');
+</script>
+</body>
+</html>
