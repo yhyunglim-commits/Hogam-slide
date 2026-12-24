@@ -5257,15 +5257,9 @@ function scWordFix(x,L){const at=i=>x.pos[i-x.o],same=(i,j)=>{const a=at(i),b=at
     let ws=m-1;while(ws>p.ta&&same(ws-1,ws))ws--;let we=m;while(we+1<q.tb&&same(we,we+1))we++;we++;
     if(m-ws<=we-m&&ws>p.ta){const r=cut(p,ws);if(!r)continue;Object.assign(p,r[0]);r[1].att=true;(q.pre=q.pre||[]).unshift(r[1]);q.xa=ws;}
     else if(we<q.tb){const r=cut(q,we);if(!r)continue;Object.assign(q,r[1]);delete q.xa;r[0].att=true;(p.post=p.post||[]).push(r[0]);p.xb=we;}}}
-// 곡 → 장: 계획 그대로. 띠를 뺀 곡(off)은 조각 하나 = 슬라이드 한 줄, 한 장에 두 줄. 20자 넘는 줄은 혼자 한 장에 두 줄 (12-12 호감)
-const SC_LONG=20;
-function scorePack(song,f,off){const plan=scorePlan(song),out=[];
-  if(!off){for(const sl of plan.slides)if(sl.fallback)out.push(...packSong({...song,sections:[sl.sec]},f));else out.push({label:sl.label,first:sl.first,lines:sl.lines});return out;}
-  for(const x of plan.secs){if(!x.pieces){out.push(...packSong({...song,sections:[x.sec]},f));continue;}
-    const two=c=>c.length===2?c:scHalf(c.join(' '));let g=[];const first0=out.length;const flush=()=>{if(g.length)out.push({label:x.sec.label,first:out.length===first0,lines:g.length===2?g:two([g[0]])});g=[];};
-    for(const p of x.pieces){if(p.att)continue;const c=x.text(p),t=c.join(' ');if(t.length>SC_LONG){flush();out.push({label:x.sec.label,first:out.length===first0,lines:two(c)});}else{g.push(t);if(g.length===2)flush();}}
-    flush();}
-  return out;
+// 띠를 켠 곡 → 장: 계획 그대로 (띠를 끈 곡은 packOf에서 소절대로)
+function scorePack(song,f){const plan=scorePlan(song),out=[];
+  for(const sl of plan.slides)if(sl.fallback)out.push(...packSong({...song,sections:[sl.sec]},f));else out.push({label:sl.label,first:sl.first,lines:sl.lines});return out;
 }
 // 띠에 쓸 음절(조각 j0~j1): 고친 가사가 음절 수가 같으면 고친 글자로, 다르면 악보 글자 그대로 두고 '음절 확인'으로 알려요
 function scSylFor(R,txt,j0=0,j1){if(!R||!R.syl)return null;j1=j1==null?R.syl.length:j1;const sl=R.syl.slice(j0,j1);if(txt==null||scKey(sl.join(''))===txt)return{syl:sl,ok:true};
@@ -5747,7 +5741,8 @@ $('fmtKeep').onclick=()=>{finishFmt();DEF=FMT;SFMT=null;store.set('fmt',DEF);tea
 // 보관함에 있는 곡이면 "보관함에도 저장" 버튼을 보여 줘요.
 let libPend=[],libSkipKey={};
 // 곡 → 장은 늘 이 함수로: 악보 띠가 있는 곡은 오선 줄 단위 (되읽기·비교도 같은 나눔이어야 파트가 안 어긋나요, 12-12)
-function packOf(r,f){return scoreOn(r)?scorePack(r,f):scoreHas(r)?scorePack(r,f,true):packSong(r,f);}
+// 악보 띠를 켠 곡만 오선 줄대로 나눠요(띠와 가사가 맞아야 해서). 띠를 끈 곡은 소절대로: AI가 나눈 가사를 소절 바로잡기로 한 번 더 다듬어서 (12-24 호감: 12-12 '끈 곡도 오선 한 줄 = 가사 한 줄'을 바꿈. 이미 읽은 곡도 다시 안 읽고 고쳐져요)
+function packOf(r,f){return scoreOn(r)?scorePack(r,f):scoreHas(r)?packSong({...r,sections:carryTails(r.sections||[],{...f,maxChars:r.charsUsed??f.maxChars,lines:r.linesUsed??f.lines})},f):packSong(r,f);}
 function songKey(r,f){return packOf(r,f).map(x=>x.lines.join('\n')).join('\n\n');}
 function readEditedSongs(){
   const f=FMT,raw=$('outText').value.split('\n');

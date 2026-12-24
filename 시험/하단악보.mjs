@@ -198,11 +198,11 @@ try{
   is('토글을 끄면 이 곡 띠가 빠짐',await ev(`const g=songGroups().find(g=>g.type==='song');return results[0].score.off===1&&g.items.length===3&&!g.items.some(s=>scoreRowsOf(s).length)`));
   await ev(`document.querySelector('#setlist [data-sc]').click();await W(300);return 1`);
   is('다시 켜면 돌아옴',await ev(`const g=songGroups().find(g=>g.type==='song');return !results[0].score.off&&g.items.length===6&&!!scoreRowsOf(g.items[0]).length`));
-  // 띠를 뺀 악보 곡: 오선 한 줄 = 한 줄, 한 장에 두 오선, 20자 넘는 오선은 혼자 두 줄 (호감이 정한 '무엇이 변치 않아' 4장 꼴)
+  // 띠를 뺀 악보 곡: 오선 줄이 아니라 AI가 나눈 소절대로 (12-24 호감: 12-12 '오선 한 줄 = 한 줄'을 바꿈)
   const offPack=await ev(`const st=['무엇이변치않아내소망이되며','무엇이한결같아내삶을품으리','그누가날만족케해내영이쉬며','그누굴기다려내영이기쁘리','십자가십자가그그늘아래내소망이있네','십자가십자가그그늘아래내생명이있네'].map(k=>({rows:[{k0:k,syl:[...k]}]}));
-    const song={title:'무엇이 변치 않아',score:{id:'x',st,off:1},sections:[{label:'1절',slides:[['무엇이 변치 않아','내 소망이 되며'],['무엇이 한결같아','내 삶을 품으리'],['그 누가 날 만족케 해','내 영이 쉬며'],['그 누굴 기다려','내 영이 기쁘리']]},{label:'후렴',slides:[['십자가 십자가 그 그늘 아래','내 소망이 있네'],['십자가 십자가 그 그늘 아래','내 생명이 있네']]}]};
+    const song={title:'무엇이 변치 않아',linesUsed:2,charsUsed:FMT.maxChars,score:{id:'x',st,off:1},sections:[{label:'1절',slides:[['무엇이 변치 않아','내 소망이 되며'],['무엇이 한결같아','내 삶을 품으리'],['그 누가 날 만족케 해','내 영이 쉬며'],['그 누굴 기다려','내 영이 기쁘리']]},{label:'후렴',slides:[['십자가 십자가 그 그늘 아래','내 소망이 있네'],['십자가 십자가 그 그늘 아래','내 생명이 있네']]}]};
     return packOf(song,ffmt(song,FMT)).map(x=>x.lines.join('/'))`);
-  is(`띠를 빼면 오선 한 줄이 가사 한 줄로 4장 (${offPack.join(' | ')})`,offPack.length===4&&offPack[0]==='무엇이 변치 않아 내 소망이 되며/무엇이 한결같아 내 삶을 품으리'&&offPack[1]==='그 누가 날 만족케 해 내 영이 쉬며/그 누굴 기다려 내 영이 기쁘리'&&offPack[2]==='십자가 십자가 그 그늘 아래/내 소망이 있네'&&offPack[3]==='십자가 십자가 그 그늘 아래/내 생명이 있네');
+  is(`띠를 빼면 오선 줄이 아니라 소절대로 (${offPack.join(' | ')})`,offPack.join(' | ')==='무엇이 변치 않아/내 소망이 되며 | 무엇이 한결같아/내 삶을 품으리 | 그 누가 날 만족케 해/내 영이 쉬며 | 그 누굴 기다려/내 영이 기쁘리 | 십자가 십자가 그 그늘 아래/내 소망이 있네 | 십자가 십자가 그 그늘 아래/내 생명이 있네');
   // 새로고침 뒤처럼 찬양 칸 곡과 슬라이드 곡이 다른 사본일 때도 토글이 먹음 (12-12 사파리에서 안 바뀌던 것)
   await ev(`results=JSON.parse(JSON.stringify(results));store.set('results',results);scIdx=null;return 1`);
   await ev(`document.querySelector('#setlist [data-sc]').click();await W(300);return 1`);
@@ -282,7 +282,7 @@ try{
   is(`한 장에 두 줄: 파트 안에서만 묶음 (${two9.map(x=>x.l+' ['+x.p+']').join(' | ')})`,two9.length===4&&two9[0].l==='아침마다 새 노래로 주님 앞에 나아가네/온 맘 다해 찬양하리 나의 구주 예수님'&&two9[1].l==='할렐루야 영원토록 주를 높이리 주의 사랑 노래하리/기쁨으로 주를 따르리'&&two9[1].p==='1:15-19@0,2:0-17@0,3:0-9@1');
   await ev(`LOOK.song.scPer=1;scoreRebuild();await W(400);return 1`);
   // 띠를 끈 곡: 조각마다 한 줄, 파트를 넘지 않음
-  const off9=await ev(`const r=S9.result;r.score.off=1;const o=scorePack(r,FMT,true).map(x=>x.label+':'+x.lines.join('/'));delete r.score.off;return o`);
+  const off9=await ev(`const r=S9.result;r.score.off=1;const o=packOf(r,FMT).map(x=>x.label+':'+x.lines.join('/'));delete r.score.off;return o`);
   is(`띠를 끈 곡도 파트를 넘지 않음 (${off9.join(' | ')})`,off9.every(t=>!/^1절.*할렐루야/.test(t)&&!/^후렴.*예수님/.test(t))&&off9.some(t=>t.startsWith('후렴:할렐루야')));
   // 가사 고치기: 후렴 첫 장 한 글자(높이리→높이네) → 같은 조각 · 띠 글자도 바뀜 / 음절 넣기 → 경고 → 고친 가사로 채우기
   const ed9=await ev(`const r=S9.result,keep=JSON.stringify(r.sections),Rk=JSON.stringify(r.score.st[2].rows[0]);r.sections[1].slides[0][0]='할렐루야 영원토록 주를 높이네';r.sections[3].slides[0][0]='할렐루야 영원토록 주를 높이네';scoreRebuild(r);await W(300);
