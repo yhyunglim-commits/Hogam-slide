@@ -135,11 +135,12 @@ try{
    // 아래 띠가 미리보기 아래 줄(확대)·오른쪽 꾸밈 칸 끝을 가리지 않게 (2026-12-02)
    await ev(`$('bgDlg').close();return 1`);
    {const bad=[];for(const w of [1440,1280,1000]){await send('Emulation.setDeviceMetricsOverride',{width:w,height:800,deviceScaleFactor:1,mobile:false},S);await z(400);
-     const r=await ev(`const tb=$('termsBar');if(tb.hidden)return {skip:1};const t=tb.getBoundingClientRect(),hit=(a,b)=>a.left<b.right&&b.left<a.right;
+     const r=await ev(`const tb=$('noticeBar');$('nbT').textContent='시험 공지';$('nbB').textContent=' · 아래 띠 자리 보기';tb.hidden=false;await new Promise(r=>setTimeout(r,200));const t=tb.getBoundingClientRect(),hit=(a,b)=>a.left<b.right&&b.left<a.right;
        const st=$('pvStatus').getBoundingClientRect(),pb=document.querySelector('#v-home .pbar');pb.scrollTop=1e6;await new Promise(r=>setTimeout(r,80));const last=[...pb.querySelectorAll('button,input,select,label')].filter(e=>e.getBoundingClientRect().height>0).pop()?.getBoundingClientRect();pb.scrollTop=0;
        return {st:!(st.height&&hit(st,t))||st.bottom<=t.top+1,pb:!last||!hit(last,t)||last.bottom<=t.top+1}`);
-     if(r.skip)bad.push('약관 띠가 안 떠 있음');else if(!r.st||!r.pb)bad.push(w+':'+JSON.stringify(r));}
+     if(!r.st||!r.pb)bad.push(w+':'+JSON.stringify(r));}
     await send('Emulation.clearDeviceMetricsOverride',{},S);
+    await ev(`$('noticeBar').hidden=true;return 1`);
     is('아래 띠가 미리보기 아래 줄·오른쪽 칸 끝을 안 가림 (폭 3가지)',!bad.length,bad.join(' '));}
   is('보관함 탭이 추천·모두로 시작하고 모두에는 사진이 다 나옴',await ev(`await bgOpen(null,'song');await new Promise(r=>setTimeout(r,800));const tabs=[...$('bgTabs').children].map(b=>b.textContent);bgTab='모두';bgList();const n=$('bgList').querySelectorAll('[data-b]:not([data-b^="k:"]):not([data-b^="m:"])').length;$('bgDlg').close();bgTab='추천';return tabs[0]==='추천'&&tabs[1]==='모두'&&n===BGL.length+BGC.length`));
   // 2026-12-01: 단추 이름 · 단색(초록 화면·배경 없음·색 고르기) · 사진 칸을 숨긴 찬양 제목 카드에도 배경

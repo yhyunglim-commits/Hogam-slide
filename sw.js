@@ -10,7 +10,7 @@ const KEEP=[SHELL,FILES,FLAGS,'hogam-bg'];
 const BASE=new URL('./',self.location).href;
 const FIRST=['./','index.html','config.js','obs.html','brand/icon.svg','brand/logo.svg','brand/mark.svg','brand/favicon-32.png','brand/favicon-64.png','brand/apple-touch-icon.png','brand/krv.json','brand/bg/list.json'];
 const CDN=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js'];
-const FRESH=/\/(index\.html|config\.js|obs\.html|terms2?\.html|privacy2?\.html)?$/; // 먼저 새것을 받는 파일 (약관은 바뀌면 바로 보여야 해요)
+const FRESH=/\/(index\.html|config\.js|obs\.html|terms\.html|privacy\.html)?$/; // 먼저 새것을 받는 파일 (약관은 바뀌면 바로 보여야 해요)
 const OTHER_HOSTS=['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
 const LIVE_MAX=6*3600e3; // 송출 표시는 6시간이 지나면 잊어요 (끝내기를 못 누르고 닫았을 때)
 

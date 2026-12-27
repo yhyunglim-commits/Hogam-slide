@@ -48,7 +48,7 @@ try{
   // 2. 서버에 못 닿을 때 이름표로 들어감 (로그인 열쇠가 만료돼도)
   await ev(PAST);await reload();
   is('서버에 못 닿아도 마지막 이름표로 들어감',await until(`me&&me.name==='김목자'&&!$('gate').classList.contains('on')`,15000));
-  is('아래에 "인터넷 없이 열었어요" 띠 (약관 띠는 그 위로)',await ev(`const o=$('offBar').getBoundingClientRect(),t=$('termsBar');return OFFLINE&&!$('offBar').hidden&&$('offBarT').textContent.includes('인터넷 없이')&&innerHeight-o.bottom<20&&(t.hidden||t.getBoundingClientRect().bottom<=o.top)`));
+  is('아래에 "인터넷 없이 열었어요" 띠',await ev(`const o=$('offBar').getBoundingClientRect();return OFFLINE&&!$('offBar').hidden&&$('offBarT').textContent.includes('인터넷 없이')&&innerHeight-o.bottom<20`));
   await ev(`localStorage.setItem('cj_off',JSON.stringify({...JSON.parse(localStorage.getItem('cj_off')),uid:'someone-else'}))`);await reload();
   is('다른 사람 이름표로는 안 들어감',await ev(`return !me&&$('gate').classList.contains('on')`));
   await ev(`const o=JSON.parse(localStorage.getItem('cj_off'));o.uid='u1';o.at=Date.now()-16*864e5;localStorage.setItem('cj_off',JSON.stringify(o))`);await reload();

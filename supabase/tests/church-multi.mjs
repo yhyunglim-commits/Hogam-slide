@@ -37,7 +37,7 @@ let NEW, N, T;
 await check('약관에 동의하기 전에는 교회를 못 만듦 (14단계)', async () => {
   const r = await free.rpc('create_church', { p_church: '새교회', p_name: '만든이' });
   if (r.ok || !/동의/.test(r.error)) return JSON.stringify(r);
-  if (!(await free.rpc('agree_terms', { p_ver: 1 })).ok) return '동의가 안 됨';
+  if (!(await free.rpc('agree_terms', { p_ver: 2 })).ok) return '동의가 안 됨';
 });
 
 await check('교회 이름·내 이름이 너무 짧으면 못 만듦', async () => {

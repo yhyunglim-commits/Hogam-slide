@@ -38,11 +38,10 @@ const CS=[{id:C2,name:'새빛교회',created_at:day(10),is_new:false,suspended_a
 try{
   await load();await ev(`localStorage.clear();sessionStorage.clear()`);await load();
   // 1) 관리 홈 → 교회 상세 → 읽기 전용으로 보기
-  await fake({r:{super_home:{ai_month:0,ai_service:3000,ai_days:Array(14).fill(0),tokens:{},people:2,agreed:2,terms_ver:1,log:[]},super_churches:CS,
+  await fake({r:{super_home:{ai_month:0,ai_service:3000,ai_days:Array(14).fill(0),tokens:{},people:2,agreed:2,terms_ver:2,log:[]},super_churches:CS,
     super_church:{memo:'',bytes:{},history:[],ai_kinds:[],ai_days:Array(14).fill(0),free:47,paid:0,info:null},super_members:[],super_view_open:{ok:true,name:'새빛교회',until:new Date(Date.now()+7200e3).toISOString()}}});
   await ev(`localStorage.setItem('cj_c:c1000000-0000-4000-8000-000000000001:keep','"내 교회 것"');localStorage.setItem('cj_theme','"dark"');await afterLogin(U);await new Promise(r=>setTimeout(r,200));admGo('churches');await new Promise(r=>setTimeout(r,300));document.querySelector('#spGrid .spcard').click();await new Promise(r=>setTimeout(r,300))`);
-  is('12월 30일 전에는 단추가 잠겨 있고 날짜 안내 (2026-12-01)',await ev(`return $('spView').disabled&&$('spView').textContent.includes('12월 30일')`));
-  await ev(`VIEW_FROM=0;spPane();return 1`);
+  is('단추가 바로 열려 있음 (약관 2판 시행 뒤)',await ev(`return !$('spView').disabled&&$('spView').textContent==='읽기 전용으로 보기'`));
   is('교회 상세에 "읽기 전용으로 보기" 단추와 안내',await ev(`return ${vis('spView')}&&$('spPane').textContent.includes('열 때마다 호감 기록에 남고 2시간 뒤 닫혀요')&&!$('spPane').textContent.includes('호감에게도 보이지 않아요')`));
   await shot('1-sp-view.png');
   await ev(`window.confirm=()=>false;$('spView').click();await new Promise(r=>setTimeout(r,200))`);
@@ -53,7 +52,6 @@ try{
   await fake({r:{}});await ev(`await afterLogin(U);await new Promise(r=>setTimeout(r,400))`);
   is('보기 띠: 교회 이름 · 저장 안 됨 · 남은 시간',await ev(`return ${vis('viewBar')}&&$('viewBar').textContent.includes('읽기 전용으로 보는 중')&&$('viewBar').textContent.includes('저장되지 않아요')&&$('viewName').textContent==='새빛교회'&&/^(11[0-9]|120)분 남음$/.test($('viewLeft').textContent)`));
   is('보기 띠는 화면 아래라 위쪽 탭을 안 가림',await ev(`const r=$('viewBar').getBoundingClientRect(),t=document.querySelector('.tabs, nav, header')?.getBoundingClientRect();return r.top>innerHeight/2`));
-  is('보기 중엔 약관 예고 띠를 안 띄움 (아래 보기 띠와 안 겹치게)',await ev(`return $('termsBar').hidden`));
   is('그 교회 예배가 열림',await ev(`return $('docTitle').value==='주일예배(보기)'&&me.role==='viewer'&&!$('gate').classList.contains('on')&&$('adm').hidden`));
   is('송출 · AI 읽기 · 초대 · 교회 바꾸기 단추가 숨음',await ev(`const h=id=>{const e=$(id);return !e||!e.getClientRects().length};return document.body.classList.contains('viewonly')&&['dlLive','convertBtn','invite','setChInfo','wAi','iAi'].every(h)&&[...document.querySelectorAll('[data-read]')].every(e=>!e.getClientRects().length)`));
   is('팀원 접속 방에 안 들어가고 남은 AI도 안 물음',await ev(`return !pres&&!CALLS.some(c=>c[0]==='ai_left')`));

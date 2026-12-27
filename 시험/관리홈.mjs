@@ -28,7 +28,7 @@ const day=n=>new Date(Date.now()-n*864e5).toISOString();
 const CS=[{id:'c1',name:'옥수교회',created_at:day(40),is_new:false,suspended_at:null,ai_month:12,ai_limit:50,bytes:1048576,last_used:day(1)},
   {id:'c2',name:'새빛교회',created_at:day(2),is_new:true,suspended_at:null,ai_month:50,ai_limit:50,bytes:2097152,last_used:day(0)},
   {id:'c3',name:'쉬는교회',created_at:day(90),is_new:false,suspended_at:day(5),ai_month:0,ai_limit:50,bytes:0,last_used:day(60)}];
-const HOME={ai_month:62,ai_service:3000,ai_days:[0,1,2,3,4,5,6,7,8,9,10,11,12,13],tokens:{claude_in:12000,claude_out:5000},people:7,agreed:5,terms_ver:1,log:[{at:day(1),what:'교회를 멈춤',church:'쉬는교회'}]};
+const HOME={ai_month:62,ai_service:3000,ai_days:[0,1,2,3,4,5,6,7,8,9,10,11,12,13],tokens:{claude_in:12000,claude_out:5000},people:7,agreed:5,terms_ver:2,log:[{at:day(1),what:'교회를 멈춤',church:'쉬는교회'}]};
 const fake=(o={})=>ev(`window.CALLS=[];window.SUPER=${JSON.stringify(o.sup??true)};window.CS=${JSON.stringify(o.cs||CS)};window.HOME=${JSON.stringify(HOME)};
   const q=d=>{const x={select:()=>x,eq:()=>x,order:()=>x,then:r=>r({data:d,error:null})};return x;};
   sb.from=t=>q(t==='members'?[]:t==='churches'?CS:[]);
