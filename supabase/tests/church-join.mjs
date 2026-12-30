@@ -51,7 +51,7 @@ await check('약관에 동의하기 전에는 맞는 코드로도 못 들어감 
   if (r.ok || !/동의/.test(r.error)) return JSON.stringify(r);
 });
 await check('동의하면 들어갈 준비가 됨', async () => {
-  for (const X of [N4, N5]) { const r = await X.api('rpc/agree_terms', { method: 'POST', body: { p_ver: 1 } }); if (!r.ok) return JSON.stringify(r); }
+  for (const X of [N4, N5]) { const r = await X.api('rpc/agree_terms', { method: 'POST', body: { p_ver: 2 } }); if (!r.ok) return JSON.stringify(r); }
 });
 await check('틀린 초대 코드는 막힘', async () => {
   const r = await N4.join('ZZZZZZZZ', '새교인');

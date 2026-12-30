@@ -35,7 +35,7 @@ const fake=()=>ev(`window.CALLS=[];window.REFD={ok:true,open:true,code:'AB12CD34
     if(f==='super_ref_set'||f==='super_ref_pay'||f==='super_ref_cancel')return {data:{ok:true,took:f==='super_ref_cancel'?50:0},error:null};
     if(f==='ref_state')return {data:RST,error:null};
     if(f==='super_referrals')return REFS==='missing'?{data:null,error:{code:'PGRST202'}}:{data:REFS,error:null};
-    if(f==='super_home')return {data:{ai_month:1,ai_service:3000,ai_days:Array(14).fill(0),tokens:{},people:3,agreed:3,terms_ver:1,log:[]},error:null};
+    if(f==='super_home')return {data:{ai_month:1,ai_service:3000,ai_days:Array(14).fill(0),tokens:{},people:3,agreed:3,terms_ver:2,log:[]},error:null};
     if(f==='super_churches')return {data:[],error:null};
     if(f==='create_church')return {data:{ok:false,error:'(시험) 멈춤'},error:null};return {data:null,error:null};};
   window.daum={Postcode:function(o){this.embed=el=>{el.innerHTML='<button type="button" id="fakePick">고르기</button>';el.querySelector('button').onclick=()=>o.oncomplete({roadAddress:'서울 성동구 한림말5길 33-9',zonecode:'04700'});};}};

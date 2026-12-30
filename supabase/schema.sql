@@ -1143,7 +1143,7 @@ select cron.schedule('hogam-clear-super-log', '35 18 * * *', 'select public.clea
 
 -- ───────────── 14단계 추가 (2026-11-26): 이용약관·개인정보 동의 · 편집 기록 1년 · 탈퇴한 팀원 ─────────────
 -- 약관 판 번호. terms.html·privacy.html을 바꿔 다시 동의를 받아야 하면 이 숫자와 index.html의 TERMS_VER를 같이 올려요.
-create or replace function public.terms_ver() returns int language sql immutable as $$ select 1 $$;
+create or replace function public.terms_ver() returns int language sql immutable as $$ select 2 $$; -- 2판 2026-12-30
 -- 누가 몇 판에 언제 동의했는지. 화면에서는 직접 못 읽고 아래 함수로만 써요.
 create table if not exists public.consents (
   user_id uuid primary key references auth.users on delete cascade,

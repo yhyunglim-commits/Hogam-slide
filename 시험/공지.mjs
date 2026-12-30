@@ -40,7 +40,7 @@ try{
   const CS=[{id:'c1',name:'옥수교회',created_at:day(40),is_new:false,suspended_at:null,ai_month:0,ai_limit:0,ai_left:50,members:3,admins:1,member_limit:5,mb_limit:20,bytes:0,last_used:day(1)},
     {id:'c2',name:'새빛교회',created_at:day(10),is_new:false,suspended_at:null,ai_month:0,ai_limit:0,ai_left:50,members:2,admins:1,member_limit:5,mb_limit:20,bytes:0,last_used:day(1)},
     {id:'c3',name:'소망교회',created_at:day(30),is_new:false,suspended_at:day(2),ai_month:0,ai_limit:0,ai_left:50,members:2,admins:1,member_limit:5,mb_limit:20,bytes:0,last_used:day(9)}];
-  const HOME={ai_month:0,ai_service:3000,ai_days:Array(14).fill(0),tokens:{},people:7,agreed:7,terms_ver:1,log:[],pay_new:0,pay_pending:0,db_bytes:1};
+  const HOME={ai_month:0,ai_service:3000,ai_days:Array(14).fill(0),tokens:{},people:7,agreed:7,terms_ver:2,log:[],pay_new:0,pay_pending:0,db_bytes:1};
   await fake('admin');await fakeNT();await ev(`R.super_home=${JSON.stringify(HOME)};R.super_churches=${JSON.stringify(CS)};window.confirm=()=>true;me=null;await showAdm();await new Promise(r=>setTimeout(r,200));return 1`);
   // 1) 마스터 공지 화면
   is('왼쪽 메뉴에 공지 · 관리 홈에 공지 카드',await ev(`return !!document.querySelector('#admSide [data-p=notice]')&&!!document.querySelector('#admGrid [data-k=notice]')`));
@@ -74,29 +74,26 @@ try{
   await ev(`R.ntErr={code:'PGRST205',message:'Could not find the table public.notices in the schema cache'};await admNotice();return 1`);
   is('서버에 공지 표가 없으면 19단계 안내',await ev(`return $('admOther').textContent.includes('19단계')`));
   await ev(`R.ntErr=null;return 1`);
-  // 2) 읽기 전용 보기: 12월 30일 전에는 잠김
-  is('읽기 전용 보기는 12월 30일부터 (지금은 잠김)',await ev(`return VIEW_FROM===Date.parse('2026-12-30T00:00:00+09:00')&&(Date.now()>=VIEW_FROM||(viewStart({id:'c1',name:'옥수교회'}),true))&&!CALLS.some(c=>c[0]==='super_view_open')`));
   // 3) 교회 화면: 공지 띠 · 중요 창
   await fake('member');await ev(`R.my_notices=[{id:'a1',title:'점검 안내',body:'밤 10시\\n잠시 멈춰요',important:false,starts_at:new Date().toISOString()}];await startNotices();return 1`);
   is('교회 화면 아래에 공지 띠 · 제목 · 내용 첫 줄',await ev(`const b=$('noticeBar');return !b.hidden&&b.textContent.includes('점검 안내')&&b.textContent.includes('밤 10시')&&!b.textContent.includes('잠시 멈춰요')`));
-  await ev(`$('termsBar').hidden=false;return 1`);
-  is('약관 예고 띠와 겹치지 않게 위로 올림',await ev(`const a=$('noticeBar').getBoundingClientRect(),b=$('termsBar').getBoundingClientRect();return b.bottom<=a.top+1`));
   // 띠 위에 알림이 겹치고 띠가 단추를 가리던 것 (2026-12-02): 알림은 띠 위로, 페이지 끝까지 내리면 내용이 띠 위에서 끝나요
   //   화면 폭마다 띠 높이가 달라서(두 줄로 접힘) 여러 폭 · 띠 하나/둘 다 재요
+  await ev(`$('offBarT').textContent='인터넷이 끊겼어요';$('offBar').hidden=false;return 1`);
   {const bad=[];for(const w of [1440,1280,1000,760,390])for(const both of [1,0]){
     await send('Emulation.setDeviceMetricsOverride',{width:w,height:w<500?844:800,deviceScaleFactor:1,mobile:w<500},S);await z(250);
     const r=await ev(`$('noticeBar').hidden=!${both};await new Promise(r=>setTimeout(r,150));toast('시험 알림',4000);await new Promise(r=>setTimeout(r,300));
-      const bars=[$('noticeBar'),$('termsBar')].filter(b=>!b.hidden).map(b=>b.getBoundingClientRect()),top=()=>Math.min(...[$('noticeBar'),$('termsBar')].filter(b=>!b.hidden).map(b=>b.getBoundingClientRect().top));
+      const bars=[$('offBar'),$('noticeBar')].filter(b=>!b.hidden).map(b=>b.getBoundingClientRect()),top=()=>Math.min(...[$('offBar'),$('noticeBar')].filter(b=>!b.hidden).map(b=>b.getBoundingClientRect().top));
       const t=$('toast').getBoundingClientRect(),t0=top();scrollTo(0,1e6);await new Promise(r=>setTimeout(r,100));const end=document.querySelector('.shell').getBoundingClientRect().bottom,t1=top();scrollTo(0,0);
       const over=bars.length===2&&bars[1].bottom>bars[0].top+1,out=bars.some(b=>b.left<0||b.right>innerWidth+1),tall=innerWidth>=1000&&bars.some(b=>b.height>70);
       return {ok:t.bottom<=t0-4&&end<=t1+1&&!over&&!out&&!tall,t:Math.round(t.bottom),t0:Math.round(t0),end:Math.round(end),t1:Math.round(t1),over,out,tall}`);
     if(!r.ok)bad.push(w+(both?'둘':'하나')+':'+JSON.stringify(r));}
-   await send('Emulation.clearDeviceMetricsOverride',{},S);await ev(`$('noticeBar').hidden=false;return 1`);await z(300);
+   await send('Emulation.clearDeviceMetricsOverride',{},S);await ev(`$('noticeBar').hidden=false;$('offBar').hidden=true;return 1`);await z(300);
    is('띠가 떠 있으면 알림은 띠 위 · 맨 아래 내용도 띠에 안 가려짐 · 띠끼리 안 겹침 (폭 5가지)',!bad.length);if(bad.length)console.log('  ',bad.join('\n   '));}
   await shot('3-church-bar.png');
   await ev(`$('nbMore').click();await new Promise(r=>setTimeout(r,100));return 1`);
   is('자세히 → 가운데 창에 내용 전체',await ev(`return $('ntDlg').open&&$('ntB').textContent==='밤 10시\\n잠시 멈춰요'`));
-  await ev(`$('ntOk').click();await new Promise(r=>setTimeout(r,100));$('termsBar').hidden=true;return 1`);
+  await ev(`$('ntOk').click();await new Promise(r=>setTimeout(r,100));return 1`);
   is('확인하면 닫히고 이 브라우저에선 다시 안 뜸',await ev(`await startNotices();return !$('ntDlg').open&&$('noticeBar').hidden&&JSON.parse(localStorage.getItem('hogam_ntSeen')).includes('a1')`));
   await ev(`R.my_notices=[{id:'b1',title:'중요한 소식',body:'꼭 읽어 주세요',important:true,starts_at:new Date().toISOString()},{id:'b2',title:'두 번째',body:'',important:false,starts_at:new Date().toISOString()}];await startNotices();return 1`);
   is('중요 공지는 가운데 창으로 바로',await ev(`return $('ntDlg').open&&$('ntT').textContent==='중요한 소식'&&$('noticeBar').hidden`));

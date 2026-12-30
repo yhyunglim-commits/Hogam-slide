@@ -30,7 +30,7 @@ const fake=(o={})=>ev(`window.CALLS=[];window.MS=${JSON.stringify(o.ms||[])};win
   sb.rpc=async(f,a)=>{if(f==='is_super')return {data:false,error:null};if(f==='ref_state')return {data:null,error:null};
     CALLS.push([f,a]);
     if(f==='agreed')return AGREED==='missing'?{data:null,error:{code:'PGRST202'}}:{data:AGREED,error:null};
-    if(f==='agree_terms')return {data:{ok:a.p_ver===1},error:null};
+    if(f==='agree_terms')return {data:{ok:a.p_ver===2},error:null};
     if(f==='create_church'||f==='join_church')return {data:{ok:false,error:'(시험) 멈춤'},error:null};
     return {data:null,error:null};};
   sb.auth.signOut=async()=>{OUT++;return {error:null};};
@@ -53,12 +53,13 @@ try{
   is('내 이름에 카카오 닉네임이 미리 들어감',await ev(`return $('gfName').value==='카카오닉'`));
   is('약관 링크 두 개는 새 창으로',await ev(`const a=[...$('gfAgree').querySelectorAll('a')];return a.length===2&&a[0].getAttribute('href')==='terms.html'&&a[1].getAttribute('href')==='privacy.html'&&a.every(x=>x.target==='_blank')`));
   for(const f of ['terms.html','privacy.html'])is(f+' 이 열림',(await fetch(host+'/'+f)).status===200);
-  // 약관 2판 예고 (2026-11-29 알림 → 12-30 시행). 시행일이 지나면 띠는 안 떠야 해요
-  {const t2=await (await fetch(host+'/terms2.html')).text(),p2=await (await fetch(host+'/privacy2.html')).text();
+  // 약관 2판 (2026-12-30 시행)
+  {const t2=await (await fetch(host+'/terms.html')).text(),p2=await (await fetch(host+'/privacy.html')).text();
    is('약관·개인정보 2판: 시행일 12월 30일 · 운영자가 연 기록은 관리자가 요청하면 알림 · 용량 신청·연 기록 보관',t2.includes('시행일 2026년 12월 30일')&&p2.includes('시행일 2026년 12월 30일')&&!/관리자는 이 기록을 볼|관리자가 볼 수 있어요/.test(t2+p2)&&t2.includes('요청하면 언제 열었는지 알려')&&p2.includes('용량 추가를 신청할 때')&&p2.includes('읽기 전용으로 연 기록: 1년')&&!t2.includes('○')&&!p2.includes('○')&&!t2.includes('현금영수증'));
-   const before=await ev(`return Date.now()<Date.parse('2026-12-30T00:00:00+09:00')`);
-   is('2판 예고 띠: 시행일 전엔 뜨고 2판 두 문서로 이어짐',await ev(`const b=$('termsBar'),a=[...b.querySelectorAll('a')].map(x=>x.getAttribute('href'));return b.hidden===!${before}&&a.join()==='terms2.html,privacy2.html'&&b.textContent.includes('12월 30일')`));
-   is('2판 예고 띠: 닫으면 사라지고 이 기기에선 다시 안 뜸',await ev(`$('termsBarX').click();return $('termsBar').hidden&&localStorage.getItem('hogam_terms2Seen')==='1'`));}
+   is('예고 띠는 지워졌고 옛 2판 주소 파일도 없음',await ev(`return !document.getElementById('termsBar')`)&&(await fetch(host+'/terms2.html')).status===404&&(await fetch(host+'/privacy2.html')).status===404);
+   const ver=fs.readFileSync(path.join(ROOT,'supabase/schema.sql'),'utf8').match(/function public\.terms_ver\(\)[^$]*\$\$ select (\d+)/)[1];
+   is('약관 판 번호가 앱 · 서버 파일 · 약관 · 개인정보에서 모두 같음',await ev(`return TERMS_VER`)===+ver&&t2.includes(`>${ver}판 · 시행일`)&&p2.includes(`>${ver}판 · 시행일`));
+   is('다시 동의 창 글이 이번 판 이야기 (처음 만들었다는 옛 글 아님)',await ev(`const t=$('agDlg').textContent;return t.includes('바뀌었어요')&&!t.includes('만들었어요')&&t.includes('가입할 때는 카카오 닉네임')`));}
   // 가입 줄이기 (12-24 호감): 교회 이름 + 약관 동의만. 주소·추천 코드 칸 없음, 내 이름은 카카오 닉네임
   is('무료 시작: 교회 이름·약관만 (주소·추천 칸 없음 · 이름 칸은 닉네임이 있으면 숨김)',await ev(`return !$('gfAddr')&&!$('gfRef')&&$('gfNameL').hidden&&${vis('gfChurch')}&&$('gFree').querySelector('.gsub').textContent==='교회 이름만 적으면 바로 시작해요.'`));
   await ev(`$('gfChurch').value='호감교회';$('gfGo').click();await new Promise(r=>setTimeout(r,300))`);
@@ -70,7 +71,7 @@ try{
   is('교회 이름이 짧으면 막음',await ev(`return $('gfErr').textContent.includes('교회 이름')`)&&(await calls())==='');
   await shot('2-free.png');
   await ev(`$('gfChurch').value='호감교회';$('gfGo').click();await new Promise(r=>setTimeout(r,500))`);
-  is('동의를 먼저 남기고 교회를 만듦',(await calls())==='agree_terms,create_church'&&await ev(`return CALLS[0][1].p_ver===1&&CALLS[1][1].p_church==='호감교회'&&CALLS[1][1].p_name==='카카오닉'`));
+  is('동의를 먼저 남기고 교회를 만듦',(await calls())==='agree_terms,create_church'&&await ev(`return CALLS[0][1].p_ver===2&&CALLS[1][1].p_church==='호감교회'&&CALLS[1][1].p_name==='카카오닉'`));
   is('주소 없이 만듦 (교회 정보 빈 채로)',await ev(`return JSON.stringify(CALLS[1][1].p_info)==='{}'`));
   is('서버 답(오류)을 그대로 보여 줌',await ev(`return $('gfErr').textContent==='(시험) 멈춤'`));
   await ev(`CALLS.length=0;$('gfName').value='';$('gfGo').click();await new Promise(r=>setTimeout(r,300))`);
@@ -130,7 +131,7 @@ try{
   await fake({ms:member,agreed:false});ev(`await afterLogin(U)`).catch(()=>{});await until(`$('agDlg').open`,5000);
   is('다시 열면 체크가 비어 있음',await ev(`return [...$('agBox').querySelectorAll('input')].every(x=>!x.checked)`));
   await ev(`$('agBox').querySelector('[data-all]').click();$('agGo').click();await new Promise(r=>setTimeout(r,400))`);
-  is('동의하면 창이 닫히고 계속',await ev(`return !$('agDlg').open&&CALLS.some(c=>c[0]==='agree_terms'&&c[1].p_ver===1)&&OUT===0`));
+  is('동의하면 창이 닫히고 계속',await ev(`return !$('agDlg').open&&CALLS.some(c=>c[0]==='agree_terms'&&c[1].p_ver===2)&&OUT===0`));
   // 7) 이미 동의한 사람 · 14단계 전 서버
   for(const [a,nm] of [[true,'이미 동의한 사람은 창이 안 뜸'],['missing','서버에 동의 기능이 아직 없으면 묻지 않음']]){
     await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof afterLogin==='function'`);await z(800);
@@ -138,7 +139,6 @@ try{
     is(nm,await ev(`return !$('agDlg').open&&CALLS[0][0]==='agreed'`));}
   // 내 이름 바꾸기 (설정)
   await send('Page.navigate',{url:base},S);await until(`document.readyState==='complete'&&typeof openSet==='function'`);await z(800);
-  is('2판 예고 띠: 닫은 뒤 다시 열어도 안 뜸',await ev(`return $('termsBar').hidden`));
   await ev(`window.CALLS=[];sb.rpc=async(f,a)=>{CALLS.push([f,a]);return a.p_name==='겹침이름'?{data:{ok:false,error:'이 교회에 같은 이름이 있어요'},error:null}:{data:{ok:true,name:a.p_name},error:null};};
     me={id:'u1',name:'옛이름',church:'c1',role:'member'};CHURCHES=[{id:'c1',name:'호감교회',my:'옛이름'}];$('meName').textContent='옛이름';$('meAv').textContent='옛';hideGate();openSet();$('setNameEd').click();await new Promise(r=>setTimeout(r,100));CALLS.length=0`); // 설정을 열면 추천 이벤트 확인(my_ref)을 불러요 (12-10)
   await shot('7-name.png');

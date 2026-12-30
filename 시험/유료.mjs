@@ -106,7 +106,7 @@ try{
     {id:10,at:day(1),church_id:'c2',church_name:'은혜<i>교회',kind:'mb',amount:5000,user_name:'박전도사',payer:'박은혜',status:'pending',done_at:null,is_new:false},
     {id:9,at:day(8),church_id:'c3',church_name:'새빛교회',kind:'ai',amount:5000,user_name:'최집사',payer:'최빛나',status:'approved',done_at:day(0),is_new:false},
     {id:8,at:day(20),church_id:null,church_name:'소망교회',kind:'ai',amount:5000,user_name:'정소망',payer:'정소망',status:'refunded',done_at:day(18),is_new:false}];
-  const HOME={ai_month:62,ai_service:3000,ai_days:Array(14).fill(1),tokens:{},people:7,agreed:7,terms_ver:1,log:[],pay_new:1,pay_pending:2,db_bytes:38*1048576};
+  const HOME={ai_month:62,ai_service:3000,ai_days:Array(14).fill(1),tokens:{},people:7,agreed:7,terms_ver:2,log:[],pay_new:1,pay_pending:2,db_bytes:38*1048576};
   const CS=[{id:'c1',name:'옥수교회',created_at:day(40),is_new:false,suspended_at:null,ai_month:12,ai_limit:50,ai_left:38,members:3,admins:1,member_limit:5,mb_limit:20,bytes:0,last_used:day(1)},
     {id:'c2',name:'새교회',created_at:day(10),is_new:false,suspended_at:null,ai_month:3,ai_limit:0,ai_left:47,members:2,admins:1,member_limit:5,mb_limit:20,bytes:0,last_used:day(1)},
     {id:'c3',name:'다쓴교회',created_at:day(30),is_new:false,suspended_at:null,ai_month:50,ai_limit:0,ai_left:0,members:2,admins:1,member_limit:5,mb_limit:20,bytes:0,last_used:day(1)}];

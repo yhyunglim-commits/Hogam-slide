@@ -63,7 +63,7 @@ try{
   {const t3=(await send('Target.createTarget',{url:'about:blank'})).result.targetId,F=await attach(t3);await dpr(F,1440,840,1.5);
     await send('Page.navigate',{url:base},F);await until(`document.readyState==='complete'&&typeof convertOne==='function'&&LOOK`,20000,F);await z(1200);
     await ev(fs.readFileSync(path.join(ROOT,'시험','예시악보.js'),'utf8')+`;$('gate').classList.remove('on');me={id:'u1',name:'김목자',church:'test-church',role:'admin'};document.documentElement.dataset.theme='dark';
-      const st=document.createElement('style');st.textContent='.toast,#toast,#termsBar{visibility:hidden!important}';document.head.append(st);saveToLib=async()=>{};
+      const st=document.createElement('style');st.textContent='.toast,#toast{visibility:hidden!important}';document.head.append(st);saveToLib=async()=>{};
       for(const k of ['song','word','info'])if(LOOK[k]){LOOK[k].footer='';LOOK[k].footerOn=false;}LOOK.song.scPer=2;
       const {blob,staves,url}=await sampleScore('morning');
       const SEC=[{label:'1절',slides:[['아침 햇살 비추듯','주님 사랑 내게 와'],['나의 작은 노래로','주를 높이 찬양해']]},{label:'후렴',slides:[['오늘도 주와 함께','기쁨으로 걸어가']]}];
@@ -78,7 +78,7 @@ try{
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`{const D=Date,off=new D('2026-12-12T10:00:00+09:00')-D.now();class FD extends D{constructor(...a){a.length?super(...a):super(D.now()+off)}static now(){return D.now()+off}}Date=FD;}`},F);
   await send('Page.navigate',{url:base},F);await until(`document.readyState==='complete'&&typeof openStart==='function'&&LOOK`,20000,F);await z(1200);
   await ev(fs.readFileSync(path.join(ROOT,'시험','예시악보.js'),'utf8')+`;$('gate').classList.remove('on');me={id:'u1',name:'김목자',church:'test-church',role:'admin'};CHURCHES=[{id:'test-church',my:'김목자',name:'호감교회'}];try{renderChurch();}catch(e){}document.documentElement.dataset.theme='dark';
-    const st=document.createElement('style');st.textContent='.toast,#toast,#termsBar{visibility:hidden!important}';document.head.append(st);const W=ms=>new Promise(r=>setTimeout(r,ms));
+    const st=document.createElement('style');st.textContent='.toast,#toast{visibility:hidden!important}';document.head.append(st);const W=ms=>new Promise(r=>setTimeout(r,ms));
     // 최근 예배 카드 그림: 샘플 예배에 테마 셋을 입혀 첫 장을 그려요
     await sampleOpen();await W(1500);const TH={p1:'navy',p2:'paper',p3:'forest'},TN={};
     for(const id in TH){thApply(TH[id],{});await W(900);renderShots();await W(600);svThumbNow();TN[id]=STHUMB[curSess];}

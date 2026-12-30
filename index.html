@@ -2367,14 +2367,14 @@ body[data-wmode=w] #wordPanel .qstyle{display:none!important}
 .chdlg .hint2{margin:0;font-size:13px;color:var(--text3)}
 /* 호감 읽기 전용 보기 (18단계) */
 .viewbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 10px 8px 16px;border-radius:14px;background:var(--warn-soft);color:var(--warn-ink);border:1px solid var(--warn-line);box-shadow:0 10px 30px -12px rgba(0,0,0,.35);font-size:14px}
-#noticeBar:not([hidden])+#termsBar{bottom:74px}.nbar{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}.nbar>span{max-width:min(620px,60vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ntbody{white-space:pre-wrap;margin:0 0 18px;font-size:14.5px;line-height:1.6;color:var(--text2)}.tbar{z-index:70;background:var(--blue-soft);color:var(--text);border-color:var(--blue)}.tbar a.btn{text-decoration:none;display:inline-flex;align-items:center}.viewbar .btn{height:34px;padding:0 12px;font-size:13px}
+.nbar{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}.nbar>span{max-width:min(620px,60vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ntbody{white-space:pre-wrap;margin:0 0 18px;font-size:14.5px;line-height:1.6;color:var(--text2)}.viewbar .btn{height:34px;padding:0 12px;font-size:13px}
 body.viewonly .toast{bottom:76px}
-/* 아래 띠(약관 예고·공지)가 떠 있으면 알림은 띠 위로, 페이지 끝은 띠만큼 더 내려가게 (단추가 띠에 가려지지 않게).
+/* 아래 띠(공지)가 떠 있으면 알림은 띠 위로, 페이지 끝은 띠만큼 더 내려가게 (단추가 띠에 가려지지 않게).
    띠 높이는 화면 폭에 따라 달라져서 barsFit()이 재서 --barsH에 넣어요. left:50%라 반쪽 폭에서 접히던 것도 max-content로 막아요 */
 .viewbar{width:max-content}
 body{font-family:var(--sans);padding-bottom:var(--barsH,0px);word-break:keep-all;overflow-wrap:break-word} /* 12-08 호감: 한글은 단어 단위로만 줄바꿈 (시/간, 주세/요 같은 쪼개짐 막기) · 아주 긴 낱말만 넘칠 때 끊어요 */
 /* 2026-12-05 UI 점검 1번: 창·슬라이드 크게 보기·첫 화면이 열려 있으면 공지·약관 띠를 숨겨 단추를 가리지 않게. 세 칸 높이도 띠만큼 줄여요(--triH) */
-body:has(dialog[open]) :is(.nbar,.tbar),body:has(.logbox.on) :is(.nbar,.tbar),body:has(#slidebox.on) :is(.nbar,.tbar){visibility:hidden}
+body:has(dialog[open]) .nbar,body:has(.logbox.on) .nbar,body:has(#slidebox.on) .nbar{visibility:hidden}
 body:not(.viewonly) .toast{bottom:max(24px,calc(var(--barsH,0px) + 10px))}
 .pvstatus{bottom:var(--barsH,0px)}
 @media (min-width:1101px){#v-home .pbar{padding-bottom:calc(28px + var(--barsH,0px))}}
@@ -3153,7 +3153,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
   .lvtop>.lvsep{display:none}
   .livebox .lvwork.lvwork.lvwork{grid-template-columns:minmax(0,1fr)!important} /* 12-10 호감: '모든 화면'·칸 크기 기억이 두 칸을 되살려 폰에서 겹쳤어요 → 좁으면 늘 한 칸 */
 }
-/* 아래 띠(약관 예고·공지·인터넷 끊김)는 옆 메뉴를 빼고 남은 칸 가운데에 (옆 메뉴 아래쪽 단추를 덮지 않게) */
+/* 아래 띠(공지·인터넷 끊김)는 옆 메뉴를 빼고 남은 칸 가운데에 (옆 메뉴 아래쪽 단추를 덮지 않게) */
 @media (min-width:961px) and (max-width:1100px){.viewbar{left:calc(50% + 134px);max-width:calc(100vw - 268px - 24px)}}
 @media (min-width:1101px){.viewbar{left:calc(50% + 36px);max-width:calc(100vw - 72px - 24px)}body.railpinned .viewbar{left:calc(50% + 134px);max-width:calc(100vw - 268px - 24px)}}
 
@@ -3464,7 +3464,6 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 <div class="viewbar" id="viewBar" role="status" hidden><i class="ph ph-eye" aria-hidden="true"></i><span><b>읽기 전용</b><span class="vlong">으로 보는 중</span> · <span id="viewName"></span><span class="vlong"> · 고쳐도 저장되지 않아요</span> · <span id="viewLeft"></span></span><button type="button" class="btn" id="viewOut">나가기<span class="vlong">(관리 홈으로)</span></button></div>
 <div class="viewbar offbar" id="offBar" role="status" hidden><i class="ph ph-warning-circle" aria-hidden="true"></i><span id="offBarT"></span></div>
 <div class="viewbar nbar" id="noticeBar" role="status" hidden><i class="ph ph-megaphone-simple" aria-hidden="true"></i><span><b id="nbT"></b><span class="vlong" id="nbB"></span></span><button type="button" class="btn" id="nbMore">자세히</button><button type="button" class="btn" id="nbX" aria-label="공지 닫기">닫기</button></div>
-<div class="viewbar tbar" id="termsBar" role="status" hidden><i class="ph ph-megaphone" aria-hidden="true"></i><span><b>12월 30일</b>부터 약관이 바뀌어요<span class="vlong"> · AI 충전·용량 추가, 운영자 읽기 전용 보기</span></span><a class="btn" href="terms2.html" target="_blank" rel="noopener">이용약관</a><a class="btn" href="privacy2.html" target="_blank" rel="noopener">개인정보</a><button type="button" class="btn" id="termsBarX" aria-label="알림 닫기">닫기</button></div>
 <div class="shell">
   <aside class="rail" id="rail">
     <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="슬라이드 만들기" title="슬라이드 만들기"><div class="mk" aria-hidden="true"><img src="brand/logo.svg" alt=""></div><div><b class="brandtx">호감슬라이드</b></div></div>
@@ -4220,7 +4219,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 </dialog>
 <dialog class="maildlg chdlg agdlg" id="agDlg" aria-labelledby="agT">
   <div class="chhead"><h2 id="agT">약관에 동의해 주세요</h2></div>
-  <p class="agmsg">호감슬라이드를 여러 교회가 함께 쓰게 되면서 이용약관과 개인정보 처리방침을 만들었어요. 동의하면 지금처럼 계속 쓸 수 있어요.</p>
+  <p class="agmsg">12월 30일부터 이용약관과 개인정보 처리방침이 바뀌었어요. AI 충전·용량 추가와 운영자 읽기 전용 보기 내용이 들어갔어요. 동의하면 지금처럼 계속 쓸 수 있어요.</p>
   <fieldset class="gagree" id="agBox"></fieldset>
   <p class="cherr" id="agErr" role="alert"></p>
   <button type="button" class="btn pri" id="agGo">동의하고 계속하기</button>
@@ -10675,19 +10674,16 @@ function showGate(kind){$('gate').classList.add('on');$('gate').dataset.asked=1;
   if(V[kind])scrollTo(0,0),$('gate').scrollTop=0;
   const f={join:()=>$('jCode').value?$('jName'):$('jCode'),free:()=>$('gfChurch'),pick:()=>$('pkFree')}[kind];if(f)setTimeout(()=>f().focus(),50);}
 // ---- 이용약관·개인정보 동의 (14단계). 약관 글을 바꿔 다시 동의를 받으려면 schema.sql의 terms_ver()와 같이 올려요 ----
-const TERMS_VER=1;
-// 2판 예고 띠 (2026-11-29 알림 → 12-30 시행). 시행일에 TERMS_VER·terms_ver()를 2로, terms2·privacy2를 본 파일로 옮기고 이 띠를 지워요
-{const b=$('termsBar'),k='hogam_terms2Seen';if(Date.now()<Date.parse('2026-12-30T00:00:00+09:00')&&!localStorage.getItem(k)&&!document.body.classList.contains('viewonly'))b.hidden=false;
-  $('termsBarX').onclick=()=>{b.hidden=true;try{localStorage.setItem(k,'1');}catch(e){}};}
-// 아래 띠(공지·약관 예고)의 실제 높이를 재요: 둘 다 뜨면 약관 띠를 공지 띠 위로, 알림·페이지 끝은 띠 위로 (2026-12-02)
-// 12-08: 맨 아래에 '인터넷 끊김' 띠가 오면 공지·약관 띠는 그 위로 차례로 쌓여요
-{const bars=['offBar','noticeBar','termsBar'].map(id=>$(id)),fit=()=>{let y=14;for(const b of bars){if(b.hidden){b.style.bottom='';continue;}b.style.bottom=y===14?'':y+'px';y+=b.getBoundingClientRect().height+10;} /* 맨 아래 띠는 CSS 자리(14px) 그대로: 아직 못 잰 띠가 겹치지 않게 */
+const TERMS_VER=2;
+// 아래 띠의 실제 높이를 재요: 알림·페이지 끝은 띠 위로 (2026-12-02)
+// 12-08: 맨 아래에 '인터넷 끊김' 띠가 오면 공지 띠는 그 위로 차례로 쌓여요
+{const bars=['offBar','noticeBar'].map(id=>$(id)),fit=()=>{let y=14;for(const b of bars){if(b.hidden){b.style.bottom='';continue;}b.style.bottom=y===14?'':y+'px';y+=b.getBoundingClientRect().height+10;} /* 맨 아래 띠는 CSS 자리(14px) 그대로: 아직 못 잰 띠가 겹치지 않게 */
   const vis=document.body.classList.contains('viewonly')?[]:bars.filter(b=>!b.hidden),top=Math.min(innerHeight,...vis.map(b=>b.getBoundingClientRect().top));
   document.documentElement.style.setProperty('--barsH',vis.length?Math.round(innerHeight-top+10)+'px':'0px');};
   if(window.ResizeObserver){const ro=new ResizeObserver(fit);bars.forEach(b=>ro.observe(b));}addEventListener('resize',fit);fit();}
 function agreeBox(el){el.innerHTML='<legend>약관 동의</legend><label class="ga-all"><input type="checkbox" data-all>모두 동의해요</label><div class="ga-line"></div>'
   +'<div class="ga-row"><label><input type="checkbox" data-one>(필수) 이용약관</label><a href="terms.html" target="_blank" rel="noopener">보기</a></div>'
-  +'<div class="ga-row"><label><input type="checkbox" data-one><span>(필수) 개인정보 수집·이용<small>카카오 닉네임과 교회에서 쓸 이름만 받아요</small></span></label><a href="privacy.html" target="_blank" rel="noopener">보기</a></div>';
+  +'<div class="ga-row"><label><input type="checkbox" data-one><span>(필수) 개인정보 수집·이용<small>가입할 때는 카카오 닉네임과 교회에서 쓸 이름만 받아요</small></span></label><a href="privacy.html" target="_blank" rel="noopener">보기</a></div>';
   const all=el.querySelector('[data-all]'),one=[...el.querySelectorAll('[data-one]')];
   all.onchange=()=>one.forEach(x=>x.checked=all.checked);one.forEach(x=>x.onchange=()=>all.checked=one.every(y=>y.checked));}
 ['gfAgree','jAgree','agBox'].forEach(id=>agreeBox($(id)));
@@ -11152,7 +11148,7 @@ function spPane(){const c=spCur,row=(a,b)=>`<div class="sprow"><span>${a}</span>
       if(spTab==='limit'){spPane();$('spOk').textContent='제한을 바꿨어요';}};return;}
   if(spTab==='use'){const k=spD.ai_days.map(Number),mx=Math.max(...k),B=spD.bytes;
     p.innerHTML=`<div class="spbox">${row('이번 달 AI',spNum(c.ai_month)+'번')+row('오늘 AI',spNum(c.ai_today)+'번')+row('마지막 사용',spLast(c))}</div><h3>최근 14일 AI 사용</h3><div class="spbox"><div class="spbars" role="img" aria-label="최근 14일 AI 사용, 가장 많은 날 ${mx}번">${k.map(x=>`<i style="height:${mx?x/mx*100:0}%" title="${x}번"></i>`).join('')}</div><div class="spax"><span>13일 전</span><span>가장 많은 날 ${spNum(mx)}번</span><span>오늘</span></div></div><h3>이번 달 무엇에 썼나</h3><div class="spbox">${(spD.ai_kinds||[]).filter(x=>+x.n||+x.claude_in||+x.gemini_in).map(x=>row(AIK[x.kind]||'기타',`${spNum(x.n)}번<small>Claude ${spNum(x.claude_in)} / ${spNum(x.claude_out)}<br>Gemini ${spNum(x.gemini_in)} / ${spNum(x.gemini_out)}</small>`)).join('')||row('아직 없음','')}</div><p class="spnote">작은 글씨는 보낸 양 / 받은 양(토큰)이에요. 가사와 사진 내용은 남기지 않아요.</p><h3>용량 (어림)</h3><div class="spbox">${[['배경 사진 · 로고','media'],['예배','services'],['곡','songs'],['설정','settings'],['편집 기록','log']].map(x=>row(x[0],spSize(B[x[1]]))).join('')+row('모두',spSize(c.bytes))}</div>`;return;}
-  p.innerHTML=`${c.is_new?'<div class="spnew"><span>새로 만들어진 교회예요</span><button type="button" class="btn pri" id="spSeen">확인했어요</button></div>':''}<div class="spbox"><div class="sprow"><span>상태</span>${spTag(c)}</div>${row('만든 날',ymd(c.created_at))+row('관리자','')+row('팀원',spNum(c.members)+'명')+row('예배 · 곡',`${spNum(c.services)}개 · ${spNum(c.songs)}곡`)+(spD.free!=null?row('AI 남은 횟수',`${aiN(c.ai_left)}번<small>처음 무료 ${aiN(spD.free)} · 충전 ${aiN(spD.paid)}${c.ai_limit?` · 매달 무료 ${spNum(c.ai_limit)}`:''}</small>`):'')}</div>${spD.info!==undefined?`<h3>교회 정보</h3><div class="spbox">${spD.info?row('주소',esc([spD.info.road,spD.info.detail].filter(Boolean).join(', ')+(spD.info.zip?` (${spD.info.zip})`:'')))+row('교단',esc(spD.info.denom||'—'))+row('대표 전화',esc(spD.info.phone||'—')):row('아직 없음','')}</div>`:''}<h3>호감 메모</h3><textarea id="spMemo" maxlength="2000" aria-label="호감 메모" placeholder="호감만 보는 메모"></textarea><div class="spacts"><button type="button" class="btn pri" id="spSave">메모 저장</button><button type="button" class="btn" id="spView"${VIEW_FROM>Date.now()?' disabled title="약관 2판이 시행되는 12월 30일부터 열 수 있어요"':''}>${VIEW_FROM>Date.now()?'읽기 전용 보기 (12월 30일부터)':'읽기 전용으로 보기'}</button><button type="button" class="btn${c.suspended_at?'':' danger'}" id="spSus">${c.suspended_at?'다시 열기':'교회 멈추기'}</button></div><p class="spnote">${c.suspended_at?'쉬고 있는 교회예요. 팀원이 열 수 없어요.':'멈추면 팀원이 이 교회를 열 수 없어요. 자료는 그대로 있어요.'} 예배와 곡은 ‘읽기 전용으로 보기’로만 열려요. 열 때마다 호감 기록에 남고 2시간 뒤 닫혀요.</p>`;
+  p.innerHTML=`${c.is_new?'<div class="spnew"><span>새로 만들어진 교회예요</span><button type="button" class="btn pri" id="spSeen">확인했어요</button></div>':''}<div class="spbox"><div class="sprow"><span>상태</span>${spTag(c)}</div>${row('만든 날',ymd(c.created_at))+row('관리자','')+row('팀원',spNum(c.members)+'명')+row('예배 · 곡',`${spNum(c.services)}개 · ${spNum(c.songs)}곡`)+(spD.free!=null?row('AI 남은 횟수',`${aiN(c.ai_left)}번<small>처음 무료 ${aiN(spD.free)} · 충전 ${aiN(spD.paid)}${c.ai_limit?` · 매달 무료 ${spNum(c.ai_limit)}`:''}</small>`):'')}</div>${spD.info!==undefined?`<h3>교회 정보</h3><div class="spbox">${spD.info?row('주소',esc([spD.info.road,spD.info.detail].filter(Boolean).join(', ')+(spD.info.zip?` (${spD.info.zip})`:'')))+row('교단',esc(spD.info.denom||'—'))+row('대표 전화',esc(spD.info.phone||'—')):row('아직 없음','')}</div>`:''}<h3>호감 메모</h3><textarea id="spMemo" maxlength="2000" aria-label="호감 메모" placeholder="호감만 보는 메모"></textarea><div class="spacts"><button type="button" class="btn pri" id="spSave">메모 저장</button><button type="button" class="btn" id="spView">읽기 전용으로 보기</button><button type="button" class="btn${c.suspended_at?'':' danger'}" id="spSus">${c.suspended_at?'다시 열기':'교회 멈추기'}</button></div><p class="spnote">${c.suspended_at?'쉬고 있는 교회예요. 팀원이 열 수 없어요.':'멈추면 팀원이 이 교회를 열 수 없어요. 자료는 그대로 있어요.'} 예배와 곡은 ‘읽기 전용으로 보기’로만 열려요. 열 때마다 호감 기록에 남고 2시간 뒤 닫혀요.</p>`;
   $('spView').onclick=()=>viewStart(c);
   p.querySelectorAll('.sprow b')[1].textContent=spD.admins.join(', ')||'없음';const ta=$('spMemo');ta.value=spD.draft??spD.memo;ta.oninput=()=>{if(spD)spD.draft=ta.value;};
   if($('spSeen'))$('spSeen').onclick=async e=>{const bt=e.target;bt.disabled=true;$('spErr').textContent=$('spOk').textContent='';const {error}=await sb.rpc('super_seen',{p_church:c.id});bt.disabled=false;
@@ -11199,7 +11195,7 @@ $('admSide').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>admGo(b.datas
 function hideAdm(){$('adm').hidden=true;}
 async function enterView(u){if(!(VIEW.until>Date.now())){viewEnd('읽기 전용 보기 2시간이 끝났어요',true);return;}
   CHURCHES=[{id:VIEW.id,name:VIEW.name,my:''}];canMake=false;me={id:u.id,name:'호감 (읽기 전용)',church:VIEW.id,role:'viewer'};
-  document.body.classList.add('viewonly');$('viewName').textContent=VIEW.name;$('viewBar').hidden=false;$('termsBar').hidden=true;viewTick();setInterval(viewTick,30000);
+  document.body.classList.add('viewonly');$('viewName').textContent=VIEW.name;$('viewBar').hidden=false;viewTick();setInterval(viewTick,30000);
   $('meName').textContent=me.name;$('meAv').textContent='호';renderChurch();hideAdm();hideGate();await bootRemote();
   const last=SESS.filter(x=>x.ver!=null).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];if(last)loadSession(last.id);} // 보기에서는 서버의 가장 최근 예배부터
 function viewTick(){const m=Math.ceil((VIEW.until-Date.now())/60000);if(m<=0){viewEnd('읽기 전용 보기 2시간이 끝났어요',true);return;}$('viewLeft').textContent=`${m}분 남음`;}
@@ -11208,9 +11204,7 @@ async function viewEnd(msg,wipe=true){const id=VIEW?.id;VIEW=null;if(wipe)NOSTOR
   try{sessionStorage.removeItem('hogam_view');sessionStorage.removeItem('cj_church');if(wipe&&id)Object.keys(localStorage).filter(k=>k.startsWith(`cj_c:${id}:`)).forEach(k=>localStorage.removeItem(k));if(msg)sessionStorage.setItem('hogam_note',msg);}catch(e){}
   if(wipe)await liveWipe().catch(()=>{});location.reload();}
 $('viewOut').onclick=()=>viewEnd('읽기 전용 보기를 끝냈어요');
-// 읽기 전용 보기는 약관 2판(12-30)에 적힌 기능이라 그날부터 열어요. 그날 실제 서버 18단계도 넣어요 (2026-12-01 호감: 지금 누르면 '열지 못했어요')
-let VIEW_FROM=Date.parse('2026-12-30T00:00:00+09:00'); // 시험에선 0으로 바꿔 열어 봐요
-async function viewStart(c){if(VIEW_FROM>Date.now())return;if(!confirm(`‘${c.name}’ 안(예배·곡·슬라이드 모양)을 읽기 전용으로 열까요?\n2시간 동안 볼 수 있고, 고쳐도 저장되지 않아요. 연 기록은 호감 기록에 남아요.`))return;
+async function viewStart(c){if(!confirm(`‘${c.name}’ 안(예배·곡·슬라이드 모양)을 읽기 전용으로 열까요?\n2시간 동안 볼 수 있고, 고쳐도 저장되지 않아요. 연 기록은 호감 기록에 남아요.`))return;
   $('spErr').textContent='';const {data,error}=await sb.rpc('super_view_open',{p_church:c.id});
   if(error||!data?.ok){$('spErr').textContent=data?.error||(error&&/super_view_open|PGRST202|function/i.test(error.message+error.code)?'서버에 아직 읽기 전용 보기가 없어요 (18단계)':'열지 못했어요. 다시 해 주세요');return;}
   try{sessionStorage.setItem('hogam_view',JSON.stringify({id:c.id,name:data.name,until:Date.parse(data.until)}));sessionStorage.setItem('cj_church',c.id);}catch(e){$('spErr').textContent='이 브라우저가 저장을 막고 있어서 열 수 없어요';return;}
