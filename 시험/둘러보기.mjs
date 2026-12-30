@@ -60,14 +60,14 @@ try{
   await shot('nob-1.png',S);
   const W1=JSON.parse(await ev(`const s0=curSess;$('hpNoWord').click();await W(300);const f=document.activeElement===$('bBook');
     const pick=(id,v)=>{const e=$(id);e.value=v;e.dispatchEvent(new Event('change'));};pick('bBook','시편');pick('bChap','23');pick('bV1','1');pick('bV2','3');await W(200);
-    const kv=!$('wKrv').hidden;$('wKrv').click();for(let i=0;i<40&&!$('wordText').value;i++)await W(150);await W(400);
+    const kv=!$('wKrv').hidden;$('wKrv').click();for(let i=0;i<40&&!$('wordText').value;i++)await W(150);await W(400);for(let i=0;i<20&&!hasWork(curS());i++)await W(150); // 바쁘면 자동 저장이 늦어요 (12-30)
     return JSON.stringify({page:curPage,newS:curSess!==s0,name:$('docTitle').value,f,kv,closed:!$('contibox').classList.contains('on'),word:$('wordText').value.slice(0,30),shots:allShots().length,saved:hasWork(curS())})`));
   is('본문 넣기: 새 예배 · 말씀 탭 · 성경 칸에 커서 → 성경·장·절 고르고 개역한글 넣기 = 슬라이드',W1.page==='word'&&W1.newS&&W1.name!=='샘플 예배 (둘러보기)'&&W1.f&&W1.kv&&W1.closed&&/여호와는 나의 목자/.test(W1.word)&&W1.shots>0&&W1.saved);if(!(W1.shots>0&&W1.f))console.log('  ',JSON.stringify(W1));
   await shot('nob-2-word.png',S);
   is('자기 예배가 생기면 그 줄은 안 보임',await ev(`openStart();await W(300);const h=$('hpNoB').hidden;closeConti();return h`));
   const S2=JSON.parse(await ev(`const s0=curSess;$('hpNoSong').click();await W(300);const ta=[...document.querySelectorAll('.song textarea')].pop();const f=document.activeElement===ta;
     ta.value='아침 햇살 비추듯\\n주님 사랑 내게 와\\n나의 작은 노래로\\n주를 높이 찬양해';ta.dispatchEvent(new Event('input',{bubbles:true}));await W(200);
-    $('convertBtn').click();for(let i=0;i<120&&songs[0]?.status!=='done';i++)await W(250);await W(400);
+    $('convertBtn').click();for(let i=0;i<120&&songs[0]?.status!=='done';i++)await W(250);await W(400);for(let i=0;i<20&&!hasWork(curS());i++)await W(150); // 바쁘면 자동 저장이 늦어요 (12-30)
     return JSON.stringify({page:curPage,newS:curSess!==s0,f,n:songs.length,st:songs[0]?.status,shots:allShots().length,saved:hasWork(curS())})`));
   is('가사 붙여 넣기: 새 예배 · 찬양 탭 · 가사 칸에 커서 → 붙여 넣고 찬양 자막에 넣기 = 슬라이드',S2.page==='song'&&S2.newS&&S2.f&&S2.n===1&&S2.st==='done'&&S2.shots>0&&S2.saved);if(!(S2.shots>0))console.log('  ',JSON.stringify(S2));
   await shot('nob-3-song.png',S);
