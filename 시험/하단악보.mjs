@@ -252,9 +252,15 @@ try{
     S9.status='done';renderSongs();orderChanged(true);setPage('slides');await W(600);await scoreReady();await W(300);return 1`);
   const G9=`songGroups().find(g=>g.type==='song'&&/파트 시험/.test(g.title))`;
   const pk9=await ev(`const g=${G9};return g.items.map(s=>({l:s.lines.join('/'),p:scoreRowsOf(s).map(e=>e.s+':'+e.j0+'-'+e.j1+'@'+e.line),bad:scBad(s)}))`);
-  const want9=[['아침마다 새 노래로/주님 앞에 나아가네','0:0-16@0'],['온 맘 다해 찬양하리/나의 구주 예수님','1:0-15@0'],['할렐루야/영원토록 주를 높이리 주의 사랑 노래하리','1:15-19@0,2:0-17@0'],['기쁨으로/주를 따르리','3:0-9@0'],
-    ['저녁마다 감사함으로/주님 앞에 엎드리네','0:0-17@0'],['두 손 들어 경배하리/나의 왕 되신 주','1:0-14@0'],['할렐루야/영원토록 주를 높이리 주의 사랑 노래하리','1:15-19@0,2:0-17@0'],['기쁨으로/주를 따르리','3:0-9@0']];
+  const want9=[['아침마다 새 노래로/주님 앞에 나아가네','0:0-16@0'],['온 맘 다해 찬양하리/나의 구주 예수님','1:0-15@0'],['할렐루야 영원토록 주를 높이리/주의 사랑 노래하리','1:15-19@0,2:0-17@0'],['기쁨으로/주를 따르리','3:0-9@0'],
+    ['저녁마다 감사함으로/주님 앞에 엎드리네','0:0-17@0'],['두 손 들어 경배하리/나의 왕 되신 주','1:0-14@0'],['할렐루야 영원토록 주를 높이리/주의 사랑 노래하리','1:15-19@0,2:0-17@0'],['기쁨으로/주를 따르리','3:0-9@0']];
   is(`파트에 걸친 줄: 장마다 파트 안 가사 · 맞는 조각 (${pk9.map(x=>x.l+' ['+x.p+']').join(' | ')})`,pk9.length===8&&want9.every(([l,p],i)=>pk9[i].l===l&&pk9[i].p.join(',')===p));
+  // 오선 줄 끝과 소절 끝이 어긋난 파트 (12-28 122장 '…이리와서 베들레헴 / 성안에…'): 장은 소절 끝에서만, 악보도 그 자리에서 잘라 이음. 오선과 소절이 맞으면 오선 한 줄 = 한 장. 가사는 만든 예시
+  const ph=await ev(`const mk=(st,sl)=>({title:'소절',score:{id:'ph',st:st.map(k=>({ar:.2,cy:.5,rows:[{k0:k,syl:[...k],cells:[...k].map((_,j)=>.1+.85*j/(k.length-1))}]}))},sections:[{label:'1절',slides:sl}]}),P=r=>scorePlan(r).flat.map(x=>x.lines.join('/')+' ['+x.strip.map(l=>l.map(p=>p.s+':'+p.j0+'-'+p.j1).join('+')).join('|')+']').join(' ');
+    return{a:P(mk(['새벽별맑은하늘에빛나니온세상','모두깨어기뻐하네저들판에'],[['새벽별 맑은 하늘에 빛나니','온 세상 모두 깨어 기뻐하네'],['저 들판에']])),b:P(mk(['맑은물흐르는곳에푸른풀돋네','높은산바라보며노래하리라'],[['맑은 물 흐르는 곳에','푸른 풀 돋네'],['높은 산 바라보며','노래하리라']])),h:[scHalf('내 짐을 맡으신 주 이름 노래합시다'),scHalf('맘 문 다 열어놓고 네 이웃을 맞이하라')].map(x=>x.join('/')).join(' ')}`);
+  is('오선 끝과 소절 끝이 어긋나면 장을 소절 끝에서 나누고 악보를 이어 붙임',ph.a==='새벽별 맑은 하늘에/빛나니 [0:0-11] 온 세상 모두 깨어 기뻐하네/저 들판에 [0:11-14+1:0-12]',ph.a);
+  is('오선과 소절이 맞는 곡은 오선 한 줄 = 한 장 그대로',ph.b==='맑은 물 흐르는 곳에/푸른 풀 돋네 [0:0-13] 높은 산 바라보며/노래하리라 [1:0-12]',ph.b);
+  is('한 줄을 둘로 나눌 때 "주 / 이름"·"네 / 이웃을"로 안 끊음',ph.h==='내 짐을 맡으신/주 이름 노래합시다 맘 문 다 열어놓고/네 이웃을 맞이하라',ph.h);
   is('파트에 걸친 줄: 어느 장도 음절 경고 없음',pk9.every(x=>!x.bad),JSON.stringify(pk9.map(x=>x.bad)));
   // 띠 아래 작은 가사 = 그 장 큰 가사 (글자 하나하나 같은 순서)
   const said9=await ev(`const g=${G9};return g.items.map(s=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const seen=[];const x=cv.getContext('2d'),f0=x.fillText.bind(x);
@@ -292,7 +298,7 @@ try{
     scoreEdit(s2);await W(300);const b=[...document.querySelectorAll('#scDlgList [data-fill]')];a.fills=b.length;if(b[0])b[0].click();await W(200);$('scDlg').close();const g3=${G9};a.bad3=scBad(g3.items[2]);
     r.sections=JSON.parse(keep);Object.assign(r.score.st[2].rows[0],JSON.parse(Rk));scChanged();scoreRebuild(r);await W(300);return a`);
   is(`후렴 한 글자 고치기: 같은 조각 · 경고 없음 · 띠 글자 고침 (${JSON.stringify(ed9)})`,ed9.p==='1:15-19,2:0-17'&&!ed9.bad&&ed9.said.replace(/파트 ?시험 ?찬양$/,'').replace(/\s/g,'')==='할렐루야영원토록주를높이네주의사랑노래하리');
-  is(`후렴에 음절 넣기: 장 그대로 · 경고 → 고친 가사로 채우면 경고 사라짐`,ed9.l2.startsWith('할렐루야/영원히 영원토록')&&ed9.bad2&&ed9.fills===1&&!ed9.bad3,JSON.stringify(ed9));
+  is(`후렴에 음절 넣기: 장 그대로 · 경고 → 고친 가사로 채우면 경고 사라짐`,ed9.l2.startsWith('할렐루야 영원히 영원토록')&&ed9.bad2&&ed9.fills===1&&!ed9.bad3,JSON.stringify(ed9));
   // 못갖춘마디 (12-15 호감 '나의 등 뒤에서'): 오선 끝 음 '나'가 다음 줄 '의 인생…'의 첫 글자 → 낱말이 두 장으로 갈리면 안 돼요.
   //    '나'와 그 음표가 다음 장으로 넘어가요 (띠는 앞 오선 끝 조각 + 다음 오선)
   await ev(`LOOK.song.scPer=1;const XR=[['나의등뒤에서나를도우시는주나'],['의인생길에서지치고곤하여매'],['일처럼주저앉고싶을때']];

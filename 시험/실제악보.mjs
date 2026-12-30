@@ -39,7 +39,7 @@ try{
       const s=newSong({mode:'score',pages:[{blob,url:URL.createObjectURL(blob)}]});songs.push(s);await convertOne(s,FMT,true);if(s.result&&s.result.score)delete s.result.score.off;if(!s.result||!s.result.score)return {err:JSON.stringify(s.notes||s.msg)};
       s.status='done';renderSongs();orderChanged(true);setPage('slides');await W(500);await scoreReady();await W(300);
       const res=s.result,g=songGroups().find(g=>g.type==='song'&&g.title.includes(C.title));
-      const st=res.score.st.map((S0,i)=>{const im=scoreImg(res.score.id,i),R=S0.rows[0];if(!R)return{skip:1,heads:0,ties:0,syl:0,cells:[],text:[],hx:[]};return{heads:(im&&im._heads||[]).length,ties:(im&&im._heads||[]).filter(h=>h.tie).length,syl:R.syl.length,cells:((typeof scCells==="function"?scCells(res,i,R):R.cells)||[]).map(v=>+v.toFixed(3)),text:(R.cells||[]).map(v=>+v.toFixed(3)),hx:(im&&(R.hp?scClean(im,2.5)._heads:im._heads)||[]).map(h=>h.x)}; /* 머리로 고른 줄(hp, 찬송가)은 음자리표 쪽 못갖춘마디 첫 음까지 본 머리 */});
+      const st=res.score.st.map((S0,i)=>{const im=scoreImg(res.score.id,i),R=S0.rows[0];if(!R)return{skip:1,heads:0,ties:0,syl:0,cells:[],text:[],hx:[]};return{low:im&&im._sp?+((S0.cy-S0.y0)*S0.ar/im._sp).toFixed(2):9,heads:(im&&im._heads||[]).length,ties:(im&&im._heads||[]).filter(h=>h.tie).length,syl:R.syl.length,cells:((typeof scCells==="function"?scCells(res,i,R):R.cells)||[]).map(v=>+v.toFixed(3)),text:(R.cells||[]).map(v=>+v.toFixed(3)),hx:(im&&(R.hp?scClean(im,2.5)._heads:im._heads)||[]).map(h=>h.x)}; /* 머리로 고른 줄(hp, 찬송가)은 음자리표 쪽 못갖춘마디 첫 음까지 본 머리 */});
       const shots=g.items.map(it=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;drawScreen(cv,it,g.songIdx||0);return cv.toDataURL('image/png');});
       // 장마다 띠에 쓴 작은 글자(음절) = 그 장 가사 (12-16 찬송가: 띠가 그 장 가사 부분만) · 띠 조각의 오선 안 자리(x0~x1)
       const said=g.items.map(it=>{const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const seen=[],x=cv.getContext('2d'),f0=x.fillText.bind(x);
@@ -76,12 +76,18 @@ try{
     // 음절마다 가장 가까운 음표 머리까지 거리가 머리 간격의 1/4 안
     // 사진에서 음표 머리를 음절보다 적게 찾은 줄은 글자 자리를 그대로 써요(맞대기 안 함) → 이 검사에서 빼고 알려요
     const few=r.st.map((s,i)=>!s.skip&&s.hx.length&&s.heads<s.syl?i+1:0).filter(Boolean);if(few.length)console.log('  머리가 음절보다 적어 글자 자리 그대로인 오선:',few.join(' '));
-    const far=r.st.flatMap((s,i)=>{if(s.skip||few.includes(i+1))return[];if(!s.hx.length)return[`${i+1}: 머리 없음`];const gs=s.hx.slice(1).map((v,j)=>v-s.hx[j]).sort((a,b)=>a-b),gm=gs[gs.length>>1];return s.cells.map((c,j)=>[j,Math.min(...s.hx.map(h=>Math.abs(h-c)))]).filter(([,d])=>d>gm*.25).map(([j])=>`${i+1}-${j}`);});
+    const far=r.st.flatMap((s,i)=>{if(s.skip||few.includes(i+1))return[];if(!s.hx.length)return[`${i+1}: 머리 없음`];const gs=s.hx.slice(1).map((v,j)=>v-s.hx[j]).sort((a,b)=>a-b),gm=gs[gs.length>>1];return s.cells.map((c,j)=>[j,Math.min(...s.hx.map(h=>Math.abs(h-c)))]).filter(([j,d])=>d>gm*.25&&!(C.want&&C.want[i]&&Math.abs(C.want[i][j]-s.cells[j])<.006)).map(([j])=>`${i+1}-${j}`);});
+    // 머리를 못 찾은 음(흐린 사진)은 사람이 그림으로 확인한 자리(want)와 같으면 통과 (12-28)
     is(`${C.title}: 음절이 모두 음표 머리 아래 (${far.join(' ')})`,!far.length);
     if(C.want)is(`${C.title}: 음절 자리가 사람이 확인한 자리와 같음`,C.want.every((w,i)=>w.length===r.st[i].cells.length&&w.every((v,j)=>Math.abs(v-r.st[i].cells[j])<.006)),JSON.stringify(r.st.map(s=>s.cells)));
     else console.log('  기대값 없음 — 확인 뒤 want에 넣을 자리:',JSON.stringify(r.st.map(s=>s.cells)));
     is(`${C.title}: 음절 경고 없음`,r.slides.every(x=>!x.bad),JSON.stringify(r.slides));
     is(`${C.title}: 장마다 띠 · 띠 글자 = 장 가사`,r.said.every(o=>o.n&&o.s===o.K),JSON.stringify(r.said.filter(o=>!o.n||o.s!==o.K).map(o=>[o.K,o.s])));
+    // 오선 다섯 줄이 다 보이게 잘림: 첫 줄에서 4칸 + 여유 (12-28 250장 첫 줄은 3.9칸에서 잘렸어요)
+    is(`${C.title}: 오선 아래가 안 잘림`,r.st.every(s=>s.skip||s.low>=4.5),JSON.stringify(r.st.map(s=>s.low)));
+    // 장은 소절 끝에서만 나뉨 (12-28: '…베들레헴 / 성안에…'처럼 오선 끝에서 끊기던 것)
+    {const K=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,''),ends=new Set();let o=0;for(const x of C.sections)for(const l of x.slides.flat())ends.add(o+=K(l).length);let p=0;const cut=r.slides.filter(x=>!ends.has(p+=K(x.l).length)).map(x=>x.l);
+      is(`${C.title}: 장이 소절 끝에서만 나뉨`,!cut.length,JSON.stringify(cut));}
     // edges: [{t:'조각 글자',x0:[가장 작게,가장 크게],x1:[..]}] — 오선 일부만 부르는 조각이 마디에서 잘렸는지 (12-16 122장 '아기를 보고' · 후렴 '엎드려…')
     for(const E of C.edges||[]){const ps=r.said.flatMap(o=>o.ps).filter(p=>p.t===E.t),inr=(v,a)=>!a||v>=a[0]&&v<=a[1];
       is(`${C.title}: '${E.t}' 띠는 오선 ${E.x0?E.x0.join('~'):''}${E.x1?' ~ '+E.x1.join('~'):''}`,ps.length&&ps.every(p=>inr(p.x0,E.x0)&&inr(p.x1,E.x1)),JSON.stringify(ps));}}
