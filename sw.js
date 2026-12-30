@@ -1,6 +1,7 @@
 /* 호감슬라이드 오프라인 가방 (2026-12-08)
    인터넷이 될 때 앱 파일·글꼴·기본 배경을 이 컴퓨터에 받아 두고, 끊기면 받아 둔 것으로 열어요.
    - 화면(index.html)·config.js·obs.html·약관·개인정보: 먼저 인터넷에서 새것을 받고(4초), 안 되면 받아 둔 것
+     늦게라도 새것이 오면 담아 두고, 받아 둔 옛 화면과 다르면 그 화면에 알려요 (12-31)
    - 송출 중이면 화면은 받아 둔 것만 써요. 예배 도중 새 버전이 섞이지 않게 (송출이 끝나면 다시 새것)
    - 그 밖의 우리 파일(brand/…)·글꼴·supabase 도구: 받아 둔 것을 먼저 쓰고, 뒤에서 새것으로 바꿔 둬요
    - 서버(로그인·저장·AI·실시간)는 건드리지 않아요 */
@@ -44,16 +45,25 @@ async function liveOn(){
 function timeout(p,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),ms);p.then(v=>{clearTimeout(t);res(v);},e=>{clearTimeout(t);rej(e);});});}
 const keyOf=u=>{const x=new URL(u);x.hash='';if(x.href.startsWith(BASE)&&FRESH.test(x.pathname))x.search='';return x.href;};
 
-async function fresh(req,key){
+// 4초를 넘겨 옛것을 보여 준 뒤 새것이 오면: 담아 두고(다음엔 새것), 화면이 옛것이면 '새 화면' 띠를 띄우게 알려요
+async function late(got,key,old,id){
+  const r=await got;if(!r.ok||r.type!=='basic')return;
+  const [was,now]=await Promise.all([old.text(),r.clone().text()]);
+  await (await caches.open(SHELL)).put(key,r);
+  if(!id||was===now)return;
+  for(let i=0;i<20;i++){const w=await self.clients.get(id);if(w){w.postMessage({t:'newApp'});return;}await new Promise(z=>setTimeout(z,250));}
+}
+async function fresh(e,req,key){
   const c=await caches.open(SHELL);
   if(req.mode==='navigate'&&await liveOn()){const hit=await c.match(key);if(hit)return hit;}
+  const got=fetch(req);
   try{
-    const r=await timeout(fetch(req),4000);
+    const r=await timeout(got,4000);
     if(r.ok&&r.type==='basic')await c.put(key,r.clone());
     return r;
   }catch(err){
     const hit=await c.match(key)||(req.mode==='navigate'&&await c.match(new URL('index.html',BASE).href));
-    if(hit)return hit;
+    if(hit){e.waitUntil(late(got,key,hit.clone(),req.mode==='navigate'&&e.resultingClientId).catch(()=>{}));return hit;}
     throw err;
   }
 }
@@ -69,7 +79,7 @@ self.addEventListener('fetch',e=>{
   const u=new URL(req.url);
   if(u.href.startsWith(BASE)){
     if(u.pathname.endsWith('/sw.js'))return;
-    if(req.mode==='navigate'||FRESH.test(u.pathname)){e.respondWith(fresh(req,req.mode==='navigate'?new URL('index.html',BASE).href:keyOf(req.url)));return;}
+    if(req.mode==='navigate'||FRESH.test(u.pathname)){e.respondWith(fresh(e,req,req.mode==='navigate'?new URL('index.html',BASE).href:keyOf(req.url)));return;}
     e.respondWith(kept(e,req));return;
   }
   if(OTHER_HOSTS.includes(u.hostname)){e.respondWith(kept(e,req));return;}

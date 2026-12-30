@@ -3465,6 +3465,7 @@ canvas.thph{background:#333 url(brand/bg/sky-2-s.webp) center/cover}
 <div class="kbsheet" id="kbSheet" hidden role="dialog" aria-modal="false" aria-labelledby="kbTitle"><div class="kbpanel"><div class="kbhead"><h2 id="kbTitle">단축키</h2><p id="kbHint"></p></div><div class="kbcols" id="kbCols"></div><p class="kbfoot">Stream Deck이나 발표용 리모컨도 이 키를 보내도록 만들면 그대로 돼요.</p></div></div>
 <div class="viewbar" id="viewBar" role="status" hidden><i class="ph ph-eye" aria-hidden="true"></i><span><b>읽기 전용</b><span class="vlong">으로 보는 중</span> · <span id="viewName"></span><span class="vlong"> · 고쳐도 저장되지 않아요</span> · <span id="viewLeft"></span></span><button type="button" class="btn" id="viewOut">나가기<span class="vlong">(관리 홈으로)</span></button></div>
 <div class="viewbar offbar" id="offBar" role="status" hidden><i class="ph ph-warning-circle" aria-hidden="true"></i><span id="offBarT"></span></div>
+<div class="viewbar nbar" id="newBar" role="status" hidden><i class="ph ph-arrows-clockwise" aria-hidden="true"></i><span><b>새 화면이 나왔어요</b><span class="vlong"> · 새로고침하면 바뀌어요</span></span><button type="button" class="btn" id="nwGo">새로고침</button><button type="button" class="btn" id="nwX">나중에</button></div>
 <div class="viewbar nbar" id="noticeBar" role="status" hidden><i class="ph ph-megaphone-simple" aria-hidden="true"></i><span><b id="nbT"></b><span class="vlong" id="nbB"></span></span><button type="button" class="btn" id="nbMore">자세히</button><button type="button" class="btn" id="nbX" aria-label="공지 닫기">닫기</button></div>
 <div class="shell">
   <aside class="rail" id="rail">
@@ -10799,7 +10800,7 @@ function showGate(kind){$('gate').classList.add('on');$('gate').dataset.asked=1;
 const TERMS_VER=2;
 // 아래 띠의 실제 높이를 재요: 알림·페이지 끝은 띠 위로 (2026-12-02)
 // 12-08: 맨 아래에 '인터넷 끊김' 띠가 오면 공지 띠는 그 위로 차례로 쌓여요
-{const bars=['offBar','noticeBar'].map(id=>$(id)),fit=()=>{let y=14;for(const b of bars){if(b.hidden){b.style.bottom='';continue;}b.style.bottom=y===14?'':y+'px';y+=b.getBoundingClientRect().height+10;} /* 맨 아래 띠는 CSS 자리(14px) 그대로: 아직 못 잰 띠가 겹치지 않게 */
+{const bars=['offBar','newBar','noticeBar'].map(id=>$(id)),fit=()=>{let y=14;for(const b of bars){if(b.hidden){b.style.bottom='';continue;}b.style.bottom=y===14?'':y+'px';y+=b.getBoundingClientRect().height+10;} /* 맨 아래 띠는 CSS 자리(14px) 그대로: 아직 못 잰 띠가 겹치지 않게 */
   const vis=document.body.classList.contains('viewonly')?[]:bars.filter(b=>!b.hidden),top=Math.min(innerHeight,...vis.map(b=>b.getBoundingClientRect().top));
   document.documentElement.style.setProperty('--barsH',vis.length?Math.round(innerHeight-top+10)+'px':'0px');};
   if(window.ResizeObserver){const ro=new ResizeObserver(fit);bars.forEach(b=>ro.observe(b));}addEventListener('resize',fit);fit();}
@@ -11659,6 +11660,15 @@ var OFFLINE=false,offLiveWas=null,offT=0,offReach=false;const OFF_DAYS=15;
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{
   navigator.serviceWorker.register('sw.js').catch(e=>console.warn('오프라인 가방',e));
   navigator.serviceWorker.addEventListener('controllerchange',()=>{offLiveWas=null;offLive(!!LIVE);});});
+// 인터넷이 느려 받아 둔 옛 화면으로 열렸는데 새 화면이 뒤늦게 오면 띠로 알려요. 저절로 새로고침하지 않고, 송출 중엔 끝난 뒤에 (12-31)
+var newApp=false;
+function newBarUI(){$('newBar').hidden=!newApp||VIEW||!!LIVE;}
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.t==='newApp'){newApp=true;newBarUI();}});
+$('nwX').onclick=()=>{newApp=false;newBarUI();};
+$('nwGo').onclick=async()=>{const b=$('nwGo');b.disabled=true;
+  try{if(me&&await flushAll().catch(()=>'x'))return toast('아직 저장하지 못한 글이 있어요. 잠시 뒤에 다시 눌러 주세요',5000);
+    if(songs.some(x=>!x.result&&(x.pages.length||x.text))&&!confirm('아직 자막에 넣지 않은 악보나 가사가 있어요. 새로고침하면 사라져요. 할까요?'))return;
+    location.reload();}finally{b.disabled=false;}};
 function offKeep(){if(VIEW||!me)return;try{localStorage.setItem('cj_off',JSON.stringify({uid:me.id,name:me.name,church:me.church,role:me.role,churches:CHURCHES,at:Date.now()}));}catch(e){}}
 function offForget(){try{localStorage.removeItem('cj_off');}catch(e){}try{caches?.delete('hogam-bg');}catch(e){}} // 나가면 이름표와 교회 배경 사진도 이 컴퓨터에서 지워요
 function offGet(uid){try{const o=JSON.parse(localStorage.getItem('cj_off')||'null');if(o&&uid&&o.uid===uid&&Date.now()-o.at<OFF_DAYS*864e5)return o;}catch(e){}return null;}
@@ -11689,7 +11699,7 @@ function offBarUI(){const b=$('offBar');if(!b)return;let t='';
 // 송출을 켜고 끌 때: 오프라인 가방에 알리고(새 버전 미루기), 준비 상태를 살펴요
 function offLive(on){if(on===offLiveWas)return;offLiveWas=on;
   try{navigator.serviceWorker?.controller?.postMessage({t:'live',on});}catch(e){}
-  clearInterval(offLive.t);offBarUI();
+  clearInterval(offLive.t);offBarUI();newBarUI();
   if(on){offWarm().then(offShow);offLive.t=setInterval(offShow,60000);}else{$('lvOff').hidden=true;if(OFFLINE)setTimeout(offBack,500);}}
 const OFF_HOSTS=['fonts.gstatic.com','fonts.googleapis.com','cdn.jsdelivr.net'];
 // 이 화면이 이미 쓴 글꼴·도구 중 가방에 없는 것을 한 번 더 받아 가방에 넣어요 (가방이 생기기 전에 받은 것들)

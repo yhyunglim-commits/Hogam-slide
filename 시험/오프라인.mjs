@@ -4,13 +4,13 @@
 import http from 'http';import fs from 'fs';import os from 'os';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
 const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),CHROME=process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hogam-off-')),z=ms=>new Promise(r=>setTimeout(r,ms));
-let NEW=false; // 켜면 '새 버전' 화면을 보내요
+let NEW=false,SLOW=0; // NEW: '새 버전' 화면을 보내요 · SLOW: 앱 화면을 이만큼 늦게(ms) 보내요
 const socks=new Set();
 const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));
   if(q.url.startsWith('/config.js'))return r.end('window.HOGAM_CONFIG={SUPABASE_URL:"https://example.invalid",SUPABASE_ANON_KEY:"x"};');
   if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.statusCode=404;return r.end();}
   let body=fs.readFileSync(f);if(NEW&&/(index|terms|privacy)\.html$/.test(f))body=Buffer.from(String(body).replace('<title>','<meta name="hogam-test" content="new"><title>'));
-  r.setHeader('content-type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.json':'application/json'})[path.extname(f)]||'application/octet-stream');r.end(body);});
+  r.setHeader('content-type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.json':'application/json'})[path.extname(f)]||'application/octet-stream');if(SLOW&&/index\.html$/.test(f))setTimeout(()=>r.end(body),SLOW);else r.end(body);});
 srv.on('connection',s=>{socks.add(s);s.on('close',()=>socks.delete(s));});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${srv.address().port}/index.html`;
 const ch=spawn(CHROME,[...(process.env.HEAD?[]:['--headless=new']),'--remote-debugging-port=0',`--user-data-dir=${tmp}`,'--no-first-run','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--window-size=1440,900','about:blank'],{stdio:['ignore','ignore','pipe']});
@@ -54,6 +54,24 @@ try{
   await ev(`const o=JSON.parse(localStorage.getItem('cj_off'));o.uid='u1';o.at=Date.now()-16*864e5;localStorage.setItem('cj_off',JSON.stringify(o))`);await reload();
   is('15일 넘은 이름표로는 안 들어감',await ev(`return !me&&$('gate').classList.contains('on')`));
   await ev(PAST);await reload();await until(`me`,10000);
+
+  // 2-1. 인터넷이 느려 옛 화면으로 열렸을 때: 새 화면이 늦게 오면 띠로 알림 (12-31)
+  const isNew=()=>ev(`return !!document.querySelector('meta[name=hogam-test]')`),bar=()=>ev(`return !$('newBar').hidden&&$('newBar').checkVisibility({visibilityProperty:true})`);
+  SLOW=6000;await reload();await z(3500);
+  is('느려도 내용이 같으면 띠가 안 뜸',!await isNew()&&!await bar());
+  NEW=true;await reload();
+  is('4초 안에 안 오면 받아 둔 옛 화면으로 열림',!await isNew());
+  is('새 화면이 늦게 오면 "새 화면이 나왔어요" 띠',await until(`!$('newBar').hidden`,8000)&&await bar());
+  is('"인터넷 없이" 띠와 안 겹침',await ev(`await new Promise(r=>setTimeout(r,300));const a=$('newBar').getBoundingClientRect(),b=$('offBar').getBoundingClientRect();return $('offBar').hidden||a.bottom<=b.top`));
+  is('저절로 새로고침하지 않음',!await isNew());
+  await ev(`window.__fa=flushAll;flushAll=async()=>'못 올림';$('nwGo').click()`);await z(800);
+  is('저장 못 한 글이 있으면 새로고침을 막고 알림',!await isNew()&&await bar()&&await ev(`return !$('nwGo').disabled`));
+  is('송출 중에는 띠를 숨기고, 끝나면 다시 보임',await ev(`flushAll=window.__fa;const k=LIVE;LIVE={slides:[]};newBarUI();const a=$('newBar').hidden;LIVE=k;newBarUI();return a&&!$('newBar').hidden`));
+  await ev(`flushAll=async()=>'';$('nwGo').click()`).catch(()=>{});await z(800);await loaded();await z(2500);
+  is('새로고침을 누르면 (여전히 느려도) 새 화면',await isNew());
+  await z(3000);is('새 화면에서는 띠가 다시 안 뜸',!await bar());
+  // 제자리로: 다음 시험은 옛 화면에서 시작
+  SLOW=0;NEW=false;await reload();await until(`me`,10000);is('제자리로 돌아옴',!await isNew());
 
   // 3. 송출 시작: 준비 표시
   await ev(`for(const [id,v] of [['outText','만복의 근원 하나님\\n온 백성 찬송 드리고\\n\\n저 천사여 찬송하세\\n찬송 성부 성자 성령\\n\\n아멘 아멘\\n아멘'],['wordText','요한복음 3:16\\n하나님이 세상을 이처럼 사랑하사\\n독생자를 주셨으니']]){const e=$(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}setPage('slides')`);await z(1200);
