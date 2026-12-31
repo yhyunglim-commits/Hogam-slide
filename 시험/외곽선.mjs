@@ -64,14 +64,14 @@ try{
   is('고치는 칸 글자에 외곽선·그림자',await ev(`const R={t:{css:'"Noto Sans KR"',weight:700,size:40,color:'#000',sp:0,stroke:null,shadow:false},W:1920,z:1,lh:50};const a=richCss({ol:true,olc:'#ff0000',olw:4,sh:true},R),b=richCss({},R);return /text-stroke:3\\.2px #ff0000/.test(a)&&/text-shadow:0 /.test(a)&&/text-stroke:0/.test(b)&&/text-shadow:none/.test(b)`));
   // 7) 방송 자막도 꾸민 모양 그대로 칸 (2026-11-30 호감: 편집을 누르면 모양이 바뀌던 것)
   {const r=await ev(`{const e=$('outText');e.value='주 하나님 지으신 모든 세계\\n내 마음 속에 그리어 볼 때';e.dispatchEvent(new Event('input',{bubbles:true}));}INFO.push({id:'n2',k:'notice',body:'대표기도\\n김은혜 권사'});saveInfo();LOOK.info.style='cap';saveLook();await W(500);
-     const ed=async(i,k)=>{openSlide(i);await W(400);startInline(k);await W(300);const rb=$('sbRich'),ta=$('sbInl'),o={rich:!rb.hidden,rt:rb.textContent,plain:ta.offsetParent!==null&&!ta.hidden,pt:ta.value};if(!rb.hidden)richEnd(false);else if(typeof endInline==='function')endInline(false);await W(200);closeSlide();await W(200);return o;};
+     const ed=async(i,k)=>{openSlide(i);await W(400);startInline(k);await W(300);const rb=$('sbRich'),ta=$('sbInl'),o={rich:!rb.hidden,rt:rb.textContent,sz:[...rb.querySelectorAll('span')].map(s=>parseFloat(getComputedStyle(s).fontSize)),plain:ta.offsetParent!==null&&!ta.hidden,pt:ta.value};if(!rb.hidden)richEnd(false);else if(typeof endInline==='function')endInline(false);await W(200);closeSlide();await W(200);return o;};
      const out={};const i=allShots().findIndex(s=>s.iid==='n2');out.who=await ed(i,'inotice');out.head=await ed(i,'ihead');
      thApply('navy',{...TH_OPT0});await W(300);out.plate=await ed(allShots().findIndex(s=>s.iid==='n2'),'inotice');
      thApply('navy',{...TH_OPT0,song:'cap'});await W(300);out.song=await ed(allShots().findIndex(s=>s.type==='song'),'lyrics');thOff();LOOK.info.style='full';saveLook();return out`).catch(e=>({err:e.message}));
    if(r.err)console.log(r.err);
    is('순서 방송 자막: 맡은 이만 꾸민 모양 그대로 칸으로',r.who&&r.who.rich&&r.who.rt==='김은혜 권사');
    is('순서 방송 자막: 순서 이름만 따로 고치기',r.head&&r.head.rich&&r.head.rt==='대표기도');
-   is('이름표(크기를 섞어 그림): 예전 칸이지만 맡은 이 줄만',r.plate&&!r.plate.rich&&r.plate.pt==='김은혜 권사');
+   is('이름표(크기를 섞어 그림): 맡은 이 줄만, 직분은 작게 보이는 그대로',r.plate&&r.plate.rich&&r.plate.rt==='김은혜 권사'&&r.plate.sz.length===2&&Math.abs(r.plate.sz[1]/r.plate.sz[0]-.53)<.02);
    is('찬양 방송 자막: 꾸민 모양 그대로 칸',!!(r.song&&r.song.rich&&r.song.rt));}
   is('코드 오류 없음',!errs.filter(e=>!/fetch|network|invalid|Failed/i.test(e)).length);if(errs.length)console.log(errs.slice(0,3).map(e=>e.slice(0,300)));
 }catch(e){bad++;console.log('멈춤',e.stack);await z(3000);}
