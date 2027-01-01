@@ -117,7 +117,7 @@ try{
       try{await ev(openJs);}catch(e){(res[name]??={})['열기 실패']=[e.message.slice(0,120)];break;}
       await z(600);await ev(`await document.fonts.ready;return 1`);
       // 첫 화면은 아래로 내려 보며 나타나는 움직임을 다 끝내요
-      if(name==='첫 화면')await ev(`const G=$('gate');for(let y=0;y<G.scrollHeight;y+=300){G.scrollTop=y;await W(40);}await W(1800);G.scrollTop=0;await W(300);return 1`);
+      if(name==='첫 화면')await ev(`const G=$('gate');for(let y=0;y<G.scrollHeight;y+=300){G.scrollTop=y;await W(40);}await W(1800);const gw=$('glWon');for(let i=0;i<60&&gw&&(gw.textContent!=='0'||gw.getAnimations().some(a=>a.playState==='running'));i++)await W(100);G.scrollTop=0;await W(300);return 1`);
       const list=await ev(`const R=document.querySelector('${root}');if(!R)return ['(화면을 못 찾음: ${root})'];return (${SCAN})(R)`);
       const keep=list.filter(x=>!OK.some(([k])=>x.includes(k)));
       for(const x of keep){(res[name]??={})[x]??=[];res[name][x].push(w+'×'+h);}

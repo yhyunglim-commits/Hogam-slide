@@ -25,7 +25,8 @@ const ev=async e=>{const r=await send('Runtime.evaluate',{expression:`(async()=>
 const until=async(e,ms=20000)=>{const t=Date.now();while(Date.now()-t<ms){if(await ev(`return !!(${e})`).catch(()=>0))return true;await z(150);}return false;};
 let ok=0,bad=0;const is=(name,v)=>{v?ok++:bad++;console.log(v?'통과':'실패',name);};
 const shot=async f=>{if(SHOT)fs.writeFileSync(path.join(SHOT,f),Buffer.from((await send('Page.captureScreenshot',{format:'png'},S)).result.data,'base64'));};
-const OPEN=Date.now()<Date.parse('2027-01-01T00:00:00+09:00');
+// 이벤트가 끝난 뒤(2027-01-01~)에도 창·관리 시험을 계속 돌리려고 화면의 시계를 2026-12-20으로 맞춰요. 끝난 뒤 모습은 아래에서 따로 봐요
+const OPEN=true;await send('Page.addScriptToEvaluateOnNewDocument',{source:`{const R=Date,t0=R.now();window.__off=R.parse('2026-12-20T12:00:00+09:00')-t0;window.Date=class extends R{constructor(...a){if(a.length)super(...a);else super(R.now()+window.__off);}static now(){return R.now()+window.__off;}};}`},S);
 const fake=()=>ev(`window.CALLS=[];window.REFD={ok:true,open:true,code:'AB12CD34',n:3,done:1};window.REFS=[{id:'n1',from:'광명교회',to:'새빛교회',at:new Date().toISOString(),done:null,pts:50,ai:false,days:1},{id:'n2',from:'광명교회',to:'한빛교회',at:new Date().toISOString(),done:new Date().toISOString(),pts:50,ai:true,days:1}];
   window.RCF={enabled:true,auto:true,ends_at:'2027-01-01T00:00:00+09:00',reward:10,texts:{},out_ids:['c9'],updated_at:new Date().toISOString()};window.RST=null;
   const q=d=>{const x={select:()=>x,eq:()=>x,order:()=>x,then:r=>r({data:d,error:null})};return x;};sb.from=()=>q([]);
@@ -60,6 +61,9 @@ try{
   is('서버에 아직 없으면 추천 타일 안 보임',await ev(`return $('openRef').hidden`));
   await ev(`$('setClose').click();REFD={ok:false};openSet();${W(300)}`);
   is('빠지는 교회(서버가 ok:false)면 안 보임',await ev(`return $('openRef').hidden`));
+  await ev(`$('setClose').click();REFD={ok:true,open:false,code:'AB12CD34',n:3,done:1};openSet();${W(300)}`);
+  is('끝나면(서버가 open:false) 설정·왼쪽 메뉴에 추천이 안 보임',await ev(`return $('openRef').hidden&&$('railRefS').hidden`));
+  is('마지막 날이 지나면 추천 코드를 안 씀 · 그 전에는 씀',await ev(`const o=__off,k=REF_ST;REF_ST=null;const a=refLive();__off+=20*864e5;const b=refLive();__off=o;REF_ST=k;return a===true&&b===false`));
   await ev(`$('setClose').click();REFD={ok:true,open:true,code:'AB12CD34',n:3,done:1};openSet();${W(300)}`);
   is(OPEN?'이벤트 중이면 설정에 추천 타일':'끝나면 타일 안 보임',await ev(`return $('openRef').hidden===!${OPEN}`));
   if(OPEN){is('왼쪽 메뉴에도 🎁 추천 이벤트',await ev(`return !$('railRefS').hidden`));
